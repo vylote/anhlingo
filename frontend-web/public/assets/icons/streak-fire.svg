@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
   <defs>
     <linearGradient id="fireOuter" x1="24" y1="4" x2="24" y2="44" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#FF7A00"/>
-      <stop offset="100%" stopColor="#FF2A00"/>
+      <stop offset="0%" stop-color="#FF7A00"/>
+      <stop offset="100%" stop-color="#FF2A00"/>
     </linearGradient>
     <linearGradient id="fireInner" x1="24" y1="16" x2="24" y2="44" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#FFE600"/>
-      <stop offset="100%" stopColor="#FF9900"/>
+      <stop offset="0%" stop-color="#FFE600"/>
+      <stop offset="100%" stop-color="#FF9900"/>
     </linearGradient>
     <linearGradient id="fireCore" x1="24" y1="26" x2="24" y2="43" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#FFFFFF"/>
-      <stop offset="100%" stopColor="#FFF099"/>
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFF099"/>
     </linearGradient>
     <filter id="flameGlow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#FF4400" floodOpacity="0.4"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#FF4400" flood-opacity="0.4"/>
     </filter>
   </defs>
   <!-- Base Shadow -->

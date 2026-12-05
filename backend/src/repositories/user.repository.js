@@ -83,7 +83,15 @@ class UserRepository {
   }
 
   // Admin: Lấy danh sách người dùng kèm phân trang, tìm kiếm và bộ lọc
-  async findUsers({ search = "", role = "ALL", tier = "ALL", page = 1, limit = 10 }) {
+  async findUsers({ search = "", role = "ALL", tier = "ALL", page = 1, limit = 10, sortBy = "id", order = "desc" }) {
+    const columns = {
+      id: "u.id",
+      tier: "CASE u.tier WHEN 'BEGINNER' THEN 1 WHEN 'INTERMEDIATE' THEN 2 WHEN 'ADVANCED' THEN 3 END",
+      created_at: "u.created_at",
+    };
+    const sortColumn = Object.hasOwn(columns, sortBy) ? columns[sortBy] : columns.id;
+    const direction = order === "asc" ? "ASC" : "DESC";
+    const idTieBreaker = sortColumn === columns.id ? "" : ", u.id DESC";
     const offset = (page - 1) * limit;
     const conditions = [];
     const params = [];
@@ -135,7 +143,7 @@ class UserRepository {
       FROM users u
       JOIN roles r ON u.role_id = r.id
       ${whereClause}
-      ORDER BY u.id DESC
+      ORDER BY ${sortColumn} ${direction} NULLS LAST${idTieBreaker}
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
     `;
     const dataParams = [...params, limit, offset];

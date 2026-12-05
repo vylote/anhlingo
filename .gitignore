@@ -142,3 +142,6 @@ backend/borderline_review.csv
 
 # Cấu hình Claude Code riêng trên máy
 .claude/settings.local.json
+
+# Kiểm thử nhập từ điển chỉ dùng cục bộ
+/backend/src/scripts/import-dictionary.test.js

@@ -23,7 +23,17 @@ class AdminExamService {
   }
 
   // Lấy danh sách đề thi kèm phân trang và lọc
-  async getExams({ page = 1, limit = 10, search = "", topicId = "ALL", examType = "ALL" }) {
+  async getExams({ page = 1, limit = 10, search = "", topicId = "ALL", examType = "ALL", sortBy = "created_at", order = "desc" }) {
+    const columns = {
+      id: "e.id",
+      question_count: "question_count",
+      duration: "e.duration",
+      created_at: "e.created_at",
+    };
+    const sortColumn = Object.hasOwn(columns, sortBy) ? columns[sortBy] : columns.created_at;
+    const direction = order === "asc" ? "ASC" : "DESC";
+    const idTieBreaker = sortColumn === columns.id ? "" : ", e.id DESC";
+
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
     const limitNum = Math.max(1, parseInt(limit, 10) || 10);
     const offset = (pageNum - 1) * limitNum;
@@ -79,7 +89,7 @@ class AdminExamService {
       LEFT JOIN questions q ON q.exam_id = e.id
       ${whereClause}
       GROUP BY e.id, t.title, t.difficulty
-      ORDER BY e.created_at DESC, e.id DESC
+      ORDER BY ${sortColumn} ${direction} NULLS LAST${idTieBreaker}
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
     `;
     const dataParams = [...params, limitNum, offset];

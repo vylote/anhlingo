@@ -17,13 +17,15 @@ class AdminExamController {
   // GET /api/v1/admin/exams
   async getExams(req, res, next) {
     try {
-      const { page, limit, search, topicId, examType } = req.query;
+      const { page, limit, search, topicId, examType, sortBy, order } = req.query;
       const data = await adminExamService.getExams({
         page,
         limit,
         search,
         topicId,
         examType,
+        sortBy,
+        order,
       });
 
       return res

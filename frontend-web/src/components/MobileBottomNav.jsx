@@ -13,7 +13,7 @@ export default function MobileBottomNav() {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-t-2 border-gray-200/80 dark:border-gray-800 flex items-center justify-around px-2 z-40 select-none">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-study-surface/95 dark:bg-gray-900/95 backdrop-blur-md border-t-2 border-gray-200/80 dark:border-gray-800 flex items-center justify-around px-2 z-40 select-none">
       {navItems.map((item) => {
         const isActive = location.pathname.startsWith(item.path);
         const IconComponent = item.icon;

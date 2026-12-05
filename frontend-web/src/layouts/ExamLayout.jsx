@@ -5,6 +5,7 @@ import { useTheme } from "../context/ThemeContext";
 export default function ExamLayout({
   title,
   onExit,
+  exitLabel = "Thoát",
   headerCenter,
   headerRight,
   rightSidebar,
@@ -14,25 +15,25 @@ export default function ExamLayout({
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <div className="h-screen w-full flex bg-[#ede8dc]/40 dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors overflow-hidden">
+    <div className="h-screen w-full flex bg-study-background dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors overflow-hidden">
       {/* 1. MAIN COLUMN (SLIM UNIFIED TOP BAR + SCROLLABLE BODY) */}
       <div className="flex-1 flex flex-col h-screen min-w-0 overflow-hidden">
         {/* SLIM UNIFIED TOP BAR (h-12) */}
-        <header className="shrink-0 z-40 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-3 sm:px-5 h-12 flex items-center justify-between gap-4 shadow-2xs transition-colors">
+        <header className="shrink-0 z-40 bg-study-surface dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-5 lg:flex-nowrap lg:gap-x-5 shadow-2xs transition-colors">
           {/* Left: Exit button & optional title */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             {onExit && (
               <button
                 type="button"
                 onClick={onExit}
-                className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:text-red-500 hover:border-red-400 dark:hover:border-red-500 hover:bg-red-50/50 dark:hover:bg-red-950/30 transition-all cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:text-red-500 hover:border-red-400 dark:hover:border-red-500 hover:bg-red-50/50 dark:hover:bg-red-950/30 transition-all cursor-pointer shadow-2xs shrink-0"
               >
                 <span>✕</span>
-                <span>Thoát</span>
+                <span>{exitLabel}</span>
               </button>
             )}
             {title && (
-              <span className="hidden sm:inline-block text-xs font-semibold text-gray-500 dark:text-gray-400 truncate max-w-[220px]">
+              <span title={title} className="min-w-0 truncate text-xs font-bold text-gray-900 sm:text-sm dark:text-gray-100">
                 {title}
               </span>
             )}
@@ -40,7 +41,7 @@ export default function ExamLayout({
 
           {/* Center: Progress Bar or Custom Header Center */}
           {headerCenter && (
-            <div className="flex-1 max-w-lg mx-auto flex items-center justify-center">
+            <div className="order-last flex basis-full min-w-0 items-center lg:order-none lg:basis-[35%] xl:max-w-md">
               {headerCenter}
             </div>
           )}
@@ -78,8 +79,8 @@ export default function ExamLayout({
         </header>
 
         {/* Scrollable Questions Content */}
-        <main id="exam-main-scroll" className="flex-1 h-full overflow-y-auto p-4 sm:p-6 lg:p-8 scrollbar-thin">
-          <div className={`mx-auto animate-fadeIn ${rightSidebar ? "max-w-[860px]" : "max-w-[1200px]"}`}>
+        <main id="exam-main-scroll" className="flex-1 h-full overflow-y-auto p-3 sm:p-4 lg:px-6 lg:py-5 scrollbar-thin">
+          <div className={`mx-auto animate-fadeIn ${rightSidebar ? "max-w-[1040px]" : "max-w-[1200px]"}`}>
             {children}
           </div>
         </main>
@@ -88,7 +89,7 @@ export default function ExamLayout({
       {/* 2. DEDICATED FULL-HEIGHT RIGHT SIDEBAR (Desktop) */}
       {rightSidebar && (
         <>
-          <aside className="hidden lg:flex w-[310px] xl:w-[340px] 2xl:w-[360px] h-screen shrink-0 border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex-col z-30 shadow-md">
+          <aside className="hidden lg:flex w-64 xl:w-72 2xl:w-80 h-screen shrink-0 border-l border-gray-200 dark:border-gray-800 bg-study-surface dark:bg-gray-900 flex-col z-30 shadow-md">
             {rightSidebar}
           </aside>
 
@@ -102,7 +103,7 @@ export default function ExamLayout({
 
           {/* Mobile Drawer Slide-over */}
           <aside
-            className={`fixed top-0 right-0 h-screen w-[320px] sm:w-[350px] max-w-[85vw] bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
+            className={`fixed top-0 right-0 h-screen w-[320px] sm:w-[350px] max-w-[85vw] bg-study-surface dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
               mobileDrawerOpen ? "translate-x-0" : "translate-x-full"
             }`}
           >

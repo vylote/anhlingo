@@ -186,6 +186,30 @@ class ExamRepository {
     return rows;
   }
 
+  async findHistoryDetail(userId, resultId) {
+    const { rows } = await db.query(`
+      SELECT r.id, r.exam_id, e.title AS exam_title, r.score, r.time_spent, r.submitted_at,
+             s.id AS session_id,
+             CASE WHEN s.id IS NULL THEN NULL ELSE COALESCE(details.review, '[]'::json) END AS review
+      FROM exam_results r
+      JOIN exams e ON e.id = r.exam_id
+      LEFT JOIN exam_sessions s ON s.id = r.session_id AND s.user_id = r.user_id
+        AND s.exam_id = r.exam_id AND s.status = 'SUBMITTED'
+      LEFT JOIN LATERAL (
+        SELECT json_agg(json_build_object(
+          'question_id', q.id, 'question_text', q.question_text, 'option_a', q.option_a,
+          'option_b', q.option_b, 'option_c', q.option_c, 'option_d', q.option_d,
+          'correct_option', q.correct_option, 'selected_option', a.selected_option
+        ) ORDER BY q.id) AS review
+        FROM questions q
+        LEFT JOIN exam_answers a ON a.question_id = q.id AND a.session_id = s.id
+        WHERE s.id IS NOT NULL AND q.exam_id = r.exam_id
+      ) details ON true
+      WHERE r.id = $1 AND r.user_id = $2
+    `, [resultId, userId]);
+    return rows[0] || null;
+  }
+
   async findActiveSession(userId, examId) {
     const sql = `
     SELECT id, exam_id, user_id, started_at, status

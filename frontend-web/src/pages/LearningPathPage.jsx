@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight, ClipboardList, Layers, Target, X } from "lucide-react";
 import api from "../api/api";
 import MainLayout from "../layouts/MainLayout";
 import { withReturnTo } from "../utils/navigation";
@@ -28,7 +29,7 @@ function TopicNode({ topic, tierColor, isCurrent, isSelected, onClick }) {
       {isCurrent && (
         <span
           className="absolute top-0 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider
-                     bg-white dark:bg-gray-800 border-2 border-[#d5cdbd] dark:border-gray-700 shadow-md animate-bounce z-10 whitespace-nowrap"
+                     bg-study-surface dark:bg-gray-800 border-2 border-study-border dark:border-gray-700 shadow-md animate-bounce z-10 whitespace-nowrap"
           style={{ color: tierColor }}
         >
           Học tiếp
@@ -107,14 +108,14 @@ function TopicModal({ topic, prevTopic, tierColor, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         {locked ? (
-          <div className="relative w-full rounded-3xl border-2 border-dashed border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 text-center shadow-2xl animate-fadeIn">
+          <div className="relative w-full rounded-3xl border-2 border-dashed border-gray-300 dark:border-gray-700 bg-study-surface dark:bg-gray-800 p-6 text-center shadow-2xl animate-fadeIn">
             <button
               type="button"
               onClick={onClose}
               className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center text-gray-500 dark:text-gray-300 font-black text-sm cursor-pointer transition-colors"
               aria-label="Đóng"
             >
-              ✕
+              <X aria-hidden="true" size={16} />
             </button>
             <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-gray-700/80 flex items-center justify-center mx-auto mb-3">
               <img src="/assets/icons/lock.svg" alt="Locked" className="w-8 h-8 object-contain" />
@@ -128,14 +129,14 @@ function TopicModal({ topic, prevTopic, tierColor, onClose }) {
             </p>
           </div>
         ) : (
-          <div className="relative w-full rounded-3xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 p-6 shadow-2xl text-left animate-fadeIn">
+          <div className="relative w-full rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 p-6 shadow-2xl text-left animate-fadeIn">
             <button
               type="button"
               onClick={onClose}
               className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center text-gray-500 dark:text-gray-300 font-black text-sm cursor-pointer transition-colors z-10"
               aria-label="Đóng"
             >
-              ✕
+              <X aria-hidden="true" size={16} />
             </button>
 
             {/* Header with Icon and Mastery Badge */}
@@ -206,21 +207,21 @@ function TopicModal({ topic, prevTopic, tierColor, onClose }) {
                 style={{ backgroundColor: tierColor }}
               >
                 <span>Bắt đầu bài học</span>
-                <span>→</span>
+                <ArrowRight aria-hidden="true" size={16} />
               </Link>
 
               <div className="flex gap-2">
                 <Link
                   to={withReturnTo(`/review?topicId=${topic.id}&topicTitle=${encodeURIComponent(topic.title)}`, "/learn")}
-                  className="flex-1 text-center py-2.5 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60 hover:border-[#58cc02] dark:hover:border-[#58cc02] text-gray-700 dark:text-gray-200 hover:text-[#58cc02] dark:hover:text-[#58cc02] text-xs font-extrabold uppercase transition-all shadow-2xs active:scale-[0.98]"
+                  className="flex flex-1 items-center justify-center gap-1.5 px-2 text-center py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60 hover:border-[#58cc02] dark:hover:border-[#58cc02] text-gray-700 dark:text-gray-200 hover:text-[#58cc02] dark:hover:text-[#58cc02] text-xs font-extrabold uppercase transition-all shadow-2xs active:scale-[0.98]"
                 >
-                  🎴 Ôn từ vựng
+                  <Layers aria-hidden="true" size={16} className="shrink-0 text-sky-600 dark:text-sky-400" /> Ôn từ vựng
                 </Link>
                 <Link
                   to={withReturnTo(`/exams/topics/${topic.id}`, "/learn")}
-                  className="flex-1 text-center py-2.5 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60 hover:border-[#58cc02] dark:hover:border-[#58cc02] text-gray-700 dark:text-gray-200 hover:text-[#58cc02] dark:hover:text-[#58cc02] text-xs font-extrabold uppercase transition-all shadow-2xs active:scale-[0.98]"
+                  className="flex flex-1 items-center justify-center gap-1.5 px-2 text-center py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60 hover:border-[#58cc02] dark:hover:border-[#58cc02] text-gray-700 dark:text-gray-200 hover:text-[#58cc02] dark:hover:text-[#58cc02] text-xs font-extrabold uppercase transition-all shadow-2xs active:scale-[0.98]"
                 >
-                  📝 Làm bài thi
+                  <ClipboardList aria-hidden="true" size={16} className="shrink-0 text-amber-600 dark:text-amber-400" /> Làm bài thi
                 </Link>
               </div>
             </div>
@@ -349,8 +350,7 @@ export default function LearningPathPage() {
     );
   }
 
-  const { tier, needsPlacement, path } = data;
-  const completedCount = path.filter((t) => t.masteryPercent >= 100).length;
+  const { needsPlacement, path } = data;
 
   // Gom các topics theo từng Tier (Cơ bản, Trung cấp, Nâng cao)
   const tierSections = TIER_ORDER.map((tierKey) => {
@@ -371,31 +371,22 @@ export default function LearningPathPage() {
   return (
     <MainLayout>
       <div ref={containerRef} className="max-w-[760px] mx-auto pb-20 px-3 sm:px-6 relative text-left">
-        {/* HEADER */}
-        <div className="text-center mb-8">
-          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">
-            Lộ trình của bạn
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            {tier ? `Trình độ: ${TIER_META[tier].label} · ` : ""}
-            <strong className="text-[#58cc02] font-black">{completedCount}</strong>/{path.length} chủ đề đã hoàn thành
-          </p>
-        </div>
+        <h1 className="sr-only">Lộ trình của bạn</h1>
 
         {/* PLACEMENT TEST NOTIFICATION */}
         {needsPlacement && (
           <div className="mb-8 p-4 sm:p-5 rounded-3xl border-2 border-[#ff9600]/40 bg-[#ff9600]/10 text-sm text-gray-700 dark:text-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
             <div className="flex items-center gap-3">
-              <span className="text-2xl shrink-0">🎯</span>
+              <Target aria-hidden="true" className="h-6 w-6 shrink-0 text-amber-600 dark:text-amber-400" />
               <span>
                 Bạn chưa làm bài kiểm tra đầu vào nên hệ thống đang gợi ý từ các chủ đề cơ bản.
               </span>
             </div>
             <Link
               to="/placement-test"
-              className="px-4 py-2 rounded-xl text-xs font-black bg-[#ff9600] text-white hover:bg-[#e68700] transition-all shadow-xs shrink-0 uppercase tracking-wider"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-[#ff9600] text-white hover:bg-[#e68700] transition-all shadow-xs shrink-0 uppercase tracking-wider"
             >
-              Làm ngay →
+              Làm ngay <ArrowRight aria-hidden="true" size={14} />
             </Link>
           </div>
         )}
@@ -434,7 +425,7 @@ export default function LearningPathPage() {
                       <div key={rIdx} className="relative grid grid-cols-3 gap-2 sm:gap-4 items-start">
                         {/* CONNECTOR NGANG: Giữa Cột 0 và Cột 1 */}
                         <div className="absolute top-[34px] sm:top-[42px] -translate-y-1/2 left-[21%] sm:left-[23%] w-[24%] sm:w-[20%] flex items-center justify-center pointer-events-none z-0">
-                          <svg viewBox="0 0 80 16" className="w-full h-4 text-[#d5cdbd] dark:text-gray-700" fill="none">
+                          <svg viewBox="0 0 80 16" className="w-full h-4 text-study-border dark:text-gray-700" fill="none">
                             {row.isLTR ? (
                               <>
                                 <line x1="8" y1="8" x2="68" y2="8" stroke="currentColor" strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" />
@@ -451,7 +442,7 @@ export default function LearningPathPage() {
 
                         {/* CONNECTOR NGANG: Giữa Cột 1 và Cột 2 */}
                         <div className="absolute top-[34px] sm:top-[42px] -translate-y-1/2 left-[55%] sm:left-[57%] w-[24%] sm:w-[20%] flex items-center justify-center pointer-events-none z-0">
-                          <svg viewBox="0 0 80 16" className="w-full h-4 text-[#d5cdbd] dark:text-gray-700" fill="none">
+                          <svg viewBox="0 0 80 16" className="w-full h-4 text-study-border dark:text-gray-700" fill="none">
                             {row.isLTR ? (
                               <>
                                 <line x1="8" y1="8" x2="68" y2="8" stroke="currentColor" strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" />
@@ -471,7 +462,7 @@ export default function LearningPathPage() {
                           row.isLTR ? (
                             /* Hàng chẵn LTR -> Uốn cong ở Cột 2 (mép phải) xuống Cột 2 hàng dưới */
                             <div className="absolute -bottom-11 right-2 sm:right-6 w-10 sm:w-14 h-12 pointer-events-none z-0">
-                              <svg viewBox="0 0 40 48" className="w-full h-full text-[#d5cdbd] dark:text-gray-700" fill="none">
+                              <svg viewBox="0 0 40 48" className="w-full h-full text-study-border dark:text-gray-700" fill="none">
                                 <path
                                   d="M 8 0 C 36 6, 36 42, 8 48"
                                   stroke="currentColor"
@@ -485,7 +476,7 @@ export default function LearningPathPage() {
                           ) : (
                             /* Hàng lẻ RTL -> Uốn cong ở Cột 0 (mép trái) xuống Cột 0 hàng dưới */
                             <div className="absolute -bottom-11 left-2 sm:left-6 w-10 sm:w-14 h-12 pointer-events-none z-0">
-                              <svg viewBox="0 0 40 48" className="w-full h-full text-[#d5cdbd] dark:text-gray-700" fill="none">
+                              <svg viewBox="0 0 40 48" className="w-full h-full text-study-border dark:text-gray-700" fill="none">
                                 <path
                                   d="M 32 0 C 4 6, 4 42, 32 48"
                                   stroke="currentColor"
@@ -545,7 +536,7 @@ export default function LearningPathPage() {
             <button
               type="button"
               onClick={scrollToCurrentTopic}
-              className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 border-b-4 hover:border-[#58cc02] dark:hover:border-[#58cc02] shadow-2xl text-xs sm:text-sm font-black text-gray-900 dark:text-gray-100 hover:text-[#58cc02] dark:hover:text-[#58cc02] transition-all cursor-pointer group active:translate-y-0.5 active:border-b-2"
+              className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 border-b-4 hover:border-[#58cc02] dark:hover:border-[#58cc02] shadow-2xl text-xs sm:text-sm font-black text-gray-900 dark:text-gray-100 hover:text-[#58cc02] dark:hover:text-[#58cc02] transition-all cursor-pointer group active:translate-y-0.5 active:border-b-2"
               title={currentId ? "Cuộn về chủ đề đang học" : "Cuộn lên đầu trang"}
             >
               <span className="w-6 h-6 rounded-xl bg-[#58cc02]/15 text-[#58cc02] flex items-center justify-center font-black text-sm group-hover:-translate-y-0.5 transition-transform">

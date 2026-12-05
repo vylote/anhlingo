@@ -134,7 +134,7 @@ export default function DailyFlashcardReview({
         {onBack && (
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95 mb-6"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200 bg-study-surface dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95 mb-6"
           >
             <span className="group-hover:-translate-x-1 transition-transform">←</span>
             <span>{backLabel}</span>
@@ -154,13 +154,13 @@ export default function DailyFlashcardReview({
         {onBack && (
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95 mb-6"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200 bg-study-surface dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95 mb-6"
           >
             <span className="group-hover:-translate-x-1 transition-transform">←</span>
             <span>{backLabel}</span>
           </button>
         )}
-        <div className="p-8 rounded-3xl bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 shadow-sm text-center">
+        <div className="p-8 rounded-3xl bg-study-surface dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 shadow-sm text-center">
           <div className="w-16 h-16 rounded-3xl bg-[#58cc02]/10 border-2 border-[#58cc02]/30 flex items-center justify-center mx-auto mb-4 p-3">
             <img src="/assets/icons/mascot.svg" alt="Finished" className="w-10 h-10 object-contain" />
           </div>
@@ -183,7 +183,7 @@ export default function DailyFlashcardReview({
           <div className="text-left mb-6">
             <button
               onClick={onBack}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200 bg-study-surface dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95"
             >
               <span className="group-hover:-translate-x-1 transition-transform">←</span>
               <span>{returnTo === "/learn" ? "Quay lại lộ trình" : "Chọn chủ đề khác"}</span>
@@ -191,7 +191,7 @@ export default function DailyFlashcardReview({
           </div>
         )}
 
-        <div className="p-8 rounded-3xl bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 shadow-sm text-center">
+        <div className="p-8 rounded-3xl bg-study-surface dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 shadow-sm text-center">
           <div className="w-16 h-16 rounded-3xl bg-[#58cc02]/10 border-2 border-[#58cc02]/30 flex items-center justify-center mx-auto mb-4 p-3">
             <img src="/assets/icons/trophy.svg" alt="Trophy" className="w-10 h-10 object-contain" />
           </div>
@@ -216,7 +216,7 @@ export default function DailyFlashcardReview({
                 setCurrentIndex(0);
                 setIsFlipped(false);
               }}
-              className="flex-1 py-3.5 rounded-2xl text-sm font-bold border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-[#58cc02] hover:text-[#58cc02] dark:hover:text-[#58cc02] bg-white dark:bg-gray-800 transition-all cursor-pointer active:scale-98 shadow-2xs"
+              className="flex-1 py-3.5 rounded-2xl text-sm font-bold border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-[#58cc02] hover:text-[#58cc02] dark:hover:text-[#58cc02] bg-study-surface dark:bg-gray-800 transition-all cursor-pointer active:scale-98 shadow-2xs"
             >
               🔄 Ôn lại bộ này
             </button>
@@ -245,7 +245,7 @@ export default function DailyFlashcardReview({
         {onBack && (
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] dark:hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200 bg-study-surface dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] dark:hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95"
           >
             <span className="group-hover:-translate-x-1 transition-transform">←</span>
             <span>{backLabel}</span>
@@ -297,7 +297,7 @@ export default function DailyFlashcardReview({
         role="button"
         tabIndex={0}
       >
-        <div className="w-full min-h-[340px] sm:min-h-[380px] rounded-3xl border-2 border-gray-200 dark:border-gray-700 hover:border-[#58cc02] dark:hover:border-[#58cc02] bg-white dark:bg-gray-800 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between p-7 sm:p-9 relative active:scale-[0.99]">
+        <div className="w-full min-h-[340px] sm:min-h-[380px] rounded-3xl border-2 border-gray-200 dark:border-gray-700 hover:border-[#58cc02] dark:hover:border-[#58cc02] bg-study-surface dark:bg-gray-800 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between p-7 sm:p-9 relative active:scale-[0.99]">
           {/* Header trong thẻ */}
           <div className="flex items-center justify-between w-full">
             <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-xl bg-gray-100 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700 text-gray-600 dark:text-gray-300">

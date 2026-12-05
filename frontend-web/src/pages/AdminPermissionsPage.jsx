@@ -1,20 +1,6 @@
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
-import {
-  KeyRound,
-  Crown,
-  Users,
-  Check,
-  RotateCw,
-  AlertTriangle,
-  BookOpen,
-  Layers,
-  GraduationCap,
-  Settings,
-  Save,
-  CheckCircle2,
-  Lock,
-} from "lucide-react";
+import { BookOpen, GraduationCap, Layers, Settings } from "lucide-react";
 
 import api from "../api/api";
 import AdminLayout from "../layouts/AdminLayout";
@@ -43,13 +29,9 @@ export default function AdminPermissionsPage() {
   const [selectedRoleId, setSelectedRoleId] = useState(null);
 
   useEffect(() => {
-    fetchPermissionsData();
-  }, []);
-
-  const fetchPermissionsData = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get("/admin/role-permissions");
+    const controller = new AbortController();
+    api.get("/admin/role-permissions", { signal: controller.signal }).then((res) => {
+      if (controller.signal.aborted) return;
       const data = res.data?.result || {};
 
       setRoles(data.roles || []);
@@ -66,15 +48,14 @@ export default function AdminPermissionsPage() {
       }
       setCurrentRolePerms(setsMap);
 
-      if (data.roles?.length > 0 && !selectedRoleId) {
-        setSelectedRoleId(data.roles[0].id);
-      }
-    } catch (err) {
-      toast.error("Không thể tải ma trận phân quyền.");
-    } finally {
-      setLoading(false);
-    }
-  };
+      setSelectedRoleId(data.roles?.[0]?.id ?? null);
+    }).catch(() => {
+      if (!controller.signal.aborted) toast.error("Không thể tải ma trận phân quyền.");
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   const selectedRole = roles.find((r) => r.id === selectedRoleId);
   const activeSet = currentRolePerms[selectedRoleId] || new Set();
@@ -177,297 +158,95 @@ export default function AdminPermissionsPage() {
     }
   };
 
+  const controlClass = "rounded-lg border border-study-border bg-study-surface px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-purple-600 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800";
+
   return (
     <AdminLayout>
-      <div className="flex flex-col gap-6 pb-12">
-        {/* HEADER */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-gray-950 dark:text-white tracking-tight flex items-center gap-2.5">
-              <KeyRound className="w-8 h-8 text-purple-600 dark:text-purple-400" />
-              <span>Quản lý Phân quyền Vai trò</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
-              Cấu hình quyền hạn chi tiết (Role Permissions) cho từng vai trò trong hệ thống. Thay đổi tự động xóa cache Redis và có hiệu lực ngay lập tức.
-            </p>
-          </div>
-
-          {/* NÚT LƯU TRÊN HEADER KHI CÓ THAY ĐỔI */}
-          {hasChanges && (
-            <div className="flex items-center gap-2 shrink-0 animate-in fade-in">
-              <button
-                type="button"
-                onClick={handleResetCurrent}
-                disabled={saving}
-                className="px-4 py-2.5 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 transition-all cursor-pointer"
-              >
-                Hoàn tác
-              </button>
-
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-b from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-purple-600/30 border-b-4 border-purple-900 active:translate-y-0.5 active:border-b-2 transition-all cursor-pointer disabled:opacity-50"
-              >
-                {saving ? (
-                  <>
-                    <RotateCw className="w-4 h-4 animate-spin" />
-                    <span>Đang lưu...</span>
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4" />
-                    <span>Lưu thay đổi</span>
-                  </>
-                )}
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* 1. TABS CHỌN VAI TRÒ ĐỂ CẤU HÌNH */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {roles.map((role) => {
-            const isSelected = role.id === selectedRoleId;
-            const roleGrantedCount = currentRolePerms[role.id]?.size || 0;
-            const roleHasUnsaved = (() => {
-              const cur = currentRolePerms[role.id] || new Set();
-              const orig = new Set(initialRolePerms[role.id] || []);
-              if (cur.size !== orig.size) return true;
-              for (const id of cur) {
-                if (!orig.has(id)) return true;
-              }
-              return false;
-            })();
-
-            return (
-              <button
-                key={role.id}
-                type="button"
-                onClick={() => setSelectedRoleId(role.id)}
-                className={`relative p-4 rounded-3xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between gap-3 ${
-                  isSelected
-                    ? "bg-purple-500/15 border-purple-600 shadow-md shadow-purple-600/15"
-                    : "bg-[#f4efe4] dark:bg-[#18232c] border-[#d5cdbd] dark:border-gray-800 hover:border-purple-400"
-                }`}
-              >
-                {roleHasUnsaved && (
-                  <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500 text-white shadow-xs animate-pulse">
-                    Chưa lưu
-                  </span>
-                )}
-
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm shrink-0 ${
-                      isSelected
-                        ? "bg-purple-600 text-white shadow-sm"
-                        : "bg-white dark:bg-gray-800 text-purple-600 border border-[#d5cdbd] dark:border-gray-700"
-                    }`}
-                  >
-                    {role.code === "ADMIN" ? (
-                      <Crown className={`w-5 h-5 ${isSelected ? "text-amber-300" : "text-amber-500"}`} />
-                    ) : role.code === "STUDENT" ? (
-                      <GraduationCap className={`w-5 h-5 ${isSelected ? "text-emerald-200" : "text-emerald-500"}`} />
-                    ) : (
-                      <Users className="w-5 h-5" />
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-black text-gray-950 dark:text-white">
-                      {role.name}
-                    </h3>
-                    <span className="font-mono text-[11px] font-bold text-purple-700 dark:text-purple-400">
-                      {role.code}
-                    </span>
-                  </div>
-                </div>
-
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed">
-                  {role.description || "Chưa có mô tả chi tiết"}
-                </p>
-
-                <div className="flex items-center justify-between pt-2 border-t border-[#d5cdbd]/60 dark:border-gray-800 text-[11px] font-black">
-                  <span className="text-gray-500">Quyền kích hoạt:</span>
-                  <span className="px-2 py-0.5 rounded-md bg-purple-600/15 text-purple-700 dark:text-purple-400 font-mono">
-                    {roleGrantedCount} / {permissions.length} quyền
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 2. KHUNG DANH SÁCH QUYỀN HẠN CỦA VAI TRÒ ĐANG CHỌN */}
-        {selectedRole && (
-          <div className="rounded-3xl border-2 border-[#d5cdbd] dark:border-gray-800 bg-[#f4efe4] dark:bg-[#18232c] p-5 sm:p-7 shadow-lg flex flex-col gap-6">
-            {/* Thanh điều khiển phụ: Chọn tất cả / Bỏ chọn tất cả */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#d5cdbd] dark:border-gray-800 pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center font-black text-xs">
-                  {selectedRole.code[0]}
-                </div>
-                <div>
-                  <h2 className="text-base font-black text-gray-950 dark:text-white">
-                    Cấu hình quyền cho: {selectedRole.name} ({selectedRole.code})
-                  </h2>
-                  <p className="text-xs text-gray-500">
-                    Bật hoặc tắt các quyền hạn nghiệp vụ bên dưới
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleSelectAll}
-                  className="px-3 py-1.5 rounded-xl border border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-purple-600 text-xs font-black text-gray-700 dark:text-gray-300 transition-colors cursor-pointer"
-                >
-                  Chọn tất cả
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDeselectAll}
-                  className="px-3 py-1.5 rounded-xl border border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-rose-500 text-xs font-black text-gray-700 dark:text-gray-300 hover:text-rose-600 transition-colors cursor-pointer"
-                >
-                  Bỏ chọn tất cả
-                </button>
-              </div>
-            </div>
-
-            {/* DANH SÁCH QUYỀN THEO TỪNG NHÓM (GROUPS) */}
-            <div className="space-y-6">
-              {groups.map((group) => {
-                const groupPerms = permissions.filter(
-                  (p) => p.groupKey === group.key,
-                );
-                if (groupPerms.length === 0) return null;
-
-                const enabledInGroup = groupPerms.filter((p) =>
-                  activeSet.has(p.id),
-                ).length;
-
-                return (
-                  <div
-                    key={group.key}
-                    className="rounded-2xl border border-[#d5cdbd] dark:border-gray-800 bg-white dark:bg-gray-900 p-4 sm:p-5"
-                  >
-                    {/* Tiêu đề nhóm */}
-                    <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#d5cdbd]/60 dark:border-gray-800">
-                      <div className="flex items-center gap-2.5">
-                        <div className="p-1.5 rounded-xl bg-purple-500/10">
-                          {GROUP_ICONS[group.key] || (
-                            <Layers className="w-4 h-4 text-purple-600" />
-                          )}
-                        </div>
-                        <h3 className="text-sm font-black text-gray-950 dark:text-white">
-                          {group.name}
-                        </h3>
-                      </div>
-
-                      <span className="text-[11px] font-black text-purple-700 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md">
-                        {enabledInGroup} / {groupPerms.length} quyền
-                      </span>
-                    </div>
-
-                    {/* Danh sách các quyền trong nhóm */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {groupPerms.map((perm) => {
-                        const isChecked = activeSet.has(perm.id);
-
-                        return (
-                          <div
-                            key={perm.id}
-                            onClick={() => handleTogglePermission(perm.id)}
-                            className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 select-none ${
-                              isChecked
-                                ? "bg-purple-500/10 border-purple-500/60 shadow-2xs"
-                                : "bg-gray-50 dark:bg-gray-800/40 border-[#d5cdbd]/60 dark:border-gray-800 hover:border-gray-400 dark:hover:border-gray-700 opacity-75"
-                            }`}
-                          >
-                            <div className="flex flex-col min-w-0 pr-2">
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs font-black text-gray-950 dark:text-white truncate">
-                                  {perm.name}
-                                </span>
-                                <span className="font-mono text-[10px] font-bold text-gray-500 dark:text-gray-400 bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded">
-                                  {perm.code}
-                                </span>
-                              </div>
-                              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-1">
-                                {perm.description}
-                              </p>
-                            </div>
-
-                            {/* TOGGLE SWITCH 3D */}
-                            <div
-                              className={`w-12 h-6 rounded-full p-1 transition-colors flex items-center shrink-0 ${
-                                isChecked
-                                  ? "bg-purple-600 justify-end"
-                                  : "bg-gray-300 dark:bg-gray-700 justify-start"
-                              }`}
-                            >
-                              <div className="w-4 h-4 rounded-full bg-white shadow-md transform transition-transform" />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* CHÂN KHUNG CẤU HÌNH: NÚT LƯU THAY ĐỔI */}
-            <div className="pt-4 border-t border-[#d5cdbd] dark:border-gray-800 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-gray-500">
-                {hasChanges ? (
-                  <span className="text-amber-600 dark:text-amber-400 flex items-center gap-1.5 font-black">
-                    <AlertTriangle className="w-4 h-4" />
-                    <span>Có thay đổi chưa được lưu cho vai trò {selectedRole.name}.</span>
-                  </span>
-                ) : (
-                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 font-black">
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Phân quyền vai trò đang đồng bộ với cơ sở dữ liệu.</span>
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-3">
-                {hasChanges && (
-                  <button
-                    type="button"
-                    onClick={handleResetCurrent}
+      <div className="mx-auto max-w-6xl space-y-4 pb-8">
+        <h1 className="sr-only">Phân quyền</h1>
+        {loading ? (
+          <p role="status" className="text-sm text-gray-600 dark:text-gray-400">Đang tải quyền…</p>
+        ) : !selectedRole ? (
+          <p className="text-sm text-gray-600 dark:text-gray-400">Chưa có vai trò để cấu hình.</p>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-study-border bg-study-surface p-3 dark:border-gray-700 dark:bg-gray-900">
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="grid gap-1 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                  Vai trò
+                  <select
+                    value={selectedRoleId}
                     disabled={saving}
-                    className="px-4 py-2.5 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 transition-all cursor-pointer"
+                    onChange={(event) => {
+                      const role = roles.find(({ id }) => String(id) === event.target.value);
+                      if (role) setSelectedRoleId(role.id);
+                    }}
+                    className={controlClass}
                   >
-                    Hoàn tác
-                  </button>
-                )}
-
+                    {roles.map((role) => {
+                      const saved = initialRolePerms[role.id] ?? [];
+                      const current = currentRolePerms[role.id] ?? new Set();
+                      const changed = current.size !== saved.length || saved.some((id) => !current.has(id));
+                      return <option key={role.id} value={role.id}>{role.name}{changed ? " (chưa lưu)" : ""}</option>;
+                    })}
+                  </select>
+                </label>
+                <button type="button" onClick={handleSelectAll} disabled={saving} className={controlClass}>Chọn tất cả</button>
+                <button type="button" onClick={handleDeselectAll} disabled={saving} className={controlClass}>Bỏ chọn tất cả</button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-gray-600 dark:text-gray-400">{activeSet.size}/{permissions.length} quyền</span>
+                {hasChanges && <button type="button" onClick={handleResetCurrent} disabled={saving} className={controlClass}>Hoàn tác</button>}
                 <button
                   type="button"
                   onClick={handleSave}
                   disabled={saving || !hasChanges}
-                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-2xl bg-gradient-to-b from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-purple-600/30 border-b-4 border-purple-900 active:translate-y-0.5 active:border-b-2 transition-all cursor-pointer disabled:opacity-40"
+                  className="rounded-lg bg-purple-700 px-3 py-2 text-sm font-semibold text-white hover:bg-purple-800 focus-visible:outline-2 focus-visible:outline-purple-600 disabled:opacity-50"
                 >
-                  {saving ? (
-                    <>
-                      <RotateCw className="w-4 h-4 animate-spin" />
-                      <span>Đang cập nhật phân quyền...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-4 h-4" />
-                      <span>Lưu thay đổi phân quyền</span>
-                    </>
-                  )}
+                  {saving ? "Đang lưu…" : "Lưu thay đổi"}
                 </button>
               </div>
             </div>
-          </div>
+
+            <div className="grid items-start gap-3 lg:grid-cols-2">
+              {groups.map((group) => {
+                const groupPermissions = permissions.filter((permission) => permission.groupKey === group.key);
+                if (!groupPermissions.length) return null;
+                const enabledCount = groupPermissions.filter(({ id }) => activeSet.has(id)).length;
+
+                return (
+                  <section key={group.key} className="rounded-xl border border-study-border bg-study-surface dark:border-gray-700 dark:bg-gray-900">
+                    <div className="flex items-center justify-between gap-2 border-b border-study-border px-3 py-2 dark:border-gray-700">
+                      <h2 className="flex items-center gap-2 text-sm font-semibold">
+                        {GROUP_ICONS[group.key] || <Layers aria-hidden="true" size={16} />}
+                        {group.name}
+                      </h2>
+                      <span className="text-xs text-gray-600 dark:text-gray-400">{enabledCount}/{groupPermissions.length}</span>
+                    </div>
+                    <ul className="data-list">
+                      {groupPermissions.map((permission) => (
+                        <li key={permission.id}>
+                          <label className="flex cursor-pointer items-start gap-2.5 px-3 py-2 hover:bg-study-hover/45 dark:hover:bg-gray-800">
+                            <input
+                              type="checkbox"
+                              checked={activeSet.has(permission.id)}
+                              onChange={() => handleTogglePermission(permission.id)}
+                              disabled={saving}
+                              className="mt-0.5 h-4 w-4 shrink-0 accent-purple-700 focus-visible:outline-2 focus-visible:outline-purple-600"
+                            />
+                            <span className="min-w-0">
+                              <span className="block text-sm font-medium">{permission.name}</span>
+                              {permission.description && <span className="block text-xs text-gray-600 dark:text-gray-400">{permission.description}</span>}
+                            </span>
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     </AdminLayout>

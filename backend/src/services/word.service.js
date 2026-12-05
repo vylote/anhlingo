@@ -186,19 +186,31 @@ class WordService {
     }
   }
 
+  // A phrase (multiple words / long) is still a valid dictionary query once
+  // meaning-based reverse lookup exists; the strict single-word cap only
+  // continues to gate the external fallback.
+  isStrictSingleWord(queryStr) {
+    return (
+      queryStr.length <= MAX_QUERY_LENGTH &&
+      queryStr.split(/\s+/).filter(Boolean).length <= MAX_QUERY_WORDS
+    );
+  }
+
   async searchWords(rawQuery) {
     const queryStr = (rawQuery || "").trim();
-    this.validateQuery(queryStr);
+    if (!queryStr) {
+      throw new AppException(ErrorCode.INVALID_DATA, "Từ khóa tìm kiếm không được để trống");
+    }
 
     const cacheKey = `${CACHE_KEY_PREFIX}${queryStr.toLowerCase()}`;
 
-    // 1. Kiểm tra cache trước tiên - nếu người khác đã tra từ này gần đây, trả ngay không đụng DB/API ngoài
+    // 1. Cache first - if someone looked this up recently, return without DB/external.
     const cachedResponse = await this.getCachedResult(cacheKey);
     if (cachedResponse) {
       return cachedResponse;
     }
 
-    // 2. Cache miss -> tra local DB
+    // 2. Cache miss -> exact headword match (English).
     const localResults = await wordRepository.searchByFullText(queryStr);
     if (localResults.length > 0) {
       const response = { source: "local", results: localResults };
@@ -206,14 +218,30 @@ class WordService {
       return response;
     }
 
-    // 3. Local cũng miss -> tra external API
-    const externalWord = await this.fetchFromExternalApi(queryStr);
-    if (externalWord) {
-      const cachedId = await wordRepository.upsert(externalWord);
-      externalWord.id = cachedId;
-      const response = { source: "external", results: [externalWord] };
-      await this.setCachedResult(cacheKey, response);
-      return response;
+    // 3. Reverse / meaning lookup (Vietnamese description -> headwords).
+    //    Guarded: if dict_senses/pg_trgm is missing we fall through to #4 rather
+    //    than breaking the existing endpoint.
+    try {
+      const meaningResults = await wordRepository.searchByMeaning(queryStr, 5);
+      if (meaningResults.length > 0) {
+        const response = { source: "local-meaning", results: meaningResults };
+        await this.setCachedResult(cacheKey, response);
+        return response;
+      }
+    } catch (error) {
+      console.error("Lỗi tra cứu theo nghĩa (bỏ qua, dùng fallback phía dưới):", error.message);
+    }
+
+    // 4. External fallback — kept to the original single-word contract.
+    if (this.isStrictSingleWord(queryStr)) {
+      const externalWord = await this.fetchFromExternalApi(queryStr);
+      if (externalWord) {
+        const cachedId = await wordRepository.upsert(externalWord);
+        externalWord.id = cachedId;
+        const response = { source: "external", results: [externalWord] };
+        await this.setCachedResult(cacheKey, response);
+        return response;
+      }
     }
 
     throw new AppException(

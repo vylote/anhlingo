@@ -1,10 +1,9 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { Check, Clipboard, Layers, Sparkles, Volume2, X } from "lucide-react";
+import SearchIcon from "../components/SearchIcon";
 import MainLayout from "../layouts/MainLayout";
 import api from "../api/api";
-
-const RECENT_KEY = "els_dict_recent_searches";
-const MAX_RECENT = 8;
 
 const SUGGESTED_WORDS = [
   { word: "opportunity", label: "Cơ hội" },
@@ -29,19 +28,13 @@ function speak(text) {
 export default function DictionaryPage() {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [results, setResults] = useState([]);
-  const [searchSource, setSearchSource] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [searchedQuery, setSearchedQuery] = useState("");
+  const [search, setSearch] = useState(null);
+  const currentSearch = query.trim() && search?.query === query.trim() ? search : null;
+  const results = currentSearch?.results ?? [];
+  const searchSource = currentSearch?.source ?? "";
+  const searchedQuery = currentSearch?.query ?? "";
+  const loading = Boolean(query.trim() && !currentSearch);
   const [copiedWord, setCopiedWord] = useState(null);
-  const [recentSearches, setRecentSearches] = useState(() => {
-    try {
-      const saved = localStorage.getItem(RECENT_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
 
   // Debounce query 350ms
   useEffect(() => {
@@ -51,40 +44,9 @@ export default function DictionaryPage() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  const saveRecent = useCallback((w) => {
-    const trimmed = w.trim().toLowerCase();
-    if (!trimmed) return;
-    setRecentSearches((prev) => {
-      const next = [trimmed, ...prev.filter((item) => item.toLowerCase() !== trimmed)].slice(0, MAX_RECENT);
-      try {
-        localStorage.setItem(RECENT_KEY, JSON.stringify(next));
-      } catch (e) {
-        console.error(e);
-      }
-      return next;
-    });
-  }, []);
-
-  const clearRecent = useCallback(() => {
-    setRecentSearches([]);
-    try {
-      localStorage.removeItem(RECENT_KEY);
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
   // Perform search
   useEffect(() => {
-    if (!debouncedQuery) {
-      setResults([]);
-      setSearchedQuery("");
-      setSearchSource("");
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
+    if (!debouncedQuery) return;
     const controller = new AbortController();
 
     api
@@ -93,25 +55,20 @@ export default function DictionaryPage() {
         signal: controller.signal,
       })
       .then((res) => {
-        const data = res.data?.result || [];
-        setResults(data);
-        setSearchSource(res.data?.message || "");
-        setSearchedQuery(debouncedQuery);
-        if (data.length > 0) {
-          saveRecent(debouncedQuery);
-        }
+        if (controller.signal.aborted) return;
+        setSearch({
+          query: debouncedQuery,
+          results: res.data?.result || [],
+          source: res.data?.message || "",
+        });
       })
-      .catch((err) => {
-        if (err.name === "CanceledError" || err.code === "ERR_CANCELED") return;
-        setResults([]);
-        setSearchedQuery(debouncedQuery);
-      })
-      .finally(() => {
-        setLoading(false);
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setSearch({ query: debouncedQuery, results: [], source: "" });
       });
 
     return () => controller.abort();
-  }, [debouncedQuery, saveRecent]);
+  }, [debouncedQuery]);
 
   const handleCopy = (word) => {
     navigator.clipboard?.writeText(word);
@@ -126,32 +83,22 @@ export default function DictionaryPage() {
   return (
     <MainLayout>
       <div className="w-full max-w-[880px] mx-auto py-2 sm:py-4">
-        {/* Header */}
-        <div className="mb-6 text-center sm:text-left">
-          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight">
-            Tra cứu từ điển
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Tra cứu nhanh ngữ nghĩa, phát âm IPA, từ loại và nghe âm thanh chuẩn giọng bản xứ.
-          </p>
-        </div>
+        <h1 className="sr-only">Tra cứu từ điển</h1>
 
         {/* Search Bar Input */}
         <div className="relative mb-6">
           <div className="relative flex items-center">
-            <span className="absolute left-4 text-gray-400 dark:text-gray-500 text-lg pointer-events-none">
-              🔍
-            </span>
+            <SearchIcon className="pointer-events-none absolute left-4 h-5 w-5 text-sky-600 dark:text-sky-400" />
 
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Nhập từ vựng cần tra (ví dụ: resilience, challenge, run...)"
+              placeholder="Tra từ Anh-Việt, Việt-Anh"
               className="w-full pl-12 pr-12 py-3.5 sm:py-4 rounded-2xl border-2 border-gray-200 dark:border-gray-700
-                         bg-white dark:bg-gray-800 text-base sm:text-lg font-bold text-gray-900 dark:text-white
-                         placeholder:text-gray-400 dark:placeholder:text-gray-500 placeholder:font-normal
-                         focus:outline-none focus:border-[#58cc02] dark:focus:border-[#58cc02]
+                         bg-study-surface dark:bg-gray-800 text-base sm:text-lg font-bold text-gray-900 dark:text-white
+                         placeholder:text-slate-600 dark:placeholder:text-gray-500 placeholder:font-normal
+                         focus:outline-none focus:border-slate-500 dark:focus:border-[#58cc02]
                          shadow-xs transition-all"
               autoFocus
             />
@@ -161,53 +108,22 @@ export default function DictionaryPage() {
                 type="button"
                 onClick={() => {
                   setQuery("");
-                  setResults([]);
-                  setSearchedQuery("");
+                  setSearch(null);
                 }}
                 className="absolute right-4 w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-500 dark:text-gray-400 flex items-center justify-center text-xs font-bold transition-all cursor-pointer"
                 title="Xóa tìm kiếm"
               >
-                ✕
+                <X aria-hidden="true" size={16} />
               </button>
             )}
           </div>
         </div>
 
-        {/* Lịch sử tra cứu gần đây */}
-        {recentSearches.length > 0 && !query && (
-          <div className="mb-6 p-4 rounded-3xl bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 shadow-2xs">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                <span>🕒</span> Tra cứu gần đây
-              </span>
-              <button
-                type="button"
-                onClick={clearRecent}
-                className="text-xs font-bold text-gray-400 hover:text-rose-500 transition-colors cursor-pointer"
-              >
-                Xóa lịch sử
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {recentSearches.map((word) => (
-                <button
-                  key={word}
-                  type="button"
-                  onClick={() => handleSelectWord(word)}
-                  className="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-gray-100/80 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-[#58cc02] hover:text-[#58cc02] dark:hover:text-[#58cc02] transition-all cursor-pointer active:scale-95"
-                >
-                  {word}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* Từ vựng gợi ý */}
         {!query && (
           <div className="mb-8">
             <p className="text-xs font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5">
-              <span>✨</span> Từ vựng gợi ý hôm nay
+              <Sparkles aria-hidden="true" className="h-4 w-4 text-amber-600 dark:text-amber-400" /> Từ vựng gợi ý hôm nay
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {SUGGESTED_WORDS.map((item) => (
@@ -215,12 +131,12 @@ export default function DictionaryPage() {
                   key={item.word}
                   type="button"
                   onClick={() => handleSelectWord(item.word)}
-                  className="p-3 rounded-2xl bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 hover:border-[#58cc02] dark:hover:border-[#58cc02] text-left transition-all group cursor-pointer shadow-2xs active:scale-95"
+                  className="p-3 rounded-2xl bg-study-surface dark:bg-gray-800 border border-data-divider hover:border-[#58cc02] dark:hover:border-[#58cc02] text-left transition-all group cursor-pointer shadow-2xs active:scale-95"
                 >
                   <p className="text-sm font-black text-gray-900 dark:text-white group-hover:text-[#58cc02] transition-colors truncate">
                     {item.word}
                   </p>
-                  <p className="text-xs text-gray-400 dark:text-gray-500 truncate mt-0.5">
+                  <p className="text-xs text-slate-600 dark:text-gray-400 truncate mt-0.5">
                     {item.label}
                   </p>
                 </button>
@@ -241,9 +157,9 @@ export default function DictionaryPage() {
 
         {/* Không tìm thấy kết quả */}
         {!loading && searchedQuery && results.length === 0 && (
-          <div className="p-8 rounded-3xl bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-center shadow-xs">
+          <div className="p-8 rounded-3xl bg-study-surface dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-center shadow-xs">
             <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-gray-700/80 text-2xl flex items-center justify-center mx-auto mb-3">
-              🔍
+              <SearchIcon className="h-7 w-7 text-sky-600 dark:text-sky-400" />
             </div>
             <h3 className="text-lg font-black text-gray-900 dark:text-white mb-1">
               Không tìm thấy kết quả cho "{searchedQuery}"
@@ -274,7 +190,7 @@ export default function DictionaryPage() {
                 return (
                   <div
                     key={item.id ?? `${item.word}-${idx}`}
-                    className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 hover:border-[#58cc02] dark:hover:border-[#58cc02] shadow-xs hover:shadow-md transition-all text-left group"
+                    className="p-5 sm:p-6 rounded-3xl bg-study-surface dark:bg-gray-800 border border-data-divider hover:border-[#58cc02] dark:hover:border-[#58cc02] shadow-xs hover:shadow-md transition-all text-left group"
                   >
                     <div className="flex items-start justify-between gap-4 mb-3">
                       <div className="min-w-0 flex-1">
@@ -311,7 +227,7 @@ export default function DictionaryPage() {
                         title="Nghe phát âm"
                         className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-gray-700/80 hover:bg-[#58cc02] text-gray-600 dark:text-gray-300 hover:text-white flex items-center justify-center text-xl shrink-0 transition-all active:scale-90 shadow-2xs cursor-pointer group-hover:bg-[#58cc02]/10 group-hover:text-[#58cc02]"
                       >
-                        🔊
+                        <Volume2 aria-hidden="true" size={22} />
                       </button>
                     </div>
 
@@ -325,6 +241,34 @@ export default function DictionaryPage() {
                       </p>
                     </div>
 
+                    {/* Danh sách nghĩa chi tiết theo ngữ cảnh (smart dictionary) */}
+                    {Array.isArray(item.senses) && item.senses.length > 0 && (
+                      <div className="p-3.5 sm:p-4 rounded-2xl bg-gray-50 dark:bg-gray-900/40 border border-gray-200/80 dark:border-gray-700 mb-4">
+                        <p className="text-xs uppercase font-extrabold text-gray-400 dark:text-gray-500 mb-2">
+                          Các nghĩa theo ngữ cảnh
+                        </p>
+                        <ul className="data-list">
+                          {item.senses.map((s, si) => (
+                            <li key={si} className="flex items-start gap-2 py-1.5 text-sm">
+                              {s.pos && (
+                                <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-700 text-[11px] font-bold text-gray-500 dark:text-gray-300">
+                                  {s.pos}
+                                </span>
+                              )}
+                              <span className="text-gray-700 dark:text-gray-200 leading-relaxed">
+                                {s.meaning_vi}
+                                {s.topic_title && (
+                                  <span className="ml-1.5 text-[11px] font-bold text-[#58cc02]/80">
+                                    · {s.topic_title}
+                                  </span>
+                                )}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
                     {/* Các nút thao tác nhanh */}
                     <div className="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-gray-700/60 flex-wrap">
                       <button
@@ -332,7 +276,7 @@ export default function DictionaryPage() {
                         onClick={() => speak(item.word)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700/70 hover:bg-[#58cc02]/10 hover:text-[#58cc02] dark:hover:text-[#58cc02] transition-colors cursor-pointer"
                       >
-                        <span>🔊</span>
+                        <Volume2 aria-hidden="true" size={15} />
                         <span>Nghe lại</span>
                       </button>
 
@@ -341,7 +285,7 @@ export default function DictionaryPage() {
                         onClick={() => handleCopy(item.word)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700/70 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors cursor-pointer"
                       >
-                        <span>{isCopied ? "✓" : "📋"}</span>
+                        {isCopied ? <Check aria-hidden="true" size={15} /> : <Clipboard aria-hidden="true" size={15} />}
                         <span>{isCopied ? "Đã sao chép!" : "Sao chép từ"}</span>
                       </button>
 
@@ -349,7 +293,7 @@ export default function DictionaryPage() {
                         to="/review"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700/70 hover:bg-[#58cc02]/10 hover:text-[#58cc02] dark:hover:text-[#58cc02] transition-colors"
                       >
-                        <span>🎴</span>
+                        <Layers aria-hidden="true" size={15} />
                         <span>Vào ôn tập từ vựng</span>
                       </Link>
                     </div>

@@ -8,6 +8,7 @@ router.get("/", verifyToken, examController.getExams);
 router.get("/placement-exam", verifyToken, examController.getPlacementExam);
 
 router.get("/history", verifyToken, examController.getHistory);
+router.get("/history/:resultId", verifyToken, examController.getHistoryDetail);
 
 router.get("/:id", verifyToken, examController.getDetailExam);
 

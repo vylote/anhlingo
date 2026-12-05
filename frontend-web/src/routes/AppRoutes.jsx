@@ -6,7 +6,9 @@ import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import ReviewPage from "../pages/ReviewPage";
 import ProfilePage from "../pages/ProfilePage";
+import SettingsPage from "../pages/SettingsPage";
 import ExamTopicsPage from "../pages/ExamTopicsPage";
+import ExamHistoryDetailPage from "../pages/ExamHistoryDetailPage";
 import ExamDetailPage from "../pages/ExamDetailPage";
 import ExamTakingPage from "../pages/ExamTakingPage";
 import DictionaryPage from "../pages/DictionaryPage";
@@ -16,6 +18,7 @@ import PlacementTestPage from "../pages/PlacementTestPage";
 import LearningPathPage from "../pages/LearningPathPage";
 import TopicLessonPage from "../pages/TopicLessonPage";
 import AdminLoginPage from "../pages/AdminLoginPage";
+import AdminDashboardPage from "../pages/AdminDashboardPage";
 import AdminUsersPage from "../pages/AdminUsersPage";
 import AdminPermissionsPage from "../pages/AdminPermissionsPage";
 import AdminExamsPage from "../pages/AdminExamsPage";
@@ -53,14 +56,14 @@ export const AppRoutes = () => {
 
   return (
     <Routes>
-      {/* Trang Landing Page: Chưa đăng nhập thì xem, có user rồi thì vào /learn (ADMIN vào /admin/users) */}
+      {/* Trang Landing Page: Chưa đăng nhập thì xem, có user rồi thì vào /learn (ADMIN vào /admin/dashboard) */}
       <Route
         path="/"
         element={
           !user ? (
             <HomePage />
           ) : user.role === "ADMIN" ? (
-            <Navigate to="/admin/users" replace />
+            <Navigate to="/admin/dashboard" replace />
           ) : (
             <Navigate to="/learn" replace />
           )
@@ -73,7 +76,7 @@ export const AppRoutes = () => {
           !user ? (
             <LoginPage />
           ) : user.role === "ADMIN" ? (
-            <Navigate to="/admin/users" replace />
+            <Navigate to="/admin/dashboard" replace />
           ) : (
             <Navigate to="/learn" replace />
           )
@@ -85,7 +88,7 @@ export const AppRoutes = () => {
           !user ? (
             <RegisterPage />
           ) : user.role === "ADMIN" ? (
-            <Navigate to="/admin/users" replace />
+            <Navigate to="/admin/dashboard" replace />
           ) : (
             <Navigate to="/learn" replace />
           )
@@ -98,7 +101,7 @@ export const AppRoutes = () => {
           !user ? (
             <Navigate to="/login" replace />
           ) : user.role === "ADMIN" ? (
-            <Navigate to="/admin/users" replace />
+            <Navigate to="/admin/dashboard" replace />
           ) : !needsOnboarding ? (
             <Navigate to="/learn" replace />
           ) : (
@@ -151,6 +154,14 @@ export const AppRoutes = () => {
         }
       />
       <Route
+        path="/exams/history/:resultId"
+        element={
+          <ProtectedRoute>
+            <ExamHistoryDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/exams/:id"
         element={
           <ProtectedRoute>
@@ -192,6 +203,15 @@ export const AppRoutes = () => {
         }
       />
 
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <SettingsPage />
+          </ProtectedRoute>
+        }
+      />
+
       {/* --- CỔNG QUẢN TRỊ VIÊN (ADMIN PORTAL) --- */}
       <Route
         path="/admin/login"
@@ -199,7 +219,7 @@ export const AppRoutes = () => {
           !user ? (
             <AdminLoginPage />
           ) : user.role === "ADMIN" ? (
-            <Navigate to="/admin/users" replace />
+            <Navigate to="/admin/dashboard" replace />
           ) : (
             <Navigate to="/learn" replace />
           )
@@ -207,7 +227,15 @@ export const AppRoutes = () => {
       />
       <Route
         path="/admin"
-        element={<Navigate to="/admin/users" replace />}
+        element={<Navigate to="/admin/dashboard" replace />}
+      />
+      <Route
+        path="/admin/dashboard"
+        element={
+          <AdminRoute>
+            <AdminDashboardPage />
+          </AdminRoute>
+        }
       />
       <Route
         path="/admin/users"

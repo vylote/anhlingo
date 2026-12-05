@@ -2,7 +2,21 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme inline {
+  --color-data-divider: var(--data-divider);
+}
+
+@theme {
+  --color-study-background: #cbd0d7;
+  --color-study-sidebar: #d4d9df;
+  --color-study-surface: #e1e5ea;
+  --color-study-muted: #cbd1d9;
+  --color-study-hover: #c0c8d2;
+  --color-study-border: #adb8c5;
+}
+
 :root {
+  --data-divider: rgb(96 115 138 / 29%);
   --text: #27272a;
   --text-h: #09090b;
   --bg: #ede8dc;
@@ -35,6 +49,7 @@
 }
 
 .dark {
+  --data-divider: rgb(139 156 178 / 26%);
   color-scheme: dark;
   --text: #9ca3af;
   --text-h: #f3f4f6;
@@ -51,6 +66,25 @@
 
 .dark #social .button-icon {
   filter: invert(1) brightness(2);
+}
+
+@layer components {
+  .data-table > thead > tr > * + *,
+  .data-table > tbody > tr > * + * {
+    border-inline-start: 1px solid var(--data-divider);
+  }
+
+  .data-table > thead > tr {
+    border-block-end: 1px solid var(--data-divider);
+  }
+
+  .data-table > tbody > tr + tr {
+    border-block-start: 1px solid var(--data-divider);
+  }
+
+  .data-list > :not([hidden]) ~ :not([hidden]) {
+    border-block-start: 1px solid var(--data-divider);
+  }
 }
 
 body {

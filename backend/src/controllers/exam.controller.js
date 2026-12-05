@@ -98,6 +98,19 @@ class ExamController {
     }
   }
 
+  async getHistoryDetail(req, res, next) {
+    try {
+      const resultId = Number(req.params.resultId);
+      if (!/^\d+$/.test(req.params.resultId) || resultId < 1 || resultId > 2147483647) {
+        throw new AppException(ErrorCode.INVALID_DATA, "Mã lần làm bài không hợp lệ.");
+      }
+      const result = await examService.getHistoryDetail(req.user.id, resultId);
+      return res.json(ApiResponse.success(result));
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async start(req, res, next) {
     try {
       const userId = req.user.id;

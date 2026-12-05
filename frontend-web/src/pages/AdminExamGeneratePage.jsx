@@ -98,21 +98,13 @@ export default function AdminExamGeneratePage() {
     <AdminLayout>
       <div className="flex flex-col gap-6 pb-12 max-w-5xl mx-auto">
         {/* HEADER: TITLE + NÚT "XEM DANH SÁCH ĐỀ THI" */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-gray-950 dark:text-white tracking-tight flex items-center gap-2.5">
-              <Sparkles className="w-8 h-8 text-purple-600 dark:text-purple-400" />
-              <span>Khởi tạo đề thi trắc nghiệm mới</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
-              Nhập các thông số mong muốn và chọn động cơ sinh câu hỏi (AI Groq hoặc kho từ vựng Database).
-            </p>
-          </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
+          <h1 className="sr-only">Khởi tạo đề thi trắc nghiệm mới</h1>
 
           {/* NÚT VỀ DANH SÁCH ĐỀ THI */}
           <Link
             to="/admin/exams"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 hover:border-purple-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-2xs shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 hover:border-purple-600 bg-study-surface dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-2xs shrink-0"
           >
             <ListOrdered className="w-4 h-4 text-purple-600 dark:text-purple-400" />
             <span>Xem danh sách đề thi</span>
@@ -128,7 +120,7 @@ export default function AdminExamGeneratePage() {
               </div>
               <div>
                 <h3 className="text-base font-black text-emerald-900 dark:text-emerald-300">
-                  Đã sinh xong: {recentGeneratedExam.title} (ID #{recentGeneratedExam.id})
+                  Đã sinh xong: {recentGeneratedExam.title} (ID {recentGeneratedExam.id})
                 </h3>
                 <p className="text-xs text-emerald-800/80 dark:text-emerald-400/80 mt-0.5">
                   Gồm {recentGeneratedExam.questionCount} câu hỏi • Thời gian {recentGeneratedExam.duration} phút • Nguồn: {recentGeneratedExam.generationSource}
@@ -157,7 +149,7 @@ export default function AdminExamGeneratePage() {
         )}
 
         {/* FORM THÔNG SỐ SINH ĐỀ */}
-        <div className="rounded-3xl border-2 border-[#d5cdbd] dark:border-gray-800 bg-[#f4efe4] dark:bg-[#18232c] p-6 sm:p-8 shadow-lg">
+        <div className="rounded-3xl border-2 border-study-border dark:border-gray-800 bg-study-sidebar dark:bg-[#18232c] p-6 sm:p-8 shadow-lg">
           <form onSubmit={handleGenerate} className="flex flex-col gap-6">
             {/* Hàng 1: Loại đề & Chọn chủ đề */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -173,7 +165,7 @@ export default function AdminExamGeneratePage() {
                     className={`flex items-center justify-center gap-2 p-3 rounded-2xl border-2 font-black text-xs uppercase tracking-wider transition-all cursor-pointer ${
                       form.examType === "TOPIC"
                         ? "bg-purple-600 text-white border-purple-700 shadow-sm"
-                        : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-[#d5cdbd] dark:border-gray-700 hover:border-purple-500"
+                        : "bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-study-border dark:border-gray-700 hover:border-purple-500"
                     }`}
                   >
                     <BookOpen className="w-4 h-4" />
@@ -186,7 +178,7 @@ export default function AdminExamGeneratePage() {
                     className={`flex items-center justify-center gap-2 p-3 rounded-2xl border-2 font-black text-xs uppercase tracking-wider transition-all cursor-pointer ${
                       form.examType === "PLACEMENT"
                         ? "bg-purple-600 text-white border-purple-700 shadow-sm"
-                        : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-[#d5cdbd] dark:border-gray-700 hover:border-purple-500"
+                        : "bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-study-border dark:border-gray-700 hover:border-purple-500"
                     }`}
                   >
                     <Layers className="w-4 h-4" />
@@ -205,7 +197,7 @@ export default function AdminExamGeneratePage() {
                     value={form.topicId}
                     onChange={(e) => setForm((p) => ({ ...p, topicId: e.target.value }))}
                     disabled={loadingTopics}
-                    className="w-full px-4 py-3 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white font-bold text-xs outline-none focus:border-purple-600 transition-all cursor-pointer shadow-2xs"
+                    className="w-full px-4 py-3 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-bold text-xs outline-none focus:border-purple-600 transition-all cursor-pointer shadow-2xs"
                   >
                     {topics.map((t) => (
                       <option key={t.id} value={t.id}>
@@ -214,7 +206,7 @@ export default function AdminExamGeneratePage() {
                     ))}
                   </select>
                 ) : (
-                  <div className="px-4 py-3 rounded-2xl border-2 border-dashed border-[#d5cdbd] dark:border-gray-700 bg-white/50 dark:bg-gray-800/50 text-xs font-bold text-gray-500 dark:text-gray-400">
+                  <div className="px-4 py-3 rounded-2xl border-2 border-dashed border-study-border dark:border-gray-700 bg-study-surface/50 dark:bg-gray-800/50 text-xs font-bold text-gray-500 dark:text-gray-400">
                     Hệ thống sẽ tự động trộn đều câu hỏi theo 3 mức độ: BEGINNER, INTERMEDIATE và ADVANCED.
                   </div>
                 )}
@@ -237,7 +229,7 @@ export default function AdminExamGeneratePage() {
                   }
                   value={form.title}
                   onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-                  className="w-full px-4 py-3 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 font-bold text-xs outline-none focus:border-purple-600 transition-all shadow-2xs"
+                  className="w-full px-4 py-3 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 font-bold text-xs outline-none focus:border-purple-600 transition-all shadow-2xs"
                 />
               </div>
 
@@ -259,7 +251,7 @@ export default function AdminExamGeneratePage() {
                       className={`flex flex-col items-center justify-center p-2 rounded-2xl border-2 transition-all cursor-pointer text-center ${
                         form.method === m.id
                           ? "bg-purple-600 text-white border-purple-700 shadow-sm"
-                          : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-[#d5cdbd] dark:border-gray-700 hover:border-purple-500"
+                          : "bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-study-border dark:border-gray-700 hover:border-purple-500"
                       }`}
                     >
                       <span className="text-xs font-black">{m.label}</span>
@@ -288,7 +280,7 @@ export default function AdminExamGeneratePage() {
                       className={`py-2 rounded-xl border-2 font-black text-xs transition-all cursor-pointer ${
                         Number(form.count) === num
                           ? "bg-purple-600 text-white border-purple-700 shadow-sm"
-                          : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-[#d5cdbd] dark:border-gray-700 hover:border-purple-500"
+                          : "bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-study-border dark:border-gray-700 hover:border-purple-500"
                       }`}
                     >
                       {num} câu
@@ -311,7 +303,7 @@ export default function AdminExamGeneratePage() {
                       className={`py-2 rounded-xl border-2 font-black text-xs transition-all cursor-pointer ${
                         Number(form.duration) === mins
                           ? "bg-purple-600 text-white border-purple-700 shadow-sm"
-                          : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-[#d5cdbd] dark:border-gray-700 hover:border-purple-500"
+                          : "bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-study-border dark:border-gray-700 hover:border-purple-500"
                       }`}
                     >
                       {mins} phút
@@ -322,7 +314,7 @@ export default function AdminExamGeneratePage() {
             </div>
 
             {/* Hàng 4: Nút Submit sinh đề + Nút đi xem đề thi */}
-            <div className="pt-3 border-t border-[#d5cdbd] dark:border-gray-800 flex flex-wrap items-center justify-between gap-4">
+            <div className="pt-3 border-t border-study-border dark:border-gray-800 flex flex-wrap items-center justify-between gap-4">
               <button
                 type="submit"
                 disabled={generating}
@@ -355,9 +347,9 @@ export default function AdminExamGeneratePage() {
       {/* MODAL XEM CHI TIẾT CÂU HỎI VỪA TẠO */}
       {showPreviewModal && recentGeneratedExam && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="max-w-3xl w-full max-h-[85vh] rounded-3xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-[#f4efe4] dark:bg-[#18232c] shadow-2xl flex flex-col overflow-hidden">
+          <div className="max-w-3xl w-full max-h-[85vh] rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-sidebar dark:bg-[#18232c] shadow-2xl flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="p-5 border-b border-[#d5cdbd] dark:border-gray-800 flex items-center justify-between bg-white dark:bg-gray-900">
+            <div className="p-5 border-b border-study-border dark:border-gray-800 flex items-center justify-between bg-study-surface dark:bg-gray-900">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center">
                   <FileQuestion className="w-5 h-5" />
@@ -367,7 +359,7 @@ export default function AdminExamGeneratePage() {
                     {recentGeneratedExam.title}
                   </h3>
                   <p className="text-xs text-gray-500">
-                    ID #{recentGeneratedExam.id} • {recentGeneratedExam.questions?.length || 0} câu hỏi trắc nghiệm • {recentGeneratedExam.duration} phút
+                    ID {recentGeneratedExam.id} • {recentGeneratedExam.questions?.length || 0} câu hỏi trắc nghiệm • {recentGeneratedExam.duration} phút
                   </p>
                 </div>
               </div>
@@ -386,7 +378,7 @@ export default function AdminExamGeneratePage() {
               {recentGeneratedExam.questions?.map((q, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-800 bg-white dark:bg-gray-900"
+                  className="p-4 rounded-2xl border border-data-divider bg-study-surface dark:bg-gray-900"
                 >
                   <div className="flex items-baseline gap-2 mb-3">
                     <span className="w-6 h-6 rounded-lg bg-purple-500/15 text-purple-700 dark:text-purple-400 font-black text-xs flex items-center justify-center shrink-0">
@@ -412,7 +404,7 @@ export default function AdminExamGeneratePage() {
                           className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-between ${
                             isCorrect
                               ? "bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-300 font-black"
-                              : "border-[#d5cdbd]/60 dark:border-gray-800 text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/40"
+                              : "border-study-border/60 dark:border-gray-800 text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/40"
                           }`}
                         >
                           <div className="flex items-center gap-2">
@@ -433,7 +425,7 @@ export default function AdminExamGeneratePage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-[#d5cdbd] dark:border-gray-800 flex items-center justify-between bg-white dark:bg-gray-900">
+            <div className="p-4 border-t border-study-border dark:border-gray-800 flex items-center justify-between bg-study-surface dark:bg-gray-900">
               <button
                 type="button"
                 onClick={() => {

@@ -1,59 +1,20 @@
-import { useState, useEffect, useRef } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { Link, useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
 import {
   Compass,
   Trophy,
   Layers,
   BookOpen,
   User,
-  MoreHorizontal,
-  Sun,
-  Moon,
-  LogOut,
-  Mic,
   Sparkles,
   ChevronRight,
   LayoutDashboard,
+  Settings,
 } from "lucide-react";
-import { logout } from "../store/slice/authSlice";
-import { useTheme } from "../context/ThemeContext";
-import toast from "react-hot-toast";
-import api from "../api/api";
 
 export default function LeftSidebar() {
   const location = useLocation();
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
-  const { isDark, toggleTheme } = useTheme();
-
-  const [showMoreMenu, setShowMoreMenu] = useState(false);
-  const moreMenuRef = useRef(null);
-
-  // Close more menu when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (moreMenuRef.current && !moreMenuRef.current.contains(event.target)) {
-        setShowMoreMenu(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleLogout = async () => {
-    setShowMoreMenu(false);
-    try {
-      await api.post("/auth/logout");
-    } catch (error) {
-      console.log("Lỗi đăng xuất: ", error);
-    } finally {
-      dispatch(logout());
-      toast.success("Đã đăng xuất thành công");
-      navigate("/login");
-    }
-  };
 
   const navItems = [
     {
@@ -155,7 +116,7 @@ export default function LeftSidebar() {
       ? [
           {
             name: "Quản trị",
-            path: "/admin/users",
+            path: "/admin/dashboard",
             color: "#9333ea",
             activeBg: "bg-purple-500/20 dark:bg-purple-500/20",
             activeBorder: "border-purple-500",
@@ -174,16 +135,29 @@ export default function LeftSidebar() {
           },
         ]
       : []),
+    {
+      name: "Cài đặt chung",
+      path: "/settings",
+      state: { returnTo: location.pathname + location.search + location.hash },
+      activeBg: "bg-slate-500/15",
+      activeBorder: "border-slate-500",
+      activeText: "text-slate-800 dark:text-slate-100",
+      icon: () => (
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-500/15 text-slate-700 dark:text-slate-300">
+          <Settings aria-hidden="true" className="h-5 w-5 stroke-[2.5]" />
+        </div>
+      ),
+    },
   ];
 
   return (
-    <aside className="shrink-0 h-screen sticky top-0 hidden md:flex flex-col justify-between p-3 sm:p-4 md:w-[76px] lg:w-[240px] xl:w-[280px] 2xl:w-[300px] border-r-2 border-[#d5cdbd] dark:border-gray-800 bg-[#f4efe4] dark:bg-gray-900 transition-all duration-200 select-none z-30">
+    <aside className="shrink-0 h-screen sticky top-0 hidden md:flex flex-col justify-between p-3 sm:p-4 md:w-[76px] lg:w-[240px] xl:w-[280px] 2xl:w-[300px] border-r-2 border-study-border dark:border-gray-800 bg-study-sidebar dark:bg-gray-900 transition-all duration-200 select-none z-30">
       {/* TOP: BRAND LOGO + NAVIGATION */}
-      <div className="flex flex-col">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-thin">
         {/* BRAND LOGO: ANHLINGO */}
         <Link
           to="/learn"
-          className="group flex items-center justify-center lg:justify-start gap-3 px-2 py-3 mb-4 rounded-2xl hover:bg-[#e4ded0] dark:hover:bg-gray-800/80 transition-all cursor-pointer"
+          className="group flex items-center justify-center lg:justify-start gap-3 px-2 py-3 mb-4 rounded-2xl hover:bg-study-muted dark:hover:bg-gray-800/80 transition-all cursor-pointer"
         >
           {/* Mascot Icon: 3D Cute Owl */}
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-b from-[#58cc02] to-[#46a302] p-1.5 flex items-center justify-center shadow-md shadow-[#58cc02]/25 border-b-3 border-[#3b8702] group-hover:scale-105 transition-transform shrink-0">
@@ -221,11 +195,12 @@ export default function LeftSidebar() {
               <Link
                 key={item.path}
                 to={item.path}
+                state={item.state}
                 title={item.name}
                 className={`group relative flex items-center justify-center lg:justify-start gap-3.5 px-3 py-2.5 rounded-2xl font-black text-[14px] uppercase tracking-wider transition-all duration-150 cursor-pointer ${
                   isActive
                     ? `${item.activeBg} ${item.activeText} border-2 ${item.activeBorder} border-b-4 shadow-xs`
-                    : "text-gray-800 dark:text-gray-300 hover:text-black dark:hover:text-white hover:bg-[#e4ded0] dark:hover:bg-gray-800 border-2 border-transparent hover:border-[#c8c0ad] dark:hover:border-gray-700"
+                    : "text-gray-800 dark:text-gray-300 hover:text-black dark:hover:text-white hover:bg-study-muted dark:hover:bg-gray-800 border-2 border-transparent hover:border-study-border dark:hover:border-gray-700"
                 }`}
               >
                 {item.icon(isActive)}
@@ -238,116 +213,15 @@ export default function LeftSidebar() {
             );
           })}
 
-          {/* MORE MENU (XEM THÊM) */}
-          <div className="relative" ref={moreMenuRef}>
-            <button
-              type="button"
-              onClick={() => setShowMoreMenu((prev) => !prev)}
-              title="Xem thêm"
-              className={`w-full group flex items-center justify-center lg:justify-start gap-3.5 px-3 py-2.5 rounded-2xl font-black text-[14px] uppercase tracking-wider transition-all duration-150 cursor-pointer ${
-                showMoreMenu
-                  ? "bg-[#e4ded0] dark:bg-gray-800 text-black dark:text-white border-2 border-[#bfb5a0] dark:border-gray-600"
-                  : "text-gray-800 dark:text-gray-300 hover:text-black dark:hover:text-white hover:bg-[#e4ded0] dark:hover:bg-gray-800 border-2 border-transparent hover:border-[#c8c0ad] dark:hover:border-gray-700"
-              }`}
-            >
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-700 dark:text-slate-300 bg-slate-500/15 group-hover:scale-110 transition-transform">
-                <MoreHorizontal className="w-5 h-5 stroke-[2.5]" />
-              </div>
-              <span className="hidden lg:inline">Xem thêm</span>
-            </button>
-
-            {/* POPOVER CARD */}
-            {showMoreMenu && (
-              <div className="absolute left-0 lg:left-0 bottom-full mb-2 w-[230px] rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-[#f4efe4] dark:bg-gray-800 shadow-xl p-2 z-50 animate-in fade-in duration-150">
-                <div className="px-3 py-2 text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 border-b border-[#d5cdbd]/60 dark:border-gray-700/60 mb-1">
-                  Tiện ích & Cài đặt
-                </div>
-
-                {/* Dark mode toggle */}
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-gray-900 dark:text-gray-100 hover:bg-[#e4ded0] dark:hover:bg-gray-700/70 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5">
-                    {isDark ? (
-                      <Sun className="w-4 h-4 text-amber-500" />
-                    ) : (
-                      <Moon className="w-4 h-4 text-indigo-600" />
-                    )}
-                    <span>{isDark ? "Giao diện Sáng" : "Giao diện Tối"}</span>
-                  </div>
-                  <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-md bg-[#dcd5c5] dark:bg-gray-700 text-gray-800 dark:text-gray-200">
-                    {isDark ? "Tối" : "Sáng"}
-                  </span>
-                </button>
-
-                {/* Luyện phát âm AI */}
-                <Link
-                  to="/learn"
-                  onClick={() => setShowMoreMenu(false)}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-gray-900 dark:text-gray-100 hover:bg-[#e4ded0] dark:hover:bg-gray-700/70 transition-colors"
-                >
-                  <Mic className="w-4 h-4 text-rose-500" />
-                  <span>Luyện phát âm AI</span>
-                </Link>
-
-                {/* Cổng Quản Trị cho Admin */}
-                {user?.role === "ADMIN" && (
-                  <Link
-                    to="/admin/users"
-                    onClick={() => setShowMoreMenu(false)}
-                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 transition-colors"
-                  >
-                    <LayoutDashboard className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                    <span>Cổng Quản Trị</span>
-                  </Link>
-                )}
-
-                <div className="my-1 border-t border-[#d5cdbd]/60 dark:border-gray-700/60" />
-
-                {/* Đăng xuất */}
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer text-left"
-                >
-                  <LogOut className="w-4 h-4 text-red-600 dark:text-red-400" />
-                  <span>Đăng xuất</span>
-                </button>
-              </div>
-            )}
-          </div>
         </nav>
       </div>
 
-      {/* BOTTOM: THEME TOGGLE + USER MINI PROFILE */}
-      <div className="pt-3 border-t-2 border-[#d5cdbd] dark:border-gray-800 flex flex-col gap-2">
-        {/* Quick Theme Mode Toggle Button */}
-        <button
-          type="button"
-          onClick={toggleTheme}
-          title={isDark ? "Chuyển sang Giao diện Sáng" : "Chuyển sang Giao diện Tối"}
-          className="w-full flex items-center justify-center lg:justify-between px-3 py-2.5 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-800 hover:border-[#bfb5a0] dark:hover:border-gray-700 bg-[#e4ded0]/80 dark:bg-gray-800/60 hover:bg-[#dbd3c2] dark:hover:bg-gray-800 transition-all text-xs font-black uppercase tracking-wider text-gray-900 dark:text-gray-100 cursor-pointer group active:scale-98"
-        >
-          <div className="flex items-center gap-2.5">
-            {isDark ? (
-              <Sun className="w-4 h-4 text-amber-500 group-hover:rotate-45 transition-transform" />
-            ) : (
-              <Moon className="w-4 h-4 text-indigo-600 group-hover:-rotate-12 transition-transform" />
-            )}
-            <span className="hidden lg:inline">{isDark ? "Giao diện Tối" : "Giao diện Sáng"}</span>
-          </div>
-
-          <div className="hidden lg:flex items-center w-8 h-4 rounded-full bg-[#c8c0ad] dark:bg-[#58cc02] p-0.5 transition-colors">
-            <div className={`w-3 h-3 rounded-full bg-white shadow-xs transition-transform ${isDark ? "translate-x-4" : "translate-x-0"}`} />
-          </div>
-        </button>
-
+      {/* BOTTOM: USER MINI PROFILE */}
+      <div className="flex shrink-0 flex-col gap-2 border-t-2 border-study-border pt-3 dark:border-gray-800">
         <Link
           to="/profile"
           title={user?.username || "Hồ sơ"}
-          className="group flex items-center justify-center lg:justify-start gap-3 p-2 rounded-2xl hover:bg-[#e4ded0] dark:hover:bg-gray-800/80 transition-all border-2 border-transparent hover:border-[#c8c0ad] dark:hover:border-gray-700"
+          className="group flex items-center justify-center lg:justify-start gap-3 p-2 rounded-2xl hover:bg-study-muted dark:hover:bg-gray-800/80 transition-all border-2 border-transparent hover:border-study-border dark:hover:border-gray-700"
         >
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#58cc02] to-[#46a302] text-white flex items-center justify-center text-sm font-black uppercase shadow-xs shrink-0">
             {user?.username?.[0] || "U"}
