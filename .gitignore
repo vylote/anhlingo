@@ -131,4 +131,14 @@ pgdata/
 pgdata_new/
 *.log
 
+# ==========================================
+# 6. PYTHON & PHÂN LOẠI TỪ VỰNG
+# ==========================================
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 backend/borderline_review.csv
+
+# Cấu hình Claude Code riêng trên máy
+.claude/settings.local.json
