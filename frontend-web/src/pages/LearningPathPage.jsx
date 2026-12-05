@@ -6,7 +6,7 @@ import MainLayout from "../layouts/MainLayout";
 import { withReturnTo } from "../utils/navigation";
 import { TopicIcon } from "../utils/topicIcons";
 
-const UNLOCK_THRESHOLD = 60; // phải khớp UNLOCK_THRESHOLD ở learning-path.service.js
+const UNLOCK_THRESHOLD = 70; // phải khớp UNLOCK_THRESHOLD ở learning-path.service.js
 const RING_R = 34;
 const RING_C = 2 * Math.PI * RING_R;
 const GOLD = "#ffc800";
@@ -97,6 +97,7 @@ function TopicNode({ topic, tierColor, isCurrent, isSelected, onClick }) {
 
 function TopicModal({ topic, prevTopic, tierColor, onClose }) {
   const locked = !topic.isUnlocked;
+  const threshold = topic.unlockThreshold || UNLOCK_THRESHOLD;
 
   return (
     <div
@@ -123,10 +124,30 @@ function TopicModal({ topic, prevTopic, tierColor, onClose }) {
             <h4 className="font-extrabold text-lg text-gray-900 dark:text-white mb-2">
               Chủ đề đang khóa
             </h4>
-            <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed max-w-xs mx-auto">
-              Đạt ít nhất <strong className="text-[#58cc02] font-black">{UNLOCK_THRESHOLD}%</strong> ở chủ đề{" "}
+            <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mb-4 max-w-xs mx-auto">
+              Đạt ít nhất <strong className="text-[#58cc02] font-black">{threshold}%</strong> độ thành thạo ở chủ đề{" "}
               <span className="font-bold text-gray-800 dark:text-gray-200">{prevTopic?.title}</span> để mở khóa chủ đề này.
             </p>
+            <div className="space-y-2 text-left text-xs bg-gray-50 dark:bg-gray-900/50 p-3.5 rounded-2xl border border-gray-200 dark:border-gray-700 mb-2">
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600 dark:text-gray-300">Tiến độ chủ đề trước:</span>
+                <span className={`font-bold ${prevTopic?.masteryPercent >= threshold ? "text-[#58cc02]" : "text-amber-500"}`}>
+                  {prevTopic?.masteryPercent || 0}% / {threshold}%
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600 dark:text-gray-300">Bài học tương tác:</span>
+                <span className="font-bold text-gray-800 dark:text-gray-200">
+                  {prevTopic?.bestLessonScore != null ? `${Math.round((prevTopic.bestLessonScore + Number.EPSILON) * 100) / 100}%` : "Chưa học"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600 dark:text-gray-300">Điểm bài thi:</span>
+                <span className="font-bold text-gray-800 dark:text-gray-200">
+                  {prevTopic?.bestExamScore != null ? `${prevTopic.bestExamScore}/10` : "Chưa thi"}
+                </span>
+              </div>
+            </div>
           </div>
         ) : (
           <div className="relative w-full rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 p-6 shadow-2xl text-left animate-fadeIn">
@@ -194,7 +215,7 @@ function TopicModal({ topic, prevTopic, tierColor, onClose }) {
                   Điểm bài học
                 </div>
                 <div className="text-xs sm:text-sm font-extrabold text-gray-900 dark:text-gray-100 mt-0.5">
-                  {topic.bestLessonScore != null ? `${Math.round(topic.bestLessonScore)}%` : "chưa học"}
+                  {topic.bestLessonScore != null ? `${Math.round((topic.bestLessonScore + Number.EPSILON) * 100) / 100}%` : "chưa học"}
                 </div>
               </div>
             </div>

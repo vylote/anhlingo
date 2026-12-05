@@ -4,6 +4,7 @@ import { Check, Clipboard, Layers, Sparkles, Volume2, X } from "lucide-react";
 import SearchIcon from "../components/SearchIcon";
 import MainLayout from "../layouts/MainLayout";
 import api from "../api/api";
+import { playAudio } from "../utils/audio";
 
 const SUGGESTED_WORDS = [
   { word: "opportunity", label: "Cơ hội" },
@@ -17,12 +18,7 @@ const SUGGESTED_WORDS = [
 ];
 
 function speak(text) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-US";
-  utterance.rate = 0.85;
-  window.speechSynthesis.speak(utterance);
+  playAudio(text);
 }
 
 export default function DictionaryPage() {
