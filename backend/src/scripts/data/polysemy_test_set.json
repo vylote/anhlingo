@@ -1,0 +1,34 @@
+{
+  "description": "Labeled polysemy set for Feature 1 smart-dictionary evaluation. Each case describes a specific SENSE of a polysemous English headword in Vietnamese; expected_word is the headword the system should surface (top-1 / top-5). expected_topic is optional and used for the per-sense topic-tag accuracy check.",
+  "cases": [
+    { "query": "cơ sở tài chính nơi người gửi có thể vay vốn và rút tiền mặt", "expected_word": "bank", "expected_topic": "Business & Finance" },
+    { "query": "miền đất dốc thoải nằm sát mép nước của một con sông", "expected_word": "bank", "expected_topic": "Geography & Places" },
+
+    { "query": "cuộc đấu tay đôi giữa hai vận động viên quần vợt tranh cúp vô địch", "expected_word": "match" },
+    { "query": "thanh gỗ nhỏ tẩm chất cháy dùng để tạo ra ngọn lửa", "expected_word": "match" },
+
+    { "query": "hoạt động tập dượt chiến thuật của lính trên bãi tập chính quy", "expected_word": "drill" },
+    { "query": "dụng cụ xoay liên tục dùng để khoan lỗ vào thân răng", "expected_word": "drill" },
+
+    { "query": "luồng khí thể vô hình di chuyển trong bầu khí quyển tạo gió", "expected_word": "wind" },
+    { "query": "thao tác cuộn dây thừng lại thành một vòng tròn chặt", "expected_word": "wind" },
+
+    { "query": "cơ quan báo chí in ra hàng ngày để phổ biến tin tức", "expected_word": "paper" },
+    { "query": "đề nghiên cứu học thuật mà sinh viên bảo vệ trước hội đồng", "expected_word": "paper" },
+
+    { "query": "mùa nằm trong khoảng từ tháng ba đến tháng năm, sau mùa đông", "expected_word": "spring" },
+    { "query": "chiếc lốc xoáy kim loại có khả năng đàn hồi co giãn", "expected_word": "spring" },
+
+    { "query": "chùm tia sáng lan tỏa từ mặt trời giúp chúng ta nhìn thấy", "expected_word": "light" },
+    { "query": "chiếc va li có khối lượng rất nhẹ nên dễ dàng mang trên tay", "expected_word": "light" },
+
+    { "query": "sinh vật có vú thân to, lông dày, là loài thú lớn trong rừng", "expected_word": "bear" },
+    { "query": "đang phải chịu đựng cơn đau kéo dài nhưng không một lời than", "expected_word": "bear" },
+
+    { "query": "rừng gồm nhiều thân cây gỗ lớn là nơi trú ẩn của động vật", "expected_word": "wood" },
+    { "query": "vật liệu làm từ thân cây, dùng để đóng bàn và làm ghế ngồi", "expected_word": "wood" },
+
+    { "query": "bãi chơi phẳng được chia ô để thi đấu thể thao có lưới ngăn", "expected_word": "court" },
+    { "query": "nơi quan tòa tuyên xét xử các vụ án đúng theo pháp luật", "expected_word": "court" }
+  ]
+}

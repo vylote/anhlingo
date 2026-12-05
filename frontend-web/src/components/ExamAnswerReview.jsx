@@ -1,0 +1,78 @@
+import { useState } from "react";
+
+const OPTIONS = ["A", "B", "C", "D"];
+const FILTERS = [
+  ["all", "Tất cả"],
+  ["correct", "Đúng"],
+  ["incorrect", "Sai"],
+  ["unanswered", "Bỏ trống"],
+];
+
+function getStatus(item) {
+  if (!item.selected_option) return "unanswered";
+  return item.is_correct ? "correct" : "incorrect";
+}
+
+export default function ExamAnswerReview({ review }) {
+  const [filter, setFilter] = useState("all");
+  const questions = review.map((item, index) => ({
+    ...item, number: index + 1, status: getStatus(item),
+  }));
+  const counts = questions.reduce((totals, item) => {
+    totals[item.status]++;
+    return totals;
+  }, { all: review.length, correct: 0, incorrect: 0, unanswered: 0 });
+  const visible = questions.filter((item) => filter === "all" || filter === item.status);
+
+  return (
+    <section className="space-y-3" aria-label="Chi tiết các câu trả lời">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-bold">Xem lại từng câu</h2>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lọc theo kết quả">
+          {FILTERS.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
+              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold hover:bg-study-hover dark:hover:bg-gray-700 ${filter === value ? "bg-study-hover dark:bg-gray-700" : "text-gray-600 dark:text-gray-300"}`}
+            >
+              {label} ({counts[value]})
+            </button>
+          ))}
+        </div>
+      </div>
+      {visible.length === 0 && <p className="text-sm text-gray-600 dark:text-gray-400">Không có câu nào trong nhóm này.</p>}
+      {visible.map((item) => (
+        <article key={item.question_id} className="rounded-2xl border border-data-divider bg-study-surface p-4 dark:bg-gray-800">
+          <p className="mb-1 text-xs text-gray-600 dark:text-gray-400">
+            Câu {item.number} · {FILTERS.find(([value]) => value === item.status)[1]}
+          </p>
+          <h3 className="mb-3 text-sm font-semibold sm:text-base">{item.question_text}</h3>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {OPTIONS.map((option) => {
+              const correct = item.correct_option === option;
+              const selected = item.selected_option === option;
+              const style = correct
+                ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+                : selected
+                  ? "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200"
+                  : "border-data-divider";
+              return (
+                <li key={option} className={`flex flex-wrap items-baseline gap-x-2 rounded-lg border px-3 py-2 text-sm ${style}`}>
+                  <strong>{option}.</strong>
+                  <span className="min-w-0 wrap-break-word">{item[`option_${option.toLowerCase()}`]}</span>
+                  {(correct || selected) && (
+                    <span className="text-xs font-semibold">
+                      {correct && selected ? "Bạn chọn, đúng" : correct ? "Đáp án đúng" : "Bạn chọn"}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </article>
+      ))}
+    </section>
+  );
+}

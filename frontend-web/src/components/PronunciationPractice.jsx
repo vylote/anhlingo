@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { playAudio } from "../utils/audio";
+import { Check, Info, Mic, Volume2, X } from "lucide-react";
 
 // So khớp linh hoạt: bỏ dấu câu, viết hoa/thường không tính là sai
 function normalizeText(text) {
@@ -96,7 +96,7 @@ export default function PronunciationPractice({ targetWord, pronunciation, onRes
           onClick={playTargetAudio}
           className="px-5 py-3 rounded-2xl border-2 border-gray-200 dark:border-gray-700 font-bold text-sm text-gray-700 dark:text-gray-200 hover:border-[#58cc02] hover:text-[#58cc02] dark:hover:text-[#58cc02] hover:bg-[#58cc02]/5 transition-all cursor-pointer shadow-2xs active:scale-95 flex items-center gap-2"
         >
-          <span>🔊</span>
+          <Volume2 aria-hidden="true" size={18} />
           <span>Nghe phát âm</span>
         </button>
 
@@ -111,7 +111,7 @@ export default function PronunciationPractice({ targetWord, pronunciation, onRes
                 : "bg-[#58cc02] hover:bg-[#4cb001] shadow-[#58cc02]/25"
             }`}
           >
-            <span>🎙️</span>
+            <Mic aria-hidden="true" size={18} />
             <span>{isListening ? "Đang lắng nghe..." : "Bấm để đọc từ"}</span>
           </button>
         ) : (
@@ -120,7 +120,7 @@ export default function PronunciationPractice({ targetWord, pronunciation, onRes
             onClick={handleSelfPassed}
             className="px-6 py-3 rounded-2xl font-black text-sm text-white bg-[#58cc02] hover:bg-[#4cb001] shadow-md shadow-[#58cc02]/25 active:scale-95 cursor-pointer flex items-center gap-2 transition-all"
           >
-            <span>✓</span>
+            <Check aria-hidden="true" size={18} />
             <span>Tôi đã luyện đọc từ này</span>
           </button>
         )}
@@ -130,14 +130,14 @@ export default function PronunciationPractice({ targetWord, pronunciation, onRes
       {!isSupported && (
         <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-left mb-4">
           <div className="flex items-center gap-2 text-amber-500 dark:text-amber-400 font-bold text-xs uppercase mb-1">
-            <span>🦊</span>
+            <Info aria-hidden="true" size={16} />
             <span>Firefox chưa hỗ trợ Web Speech API</span>
           </div>
           <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed mb-2">
             Firefox không tích hợp sẵn công nghệ nhận diện giọng nói (STT). Bạn có thể mở trang trên <strong>Google Chrome</strong> hoặc <strong>Microsoft Edge</strong> để AI chấm điểm qua micro.
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            👉 Trên Firefox: Bạn hãy bấm <strong>"Nghe phát âm"</strong> để luyện đọc theo, sau đó bấm <strong>"Tôi đã luyện đọc từ này"</strong> để hoàn tất.
+            Trên Firefox: Bạn hãy bấm <strong>"Nghe phát âm"</strong> để luyện đọc theo, sau đó bấm <strong>"Tôi đã luyện đọc từ này"</strong> để hoàn tất.
           </p>
         </div>
       )}
@@ -156,12 +156,12 @@ export default function PronunciationPractice({ targetWord, pronunciation, onRes
 
       {result === "correct" && (
         <div className="p-3.5 rounded-2xl bg-[#58cc02]/10 border-2 border-[#58cc02]/30 text-sm sm:text-base font-extrabold text-[#58cc02] animate-fadeIn">
-          ✓ Xuất sắc! Bạn đã luyện phát âm chuẩn từ này.
+          <Check aria-hidden="true" className="mr-1 inline h-4 w-4" /> Xuất sắc! Bạn đã luyện phát âm chuẩn từ này.
         </div>
       )}
       {result === "incorrect" && (
         <div className="p-3.5 rounded-2xl bg-rose-500/10 border-2 border-rose-500/30 text-sm sm:text-base font-extrabold text-rose-500 animate-fadeIn">
-          ✗ Chưa chuẩn lắm, hãy nghe lại mẫu và thử đọc lại nhé.
+          <X aria-hidden="true" className="mr-1 inline h-4 w-4" /> Chưa chuẩn lắm, hãy nghe lại mẫu và thử đọc lại nhé.
         </div>
       )}
     </div>

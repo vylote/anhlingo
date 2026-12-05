@@ -10,6 +10,7 @@ class WordController {
 
       const messageBySource = {
         local: "Tìm kiếm thành công (Dữ liệu nội bộ)",
+        "local-meaning": "Tìm kiếm theo nghĩa (Từ điển thông minh)",
         external: "Tìm kiếm thành công (Từ điển Online)",
       };
 

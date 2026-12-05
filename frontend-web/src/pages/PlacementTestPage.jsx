@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDialog } from "../context/dialogContext";
 import api from "../api/api";
 import ExamLayout from "../layouts/ExamLayout";
 import ExamAiFeedback from "../components/ExamAiFeedback";
@@ -11,6 +12,7 @@ const PAGE_SIZE = 10;
 
 export default function PlacementTestPage() {
   const navigate = useNavigate();
+  const { openDialog } = useDialog();
   const dispatch = useDispatch();
 
   const [examId, setExamId] = useState(null); // <-- Thêm state lưu ID của bài Placement
@@ -24,6 +26,7 @@ export default function PlacementTestPage() {
   const [visitedQuestionIds, setVisitedQuestionIds] = useState({});
 
   const resultRef = useRef(null);
+  const sessionActionRef = useRef(false);
   const pendingScrollQuestionRef = useRef(null);
   const [highlightedQuestionNum, setHighlightedQuestionNum] = useState(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -150,13 +153,18 @@ export default function PlacementTestPage() {
 
   const handleExit = async () => {
     if (!sessionInfo || !examId) return navigate("/onboarding");
-    if (
-      !window.confirm(
-        "Thoát bây giờ bài kiểm tra sẽ bị hủy. Lần đăng nhập sau bạn sẽ phải làm lại từ đầu. Bạn có chắc chắn?",
-      )
-    )
-      return;
+    if (sessionActionRef.current || resultRef.current) return;
+    const choice = await openDialog({
+      title: "Thoát bài thi?",
+      message: "Phiên hiện tại sẽ bị hủy. Bạn sẽ phải làm lại từ đầu.",
+      actions: [
+        { value: "stay", label: "Tiếp tục làm bài" },
+        { value: "leave", label: "Thoát bài thi", variant: "danger" },
+      ],
+    });
+    if (choice !== "leave" || sessionActionRef.current || resultRef.current) return;
 
+    sessionActionRef.current = true;
     try {
       await api.post(`/exams/${examId}/cancel`, {
         // <-- Đã sửa API
@@ -234,18 +242,24 @@ export default function PlacementTestPage() {
   }, [currentPage, highlightQuestion]);
 
   const handleSubmit = useCallback(async () => {
-    if (!sessionInfo || !examId || submitting) return;
+    if (!sessionInfo || !examId || sessionActionRef.current || resultRef.current) return;
 
     const totalElements = currentPage?.totalElements ?? 0;
     const answeredCount = Object.keys(answers).length;
 
     if (answeredCount < totalElements) {
-      const confirmed = window.confirm(
-        `Bạn đã trả lời ${answeredCount}/${totalElements} câu.\n\nBạn có chắc muốn nộp bài?`,
-      );
-      if (!confirmed) return;
+      const choice = await openDialog({
+        title: "Nộp bài khi còn câu chưa trả lời?",
+        message: `Bạn đã trả lời ${answeredCount}/${totalElements} câu.`,
+        actions: [
+          { value: "stay", label: "Làm tiếp" },
+          { value: "submit", label: "Nộp bài", variant: "primary" },
+        ],
+      });
+      if (choice !== "submit" || sessionActionRef.current || resultRef.current) return;
     }
 
+    sessionActionRef.current = true;
     setSubmitting(true);
     const answerList = Object.entries(answers).map(
       ([question_id, selected_option]) => ({
@@ -261,13 +275,15 @@ export default function PlacementTestPage() {
         answers: answerList,
         timezone_offset: getBackendTimezoneOffset(),
       });
-      setResult(response.data?.result);
+      resultRef.current = response.data?.result;
+      setResult(resultRef.current);
     } catch (error) {
       setLoadError("Không thể nộp bài, vui lòng thử lại.", error);
     } finally {
+      sessionActionRef.current = false;
       setSubmitting(false);
     }
-  }, [sessionInfo, examId, answers, submitting, currentPage]);
+  }, [sessionInfo, examId, answers, currentPage, openDialog]);
 
   if (loadError && !sessionInfo) {
     return (
@@ -439,7 +455,7 @@ export default function PlacementTestPage() {
                           className={`p-3.5 rounded-2xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
                             isSelected
                               ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500/30 shadow-sm"
-                              : "border-gray-200/90 dark:border-gray-700/80 bg-gray-50/50 dark:bg-gray-800/40 text-gray-800 dark:text-gray-200 hover:bg-gray-100/60 dark:hover:bg-gray-700/60 hover:border-gray-300 dark:hover:border-gray-600"
+                              : "border-data-divider bg-gray-50/50 dark:bg-gray-800/40 text-gray-800 dark:text-gray-200 hover:bg-gray-100/60 dark:hover:bg-gray-700/60 hover:border-gray-300 dark:hover:border-gray-600"
                           }`}
                         >
                           <span

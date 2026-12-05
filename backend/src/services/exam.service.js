@@ -52,6 +52,23 @@ class ExamService {
     return examRepository.findHistoryByUser(userId);
   }
 
+  async getHistoryDetail(userId, resultId) {
+    const result = await examRepository.findHistoryDetail(userId, resultId);
+    if (!result) {
+      throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy lần làm bài.");
+    }
+
+    const review = result.review?.length
+      ? result.review.map((item) => new ExamReviewItem(item))
+      : null;
+    return {
+      ...result,
+      review,
+      correct_count: review ? review.filter((item) => item.is_correct).length : null,
+      total_questions: review?.length ?? null,
+    };
+  }
+
   /**
    * @param {{ userId, examId, page, pageSize }} params
    */

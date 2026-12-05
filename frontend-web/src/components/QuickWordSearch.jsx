@@ -144,7 +144,7 @@ export default function QuickWordSearch() {
             results.map((item) => (
               <div
                 key={item.id ?? item.word}
-                className="px-4 py-3 border-b last:border-b-0 border-gray-100 dark:border-gray-700
+                className="px-4 py-3 border-b last:border-b-0 border-data-divider
                            hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors flex items-start justify-between gap-3"
               >
                 <div className="flex-1 min-w-0">

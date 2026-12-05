@@ -1,0 +1,51 @@
+word	meaning_vi	expected_topic
+apple	quả táo	Food & Drink
+bread	bánh mì	Food & Drink
+coffee	bột cà phê	Food & Drink
+carrot	củ cà rốt	Food & Drink
+onion	củ hành	Food & Drink
+pepper	hạt tiêu	Food & Drink
+cheese	phó mát, bánh phó mát	Food & Drink
+rice	gạo	Food & Drink
+milk	sữa	Food & Drink
+butter	bơ	Food & Drink
+passport	hộ chiếu	Travel & Transport
+luggage	hành lý	Travel & Transport
+airport	phi trường	Travel & Transport
+train	xe lửa	Travel & Transport
+bus	xe buýt	Travel & Transport
+airplane	phi cơ	Travel & Transport
+taxi	xe tắc xi	Travel & Transport
+ticket	vé	Travel & Transport
+subway	đường tàu điện ngầm	Travel & Transport
+bicycle	xe đạp	Travel & Transport
+bank	(Econ) Ngân hàng	Business & Finance
+loan	sự vay nợ	Business & Finance
+interest	(Econ) Tiền lãi, lãi suất.	Business & Finance
+profit	lợi nhuận	Business & Finance
+dividend	(tài chính) tiền lãi cổ phần	Business & Finance
+share	(Econ) Cổ phiếu.	Business & Finance
+budget	bản dự toán	Business & Finance
+accountant	kế toán viên	Business & Finance
+investment	khoản đầu tư	Business & Finance
+creditor	chủ nợ	Business & Finance
+fever	cơn sốt	Health & Medicine
+antibiotic	thuốc kháng sinh	Health & Medicine
+doctor	bác sĩ y khoa	Health & Medicine
+surgery	khoa phẫu thuật	Health & Medicine
+headache	chứng nhức đầu	Health & Medicine
+pharmacy	hiệu thuốc	Health & Medicine
+fracture	(y học) sự gãy; chỗ gãy (xương)	Health & Medicine
+syringe	bơm tiêm	Health & Medicine
+vaccine	vắcxin	Health & Medicine
+asthma	bệnh hen, bệnh suyễn	Health & Medicine
+bank	bờ (sông, hồ, kênh, lạch, ruộng...)	Geography & Places
+desert	sa mạc	Geography & Places
+island	hòn đảo	Geography & Places
+valley	thung lũng	Geography & Places
+peninsula	bán đảo	Geography & Places
+plateau	cao nguyên	Geography & Places
+latitude	vĩ độ	Geography & Places
+continent	lục địa, đại lục	Geography & Places
+waterfall	thác nước	Geography & Places
+glacier	sông băng	Geography & Places

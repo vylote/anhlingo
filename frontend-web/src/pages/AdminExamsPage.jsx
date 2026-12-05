@@ -1,24 +1,21 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   Sparkles,
-  BookOpen,
-  Layers,
   RotateCw,
-  Search,
   Trash2,
   Eye,
   AlertTriangle,
   X,
   FileQuestion,
-  ChevronLeft,
-  ChevronRight,
-  PlusCircle,
   FileText,
 } from "lucide-react";
 
 import api from "../api/api";
+import FilterBar from "../components/FilterBar";
+import SortableTableHeader from "../components/SortableTableHeader";
+import Pagination from "../components/Pagination";
 import AdminLayout from "../layouts/AdminLayout";
 
 export default function AdminExamsPage() {
@@ -34,75 +31,74 @@ export default function AdminExamsPage() {
   });
 
   const [search, setSearch] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const examsRequest = useRef(null);
   const [filterTopic, setFilterTopic] = useState("ALL");
   const [filterType, setFilterType] = useState("ALL");
+  const [{ sortBy, order }, setSort] = useState({ sortBy: "created_at", order: "desc" });
 
   // State xem chi tiết câu hỏi
   const [selectedExamDetail, setSelectedExamDetail] = useState(null);
-  const [loadingDetail, setLoadingDetail] = useState(false);
 
   // State xóa đề thi
   const [examToDelete, setExamToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  // Load danh mục chủ đề khi vào trang
   useEffect(() => {
-    fetchTopics();
+    const controller = new AbortController();
+    api.get("/admin/topics", { signal: controller.signal })
+      .then((res) => setTopics(res.data?.result || []))
+      .catch(() => {
+        if (!controller.signal.aborted) toast.error("Không thể tải danh sách chủ đề.");
+      });
+    return () => controller.abort();
   }, []);
 
-  // Load danh sách đề thi khi search/filter thay đổi
-  useEffect(() => {
-    fetchExams(1);
-  }, [filterTopic, filterType]);
-
-  const fetchTopics = async () => {
+  const fetchExams = useCallback(async (targetPage = 1) => {
+    examsRequest.current?.abort();
+    const controller = new AbortController();
+    examsRequest.current = controller;
+    setLoadingExams(true);
     try {
-      const res = await api.get("/admin/topics");
-      setTopics(res.data?.result || []);
-    } catch (_) {}
-  };
-
-  const fetchExams = async (targetPage = 1) => {
-    try {
-      setLoadingExams(true);
       const res = await api.get("/admin/exams", {
+        signal: controller.signal,
         params: {
           page: targetPage,
           limit: 10,
-          search: search.trim() || undefined,
+          sortBy,
+          order,
+          search: appliedSearch || undefined,
           topicId: filterTopic !== "ALL" ? filterTopic : undefined,
           examType: filterType !== "ALL" ? filterType : undefined,
         },
       });
-
+      if (controller.signal.aborted) return;
       const data = res.data?.result;
       setExams(data?.exams || []);
-      setPagination(
-        data?.pagination || { total: 0, page: 1, limit: 10, totalPages: 1 },
-      );
-    } catch (err) {
-      toast.error("Lỗi khi tải danh sách đề thi.");
+      setPagination(data?.pagination || { total: 0, page: 1, limit: 10, totalPages: 1 });
+    } catch {
+      if (!controller.signal.aborted) toast.error("Lỗi khi tải danh sách đề thi.");
     } finally {
-      setLoadingExams(false);
+      if (!controller.signal.aborted) setLoadingExams(false);
     }
-  };
+  }, [appliedSearch, filterTopic, filterType, sortBy, order]);
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    fetchExams(1);
-  };
+  useEffect(() => {
+    const timer = setTimeout(() => fetchExams(1), 0);
+    return () => {
+      clearTimeout(timer);
+      examsRequest.current?.abort();
+    };
+  }, [fetchExams]);
 
   // Xem chi tiết câu hỏi của một đề
   const handleViewExamDetail = async (examId) => {
     try {
-      setLoadingDetail(true);
       setSelectedExamDetail(null);
       const res = await api.get(`/admin/exams/${examId}`);
       setSelectedExamDetail(res.data?.result);
-    } catch (err) {
+    } catch {
       toast.error("Không thể tải chi tiết câu hỏi của đề thi.");
-    } finally {
-      setLoadingDetail(false);
     }
   };
 
@@ -115,7 +111,7 @@ export default function AdminExamsPage() {
       toast.success(`Đã xóa đề thi "${examToDelete.title}" thành công.`);
       setExamToDelete(null);
       fetchExams(pagination.page);
-    } catch (err) {
+    } catch {
       toast.error("Xóa đề thi thất bại.");
     } finally {
       setDeleting(false);
@@ -126,16 +122,8 @@ export default function AdminExamsPage() {
     <AdminLayout>
       <div className="flex flex-col gap-6 pb-12">
         {/* HEADER: TITLE + ACTION NÚT "SINH ĐỀ THI MỚI" */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-gray-950 dark:text-white tracking-tight flex items-center gap-2.5">
-              <BookOpen className="w-8 h-8 text-purple-600 dark:text-purple-400" />
-              <span>Danh sách đề thi hệ thống</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
-              Xem toàn bộ các bộ đề thi trắc nghiệm đã tạo, kiểm tra câu hỏi hoặc khởi tạo đề mới.
-            </p>
-          </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
+          <h1 className="sr-only">Danh sách đề thi hệ thống</h1>
 
           {/* NÚT ĐI TỚI TRANG SINH ĐỀ */}
           <Link
@@ -148,82 +136,59 @@ export default function AdminExamsPage() {
         </div>
 
         {/* BẢNG QUẢN LÝ TẤT CẢ ĐỀ THI */}
-        <div className="rounded-3xl border-2 border-[#d5cdbd] dark:border-gray-800 bg-[#f4efe4] dark:bg-[#18232c] p-5 sm:p-7 shadow-lg flex flex-col gap-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-black text-gray-950 dark:text-white">
-                Tất cả đề thi ({pagination.total})
-              </h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Tìm kiếm và lọc đề thi theo chủ đề hoặc loại đề
-              </p>
-            </div>
-
-            {/* BỘ LỌC VÀ TÌM KIẾM */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <form onSubmit={handleSearchSubmit} className="relative">
-                <input
-                  type="text"
-                  placeholder="Tìm theo tên đề thi..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="pl-8 pr-3 py-2 rounded-xl border border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-xs font-bold outline-none focus:border-purple-600 text-gray-900 dark:text-white"
-                />
-                <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-              </form>
-
-              {/* Lọc theo Topic */}
-              <select
-                value={filterTopic}
-                onChange={(e) => setFilterTopic(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-xs font-bold text-gray-900 dark:text-white outline-none cursor-pointer"
-              >
-                <option value="ALL">Tất cả chủ đề</option>
-                {topics.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title}
-                  </option>
-                ))}
-              </select>
-
-              {/* Lọc theo Loại đề */}
-              <select
-                value={filterType}
-                onChange={(e) => setFilterType(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-xs font-bold text-gray-900 dark:text-white outline-none cursor-pointer"
-              >
-                <option value="ALL">Tất cả loại đề</option>
-                <option value="TOPIC">Đề theo chủ đề</option>
-                <option value="PLACEMENT">Placement Test</option>
-              </select>
-
+        <div className="rounded-3xl border-2 border-study-border dark:border-gray-800 bg-study-sidebar dark:bg-[#18232c] p-5 sm:p-7 shadow-lg flex flex-col gap-6">
+          <FilterBar
+            search={{ label: "Tên đề thi", placeholder: "Tìm tên đề…", value: search, onChange: setSearch }}
+            onSubmit={() => {
+              if (appliedSearch === search.trim()) fetchExams(1);
+              else setAppliedSearch(search.trim());
+            }}
+            filters={[
+              {
+                id: "topic", label: "Chủ đề", value: filterTopic, onChange: setFilterTopic,
+                options: [
+                  { value: "ALL", label: "Tất cả chủ đề" },
+                  ...topics.map((topic) => ({ value: topic.id, label: topic.title })),
+                ],
+              },
+              {
+                id: "type", label: "Loại đề", value: filterType, onChange: setFilterType,
+                options: [
+                  { value: "ALL", label: "Tất cả loại đề" },
+                  { value: "TOPIC", label: "Đề theo chủ đề" },
+                  { value: "PLACEMENT", label: "Kiểm tra đầu vào" },
+                ],
+              },
+            ]}
+            actions={
               <button
                 type="button"
+                aria-label="Làm mới danh sách đề"
+                disabled={loadingExams}
                 onClick={() => fetchExams(pagination.page)}
-                title="Làm mới danh sách"
-                className="p-2 rounded-xl border border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-purple-600 text-gray-600 dark:text-gray-300 transition-colors cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-study-border hover:bg-study-hover disabled:opacity-50 dark:border-gray-700 dark:hover:bg-gray-700"
               >
-                <RotateCw className="w-4 h-4" />
+                <RotateCw aria-hidden="true" size={16} />
               </button>
-            </div>
-          </div>
+            }
+          />
 
           {/* TABLE */}
-          <div className="overflow-x-auto rounded-2xl border border-[#d5cdbd] dark:border-gray-800 bg-white dark:bg-gray-900">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[#d5cdbd] dark:border-gray-800 bg-[#ede8dc]/50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-400 uppercase font-black tracking-wider text-[11px]">
-                  <th className="py-3 px-4">Mã Đề</th>
-                  <th className="py-3 px-4">Tiêu đề đề thi</th>
-                  <th className="py-3 px-4">Chủ đề</th>
-                  <th className="py-3 px-4">Loại đề</th>
-                  <th className="py-3 px-4">Số câu</th>
-                  <th className="py-3 px-4">Thời gian</th>
-                  <th className="py-3 px-4">Ngày tạo</th>
-                  <th className="py-3 px-4 text-center">Thao tác</th>
+          <div className="overflow-x-auto rounded-2xl border border-study-border dark:border-gray-800 bg-study-surface dark:bg-gray-900">
+            <table className="data-table w-full text-left border-collapse text-xs">
+              <thead className="text-center">
+                <tr className="bg-study-background/50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-400 uppercase font-black tracking-wider text-[11px]">
+                  <SortableTableHeader label="Mã đề" active={sortBy === "id"} order={order} onSort={(next) => setSort({ sortBy: "id", order: next })} className="px-4 py-3" />
+                  <th scope="col" className="px-4 py-3">Tên đề thi</th>
+                  <th scope="col" className="px-4 py-3">Chủ đề</th>
+                  <th scope="col" className="px-4 py-3">Loại đề</th>
+                  <SortableTableHeader label="Số câu" active={sortBy === "question_count"} order={order} onSort={(next) => setSort({ sortBy: "question_count", order: next })} className="px-4 py-3" />
+                  <SortableTableHeader label="Thời gian" active={sortBy === "duration"} order={order} onSort={(next) => setSort({ sortBy: "duration", order: next })} className="px-4 py-3" />
+                  <SortableTableHeader label="Ngày tạo" active={sortBy === "created_at"} order={order} onSort={(next) => setSort({ sortBy: "created_at", order: next })} className="px-4 py-3" />
+                  <th scope="col" className="px-4 py-3">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#d5cdbd]/60 dark:divide-gray-800 text-gray-800 dark:text-gray-200 font-bold">
+              <tbody className="text-gray-800 dark:text-gray-200 font-bold text-left">
                 {loadingExams ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-gray-500">
@@ -256,7 +221,7 @@ export default function AdminExamsPage() {
                       className="hover:bg-purple-500/5 transition-colors"
                     >
                       <td className="py-3 px-4 font-mono text-purple-700 dark:text-purple-400 font-black">
-                        #{exam.id}
+                        {exam.id}
                       </td>
                       <td className="py-3 px-4 font-black text-gray-950 dark:text-white">
                         {exam.title}
@@ -298,14 +263,14 @@ export default function AdminExamsPage() {
                           year: "numeric",
                         })}
                       </td>
-                      <td className="py-3 px-4 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-1.5">
                           {/* Nút xem chi tiết */}
                           <button
                             type="button"
                             onClick={() => handleViewExamDetail(exam.id)}
                             title="Xem chi tiết câu hỏi"
-                            className="p-1.5 rounded-lg border border-[#d5cdbd] dark:border-gray-700 hover:border-purple-600 hover:bg-purple-500/10 text-purple-700 dark:text-purple-400 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg border border-study-border dark:border-gray-700 hover:border-purple-600 hover:bg-purple-500/10 text-purple-700 dark:text-purple-400 transition-colors cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
@@ -328,44 +293,23 @@ export default function AdminExamsPage() {
             </table>
           </div>
 
-          {/* PAGINATION */}
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2">
-              <span className="text-xs text-gray-500">
-                Trang {pagination.page} / {pagination.totalPages} (Tổng {pagination.total} đề)
-              </span>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={pagination.page <= 1}
-                  onClick={() => fetchExams(pagination.page - 1)}
-                  className="px-3 py-1.5 rounded-xl border border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-xs font-bold disabled:opacity-40 cursor-pointer flex items-center gap-1"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                  <span>Trước</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={pagination.page >= pagination.totalPages}
-                  onClick={() => fetchExams(pagination.page + 1)}
-                  className="px-3 py-1.5 rounded-xl border border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-xs font-bold disabled:opacity-40 cursor-pointer flex items-center gap-1"
-                >
-                  <span>Sau</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            onChange={fetchExams}
+            disabled={loadingExams}
+            maxButtons={3}
+            summary={`${pagination.total} đề thi`}
+          />
         </div>
       </div>
 
       {/* MODAL XEM CHI TIẾT CÂU HỎI CỦA ĐỀ THI */}
       {selectedExamDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="max-w-3xl w-full max-h-[85vh] rounded-3xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-[#f4efe4] dark:bg-[#18232c] shadow-2xl flex flex-col overflow-hidden">
+          <div className="max-w-3xl w-full max-h-[85vh] rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-sidebar dark:bg-[#18232c] shadow-2xl flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="p-5 border-b border-[#d5cdbd] dark:border-gray-800 flex items-center justify-between bg-white dark:bg-gray-900">
+            <div className="p-5 border-b border-study-border dark:border-gray-800 flex items-center justify-between bg-study-surface dark:bg-gray-900">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center">
                   <FileQuestion className="w-5 h-5" />
@@ -375,7 +319,7 @@ export default function AdminExamsPage() {
                     {selectedExamDetail.title}
                   </h3>
                   <p className="text-xs text-gray-500">
-                    ID #{selectedExamDetail.id} • {selectedExamDetail.questions?.length || 0} câu hỏi trắc nghiệm • {selectedExamDetail.duration} phút
+                    ID {selectedExamDetail.id} • {selectedExamDetail.questions?.length || 0} câu hỏi trắc nghiệm • {selectedExamDetail.duration} phút
                   </p>
                 </div>
               </div>
@@ -394,7 +338,7 @@ export default function AdminExamsPage() {
               {selectedExamDetail.questions?.map((q, idx) => (
                 <div
                   key={q.id || idx}
-                  className="p-4 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-800 bg-white dark:bg-gray-900"
+                  className="p-4 rounded-2xl border border-data-divider bg-study-surface dark:bg-gray-900"
                 >
                   <div className="flex items-baseline gap-2 mb-3">
                     <span className="w-6 h-6 rounded-lg bg-purple-500/15 text-purple-700 dark:text-purple-400 font-black text-xs flex items-center justify-center shrink-0">
@@ -420,7 +364,7 @@ export default function AdminExamsPage() {
                           className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-between ${
                             isCorrect
                               ? "bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-300 font-black"
-                              : "border-[#d5cdbd]/60 dark:border-gray-800 text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/40"
+                              : "border-study-border/60 dark:border-gray-800 text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/40"
                           }`}
                         >
                           <div className="flex items-center gap-2">
@@ -441,7 +385,7 @@ export default function AdminExamsPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-[#d5cdbd] dark:border-gray-800 flex justify-end bg-white dark:bg-gray-900">
+            <div className="p-4 border-t border-study-border dark:border-gray-800 flex justify-end bg-study-surface dark:bg-gray-900">
               <button
                 type="button"
                 onClick={() => setSelectedExamDetail(null)}
@@ -457,7 +401,7 @@ export default function AdminExamsPage() {
       {/* MODAL XÁC NHẬN XÓA ĐỀ THI */}
       {examToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="max-w-md w-full rounded-3xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-[#f4efe4] dark:bg-[#18232c] p-6 shadow-2xl">
+          <div className="max-w-md w-full rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-sidebar dark:bg-[#18232c] p-6 shadow-2xl">
             <div className="flex items-center gap-3 text-rose-600 mb-3">
               <AlertTriangle className="w-6 h-6 shrink-0" />
               <h3 className="text-base font-black text-gray-950 dark:text-white">
@@ -468,7 +412,7 @@ export default function AdminExamsPage() {
             <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mb-6">
               Bạn có chắc chắn muốn xóa vĩnh viễn đề thi{" "}
               <strong className="text-gray-900 dark:text-white">
-                "{examToDelete.title}" (ID #{examToDelete.id})
+                "{examToDelete.title}" (ID {examToDelete.id})
               </strong>
               ? Toàn bộ các câu hỏi trắc nghiệm và phiên làm bài liên quan của học viên sẽ bị xóa.
             </p>
@@ -478,7 +422,7 @@ export default function AdminExamsPage() {
                 type="button"
                 disabled={deleting}
                 onClick={() => setExamToDelete(null)}
-                className="px-4 py-2 rounded-xl border border-[#d5cdbd] dark:border-gray-700 text-xs font-black uppercase text-gray-700 dark:text-gray-300 hover:bg-black/5 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-study-border dark:border-gray-700 text-xs font-black uppercase text-gray-700 dark:text-gray-300 hover:bg-black/5 transition-colors cursor-pointer"
               >
                 Hủy bỏ
               </button>

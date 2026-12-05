@@ -292,6 +292,26 @@ Tùy chọn nạp thêm từ điển Anh - Việt StarDict nếu muốn tra cứ
 npm run import:dict
 ```
 
+Tùy chọn kích hoạt **từ điển thông minh** (tra ngược theo nghĩa tiếng Việt + phân tách từng nghĩa theo ngữ cảnh). Sau khi có `words` và trang `topics`, chạy trong `backend/`:
+```bash
+# 1) Tạo bảng dict_senses (nếu chưa có)
+docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < src/docs/migrate_dict_senses.sql
+# 2) Tách từng nghĩa từ StarDict vào dict_senses
+.venv/bin/python src/scripts/split_senses.py --batch 15000
+# 3) Sinh embedding + gán chủ đề cho từng nghĩa (cần .venv có sentence-transformers)
+.venv/bin/python src/scripts/build_sense_embeddings.py --word bank
+# Bỏ --word bank để xử lý toàn bộ; thêm --refresh để chạy lại từ được chọn.
+.venv/bin/python src/scripts/eval_polysemy.py
+```
+
+Kiểm tra riêng chất lượng gợi ý chủ đề trên 50 nghĩa StarDict thuộc 5 chủ đề, không ghi dữ liệu:
+```bash
+.venv/bin/python src/scripts/eval_sense_topics.py
+```
+Với ngưỡng mặc định 0,45, bộ mẫu có 37 nhãn đúng, 12 nhãn sai và 1 nghĩa bỏ trống.
+Độ đúng trên các nhãn được gợi ý là 75,5%. Các ngưỡng 0,55–0,75 cũng chưa đạt 90%.
+Kết quả chỉ áp dụng cho bộ mẫu này. Giữ gắn nhãn ở chế độ thử theo từng từ và duyệt thủ công trước khi chạy trên toàn từ điển.
+
 ---
 
 ### 6.8. Khởi chạy ứng dụng Web và máy chủ
@@ -386,7 +406,8 @@ Các bước thực hiện trên Android Studio:
 | `GET` | `/api/v1/topics` | Lấy danh mục toàn bộ các chủ đề học tập |
 | `GET` | `/api/v1/lessons/:topicId` | Lấy nội dung bài luyện tập gồm trắc nghiệm và phát âm |
 | `POST` | `/api/v1/lessons/:topicId/complete` | Nộp bài luyện tập, cập nhật điểm và phát sự kiện Kafka |
-| `GET` | `/api/v1/flashcards/daily` | Lấy bộ thẻ từ vựng cần ôn tập trong ngày |
+| `GET` | `/api/v1/flashcards/daily` | Lấy bộ thẻ cần ôn, ưu tiên chủ đề còn thẻ chưa thuộc |
+| `GET` | `/api/v1/flashcards/practice/:topicId` | Ôn tiếp thẻ chưa thuộc của chủ đề, chỉ thêm bộ mới khi không còn thẻ đang ôn |
 | `PUT` | `/api/v1/flashcards/:id` | Cập nhật trạng thái ghi nhớ của thẻ từ vựng |
 | `GET` | `/api/v1/exams/placement-exam` | Lấy đề thi kiểm tra trình độ đầu vào |
 | `GET` | `/api/v1/exams/topics/:topicId` | Lấy danh sách đề thi theo từng chủ đề |
@@ -396,6 +417,15 @@ Các bước thực hiện trên Android Studio:
 | `GET` | `/api/v1/gamification/leaderboard` | Lấy bảng xếp hạng học tập tuần |
 | `GET` | `/api/v1/gamification/my-stats` | Xem điểm kinh nghiệm, cấp độ và vị trí xếp hạng cá nhân |
 | `GET` | `/api/v1/words/analytics/weak-words` | Xem danh sách các từ vựng hay làm sai |
-| `GET` | `/api/v1/words/search` | Tra cứu từ điển Anh - Việt |
+| `GET` | `/api/v1/words/search` | Tra cứu từ điển Anh - Việt (hỗ trợ tra nghĩa tiếng Việt, trả về mảng `senses`) |
 | `GET` | `/api/v1/streaks/status` | Lấy chuỗi ngày học liên tục hiện tại |
+
+> **Từ điển thông minh:** `/api/v1/words/search?q=...` trước tiên khớp chính xác từ tiếng Anh; nếu không khớp sẽ tra ngược theo nghĩa tiếng Việt (chẳng hạn `ngân hàng` → `bank`, `bờ sông` → `bank`). Mỗi kết quả có thể chứa mảng `senses` ([`pos`, `meaning_vi`, `topic_id`, `topic_title`]) mô tả từng nghĩa theo ngữ cảnh. Tính năng này dùng bảng `dict_senses` (xem `backend/src/docs/migrate_dict_senses.sql`).
 | `POST` | `/api/v1/streaks/record` | Ghi nhận hoạt động học tập để duy trì chuỗi ngày |
+
+`GET /api/v1/exams/history/:resultId` trả lại kết quả của chính người dùng, điểm, thời gian làm (giây), thời điểm nộp và đáp án từng câu. `review: null` cho bản ghi cũ thiếu chi tiết.
+
+Trong Cổng quản trị, `/admin/dashboard` hiển thị thống kê tài khoản và số đề theo loại.
+Hai endpoint admin nhận `order=asc` hoặc `order=desc` và sắp xếp trước khi phân trang.
+- `GET /api/v1/admin/users` nhận `sortBy=id|tier|created_at`, mặc định `id` giảm dần. Trình độ sắp theo Cơ bản, Trung cấp, Nâng cao; chưa xếp lớp luôn ở cuối.
+- `GET /api/v1/admin/exams` nhận `sortBy=id|question_count|duration|created_at`, mặc định ngày tạo giảm dần.

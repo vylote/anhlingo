@@ -1,24 +1,15 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
 import {
-  Calendar,
-  Hash,
   Award,
-  LogOut,
   Clock,
-  Sparkles,
-  ShieldCheck,
+  ChevronRight,
   CheckCircle2,
-  BookOpen,
-  ArrowRight,
-  Crown,
-  GraduationCap,
+  Settings,
 } from "lucide-react";
 
 import api from "../api/api";
-import { logout } from "../store/slice/authSlice";
 import { fetchStreakStatus, fetchStreakWeek } from "../store/slice/streakSlice";
 import MainLayout from "../layouts/MainLayout";
 
@@ -37,13 +28,12 @@ function formatWeekdayLabel(dateStr) {
 
 export default function ProfilePage() {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
   const { currentStreak, completedToday, week } = useSelector((state) => state.streak);
 
   const [learningData, setLearningData] = useState(null);
   const [examHistory, setExamHistory] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [showAllExams, setShowAllExams] = useState(false);
 
   useEffect(() => {
     dispatch(fetchStreakStatus());
@@ -52,35 +42,19 @@ export default function ProfilePage() {
     const controller = new AbortController();
 
     // Tải dữ liệu tiến độ lộ trình học
-    const fetchLearningPath = api
+    api
       .get("/learning-path", { signal: controller.signal })
       .then((res) => setLearningData(res.data?.result))
       .catch(() => {});
 
     // Tải lịch sử làm bài thi
-    const fetchExamHistory = api
+    api
       .get("/exams/history", { signal: controller.signal })
       .then((res) => setExamHistory(res.data?.result || []))
       .catch(() => {});
 
-    Promise.allSettled([fetchLearningPath, fetchExamHistory]).finally(() => {
-      setLoading(false);
-    });
-
     return () => controller.abort();
   }, [dispatch]);
-
-  const handleLogout = async () => {
-    try {
-      await api.post("/auth/logout");
-    } catch (error) {
-      console.log("Lỗi đăng xuất: ", error);
-    } finally {
-      dispatch(logout());
-      toast.success("Đã đăng xuất thành công");
-      navigate("/login");
-    }
-  };
 
   // Tính toán các chỉ số thống kê
   const path = learningData?.path || [];
@@ -100,14 +74,23 @@ export default function ProfilePage() {
     <MainLayout>
       <div className="w-full max-w-[840px] mx-auto py-2 sm:py-4 text-left">
         {/* ============ USER HERO CARD ============ */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 shadow-sm mb-6 relative overflow-hidden transition-colors">
+        <div className="p-6 sm:p-8 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-sm mb-6 relative overflow-hidden transition-colors">
+          <Link
+            to="/settings"
+            state={{ returnTo: "/profile" }}
+            aria-label="Cài đặt chung"
+            title="Cài đặt chung"
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+          >
+            <Settings aria-hidden="true" size={20} />
+          </Link>
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
             {/* Avatar Circle */}
             <div className="relative shrink-0">
               <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-b from-[#58cc02] to-[#46a302] text-white flex items-center justify-center text-3xl sm:text-4xl font-black uppercase shadow-md shadow-[#58cc02]/25 border-b-4 border-[#3b8702]">
                 {user?.username?.[0] || "U"}
               </div>
-              <div className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-white dark:bg-gray-800 border-2 border-[#d5cdbd] dark:border-gray-700 flex items-center justify-center shadow-xs">
+              <div className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-study-surface dark:bg-gray-800 border-2 border-study-border dark:border-gray-700 flex items-center justify-center shadow-xs">
                 <img
                   src="/assets/icons/mascot.svg"
                   alt="Mascot"
@@ -116,62 +99,15 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* User Info */}
-            <div className="flex-1 min-w-0">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white truncate">
-                  {user?.username}
-                </h1>
-
-                <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[#58cc02]/10 text-[#58cc02] border border-[#58cc02]/30">
-                    {user?.role === "ADMIN" ? (
-                      <Crown className="w-3.5 h-3.5 text-amber-500" />
-                    ) : (
-                      <GraduationCap className="w-3.5 h-3.5" />
-                    )}
-                    <span>{user?.role === "ADMIN" ? "Quản trị viên" : "Học viên"}</span>
-                  </span>
-
-                  {tierInfo && (
-                    <span
-                      className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider"
-                      style={{
-                        backgroundColor: `${tierInfo.color}15`,
-                        color: tierInfo.color,
-                        borderColor: `${tierInfo.color}35`,
-                        borderWidth: "1px",
-                      }}
-                    >
-                      {tierInfo.label}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <p className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">
-                {user?.email}
-              </p>
-
-              <div className="flex items-center justify-center sm:justify-start gap-5 text-xs font-bold text-gray-600 dark:text-gray-400 flex-wrap">
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-[#58cc02]" />
-                  <span>
-                    Tham gia:{" "}
-                    {user?.created_at
-                      ? new Date(user.created_at).toLocaleDateString("vi-VN", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })
-                      : "Gần đây"}
-                  </span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Hash className="w-4 h-4 text-[#1cb0f6]" />
-                  <span>ID: #{user?.id ?? "–"}</span>
-                </span>
-              </div>
+            <div className="min-w-0 self-center sm:pr-12">
+              <h1 className="break-words text-2xl font-black text-gray-900 dark:text-white sm:text-3xl">
+                {user?.username}
+              </h1>
+              {tierInfo && (
+                <p className="mt-1 text-sm font-semibold text-gray-600 dark:text-gray-300">
+                  {tierInfo.label}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -187,7 +123,7 @@ export default function ProfilePage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
             {/* 1. Chuỗi Streak */}
-            <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 shadow-2xs text-left transition-colors">
+            <div className="p-4 sm:p-5 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
               <div className="w-10 h-10 rounded-2xl bg-orange-500/10 flex items-center justify-center mb-3">
                 <img
                   src="/assets/icons/streak-fire.svg"
@@ -214,7 +150,7 @@ export default function ProfilePage() {
             </div>
 
             {/* 2. Chủ đề hoàn thành */}
-            <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 shadow-2xs text-left transition-colors">
+            <div className="p-4 sm:p-5 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
               <div className="w-10 h-10 rounded-2xl bg-[#58cc02]/10 flex items-center justify-center mb-3">
                 <img
                   src="/assets/icons/mascot.svg"
@@ -236,7 +172,7 @@ export default function ProfilePage() {
             </div>
 
             {/* 3. Từ vựng đã nắm vững */}
-            <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 shadow-2xs text-left transition-colors">
+            <div className="p-4 sm:p-5 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
               <div className="w-10 h-10 rounded-2xl bg-[#1cb0f6]/10 flex items-center justify-center mb-3">
                 <img
                   src="/assets/icons/gem.svg"
@@ -256,7 +192,7 @@ export default function ProfilePage() {
             </div>
 
             {/* 4. Bài thi đã làm */}
-            <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 shadow-2xs text-left transition-colors">
+            <div className="p-4 sm:p-5 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
               <div className="w-10 h-10 rounded-2xl bg-[#ce82ff]/10 flex items-center justify-center mb-3">
                 <img
                   src="/assets/icons/trophy.svg"
@@ -279,7 +215,7 @@ export default function ProfilePage() {
 
         {/* ============ CHUỖI HOẠT ĐỘNG TUẦN (WEEKLY STREAK) ============ */}
         {week && week.length > 0 && (
-          <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 shadow-2xs mb-6 text-left transition-colors">
+          <div className="p-5 sm:p-6 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs mb-6 text-left transition-colors">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-sm font-black text-gray-900 dark:text-white flex items-center gap-2">
@@ -336,7 +272,7 @@ export default function ProfilePage() {
         )}
 
         {/* ============ LỊCH SỬ THI GẦN ĐÂY ============ */}
-        <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 shadow-2xs mb-6 text-left transition-colors">
+        <div className="p-5 sm:p-6 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs mb-6 text-left transition-colors">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-black text-gray-900 dark:text-white flex items-center gap-2">
               <img
@@ -346,13 +282,16 @@ export default function ProfilePage() {
               />
               <span>Lịch sử làm bài thi gần đây</span>
             </h3>
-            <Link
-              to="/exams"
-              className="text-xs font-black text-[#58cc02] hover:underline inline-flex items-center gap-1"
-            >
-              <span>Xem danh sách đề thi</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            {examHistory.length > 5 && (
+              <button
+                type="button"
+                aria-expanded={showAllExams}
+                onClick={() => setShowAllExams((open) => !open)}
+                className="text-xs font-semibold text-teal-800 hover:underline dark:text-teal-300"
+              >
+                {showAllExams ? "Thu gọn" : "Xem tất cả"}
+              </button>
+            )}
           </div>
 
           {examHistory.length === 0 ? (
@@ -380,13 +319,14 @@ export default function ProfilePage() {
             </div>
           ) : (
             <div className="space-y-2.5">
-              {examHistory.slice(0, 5).map((item, idx) => {
+              {(showAllExams ? examHistory : examHistory.slice(0, 5)).map((item, idx) => {
                 const scoreNum = Number(item.score ?? 0);
                 const isPassed = scoreNum >= 6.0;
                 return (
-                  <div
-                    key={item.id ?? idx}
-                    className="p-3.5 sm:p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 flex items-center justify-between gap-3 hover:border-[#58cc02] transition-colors"
+                  <Link
+                    key={item.id}
+                    to={`/exams/history/${item.id}`}
+                    className="group p-3.5 sm:p-4 rounded-2xl bg-study-sidebar dark:bg-gray-800/60 border border-data-divider flex items-center justify-between gap-3 hover:border-[#58cc02] transition-colors"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-black text-gray-900 dark:text-white truncate">
@@ -408,7 +348,7 @@ export default function ProfilePage() {
                       </p>
                     </div>
 
-                    <div className="text-right shrink-0">
+                    <div className="flex shrink-0 items-center gap-2 text-right">
                       <span
                         className={`text-sm sm:text-base font-black px-3 py-1.5 rounded-xl border ${
                           isPassed
@@ -418,35 +358,15 @@ export default function ProfilePage() {
                       >
                         {scoreNum.toFixed(1)}/10
                       </span>
+                      <ChevronRight aria-hidden="true" className="h-4 w-4 text-gray-500 group-hover:text-teal-700 dark:group-hover:text-teal-300" />
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
           )}
         </div>
 
-        {/* ============ CÀI ĐẶT & ĐĂNG XUẤT ============ */}
-        <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 shadow-2xs text-left transition-colors">
-          <h3 className="text-sm font-black text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#58cc02]" />
-            <span>Quản lý tài khoản</span>
-          </h3>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-1">
-            <div className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed max-w-md">
-              Tài khoản của bạn được mã hóa và bảo mật với cơ chế xác thực JWT nhiều thiết bị. Bạn có thể đăng xuất khỏi phiên làm việc bất cứ lúc nào.
-            </div>
-
-            <button
-              onClick={handleLogout}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-wider text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border-2 border-rose-500/30 transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Đăng xuất</span>
-            </button>
-          </div>
-        </div>
       </div>
     </MainLayout>
   );

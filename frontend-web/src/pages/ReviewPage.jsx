@@ -50,7 +50,7 @@ export default function ReviewPage() {
 
   const topicName =
     selection === "random"
-      ? "Ngẫu nhiên 10 từ"
+      ? "Luyện từ ngẫu nhiên"
       : selection?.title || "Bộ thẻ ôn tập";
 
   return (
@@ -58,12 +58,7 @@ export default function ReviewPage() {
       <div className="w-full flex flex-col items-center py-2 sm:py-4">
         {!selection && (
           <div className="w-full mx-auto text-center">
-            {/* CLEAN HEADER FOR TOPIC SELECTION */}
-            <div className="mb-6 sm:mb-8 text-center">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                Luyện từ vựng qua Flashcards
-              </h1>
-            </div>
+            <h1 className="sr-only">Luyện từ vựng qua Flashcards</h1>
 
             <TopicSelector
               onSelectTopic={(topic) => setSelection(topic)}

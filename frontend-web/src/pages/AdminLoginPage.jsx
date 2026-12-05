@@ -52,7 +52,7 @@ export default function AdminLoginPage() {
       // 3. Nếu là ADMIN -> Cho phép vào hệ thống quản trị
       dispatch(loginSuccess({ user: loggedUser }));
       toast.success(`Xin chào Quản trị viên ${loggedUser.username}!`);
-      navigate("/admin/users");
+      navigate("/admin/dashboard");
     } catch (err) {
       const message =
         err.response?.data?.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.";
@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col justify-between bg-[#ede8dc] dark:bg-[#121318] text-gray-900 dark:text-gray-100 transition-colors duration-200 select-none px-4 py-6">
+    <div className="min-h-screen w-full flex flex-col justify-between bg-study-background dark:bg-[#121318] text-gray-900 dark:text-gray-100 transition-colors duration-200 select-none px-4 py-6">
       {/* TOP HEADER */}
       <div className="max-w-md w-full mx-auto flex items-center justify-between">
         <Link
@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
           type="button"
           onClick={toggleTheme}
           title={isDark ? "Giao diện Sáng" : "Giao diện Tối"}
-          className="w-9 h-9 rounded-xl flex items-center justify-center border-2 border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-[#58cc02] transition-all cursor-pointer shadow-2xs"
+          className="w-9 h-9 rounded-xl flex items-center justify-center border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-[#58cc02] transition-all cursor-pointer shadow-2xs"
         >
           {isDark ? (
             <Sun className="w-4 h-4 text-amber-400" />
@@ -90,7 +90,7 @@ export default function AdminLoginPage() {
 
       {/* LOGIN CARD */}
       <div className="max-w-[420px] w-full mx-auto my-auto">
-        <div className="rounded-3xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-[#18232c] p-6 sm:p-8 shadow-xl text-left transition-colors">
+        <div className="rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] p-6 sm:p-8 shadow-xl text-left transition-colors">
           {/* BADGE ADMIN ICON */}
           <div className="flex flex-col items-center text-center mb-6">
             <div className="w-16 h-16 rounded-3xl bg-gradient-to-b from-[#7e22ce] to-[#581c87] p-2 flex items-center justify-center shadow-lg shadow-purple-500/25 border-b-4 border-purple-900 mb-3">
@@ -137,7 +137,7 @@ export default function AdminLoginPage() {
                   onChange={handleChange}
                   autoComplete="username"
                   required
-                  className="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder-gray-400 font-bold text-sm outline-none focus:border-purple-600 dark:focus:border-purple-500 focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder-gray-400 font-bold text-sm outline-none focus:border-purple-600 dark:focus:border-purple-500 focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
                 />
               </div>
             </div>
@@ -159,7 +159,7 @@ export default function AdminLoginPage() {
                   onChange={handleChange}
                   autoComplete="current-password"
                   required
-                  className="w-full pl-10 pr-12 py-3 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder-gray-400 font-bold text-sm outline-none focus:border-purple-600 dark:focus:border-purple-500 focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
+                  className="w-full pl-10 pr-12 py-3 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder-gray-400 font-bold text-sm outline-none focus:border-purple-600 dark:focus:border-purple-500 focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
                 />
                 <button
                   type="button"

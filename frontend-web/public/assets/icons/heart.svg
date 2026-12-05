@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
   <defs>
     <linearGradient id="heartGrad" x1="24" y1="6" x2="24" y2="42" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#FF4B4B"/>
-      <stop offset="100%" stopColor="#D41313"/>
+      <stop offset="0%" stop-color="#FF4B4B"/>
+      <stop offset="100%" stop-color="#D41313"/>
     </linearGradient>
     <linearGradient id="heartShade" x1="24" y1="20" x2="24" y2="42" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#D41313" stop-opacity="0"/>
-      <stop offset="100%" stopColor="#8A0000" stop-opacity="0.8"/>
+      <stop offset="0%" stop-color="#D41313" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#8A0000" stop-opacity="0.8"/>
     </linearGradient>
     <filter id="heartGlow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#FF2A2A" floodOpacity="0.35"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#FF2A2A" flood-opacity="0.35"/>
     </filter>
   </defs>
   <!-- Base Shadow -->

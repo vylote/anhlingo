@@ -42,42 +42,36 @@ class FlashcardService {
       return []; //TODO: user học hết từ của toàn bộ hệ thống
     }
 
-    const dailyTarget = await this._getDailyTarget();
-    const newWords = await wordRepository.findRandomByTopicExcludingOwned(
-      freshTopic.id,
-      userId,
-      dailyTarget,
-    );
-    if (newWords.length > 0) {
-      await flashcardRepository.bulkInsertNew(userId, freshTopic.id, newWords);
-    }
-
-    return flashcardRepository.findAllByUserAndTopic(userId, freshTopic.id);
+    return this._buildDailySetForTopic(userId, freshTopic);
   }
 
   async _buildDailySetForTopic(userId, topic) {
-    const current = await flashcardRepository.findByUserAndTopic(
-      userId,
-      topic.id,
-    );
-
     const dailyTarget = await this._getDailyTarget();
+    const client = await flashcardRepository.getClient();
+    try {
+      await client.query("BEGIN");
+      // Hai lần mở cùng một chủ đề phải dùng chung bộ thẻ vừa được tạo.
+      await client.query("SELECT pg_advisory_xact_lock($1::int, $2::int)", [userId, topic.id]);
 
-    if (current.length >= dailyTarget) {
+      let current = await flashcardRepository.findByUserAndTopic(userId, topic.id, client);
+      if (current.length === 0) {
+        const words = await wordRepository.findRandomByTopicExcludingOwned(
+          topic.id, userId, dailyTarget, client,
+        );
+        if (words.length > 0) {
+          await flashcardRepository.bulkInsertNew(userId, topic.id, words, client);
+          current = await flashcardRepository.findByUserAndTopic(userId, topic.id, client);
+        }
+      }
+
+      await client.query("COMMIT");
       return current.slice(0, dailyTarget);
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
     }
-
-    const needed = dailyTarget - current.length;
-    const candidateWords = await wordRepository.findRandomByTopicExcludingOwned(
-      topic.id,
-      userId,
-      needed,
-    );
-    if (candidateWords.length > 0) {
-      await flashcardRepository.bulkInsertNew(userId, topic.id, candidateWords);
-    }
-
-    return flashcardRepository.findByUserAndTopic(userId, topic.id);
   }
 
   async getPracticeSet(userId, topicId) {

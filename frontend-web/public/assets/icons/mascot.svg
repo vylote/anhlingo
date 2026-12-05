@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
   <defs>
     <linearGradient id="owlBody" x1="24" y1="4" x2="24" y2="44" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#6EE800"/>
-      <stop offset="100%" stopColor="#48A902"/>
+      <stop offset="0%" stop-color="#6EE800"/>
+      <stop offset="100%" stop-color="#48A902"/>
     </linearGradient>
     <linearGradient id="owlBelly" x1="24" y1="20" x2="24" y2="40" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#8EFC24"/>
-      <stop offset="100%" stopColor="#5ED402"/>
+      <stop offset="0%" stop-color="#8EFC24"/>
+      <stop offset="100%" stop-color="#5ED402"/>
     </linearGradient>
   </defs>
   <!-- Feet -->

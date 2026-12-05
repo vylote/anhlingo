@@ -34,7 +34,7 @@ class FlashcardRepository {
 
   // Toàn bộ thẻ chưa MASTERED của user, giới hạn trong 1 topic cụ thể
   //idx uq_flashcards_user_topic
-  async findByUserAndTopic(userId, topicId) {
+  async findByUserAndTopic(userId, topicId, client = db) {
     const sql = `
     SELECT f.id, f.user_id, f.word_id, f.topic_id, f.status, f.last_reviewed,
            w.word, w.pronunciation, w.part_of_speech, w.meaning_vi
@@ -42,10 +42,9 @@ class FlashcardRepository {
     JOIN words w ON w.id = f.word_id
     WHERE f.user_id = $1 AND f.topic_id = $2 AND f.status != 'MASTERED'
     ORDER BY
-      (f.status = 'NEW') DESC,
-      f.last_reviewed ASC NULLS FIRST;
+      (f.status = 'LEARNING') DESC, f.id ASC;
   `;
-    const { rows } = await db.query(sql, [userId, topicId]);
+    const { rows } = await client.query(sql, [userId, topicId]);
     return this._mapRows(rows);
   }
 

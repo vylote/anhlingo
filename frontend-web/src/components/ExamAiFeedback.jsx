@@ -265,7 +265,7 @@ export default function ExamAiFeedback({ sessionId, className = "" }) {
             {recommendations.map((rec, idx) => (
               <div
                 key={idx}
-                className="flex items-start gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-gray-100 dark:border-gray-700/60 text-xs sm:text-sm text-gray-700 dark:text-gray-300"
+                className="flex items-start gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-data-divider text-xs sm:text-sm text-gray-700 dark:text-gray-300"
               >
                 <div className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
                   <CheckCircle2 className="w-3.5 h-3.5" />

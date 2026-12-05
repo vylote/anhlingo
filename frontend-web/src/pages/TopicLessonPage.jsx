@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { Volume2, CheckCircle2, AlertCircle, RotateCcw, ArrowRight } from "lucide-react";
+import { useDialog } from "../context/dialogContext";
+import { ArrowLeft, ArrowRight, Check, CircleCheck, ClipboardList, Mic, RotateCcw, Trophy, Volume2 } from "lucide-react";
 import api from "../api/api";
 import MainLayout from "../layouts/MainLayout";
 import PronunciationPractice from "../components/PronunciationPractice";
@@ -25,9 +26,9 @@ function BackButton({ onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] dark:hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95 mb-6"
+      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-600 dark:text-gray-300 bg-study-surface dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] dark:hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95 mb-6"
     >
-      <span className="group-hover:-translate-x-1 transition-transform">←</span>
+      <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
       <span>Quay lại lộ trình</span>
     </button>
   );
@@ -51,7 +52,7 @@ function StepIndicator({ phase }) {
                   : "bg-gray-100 dark:bg-gray-800 text-gray-400 border border-gray-200/60 dark:border-gray-700/60"
             }`}
           >
-            <span>{isDone ? "✓" : `${i + 1}.`}</span>
+            {isDone ? <Check aria-hidden="true" size={14} /> : <span>{i + 1}.</span>}
             <span>{p.label}</span>
           </div>
         );
@@ -74,6 +75,7 @@ function ProgressBar({ current, total }) {
 export default function TopicLessonPage() {
   const { topicId } = useParams();
   const navigate = useNavigate();
+  const { openDialog } = useDialog();
   const dispatch = useDispatch();
 
   const [attempt, setAttempt] = useState(0); // đổi giá trị -> tải bộ từ/câu hỏi mới khi "Làm lại"
@@ -146,12 +148,17 @@ export default function TopicLessonPage() {
     setAttempt((a) => a + 1);
   };
 
-  const handleExit = () => {
+  const handleExit = async () => {
     if (phase !== "learn") {
-      const confirmed = window.confirm(
-        "Thoát bây giờ sẽ mất tiến độ bài học này. Bạn có chắc chắn?",
-      );
-      if (!confirmed) return;
+      const choice = await openDialog({
+        title: "Thoát bài học?",
+        message: "Tiến độ trong bài học này sẽ bị mất.",
+        actions: [
+          { value: "stay", label: "Tiếp tục học" },
+          { value: "leave", label: "Thoát bài học", variant: "danger" },
+        ],
+      });
+      if (choice !== "leave") return;
     }
     navigate("/learn");
   };
@@ -183,7 +190,7 @@ export default function TopicLessonPage() {
             onClick={() => navigate("/learn")}
             className="text-sm font-bold text-[#58cc02] hover:underline"
           >
-            ← Quay lại lộ trình
+            <ArrowLeft aria-hidden="true" className="mr-1 inline h-4 w-4" /> Quay lại lộ trình
           </button>
         </div>
       </MainLayout>
@@ -219,25 +226,15 @@ export default function TopicLessonPage() {
   if (result) {
     const isPassed = Math.round(result.combinedScore) >= 80;
     const scoreCards = [
-      { label: "Trắc nghiệm", value: result.quizScore },
-      { label: "Phát âm", value: result.pronunciationScore },
-      { label: "Tổng kết quả", value: result.combinedScore, highlight: true },
+      { label: "Trắc nghiệm", value: result.quizScore, icon: ClipboardList },
+      { label: "Phát âm", value: result.pronunciationScore, icon: Mic },
+      { label: "Tổng kết quả", value: result.combinedScore, icon: Trophy, highlight: true },
     ];
     return (
       <MainLayout>
         <div className="max-w-[500px] mx-auto text-center py-10 px-4">
-          <div
-            className={`w-16 h-16 rounded-3xl border-2 flex items-center justify-center mx-auto mb-4 ${
-              isPassed
-                ? "bg-[#58cc02]/10 border-[#58cc02]/30 text-[#58cc02]"
-                : "bg-amber-500/10 border-amber-500/30 text-amber-500"
-            }`}
-          >
-            {isPassed ? (
-              <CheckCircle2 className="w-8 h-8" />
-            ) : (
-              <AlertCircle className="w-8 h-8" />
-            )}
+          <div className="w-16 h-16 rounded-3xl bg-[#58cc02]/10 border-2 border-[#58cc02]/30 text-3xl flex items-center justify-center mx-auto mb-4">
+            <CircleCheck aria-hidden="true" className="h-8 w-8 text-[#58cc02]" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">
             {isPassed ? "Chúc mừng! Bạn đã đạt điểm giỏi bài học" : "Hoàn thành bài học"}
@@ -254,12 +251,11 @@ export default function TopicLessonPage() {
                 key={c.label}
                 className={`rounded-3xl p-4 sm:p-5 border-2 ${
                   c.highlight
-                    ? isPassed
-                      ? "border-[#58cc02] bg-[#58cc02]/10 dark:bg-[#58cc02]/15 shadow-sm"
-                      : "border-amber-500 bg-amber-500/10 dark:bg-amber-500/15 shadow-sm"
-                    : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800"
+                    ? "border-[#58cc02] bg-[#58cc02]/10 dark:bg-[#58cc02]/15 shadow-sm"
+                    : "border-gray-200 dark:border-gray-700 bg-study-surface dark:bg-gray-800"
                 }`}
               >
+                <c.icon aria-hidden="true" className="mx-auto mb-1 h-5 w-5 text-sky-600 dark:text-sky-400" />
                 <p
                   className={`text-2xl sm:text-3xl font-black ${
                     c.highlight
@@ -281,10 +277,9 @@ export default function TopicLessonPage() {
           <div className="flex gap-3">
             <button
               onClick={handleRetry}
-              className="flex-1 py-3.5 rounded-2xl font-bold text-sm border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:border-[#58cc02] hover:text-[#58cc02] transition-all cursor-pointer shadow-2xs inline-flex items-center justify-center gap-2"
+              className="flex-1 py-3.5 rounded-2xl font-bold text-sm border-2 border-gray-200 dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:border-[#58cc02] hover:text-[#58cc02] transition-all cursor-pointer shadow-2xs"
             >
-              <RotateCcw className="w-4 h-4" />
-              <span>Học lại</span>
+              <RotateCcw aria-hidden="true" className="mr-1 inline h-4 w-4" /> Học lại
             </button>
             <button
               onClick={() => navigate("/learn")}
@@ -294,8 +289,7 @@ export default function TopicLessonPage() {
                   : "bg-gray-700 hover:bg-gray-800 shadow-gray-700/25"
               }`}
             >
-              <span>Về lộ trình</span>
-              <ArrowRight className="w-4 h-4" />
+              Về lộ trình <ArrowRight aria-hidden="true" className="ml-1 inline h-4 w-4" />
             </button>
           </div>
         </div>
@@ -328,7 +322,7 @@ export default function TopicLessonPage() {
               {lesson.vocabulary.map((v) => (
                 <div
                   key={v.wordId}
-                  className="group bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 hover:border-[#58cc02] dark:hover:border-[#58cc02] rounded-3xl p-5 sm:p-6 shadow-xs hover:shadow-md transition-all flex items-start justify-between gap-4 text-left"
+                  className="group bg-study-surface dark:bg-gray-800 border border-data-divider hover:border-[#58cc02] dark:hover:border-[#58cc02] rounded-3xl p-5 sm:p-6 shadow-xs hover:shadow-md transition-all flex items-start justify-between gap-4 text-left"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-3 mb-1.5 flex-wrap">
@@ -353,7 +347,7 @@ export default function TopicLessonPage() {
                     title="Nghe phát âm"
                     className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-gray-700/80 hover:bg-[#58cc02] text-gray-600 dark:text-gray-300 hover:text-white flex items-center justify-center text-xl shrink-0 transition-all active:scale-90 shadow-2xs cursor-pointer group-hover:bg-[#58cc02]/10 group-hover:text-[#58cc02]"
                   >
-                    <Volume2 className="w-5 h-5" />
+                    <Volume2 aria-hidden="true" size={22} />
                   </button>
                 </div>
               ))}
@@ -364,7 +358,7 @@ export default function TopicLessonPage() {
               className="w-full py-4 rounded-2xl font-black text-base uppercase bg-[#58cc02] hover:bg-[#4cb001] text-white shadow-md shadow-[#58cc02]/25 hover:shadow-lg hover:-translate-y-0.5 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Bắt đầu làm câu hỏi trắc nghiệm</span>
-              <span className="text-lg">→</span>
+              <ArrowRight aria-hidden="true" size={18} />
             </button>
           </div>
         )}
@@ -389,7 +383,7 @@ export default function TopicLessonPage() {
                   total={lesson.questions.length}
                 />
 
-                <div className="bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-3xl p-6 sm:p-7 shadow-xs mb-6">
+                <div className="bg-study-surface dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-3xl p-6 sm:p-7 shadow-xs mb-6">
                   <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 mb-3 inline-block">
                     Chọn đáp án đúng
                   </span>
@@ -410,7 +404,7 @@ export default function TopicLessonPage() {
                         className={`p-4 sm:p-5 rounded-2xl border-2 cursor-pointer flex items-center gap-4 transition-all active:scale-[0.99] ${
                           isSelected
                             ? "border-[#58cc02] bg-[#58cc02]/10 dark:bg-[#58cc02]/15 shadow-sm"
-                            : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
+                            : "bg-study-surface dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
                         }`}
                       >
                         <div
@@ -446,7 +440,7 @@ export default function TopicLessonPage() {
                       ? "Sang phần luyện phát âm"
                       : "Tiếp tục"}
                   </span>
-                  <span>→</span>
+                  <ArrowRight aria-hidden="true" size={16} />
                 </button>
               </div>
             );
@@ -488,7 +482,7 @@ export default function TopicLessonPage() {
                   className={`w-full mt-6 py-4 rounded-2xl font-black text-base uppercase transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2 ${
                     hasResult
                       ? "text-white bg-[#58cc02] hover:bg-[#4cb001] shadow-[#58cc02]/25"
-                      : "border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:border-[#58cc02] hover:text-[#58cc02]"
+                      : "border-2 border-gray-200 dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:border-[#58cc02] hover:text-[#58cc02]"
                   }`}
                 >
                   <span>
@@ -498,7 +492,7 @@ export default function TopicLessonPage() {
                         : "Từ kế tiếp"
                       : "Bỏ qua từ này"}
                   </span>
-                  <span>→</span>
+                  <ArrowRight aria-hidden="true" size={16} />
                 </button>
 
                 {submitError && (

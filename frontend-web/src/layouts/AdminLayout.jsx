@@ -2,6 +2,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Users,
+  LayoutDashboard,
   LogOut,
   ExternalLink,
   Sun,
@@ -37,6 +38,12 @@ export default function AdminLayout({ children }) {
 
   const navItems = [
     {
+      name: "Tổng quan",
+      path: "/admin/dashboard",
+      icon: <LayoutDashboard className="w-5 h-5 stroke-[2.3]" />,
+      checkActive: (path) => path === "/admin/dashboard",
+    },
+    {
       name: "Người dùng",
       path: "/admin/users",
       icon: <Users className="w-5 h-5 stroke-[2.3]" />,
@@ -69,15 +76,15 @@ export default function AdminLayout({ children }) {
   ];
 
   return (
-    <div className="h-screen w-full flex bg-[#ede8dc] dark:bg-[#121318] text-gray-900 dark:text-gray-100 transition-colors duration-200 select-none overflow-hidden">
+    <div className="h-screen w-full flex bg-study-background dark:bg-[#121318] text-gray-900 dark:text-gray-100 transition-colors duration-200 select-none overflow-hidden">
       {/* 1. ADMIN SIDEBAR: Luôn cố định 100% chiều cao màn hình, không bao giờ bị cuộn mất */}
-      <aside className="shrink-0 h-full flex flex-col justify-between p-3 sm:p-4 w-[68px] sm:w-[76px] lg:w-[250px] xl:w-[270px] border-r-2 border-[#d5cdbd] dark:border-gray-800 bg-[#f4efe4] dark:bg-gray-900 transition-all duration-200 z-30 overflow-y-auto">
+      <aside className="shrink-0 h-full flex flex-col justify-between p-3 sm:p-4 w-[68px] sm:w-[76px] lg:w-[250px] xl:w-[270px] border-r-2 border-study-border dark:border-gray-800 bg-study-sidebar dark:bg-gray-900 transition-all duration-200 z-30 overflow-y-auto">
         {/* PHẦN TRÊN: LOGO + DANH SÁCH MENU DỌC */}
         <div className="flex flex-col">
           {/* BRAND LOGO: ANHLINGO ADMIN */}
           <Link
-            to="/admin/users"
-            className="group flex items-center justify-center lg:justify-start gap-3 px-1.5 py-3 mb-5 rounded-2xl hover:bg-[#e4ded0] dark:hover:bg-gray-800/80 transition-all cursor-pointer"
+            to="/admin/dashboard"
+            className="group flex items-center justify-center lg:justify-start gap-3 px-1.5 py-3 mb-5 rounded-2xl hover:bg-study-muted dark:hover:bg-gray-800/80 transition-all cursor-pointer"
           >
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-b from-[#7e22ce] to-[#6b21a8] p-1.5 flex items-center justify-center shadow-md shadow-purple-600/25 border-b-3 border-purple-900 group-hover:scale-105 transition-transform shrink-0">
               <svg viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-xs">
@@ -123,7 +130,7 @@ export default function AdminLayout({ children }) {
                   className={`group relative flex items-center justify-center lg:justify-start gap-3.5 px-3 py-2.5 rounded-2xl font-black text-[13px] uppercase tracking-wider transition-all duration-150 cursor-pointer ${
                     isActive
                       ? "bg-purple-500/20 text-purple-800 dark:text-purple-300 border-2 border-purple-500 border-b-4 shadow-xs"
-                      : "text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white hover:bg-[#e4ded0] dark:hover:bg-gray-800 border-2 border-transparent hover:border-[#c8c0ad] dark:hover:border-gray-700"
+                      : "text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white hover:bg-study-muted dark:hover:bg-gray-800 border-2 border-transparent hover:border-study-border dark:hover:border-gray-700"
                   }`}
                 >
                   <div
@@ -148,7 +155,7 @@ export default function AdminLayout({ children }) {
         </div>
 
         {/* PHẦN DƯỚI: VỀ GIAO DIỆN HỌC + ĐỔI THEME + PROFILE ADMIN */}
-        <div className="pt-3 border-t-2 border-[#d5cdbd] dark:border-gray-800 flex flex-col gap-2">
+        <div className="pt-3 border-t-2 border-study-border dark:border-gray-800 flex flex-col gap-2">
           {/* Lối tắt về App Học viên */}
           <Link
             to="/learn"
@@ -166,7 +173,7 @@ export default function AdminLayout({ children }) {
             type="button"
             onClick={toggleTheme}
             title={isDark ? "Chuyển sang Giao diện Sáng" : "Chuyển sang Giao diện Tối"}
-            className="w-full flex items-center justify-center lg:justify-between px-3 py-2 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-800 hover:border-[#bfb5a0] dark:hover:border-gray-700 bg-[#e4ded0]/80 dark:bg-gray-800/60 hover:bg-[#dbd3c2] dark:hover:bg-gray-800 transition-all text-xs font-black uppercase tracking-wider text-gray-900 dark:text-gray-100 cursor-pointer"
+            className="w-full flex items-center justify-center lg:justify-between px-3 py-2 rounded-2xl border-2 border-study-border dark:border-gray-800 hover:border-study-border dark:hover:border-gray-700 bg-study-muted/80 dark:bg-gray-800/60 hover:bg-study-hover dark:hover:bg-gray-800 transition-all text-xs font-black uppercase tracking-wider text-gray-900 dark:text-gray-100 cursor-pointer"
           >
             <div className="flex items-center gap-2.5">
               {isDark ? (
@@ -176,9 +183,9 @@ export default function AdminLayout({ children }) {
               )}
               <span className="hidden lg:inline">{isDark ? "Giao diện Tối" : "Giao diện Sáng"}</span>
             </div>
-            <div className="hidden lg:flex items-center w-7 h-3.5 rounded-full bg-[#c8c0ad] dark:bg-purple-600 p-0.5">
+            <div className="hidden lg:flex items-center w-7 h-3.5 rounded-full bg-study-border dark:bg-purple-600 p-0.5">
               <div
-                className={`w-2.5 h-2.5 rounded-full bg-white shadow-xs transition-transform ${
+                className={`w-2.5 h-2.5 rounded-full bg-study-surface shadow-xs transition-transform ${
                   isDark ? "translate-x-3.5" : "translate-x-0"
                 }`}
               />
@@ -186,7 +193,7 @@ export default function AdminLayout({ children }) {
           </button>
 
           {/* Admin User Mini Card + Đăng xuất */}
-          <div className="flex items-center justify-between p-2 rounded-2xl bg-[#e4ded0]/60 dark:bg-gray-800/50 border border-[#d5cdbd] dark:border-gray-800">
+          <div className="flex items-center justify-between p-2 rounded-2xl bg-study-muted/60 dark:bg-gray-800/50 border border-study-border dark:border-gray-800">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-purple-600 text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0">
                 {user?.username?.[0] || "A"}
@@ -218,7 +225,7 @@ export default function AdminLayout({ children }) {
         <main className="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>
-        <footer className="w-full border-t border-[#d5cdbd] dark:border-gray-800 py-3 text-center text-[11px] font-bold text-gray-500 dark:text-gray-500">
+        <footer className="w-full border-t border-study-border dark:border-gray-800 py-3 text-center text-[11px] font-bold text-gray-500 dark:text-gray-500">
           anhlingo Administration Platform • Quản lý người dùng & Sinh đề thi thông minh
         </footer>
       </div>

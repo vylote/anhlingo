@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
   <defs>
     <linearGradient id="gemTop" x1="24" y1="6" x2="24" y2="17" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#7EE2FF"/>
-      <stop offset="100%" stopColor="#1CB0F6"/>
+      <stop offset="0%" stop-color="#7EE2FF"/>
+      <stop offset="100%" stop-color="#1CB0F6"/>
     </linearGradient>
     <linearGradient id="gemFront" x1="24" y1="17" x2="24" y2="42" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#1CB0F6"/>
-      <stop offset="100%" stopColor="#0B79B5"/>
+      <stop offset="0%" stop-color="#1CB0F6"/>
+      <stop offset="100%" stop-color="#0B79B5"/>
     </linearGradient>
     <linearGradient id="gemLeft" x1="12" y1="17" x2="24" y2="42" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#0F93D6"/>
-      <stop offset="100%" stopColor="#045A8A"/>
+      <stop offset="0%" stop-color="#0F93D6"/>
+      <stop offset="100%" stop-color="#045A8A"/>
     </linearGradient>
     <linearGradient id="gemRight" x1="36" y1="17" x2="24" y2="42" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stopColor="#3CD0FF"/>
-      <stop offset="100%" stopColor="#1592D0"/>
+      <stop offset="0%" stop-color="#3CD0FF"/>
+      <stop offset="100%" stop-color="#1592D0"/>
     </linearGradient>
     <filter id="gemGlow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#1CB0F6" floodOpacity="0.4"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#1CB0F6" flood-opacity="0.4"/>
     </filter>
   </defs>
   <!-- Base Shadow -->

@@ -4,7 +4,7 @@ import MobileBottomNav from "../components/MobileBottomNav";
 
 export default function MainLayout({ children }) {
   return (
-    <div className="h-screen w-full flex bg-[#ede8dc] dark:bg-gray-900 text-gray-900 dark:text-white transition-colors duration-300 overflow-hidden">
+    <div className="h-screen w-full flex bg-study-background dark:bg-gray-900 text-gray-900 dark:text-white transition-colors duration-300 overflow-hidden">
       {/* 1. Left Sidebar: Docked to the left edge */}
       <LeftSidebar />
 

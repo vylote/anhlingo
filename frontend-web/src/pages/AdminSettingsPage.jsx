@@ -223,16 +223,8 @@ export default function AdminSettingsPage() {
     <AdminLayout>
       <div className="flex flex-col gap-6 pb-16 w-full max-w-7xl mx-auto">
         {/* ============ HEADER ============ */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-gray-950 dark:text-white tracking-tight flex items-center gap-2.5">
-              <SlidersHorizontal className="w-8 h-8 text-purple-600 dark:text-purple-400" />
-              <span>Cấu hình Hệ thống & Thông số</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1 font-medium">
-              Điều chỉnh các thông số vận hành, trọng số thuật toán học tập và các công tắc On/Off toàn hệ thống.
-            </p>
-          </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
+          <h1 className="sr-only">Cấu hình Hệ thống & Thông số</h1>
 
           {/* QUICK ACTION BUTTONS TRÊN HEADER */}
           <div className="flex items-center gap-2.5 flex-wrap">
@@ -240,7 +232,7 @@ export default function AdminSettingsPage() {
               type="button"
               onClick={fetchSettings}
               disabled={loading || saving}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50"
               title="Tải lại từ máy chủ"
             >
               <RotateCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -263,7 +255,7 @@ export default function AdminSettingsPage() {
                   type="button"
                   onClick={handleUndo}
                   disabled={saving}
-                  className="px-3.5 py-2.5 rounded-2xl border-2 border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 transition-all cursor-pointer shadow-2xs"
+                  className="px-3.5 py-2.5 rounded-2xl border-2 border-gray-300 dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 transition-all cursor-pointer shadow-2xs"
                 >
                   Hoàn tác
                 </button>
@@ -306,8 +298,8 @@ export default function AdminSettingsPage() {
         <div className="flex flex-col lg:flex-row gap-6 items-start">
           {/* CỘT TRÁI: DỌC SUB-MENU DANH MỤC CẤU HÌNH (STICKY) */}
           <aside className="w-full lg:w-72 xl:w-80 shrink-0 flex flex-col gap-3 lg:sticky lg:top-4">
-            <div className="p-3.5 sm:p-4 rounded-3xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 shadow-2xs flex flex-col gap-2">
-              <div className="flex items-center justify-between px-2 pt-1 pb-2 border-b border-[#e4ded0] dark:border-gray-700/60">
+            <div className="p-3.5 sm:p-4 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-2">
+              <div className="flex items-center justify-between px-2 pt-1 pb-2 border-b border-study-muted dark:border-gray-700/60">
                 <span className="text-xs font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Menu cấu hình</span>
@@ -331,7 +323,7 @@ export default function AdminSettingsPage() {
                   <div
                     className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                       activeTab === "ALL"
-                        ? "bg-white/20 text-white"
+                        ? "bg-study-surface/20 text-white"
                         : "bg-purple-500/15 text-purple-600 dark:text-purple-400"
                     }`}
                   >
@@ -354,8 +346,8 @@ export default function AdminSettingsPage() {
                 <span
                   className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
                     activeTab === "ALL"
-                      ? "bg-white/20 text-white"
-                      : "bg-[#e4ded0] dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                      ? "bg-study-surface/20 text-white"
+                      : "bg-study-muted dark:bg-gray-700 text-gray-700 dark:text-gray-300"
                   }`}
                 >
                   {settingsList.length}
@@ -383,7 +375,7 @@ export default function AdminSettingsPage() {
                       <div
                         className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                           isActive
-                            ? "bg-white/20 text-white"
+                            ? "bg-study-surface/20 text-white"
                             : "bg-purple-500/15 text-purple-600 dark:text-purple-400"
                         }`}
                       >
@@ -406,8 +398,8 @@ export default function AdminSettingsPage() {
                     <span
                       className={`text-[11px] font-black px-2 py-0.5 rounded-full shrink-0 ${
                         isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-[#e4ded0] dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                          ? "bg-study-surface/20 text-white"
+                          : "bg-study-muted dark:bg-gray-700 text-gray-700 dark:text-gray-300"
                       }`}
                     >
                       {count}
@@ -418,7 +410,7 @@ export default function AdminSettingsPage() {
             </div>
 
             {/* QUICK STATUS CARD: TÓM TẮT TRẠNG THÁI TOÀN HỆ THỐNG */}
-            <div className="p-4 rounded-3xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 shadow-2xs flex flex-col gap-3">
+            <div className="p-4 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-3">
               <span className="text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                 <span>Trạng thái nhanh</span>
@@ -494,10 +486,10 @@ export default function AdminSettingsPage() {
                   return (
                     <div
                       key={grpKey}
-                      className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#18232c] border-2 border-[#d5cdbd] dark:border-gray-700 shadow-2xs flex flex-col gap-5 transition-all"
+                      className="p-5 sm:p-6 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-5 transition-all"
                     >
                       {/* GROUP HEADER */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#e4ded0] dark:border-gray-700/60">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-study-muted dark:border-gray-700/60">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-2xl bg-purple-500/15 text-purple-700 dark:text-purple-400 flex items-center justify-center font-black shrink-0">
                             <GroupIcon className="w-5 h-5" />
@@ -521,7 +513,7 @@ export default function AdminSettingsPage() {
 
                       {/* SPECIAL WIDGET: THANH TRỰC QUAN TRỌNG SỐ CHO NHÓM LEARNING */}
                       {grpKey === "LEARNING" && (
-                        <div className="p-4 rounded-2xl bg-[#f4efe4] dark:bg-gray-800/60 border border-[#d5cdbd] dark:border-gray-700 flex flex-col gap-2.5">
+                        <div className="p-4 rounded-2xl bg-study-sidebar dark:bg-gray-800/60 border border-study-border dark:border-gray-700 flex flex-col gap-2.5">
                           <div className="flex items-center justify-between text-xs font-black">
                             <span className="text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
                               <Info className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -540,7 +532,7 @@ export default function AdminSettingsPage() {
                           </div>
 
                           {/* PROGRESS BAR 3 MÀU */}
-                          <div className="w-full h-3.5 rounded-full bg-[#d5cdbd] dark:bg-gray-700 overflow-hidden flex">
+                          <div className="w-full h-3.5 rounded-full bg-study-border dark:bg-gray-700 overflow-hidden flex">
                             <div
                               style={{
                                 width: `${Math.max(0, Math.min(100, (masteryWeights.vocab / (masteryWeights.sum || 1)) * 100))}%`,
@@ -591,10 +583,10 @@ export default function AdminSettingsPage() {
                           return (
                             <div
                               key={item.key}
-                              className={`p-4 rounded-2xl border-2 transition-all flex flex-col justify-between gap-3 ${
+                              className={`p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${
                                 isModified
                                   ? "bg-purple-50/50 dark:bg-purple-950/20 border-purple-400 dark:border-purple-600/70 shadow-xs"
-                                  : "bg-[#faf7f0] dark:bg-gray-800/40 border-[#e4ded0] dark:border-gray-700/80 hover:border-[#d5cdbd] dark:hover:border-gray-600"
+                                  : "bg-study-surface dark:bg-gray-800/40 border-data-divider hover:border-study-border dark:hover:border-gray-600"
                               }`}
                             >
                               {/* LABEL & DESC */}
@@ -615,7 +607,7 @@ export default function AdminSettingsPage() {
                               </div>
 
                               {/* CONTROL INTERFACE DỰA THEO DATA_TYPE */}
-                              <div className="pt-2 border-t border-[#e4ded0] dark:border-gray-700/60 flex items-center justify-between gap-3">
+                              <div className="pt-2 border-t border-study-muted dark:border-gray-700/60 flex items-center justify-between gap-3">
                                 <span className="text-[11px] font-mono text-gray-600 dark:text-gray-400 select-all truncate">
                                   {item.key}
                                 </span>
@@ -640,7 +632,7 @@ export default function AdminSettingsPage() {
                                       }`}
                                     >
                                       <span
-                                        className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+                                        className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-study-surface shadow-md ring-0 transition duration-200 ease-in-out ${
                                           currentValue ? "translate-x-6" : "translate-x-0"
                                         }`}
                                       />
@@ -660,7 +652,7 @@ export default function AdminSettingsPage() {
                                       onChange={(e) =>
                                         handleChange(item.key, parseFloat(e.target.value) || 0)
                                       }
-                                      className="w-24 px-3 py-1.5 rounded-xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white font-black text-right text-sm focus:outline-hidden focus:border-purple-600 transition-all"
+                                      className="w-24 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-black text-right text-sm focus:outline-hidden focus:border-purple-600 transition-all"
                                     />
                                     {item.key.includes("threshold") && (
                                       <span className="text-xs font-black text-gray-600 dark:text-gray-400">
@@ -689,7 +681,7 @@ export default function AdminSettingsPage() {
                                     type="text"
                                     value={currentValue}
                                     onChange={(e) => handleChange(item.key, e.target.value)}
-                                    className="w-48 px-3 py-1.5 rounded-xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white font-medium text-xs focus:outline-hidden focus:border-purple-600 transition-all"
+                                    className="w-48 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-medium text-xs focus:outline-hidden focus:border-purple-600 transition-all"
                                   />
                                 )}
                               </div>
@@ -718,7 +710,7 @@ export default function AdminSettingsPage() {
                 type="button"
                 onClick={handleUndo}
                 disabled={saving}
-                className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-study-surface/10 hover:bg-white/20 text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
               >
                 Hủy bỏ
               </button>
@@ -738,7 +730,7 @@ export default function AdminSettingsPage() {
         {/* ============ MODAL XÁC NHẬN RESET TO DEFAULTS ============ */}
         {showResetModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-            <div className="w-full max-w-md rounded-3xl bg-white dark:bg-gray-900 border-2 border-[#d5cdbd] dark:border-gray-700 p-6 shadow-2xl flex flex-col gap-4">
+            <div className="w-full max-w-md rounded-3xl bg-study-surface dark:bg-gray-900 border-2 border-study-border dark:border-gray-700 p-6 shadow-2xl flex flex-col gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center font-black shrink-0">
                   <AlertTriangle className="w-6 h-6" />
@@ -753,7 +745,7 @@ export default function AdminSettingsPage() {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#faf7f0] dark:bg-gray-800 text-xs font-medium text-gray-700 dark:text-gray-300 border border-[#e4ded0] dark:border-gray-700/60 leading-relaxed">
+              <div className="p-3.5 rounded-2xl bg-[#faf7f0] dark:bg-gray-800 text-xs font-medium text-gray-700 dark:text-gray-300 border border-study-muted dark:border-gray-700/60 leading-relaxed">
                 • Trọng số học tập sẽ về: Từ vựng (50%), Bài thi (25%), Bài học (25%).<br />
                 • Ngưỡng mở khóa: 60%.<br />
                 • Mốc xếp lớp: Beginner &lt; 5.0, Intermediate &lt; 8.0.<br />
@@ -765,7 +757,7 @@ export default function AdminSettingsPage() {
                   type="button"
                   onClick={() => setShowResetModal(false)}
                   disabled={resetting}
-                  className="px-4 py-2.5 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 transition-all cursor-pointer"
+                  className="px-4 py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 transition-all cursor-pointer"
                 >
                   Đóng
                 </button>

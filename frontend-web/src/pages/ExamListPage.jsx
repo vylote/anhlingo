@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
+import { ArrowLeft, ArrowRight, ClipboardList, FileText, Layers, Lightbulb, Target, Timer, Trophy } from "lucide-react";
 import api from "../api/api";
 import MainLayout from "../layouts/MainLayout";
 import Pagination from "../components/Pagination";
@@ -85,9 +86,9 @@ export default function ExamListPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <button
             onClick={handleBackClick}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border-2 border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] dark:hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200 bg-study-surface dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border-2 border-gray-200 dark:border-gray-700 shadow-2xs hover:border-[#58cc02] dark:hover:border-[#58cc02] transition-all cursor-pointer group active:scale-95"
           >
-            <span className="group-hover:-translate-x-1 transition-transform">←</span>
+            <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             <span>{returnTo ? "Quay lại Lộ trình" : "Danh sách chủ đề"}</span>
           </button>
 
@@ -95,13 +96,13 @@ export default function ExamListPage() {
             to={withReturnTo(`/review?topicId=${topicId}`, `/exams/topics/${topicId}`)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold text-[#58cc02] hover:text-white bg-[#58cc02]/10 hover:bg-[#58cc02] border-2 border-[#58cc02]/30 hover:border-[#58cc02] transition-all shadow-2xs active:scale-95"
           >
-            <span>🎴</span>
+            <Layers aria-hidden="true" className="h-4 w-4 shrink-0 text-sky-500" />
             <span>Ôn từ vựng chủ đề này</span>
           </Link>
         </div>
 
         {/* TOPIC HERO BANNER */}
-        <div className="bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-3xl p-6 sm:p-8 mb-8 shadow-xs relative overflow-hidden">
+        <div className="bg-study-surface dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-3xl p-6 sm:p-8 mb-8 shadow-xs relative overflow-hidden">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="flex items-center gap-4 sm:gap-5 min-w-0">
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-[#58cc02]/10 border-2 border-[#58cc02]/30 flex items-center justify-center p-3.5 shrink-0 shadow-2xs">
@@ -163,7 +164,7 @@ export default function ExamListPage() {
         ) : exams.length === 0 ? (
           /* EMPTY STATE */
           <div className="text-center py-20 px-4 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-3xl bg-gray-50/50 dark:bg-gray-800/30 max-w-lg mx-auto">
-            <span className="text-5xl mb-3 block">📄</span>
+            <FileText aria-hidden="true" className="mx-auto mb-3 h-10 w-10 text-sky-500" />
             <h3 className="text-lg font-extrabold text-gray-800 dark:text-gray-200 mb-1">
               Chưa có đề thi cho chủ đề này
             </h3>
@@ -174,7 +175,7 @@ export default function ExamListPage() {
               onClick={handleBackClick}
               className="px-6 py-3 rounded-2xl text-sm font-extrabold bg-[#58cc02] text-white hover:bg-[#4cb001] transition-all shadow-md shadow-[#58cc02]/25 cursor-pointer"
             >
-              ← Quay lại danh sách chủ đề
+              <ArrowLeft aria-hidden="true" className="mr-1 inline h-4 w-4" /> Quay lại danh sách chủ đề
             </button>
           </div>
         ) : exams.length === 1 ? (
@@ -184,18 +185,9 @@ export default function ExamListPage() {
             <div className="lg:col-span-7">
               <div
                 onClick={() => goToDetail(exams[0].id)}
-                className="group bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 hover:border-[#58cc02] dark:hover:border-[#58cc02] rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                className="group bg-study-surface dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 hover:border-[#58cc02] dark:hover:border-[#58cc02] rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 cursor-pointer flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#58cc02]/10 text-[#58cc02] border border-[#58cc02]/30">
-                      <span>📝</span> Đề thi chính thức
-                    </span>
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">
-                      Mã đề: #{exams[0].id}
-                    </span>
-                  </div>
-
                   <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white mb-5 group-hover:text-[#58cc02] dark:group-hover:text-[#58cc02] transition-colors">
                     {exams[0].title}
                   </h2>
@@ -205,28 +197,28 @@ export default function ExamListPage() {
                     <div className="p-3.5 rounded-2xl bg-gray-100/80 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700">
                       <div className="text-xs text-gray-400 dark:text-gray-500 font-medium">Thời gian</div>
                       <div className="text-base font-extrabold text-gray-900 dark:text-white flex items-center gap-1.5 mt-0.5">
-                        <span>⏱</span> {exams[0].duration} phút
+                        <Timer aria-hidden="true" className="h-4 w-4 shrink-0 text-sky-500" /> {exams[0].duration} phút
                       </div>
                     </div>
 
                     <div className="p-3.5 rounded-2xl bg-gray-100/80 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700">
                       <div className="text-xs text-gray-400 dark:text-gray-500 font-medium">Số câu hỏi</div>
                       <div className="text-base font-extrabold text-gray-900 dark:text-white flex items-center gap-1.5 mt-0.5">
-                        <span>✏️</span> {exams[0].question_count || 10} câu
+                        <ClipboardList aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-500" /> {exams[0].question_count || 10} câu
                       </div>
                     </div>
 
                     <div className="p-3.5 rounded-2xl bg-gray-100/80 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700">
                       <div className="text-xs text-gray-400 dark:text-gray-500 font-medium">Hình thức</div>
                       <div className="text-base font-extrabold text-gray-900 dark:text-white flex items-center gap-1.5 mt-0.5">
-                        <span>🎯</span> Trắc nghiệm
+                        <Target aria-hidden="true" className="h-4 w-4 shrink-0 text-rose-500" /> Trắc nghiệm
                       </div>
                     </div>
 
                     <div className="p-3.5 rounded-2xl bg-gray-100/80 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700">
                       <div className="text-xs text-gray-400 dark:text-gray-500 font-medium">Thang điểm</div>
                       <div className="text-base font-extrabold text-gray-900 dark:text-white flex items-center gap-1.5 mt-0.5">
-                        <span>🏆</span> 10.0 điểm
+                        <Trophy aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-500" /> 10.0 điểm
                       </div>
                     </div>
                   </div>
@@ -241,16 +233,16 @@ export default function ExamListPage() {
                   className="w-full py-4 px-6 rounded-2xl font-extrabold text-base bg-[#58cc02] hover:bg-[#4cb001] text-white shadow-md shadow-[#58cc02]/25 hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Bắt đầu làm bài thi</span>
-                  <span className="text-lg group-hover:translate-x-1 transition-transform">→</span>
+                  <ArrowRight aria-hidden="true" className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </button>
               </div>
             </div>
 
             {/* Supportive Guidelines & Flashcard Tip (5 cols) */}
             <div className="lg:col-span-5 space-y-4">
-              <div className="bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-3xl p-6 shadow-sm">
+              <div className="bg-study-surface dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-3xl p-6 shadow-sm">
                 <h3 className="font-extrabold text-base text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                  <span>💡</span> Hướng dẫn làm bài hiệu quả
+                  <Lightbulb aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-500" /> Hướng dẫn làm bài hiệu quả
                 </h3>
                 <ul className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 space-y-2.5 leading-relaxed">
                   <li className="flex items-start gap-2">
@@ -270,7 +262,7 @@ export default function ExamListPage() {
 
               <div className="bg-[#58cc02]/5 dark:bg-[#58cc02]/10 border-2 border-[#58cc02]/25 rounded-3xl p-6 flex flex-col justify-between">
                 <div>
-                  <div className="text-2xl mb-2">🎴</div>
+                  <Layers aria-hidden="true" className="mb-2 h-6 w-6 text-sky-500" />
                   <h4 className="font-extrabold text-sm text-gray-900 dark:text-white mb-1">
                     Chưa sẵn sàng làm bài?
                   </h4>
@@ -282,7 +274,7 @@ export default function ExamListPage() {
                   to={withReturnTo(`/review?topicId=${topicId}`, `/exams/topics/${topicId}`)}
                   className="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-[#58cc02] hover:bg-[#4cb001] text-white transition-all text-center shadow-xs shadow-[#58cc02]/20"
                 >
-                  Ôn từ vựng ngay →
+                  Ôn từ vựng ngay <ArrowRight aria-hidden="true" className="ml-1 inline h-4 w-4" />
                 </Link>
               </div>
             </div>
@@ -291,33 +283,24 @@ export default function ExamListPage() {
           /* MULTIPLE EXAMS GRID (3 COLS) */
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {exams.map((exam, idx) => (
+              {exams.map((exam) => (
                 <div
                   key={exam.id}
-                  className="group bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-3xl p-6 flex flex-col justify-between hover:border-[#58cc02] dark:hover:border-[#58cc02] shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 cursor-pointer text-left"
+                  className="group bg-study-surface dark:bg-gray-800 border border-data-divider rounded-3xl p-6 flex flex-col justify-between hover:border-[#58cc02] dark:hover:border-[#58cc02] shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 cursor-pointer text-left"
                   onClick={() => goToDetail(exam.id)}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#58cc02]/10 text-[#58cc02] border border-[#58cc02]/30">
-                        <span>📝</span> Đề #{idx + 1}
-                      </span>
-                      <span className="text-xs font-semibold text-gray-400 dark:text-gray-500">
-                        ID: #{exam.id}
-                      </span>
-                    </div>
-
                     <h2 className="text-lg font-extrabold text-gray-900 dark:text-white mb-3 line-clamp-2 group-hover:text-[#58cc02] dark:group-hover:text-[#58cc02] transition-colors">
                       {exam.title}
                     </h2>
 
                     <div className="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-gray-100/80 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700 mb-5 text-xs text-gray-600 dark:text-gray-300">
                       <div className="flex items-center gap-1.5 font-medium">
-                        <span>⏱</span>
+                        <Timer aria-hidden="true" className="h-4 w-4 shrink-0 text-sky-500" />
                         <span>{exam.duration} phút</span>
                       </div>
                       <div className="flex items-center gap-1.5 font-medium">
-                        <span>✏️</span>
+                        <ClipboardList aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-500" />
                         <span>{exam.question_count || 10} câu</span>
                       </div>
                     </div>
@@ -332,7 +315,7 @@ export default function ExamListPage() {
                     className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#58cc02] hover:bg-[#4cb001] text-white shadow-xs shadow-[#58cc02]/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span>Làm bài thi ngay</span>
-                    <span className="group-hover:translate-x-1 transition-transform">→</span>
+                    <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </button>
                 </div>
               ))}

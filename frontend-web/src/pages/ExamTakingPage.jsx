@@ -1,7 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { CircleCheck, CircleX, Target, Timer } from "lucide-react";
+import { useDialog } from "../context/dialogContext";
 import api from "../api/api";
 import ExamLayout from "../layouts/ExamLayout";
+import ExamAnswerReview from "../components/ExamAnswerReview";
 import ExamAiFeedback from "../components/ExamAiFeedback";
 import { getBackendTimezoneOffset } from "../utils/timezone";
 import { getReturnTo } from "../utils/navigation";
@@ -33,10 +36,12 @@ const clearCachedResult = (examId) => {
 export default function ExamTakingPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { openDialog, dismissDialog } = useDialog();
   const [searchParams] = useSearchParams();
   const returnTo = getReturnTo(searchParams);
 
   const [sessionInfo, setSessionInfo] = useState(null);
+  const [examDetails, setExamDetails] = useState(null);
   const [currentPage, setCurrentPage] = useState(null);
   const [answers, setAnswers] = useState({});
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
@@ -45,11 +50,11 @@ export default function ExamTakingPage() {
   const [pageLoading, setPageLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(() => readCachedResult(id));
-  const [reviewFilter, setReviewFilter] = useState("ALL"); // ALL, CORRECT, WRONG
 
   const [timeLeft, setTimeLeft] = useState(null);
   const timerIntervalRef = useRef(null);
   const resultRef = useRef(null);
+  const sessionActionRef = useRef(false);
   const handleSubmitRef = useRef(null);
   const pendingScrollQuestionRef = useRef(null);
   const [highlightedQuestionNum, setHighlightedQuestionNum] = useState(null);
@@ -96,6 +101,20 @@ export default function ExamTakingPage() {
       }));
     }
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.get(`/exams/${id}`, { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted && data?.result?.title) {
+          setExamDetails({ id, title: data.result.title });
+        }
+      })
+      .catch(() => {
+        // Tên dự phòng vẫn hiển thị nếu không lấy được chi tiết đề.
+      });
+    return () => controller.abort();
+  }, [id]);
 
   useEffect(() => {
     if (result) return;
@@ -170,11 +189,18 @@ export default function ExamTakingPage() {
 
   const handleExit = async () => {
     if (!sessionInfo) return navigate(-1);
-    if (
-      !window.confirm("Thoát sẽ hủy phiên làm bài hiện tại. Bạn có chắc chắn?")
-    )
-      return;
+    if (sessionActionRef.current || resultRef.current) return;
+    const choice = await openDialog({
+      title: "Thoát bài thi?",
+      message: "Thoát sẽ hủy phiên làm bài hiện tại.",
+      actions: [
+        { value: "stay", label: "Tiếp tục làm bài" },
+        { value: "leave", label: "Thoát bài thi", variant: "danger" },
+      ],
+    });
+    if (choice !== "leave" || sessionActionRef.current || resultRef.current) return;
 
+    sessionActionRef.current = true;
     try {
       await api.post(`/exams/${id}/cancel`, {
         session_id: sessionInfo.session_id,
@@ -282,18 +308,26 @@ export default function ExamTakingPage() {
 
   const handleSubmit = useCallback(
     async (auto = false) => {
-      if (!sessionInfo || submitting) return;
+      if (!sessionInfo || sessionActionRef.current || resultRef.current) return;
+
+      if (auto) dismissDialog();
 
       const totalElements = currentPage?.totalElements ?? 0;
       const answeredCount = Object.keys(answers).length;
 
       if (!auto && answeredCount < totalElements) {
-        const confirmed = window.confirm(
-          `Bạn đã trả lời ${answeredCount}/${totalElements} câu.\n\nBạn có chắc muốn nộp bài?`,
-        );
-        if (!confirmed) return;
+        const choice = await openDialog({
+          title: "Nộp bài khi còn câu chưa trả lời?",
+          message: `Bạn đã trả lời ${answeredCount}/${totalElements} câu.`,
+          actions: [
+            { value: "stay", label: "Làm tiếp" },
+            { value: "submit", label: "Nộp bài", variant: "primary" },
+          ],
+        });
+        if (choice !== "submit" || sessionActionRef.current || resultRef.current) return;
       }
 
+      sessionActionRef.current = true;
       setSubmitting(true);
       const answerList = Object.entries(answers).map(
         ([question_id, selected_option]) => ({
@@ -308,7 +342,8 @@ export default function ExamTakingPage() {
           answers: answerList,
           timezone_offset: getBackendTimezoneOffset(),
         });
-        setResult(response.data?.result);
+        resultRef.current = response.data?.result;
+        setResult(resultRef.current);
         writeCachedResult(id, response.data?.result);
       } catch (error) {
         setLoadError(
@@ -316,10 +351,11 @@ export default function ExamTakingPage() {
           "Không thể nộp bài, vui lòng thử lại.",
         );
       } finally {
+        sessionActionRef.current = false;
         setSubmitting(false);
       }
     },
-    [sessionInfo, answers, submitting, id, currentPage],
+    [sessionInfo, answers, id, currentPage, openDialog, dismissDialog],
   );
 
   useEffect(() => {
@@ -353,16 +389,10 @@ export default function ExamTakingPage() {
     const accuracy = Math.round((correctCount / totalQuestions) * 100);
     const scoreVal = Number(result.score || 0);
 
-    const filteredReview = (result.review || []).filter((item) => {
-      if (reviewFilter === "CORRECT") return item.is_correct;
-      if (reviewFilter === "WRONG") return !item.is_correct;
-      return true;
-    });
-
     const getGradeInfo = (score) => {
       if (score >= 8.5) {
         return {
-          title: "Xuất sắc! 🎉",
+          title: "Xuất sắc!",
           desc: "Bạn có nền tảng từ vựng và ngữ pháp rất vững vàng.",
           badge: "bg-emerald-500 text-white shadow-emerald-500/20",
           gradient: "from-emerald-500 to-teal-600",
@@ -370,7 +400,7 @@ export default function ExamTakingPage() {
       }
       if (score >= 7.0) {
         return {
-          title: "Rất tốt! 👏",
+          title: "Rất tốt!",
           desc: "Kết quả bài làm đạt mức khá tốt, hãy tiếp tục phát huy.",
           badge: "bg-teal-500 text-white shadow-teal-500/20",
           gradient: "from-teal-500 to-cyan-600",
@@ -378,14 +408,14 @@ export default function ExamTakingPage() {
       }
       if (score >= 5.0) {
         return {
-          title: "Đạt yêu cầu 👍",
+          title: "Đạt yêu cầu",
           desc: "Bạn đã vượt qua bài kiểm tra nhưng cần củng cố thêm một số lỗi sai.",
           badge: "bg-amber-500 text-white shadow-amber-500/20",
           gradient: "from-amber-500 to-orange-500",
         };
       }
       return {
-        title: "Cần cải thiện thêm 💪",
+        title: "Cần cải thiện thêm",
         desc: "Đừng nản lòng! Hãy ôn lại các từ vựng chủ đề này và thử sức lại nhé.",
         badge: "bg-rose-500 text-white shadow-rose-500/20",
         gradient: "from-rose-500 to-red-600",
@@ -404,7 +434,7 @@ export default function ExamTakingPage() {
       >
         <div className="max-w-[840px] mx-auto py-6 sm:py-10 text-left">
           {/* CELEBRATORY HERO BANNER */}
-          <div className="relative overflow-hidden rounded-3xl p-6 sm:p-10 mb-8 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 shadow-sm text-gray-900 dark:text-white">
+          <div className="relative overflow-hidden rounded-3xl p-6 sm:p-10 mb-8 bg-study-surface dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 shadow-sm text-gray-900 dark:text-white">
             <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 text-center sm:text-left">
               <div className="max-w-md">
                 <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-2xs mb-3 ${grade.badge}`}>
@@ -432,32 +462,32 @@ export default function ExamTakingPage() {
 
           {/* 4 METRICS CARDS */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-8">
-            <div className="p-4 rounded-2xl bg-white dark:bg-gray-800/90 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
-              <span className="text-2xl block mb-1">✅</span>
+            <div className="p-4 rounded-2xl bg-study-surface dark:bg-gray-800/90 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
+              <CircleCheck aria-hidden="true" className="mb-1.5 h-6 w-6 text-emerald-600 dark:text-emerald-400" />
               <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">Số câu đúng</div>
               <div className="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
                 {correctCount} / {totalQuestions}
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white dark:bg-gray-800/90 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
-              <span className="text-2xl block mb-1">❌</span>
+            <div className="p-4 rounded-2xl bg-study-surface dark:bg-gray-800/90 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
+              <CircleX aria-hidden="true" className="mb-1.5 h-6 w-6 text-rose-600 dark:text-rose-400" />
               <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">Số câu sai</div>
               <div className="text-lg sm:text-xl font-extrabold text-rose-500 dark:text-rose-400">
                 {wrongCount} câu
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white dark:bg-gray-800/90 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
-              <span className="text-2xl block mb-1">⏱</span>
+            <div className="p-4 rounded-2xl bg-study-surface dark:bg-gray-800/90 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
+              <Timer aria-hidden="true" className="mb-1.5 h-6 w-6 text-gray-600 dark:text-gray-300" />
               <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">Thời gian hoàn thành</div>
               <div className="text-lg sm:text-xl font-extrabold text-gray-900 dark:text-white">
                 {Math.floor(result.time_spent / 60)}p {result.time_spent % 60}s
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white dark:bg-gray-800/90 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
-              <span className="text-2xl block mb-1">🎯</span>
+            <div className="p-4 rounded-2xl bg-study-surface dark:bg-gray-800/90 border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
+              <Target aria-hidden="true" className="mb-1.5 h-6 w-6 text-cyan-600 dark:text-cyan-400" />
               <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">Độ chính xác</div>
               <div className="text-lg sm:text-xl font-extrabold text-cyan-600 dark:text-cyan-400">
                 {accuracy}%
@@ -487,135 +517,13 @@ export default function ExamTakingPage() {
                 clearCachedResult(id);
                 window.location.reload();
               }}
-              className="py-3.5 px-6 rounded-2xl font-bold text-sm bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+              className="py-3.5 px-6 rounded-2xl font-bold text-sm bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
             >
               <span>Làm lại đề này</span>
             </button>
           </div>
 
-          {/* REVIEW SECTION HEADER & TABS */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pt-4 border-t border-gray-200 dark:border-gray-800">
-            <div>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1">
-                Chi tiết lời giải từng câu
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                Đối chiếu câu trả lời của bạn với đáp án chính xác
-              </p>
-            </div>
-
-            {/* Filter Tabs */}
-            <div className="flex p-1 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700/80 text-xs font-bold">
-              <button
-                onClick={() => setReviewFilter("ALL")}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${reviewFilter === "ALL"
-                  ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-2xs"
-                  : "text-gray-500 dark:text-gray-400"
-                  }`}
-              >
-                Tất cả ({totalQuestions})
-              </button>
-              <button
-                onClick={() => setReviewFilter("CORRECT")}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${reviewFilter === "CORRECT"
-                  ? "bg-emerald-500 text-white shadow-2xs"
-                  : "text-gray-500 dark:text-gray-400 hover:text-emerald-600"
-                  }`}
-              >
-                Đúng ({correctCount})
-              </button>
-              <button
-                onClick={() => setReviewFilter("WRONG")}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${reviewFilter === "WRONG"
-                  ? "bg-rose-500 text-white shadow-2xs"
-                  : "text-gray-500 dark:text-gray-400 hover:text-rose-500"
-                  }`}
-              >
-                Sai ({wrongCount})
-              </button>
-            </div>
-          </div>
-
-          {/* QUESTION REVIEW CARDS */}
-          <div className="space-y-4">
-            {filteredReview.map((item, index) => {
-              const originalIndex = result.review.findIndex((r) => r.question_id === item.question_id);
-
-              return (
-                <div
-                  key={item.question_id}
-                  className={`p-5 sm:p-6 rounded-3xl border-2 transition-all ${item.is_correct
-                    ? "border-emerald-500/40 bg-emerald-50/20 dark:bg-emerald-950/10 shadow-xs"
-                    : "border-rose-400/40 bg-rose-50/25 dark:bg-rose-950/10 shadow-xs"
-                    }`}
-                >
-                  {/* Question Title & Result Chip */}
-                  <div className="flex items-start justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold text-xs flex items-center justify-center">
-                        {originalIndex + 1}
-                      </span>
-                      <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-                        {item.is_correct ? "Đã trả lời đúng" : "Câu trả lời sai"}
-                      </span>
-                    </div>
-
-                    <span
-                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border ${item.is_correct
-                        ? "bg-emerald-100/70 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700"
-                        : "bg-rose-100/70 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-700"
-                        }`}
-                    >
-                      {item.is_correct ? "✓ Đúng" : "✗ Sai"}
-                    </span>
-                  </div>
-
-                  <p className="font-bold text-base sm:text-lg text-gray-900 dark:text-white mb-4 leading-relaxed">
-                    {item.question_text}
-                  </p>
-
-                  {/* 4 Options Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {["A", "B", "C", "D"].map((opt) => {
-                      const text = item[`option_${opt.toLowerCase()}`];
-                      const isCorrectOpt = opt === item.correct_option;
-                      const isSelectedOpt = opt === item.selected_option;
-
-                      let cardStyle = "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300";
-                      let badgeStyle = "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300";
-
-                      if (isCorrectOpt) {
-                        cardStyle = "border-emerald-500 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 font-semibold ring-1 ring-emerald-500/30";
-                        badgeStyle = "bg-emerald-500 text-white";
-                      } else if (isSelectedOpt && !isCorrectOpt) {
-                        cardStyle = "border-rose-500 bg-rose-500/10 text-rose-800 dark:text-rose-200 font-semibold ring-1 ring-rose-500/30 line-through opacity-80";
-                        badgeStyle = "bg-rose-500 text-white";
-                      }
-
-                      return (
-                        <div
-                          key={opt}
-                          className={`p-3 rounded-2xl border flex items-center justify-between gap-3 text-sm transition-all ${cardStyle}`}
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${badgeStyle}`}>
-                              {opt}
-                            </span>
-                            <span className="truncate">{text}</span>
-                          </div>
-
-                          <div className="shrink-0 text-xs font-bold">
-                            {isCorrectOpt && <span className="text-emerald-600 dark:text-emerald-400">✓ Đáp án đúng</span>}
-                            {isSelectedOpt && !isCorrectOpt && <span className="text-rose-500">✗ Bạn chọn</span>}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <ExamAnswerReview review={result.review || []} />
         </div>
       </ExamLayout>
     );
@@ -686,10 +594,10 @@ export default function ExamTakingPage() {
                   onClick={() => jumpToQuestion(index)}
                   disabled={pageLoading}
                   title={`Nhảy tới câu ${index + 1}: ${isAnswered ? "Đã trả lời" : "Chưa làm"}`}
-                  className={`h-10 sm:h-11 flex items-center justify-center rounded-xl text-sm sm:text-base font-black transition-all disabled:opacity-50 cursor-pointer relative ${isCurrent && isAnswered
-                      ? "bg-[#58cc02] text-white ring-4 ring-[#1cb0f6] ring-offset-2 dark:ring-offset-gray-900 font-black shadow-md scale-105 z-10"
+                  className={`h-10 sm:h-11 flex items-center justify-center rounded-xl text-sm sm:text-base font-black transition-all disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-600 ${isCurrent && isAnswered
+                      ? "bg-[#58cc02] text-white inset-ring-2 inset-ring-[#1cb0f6]"
                       : isCurrent
-                        ? "border-2 border-[#1cb0f6] text-[#0284c7] dark:text-[#38bdf8] bg-[#1cb0f6]/20 ring-4 ring-[#1cb0f6]/30 font-black shadow-md scale-105 z-10"
+                        ? "border-2 border-[#1cb0f6] text-[#0284c7] dark:text-[#38bdf8] bg-[#1cb0f6]/20 inset-ring-2 inset-ring-[#1cb0f6]/30"
                         : isAnswered
                           ? "bg-[#58cc02] hover:bg-[#4cb001] text-white shadow-sm border-b-2 border-[#3b8702]"
                           : "border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-gray-400 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-750"
@@ -710,7 +618,7 @@ export default function ExamTakingPage() {
               <span className="font-semibold text-gray-800 dark:text-gray-200">Đã trả lời ({totalAnsweredCount})</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3.5 h-3.5 rounded-md border-2 border-[#1cb0f6] bg-[#1cb0f6]/25 ring-2 ring-[#1cb0f6]/40" />
+              <span className="w-3.5 h-3.5 rounded-md border-2 border-[#1cb0f6] bg-[#1cb0f6]/25 inset-ring-1 inset-ring-[#1cb0f6]/40" />
               <span className="font-semibold text-gray-800 dark:text-gray-200">Đang chọn (Câu {activeQuestionIndex + 1})</span>
             </div>
             <div className="flex items-center gap-2">
@@ -737,15 +645,15 @@ export default function ExamTakingPage() {
 
   return (
     <ExamLayout
-      title=""
+      title={examDetails?.id === id ? examDetails.title : `Đề thi #${id}`}
       onExit={handleExit}
       rightSidebar={examRightSidebar}
       headerCenter={
-        <div className="w-full flex items-center justify-center gap-3">
+        <div className="flex w-full items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700 dark:text-gray-300 shrink-0">
             <span>Tiến độ:</span>
             <span className="text-[#58cc02] font-black">{totalAnsweredCount}/{totalElements}</span>
-            <span className="text-gray-400 font-normal">({progressPercent}%)</span>
+            <span className="hidden text-gray-500 dark:text-gray-400 font-normal sm:inline">({progressPercent}%)</span>
           </div>
 
           <div className="flex-1 max-w-xs sm:max-w-sm h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden border border-gray-200/60 dark:border-gray-700">
@@ -779,7 +687,7 @@ export default function ExamTakingPage() {
     >
       <div className="w-full text-left">
         {/* QUESTIONS LIST */}
-        <div className="w-full space-y-4">
+        <div className="w-full space-y-3">
           {pageQuestions.map((q, index) => {
             const globalIndex = (currentPage.currentPage - 1) * PAGE_SIZE + index;
             const questionNumber = globalIndex + 1;
@@ -790,7 +698,7 @@ export default function ExamTakingPage() {
               <div
                 key={q.id}
                 id={`question-${questionNumber}`}
-                className={`scroll-mt-6 bg-white dark:bg-gray-800/95 border rounded-3xl p-5 sm:p-7 transition-all duration-300 ${isHighlighted
+                className={`scroll-mt-4 bg-study-surface dark:bg-gray-800/95 border rounded-2xl p-3.5 sm:px-5 sm:py-4 transition-all duration-300 ${isHighlighted
                   ? "ring-4 ring-[#58cc02] shadow-xl border-[#58cc02] dark:ring-[#58cc02]"
                   : isAnswered
                     ? "border-emerald-200/90 dark:border-emerald-900/60 shadow-xs"
@@ -798,9 +706,9 @@ export default function ExamTakingPage() {
                   }`}
               >
                 {/* Question header */}
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
-                    CÂU HỎI {questionNumber}
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-xs text-gray-600 dark:text-gray-400">
+                    Câu {questionNumber}
                   </span>
                   {isAnswered && (
                     <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -809,27 +717,29 @@ export default function ExamTakingPage() {
                   )}
                 </div>
 
-                <p className="font-bold text-base sm:text-lg text-gray-900 dark:text-white mb-5 leading-relaxed">
+                <p className="font-semibold text-sm sm:text-base text-gray-900 dark:text-white mb-3 leading-relaxed">
                   {q.question_text}
                 </p>
 
                 {/* 4 Interactive Option Cards */}
-                <div className="space-y-3">
+                <div className="grid gap-2 sm:grid-cols-2">
                   {["A", "B", "C", "D"].map((opt) => {
                     const isSelected = answers[q.id] === opt;
                     const optionText = q[`option_${opt.toLowerCase()}`];
 
                     return (
-                      <div
+                      <button
                         key={opt}
+                        type="button"
+                        aria-pressed={isSelected}
                         onClick={() => handleSelect(q.id, opt, globalIndex)}
-                        className={`group flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl border-2 cursor-pointer transition-all duration-150 ${isSelected
+                        className={`group flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left cursor-pointer transition-all duration-150 ${isSelected
                           ? "border-[#58cc02] bg-[#58cc02]/10 dark:bg-[#58cc02]/15 shadow-xs ring-2 ring-[#58cc02]/20"
-                          : "border-gray-200/90 dark:border-gray-700/80 bg-white dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 hover:bg-gray-100/70 dark:hover:bg-gray-700"
+                          : "border-data-divider bg-study-surface dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 hover:bg-gray-100/70 dark:hover:bg-gray-700"
                           }`}
                       >
                         <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-colors ${isSelected
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${isSelected
                             ? "bg-[#58cc02] text-white shadow-xs"
                             : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 group-hover:bg-gray-200 dark:group-hover:bg-gray-600"
                             }`}
@@ -837,14 +747,14 @@ export default function ExamTakingPage() {
                           {opt}
                         </div>
                         <span
-                          className={`text-sm sm:text-base font-medium flex-1 ${isSelected
+                          className={`min-w-0 wrap-break-word text-sm font-medium flex-1 ${isSelected
                             ? "text-gray-900 dark:text-white font-semibold"
                             : "text-gray-700 dark:text-gray-300"
                             }`}
                         >
                           {optionText}
                         </span>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -853,7 +763,7 @@ export default function ExamTakingPage() {
           })}
 
           {/* Pagination Controls */}
-          <div className="flex items-center justify-between p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
+          <div className="flex items-center justify-between p-4 bg-study-surface dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
             <span className="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">
               Đã trả lời {answeredCountThisPage}/{pageQuestions.length} câu ở trang này
             </span>

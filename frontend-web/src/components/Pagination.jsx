@@ -1,46 +1,55 @@
-export default function Pagination({ page, totalPages, onChange }) {
-  if (totalPages <= 1) return null;
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-  const maxButtons = 7;
-  let start = Math.max(1, page - 3);
-  let end = Math.min(totalPages, start + maxButtons - 1);
-  if (end - start < maxButtons - 1) start = Math.max(1, end - maxButtons + 1);
+export default function Pagination({
+  page,
+  totalPages,
+  onChange,
+  maxButtons = 5,
+  summary,
+  disabled = false,
+  className = "",
+}) {
+  if (totalPages <= 1 && !summary) return null;
 
-  const pages = [];
-  for (let i = start; i <= end; i++) pages.push(i);
+  const windowSize = Math.max(1, Math.min(maxButtons, totalPages));
+  const start = Math.max(1, Math.min(page - Math.floor(windowSize / 2), totalPages - windowSize + 1));
+  const end = start + windowSize - 1;
+  const pages = Array.from({ length: windowSize }, (_, index) => start + index);
+  const base = "inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-violet-600 disabled:opacity-40";
+  const idle = `${base} border-study-border bg-study-surface text-gray-700 hover:bg-study-hover dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700`;
 
-  const baseBtn = "min-w-[38px] h-[38px] flex items-center justify-center rounded-lg text-sm font-medium border transition-colors";
-  const idleBtn = `${baseBtn} border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800`;
+  const pageButton = (number) => (
+    <button
+      key={number}
+      type="button"
+      aria-label={`Trang ${number}`}
+      aria-current={number === page ? "page" : undefined}
+      disabled={disabled}
+      onClick={() => { if (number !== page) onChange(number); }}
+      className={number === page ? `${base} border-violet-700 bg-violet-700 text-white` : idle}
+    >
+      {number}
+    </button>
+  );
 
   return (
-    <nav className="flex items-center justify-center gap-2 mt-8" aria-label="Phân trang">
-      <button onClick={() => onChange(page - 1)} disabled={page === 1} className={`${idleBtn} disabled:opacity-40 disabled:pointer-events-none`}>«</button>
-
-      {start > 1 && (
-        <>
-          <button onClick={() => onChange(1)} className={idleBtn}>1</button>
-          {start > 2 && <span className="px-1 text-gray-400">…</span>}
-        </>
+    <nav className={`flex flex-wrap items-center gap-2 ${summary ? "justify-between" : "justify-center"} ${className}`} aria-label="Phân trang">
+      {summary && <span className="text-xs text-gray-600 dark:text-gray-400">{summary}</span>}
+      {totalPages > 1 && (
+        <div className="flex flex-wrap items-center gap-1">
+          <button type="button" aria-label="Trang trước" onClick={() => onChange(page - 1)} disabled={disabled || page <= 1} className={idle}>
+            <ChevronLeft aria-hidden="true" size={16} />
+          </button>
+          {start > 1 && pageButton(1)}
+          {start > 2 && <span aria-hidden="true" className="px-1 text-gray-500">…</span>}
+          {pages.map(pageButton)}
+          {end < totalPages - 1 && <span aria-hidden="true" className="px-1 text-gray-500">…</span>}
+          {end < totalPages && pageButton(totalPages)}
+          <button type="button" aria-label="Trang sau" onClick={() => onChange(page + 1)} disabled={disabled || page >= totalPages} className={idle}>
+            <ChevronRight aria-hidden="true" size={16} />
+          </button>
+        </div>
       )}
-
-      {pages.map((p) => (
-        <button
-          key={p}
-          onClick={() => onChange(p)}
-          className={p === page ? `${baseBtn} bg-[#58cc02] border-[#58cc02] text-white` : idleBtn}
-        >
-          {p}
-        </button>
-      ))}
-
-      {end < totalPages && (
-        <>
-          {end < totalPages - 1 && <span className="px-1 text-gray-400">…</span>}
-          <button onClick={() => onChange(totalPages)} className={idleBtn}>{totalPages}</button>
-        </>
-      )}
-
-      <button onClick={() => onChange(page + 1)} disabled={page === totalPages} className={`${idleBtn} disabled:opacity-40 disabled:pointer-events-none`}>»</button>
     </nav>
   );
 }

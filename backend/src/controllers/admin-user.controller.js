@@ -5,11 +5,13 @@ class AdminUserController {
   // GET /api/v1/admin/users
   async getUsers(req, res, next) {
     try {
-      const { search, role, tier, page, limit } = req.query;
+      const { search, role, tier, page, limit, sortBy, order } = req.query;
       const data = await adminUserService.getUsers({
         search,
         role,
         tier,
+        sortBy,
+        order,
         page: page ? parseInt(page, 10) : 1,
         limit: limit ? parseInt(limit, 10) : 10,
       });
