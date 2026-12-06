@@ -1,22 +1,26 @@
 const db = require("../config/db");
-const { Exam, ExamQuestionSafe } = require("../models/exam.model");
-
-// Đảm bảo chỉ có tối đa 1 session IN_PROGRESS cho mỗi cặp (user_id, exam_id)
-// Chống race condition khi mở nhiều tab hoặc double click
+const {
+  Exam,
+  ExamQuestionSafe
+} = require("../models/exam.model");
 db.query(`
   CREATE UNIQUE INDEX IF NOT EXISTS uq_active_exam_session
   ON exam_sessions (user_id, exam_id)
   WHERE status = 'IN_PROGRESS';
-`).catch((err) => {
+`).catch(err => {
   console.error("Lỗi khởi tạo index uq_active_exam_session:", err.message);
 });
-
 class ExamRepository {
-  async search({ topicId, title, duration, page, pageSize }) {
+  async search({
+    topicId,
+    title,
+    duration,
+    page,
+    pageSize
+  }) {
     const conditions = [];
     const params = [];
     let paramIndex = 1;
-
     if (topicId) {
       conditions.push(`e.topic_id = $${paramIndex++}`);
       params.push(topicId);
@@ -29,11 +33,7 @@ class ExamRepository {
       conditions.push(`e.duration = $${paramIndex++}`);
       params.push(duration);
     }
-
-    const whereClause =
-      conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
-
-    // Đếm tổng số bản ghi khớp điều kiện (chưa phân trang) - phục vụ totalElements/totalPages
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const countSql = `
     SELECT COUNT(*) AS total
     FROM exams e
@@ -41,10 +41,7 @@ class ExamRepository {
   `;
     const countResult = await db.query(countSql, params);
     const totalElements = Number(countResult.rows[0].total);
-
-    // Trang client gửi lên đếm từ 1 -> OFFSET cần trừ 1 trước khi nhân pageSize
     const offset = (page - 1) * pageSize;
-
     const dataSql = `
     SELECT e.id, e.topic_id, e.title, e.duration, COUNT(q.id) AS question_count
     FROM exams e
@@ -55,14 +52,14 @@ class ExamRepository {
     LIMIT $${paramIndex++} OFFSET $${paramIndex++};
   `;
     const dataParams = [...params, pageSize, offset];
-    const { rows } = await db.query(dataSql, dataParams);
-
+    const {
+      rows
+    } = await db.query(dataSql, dataParams);
     return {
-      exams: rows.map((row) => new Exam(row)),
-      totalElements,
+      exams: rows.map(row => new Exam(row)),
+      totalElements
     };
   }
-
   async findById(examId) {
     const sql = `
     SELECT e.id, e.topic_id, e.title, e.duration, e.exam_type, COUNT(q.id) AS question_count
@@ -71,17 +68,18 @@ class ExamRepository {
     WHERE e.id = $1
     GROUP BY e.id;
   `;
-    const { rows } = await db.query(sql, [examId]);
+    const {
+      rows
+    } = await db.query(sql, [examId]);
     return rows[0] ? new Exam(rows[0]) : null;
   }
-
   async countQuestions(examId) {
     const sql = `SELECT COUNT(*) AS total FROM questions WHERE exam_id = $1;`;
-    const { rows } = await db.query(sql, [examId]);
+    const {
+      rows
+    } = await db.query(sql, [examId]);
     return Number(rows[0].total);
   }
-
-  // Câu hỏi để LÀM BÀI theo trang - không lấy correct_option
   async findQuestionsSafePage(examId, page, pageSize) {
     const offset = (page - 1) * pageSize;
     const sql = `
@@ -91,11 +89,11 @@ class ExamRepository {
     ORDER BY id ASC
     LIMIT $2 OFFSET $3;
   `;
-    const { rows } = await db.query(sql, [examId, pageSize, offset]);
-    return rows.map((row) => new ExamQuestionSafe(row));
+    const {
+      rows
+    } = await db.query(sql, [examId, pageSize, offset]);
+    return rows.map(row => new ExamQuestionSafe(row));
   }
-
-  // Câu hỏi ĐẦY ĐỦ (kèm correct_option) - dùng nội bộ khi chấm điểm, KHÔNG trả ra ngoài trực tiếp
   async findQuestionsWithAnswer(examId) {
     const sql = `
       SELECT id, question_text, option_a, option_b, option_c, option_d, correct_option
@@ -103,14 +101,14 @@ class ExamRepository {
       WHERE exam_id = $1
       ORDER BY id ASC;
     `;
-    const { rows } = await db.query(sql, [examId]);
+    const {
+      rows
+    } = await db.query(sql, [examId]);
     return rows;
   }
-
   async getClient() {
     return db.pool.connect();
   }
-
   async createSession(userId, examId) {
     const sql = `
       INSERT INTO exam_sessions (exam_id, user_id, status)
@@ -119,20 +117,22 @@ class ExamRepository {
       DO UPDATE SET exam_id = EXCLUDED.exam_id
       RETURNING id, exam_id, user_id, started_at, status;
     `;
-    const { rows } = await db.query(sql, [examId, userId]);
+    const {
+      rows
+    } = await db.query(sql, [examId, userId]);
     return rows[0];
   }
-
   async findSessionById(sessionId, userId) {
     const sql = `
       SELECT id, exam_id, user_id, started_at, submitted_at, status
       FROM exam_sessions
       WHERE id = $1 AND user_id = $2;
     `;
-    const { rows } = await db.query(sql, [sessionId, userId]);
+    const {
+      rows
+    } = await db.query(sql, [sessionId, userId]);
     return rows[0] || null;
   }
-
   async markSessionSubmitted(sessionId, client = db) {
     const sql = `
       UPDATE exam_sessions
@@ -140,40 +140,38 @@ class ExamRepository {
       WHERE id = $1
       RETURNING submitted_at;
     `;
-    const { rows } = await client.query(sql, [sessionId]);
+    const {
+      rows
+    } = await client.query(sql, [sessionId]);
     return rows[0].submitted_at;
   }
-
-  async insertAnswers({ sessionId, answers }, client = db) {
+  async insertAnswers({
+    sessionId,
+    answers
+  }, client = db) {
     for (const a of answers) {
-      await client.query(
-        `INSERT INTO exam_answers (session_id, question_id, selected_option)
+      await client.query(`INSERT INTO exam_answers (session_id, question_id, selected_option)
          VALUES ($1, $2, $3)
-         ON CONFLICT (session_id, question_id) DO UPDATE SET selected_option = EXCLUDED.selected_option;`,
-        [sessionId, a.question_id, a.selected_option || null],
-      );
+         ON CONFLICT (session_id, question_id) DO UPDATE SET selected_option = EXCLUDED.selected_option;`, [sessionId, a.question_id, a.selected_option || null]);
     }
   }
-
-  async insertResult(
-    { userId, examId, sessionId, score, timeSpent },
-    client = db,
-  ) {
+  async insertResult({
+    userId,
+    examId,
+    sessionId,
+    score,
+    timeSpent
+  }, client = db) {
     const sql = `
       INSERT INTO exam_results (user_id, exam_id, session_id, score, time_spent)
       VALUES ($1, $2, $3, $4, $5)
       RETURNING id;
     `;
-    const { rows } = await client.query(sql, [
-      userId,
-      examId,
-      sessionId,
-      score,
-      timeSpent,
-    ]);
+    const {
+      rows
+    } = await client.query(sql, [userId, examId, sessionId, score, timeSpent]);
     return rows[0].id;
   }
-
   async findHistoryByUser(userId) {
     const sql = `
       SELECT r.id, r.exam_id, e.title AS exam_title, r.score, r.time_spent, r.submitted_at
@@ -182,12 +180,15 @@ class ExamRepository {
       WHERE r.user_id = $1
       ORDER BY r.submitted_at DESC;
     `;
-    const { rows } = await db.query(sql, [userId]);
+    const {
+      rows
+    } = await db.query(sql, [userId]);
     return rows;
   }
-
   async findHistoryDetail(userId, resultId) {
-    const { rows } = await db.query(`
+    const {
+      rows
+    } = await db.query(`
       SELECT r.id, r.exam_id, e.title AS exam_title, r.score, r.time_spent, r.submitted_at,
              s.id AS session_id,
              CASE WHEN s.id IS NULL THEN NULL ELSE COALESCE(details.review, '[]'::json) END AS review
@@ -209,7 +210,6 @@ class ExamRepository {
     `, [resultId, userId]);
     return rows[0] || null;
   }
-
   async findActiveSession(userId, examId) {
     const sql = `
     SELECT id, exam_id, user_id, started_at, status
@@ -217,10 +217,11 @@ class ExamRepository {
     WHERE user_id = $1 AND exam_id = $2 AND status = 'IN_PROGRESS'
     LIMIT 1;
   `;
-    const { rows } = await db.query(sql, [userId, examId]);
+    const {
+      rows
+    } = await db.query(sql, [userId, examId]);
     return rows[0] || null;
   }
-
   async cancelSession(sessionId, userId) {
     const sql = `
     UPDATE exam_sessions
@@ -228,14 +229,14 @@ class ExamRepository {
     WHERE id = $1 AND user_id = $2 AND status = 'IN_PROGRESS'
     RETURNING id;
   `;
-    const { rows } = await db.query(sql, [sessionId, userId]);
+    const {
+      rows
+    } = await db.query(sql, [sessionId, userId]);
     return rows.length > 0;
   }
-
   async getClient() {
     return db.pool.connect();
   }
-
   async findBestScoreByType(userId, examType) {
     const sql = `
     SELECT MAX(er.score) AS best_score
@@ -243,10 +244,11 @@ class ExamRepository {
     JOIN exams e ON e.id = er.exam_id
     WHERE er.user_id = $1 AND e.exam_type = $2;
   `;
-    const { rows } = await db.query(sql, [userId, examType]);
+    const {
+      rows
+    } = await db.query(sql, [userId, examType]);
     return rows[0]?.best_score !== null ? Number(rows[0].best_score) : null;
   }
-
   async findByType(examType) {
     const sql = `
     SELECT e.id, e.topic_id, e.title, e.duration, e.exam_type, COUNT(q.id) AS question_count
@@ -257,10 +259,11 @@ class ExamRepository {
     ORDER BY e.created_at DESC
     LIMIT 1;
   `;
-    const { rows } = await db.query(sql, [examType]);
+    const {
+      rows
+    } = await db.query(sql, [examType]);
     return rows[0] ? new Exam(rows[0]) : null;
   }
-
   async findQuestionsForTopicLesson(topicId, limit = 5) {
     const sql = `
     SELECT q.id, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option
@@ -270,10 +273,11 @@ class ExamRepository {
     ORDER BY RANDOM()
     LIMIT $2;
   `;
-    const { rows } = await db.query(sql, [topicId, limit]);
+    const {
+      rows
+    } = await db.query(sql, [topicId, limit]);
     return rows;
   }
-
   async findQuestionsByIds(questionIds) {
     if (questionIds.length === 0) return [];
     const sql = `
@@ -281,11 +285,11 @@ class ExamRepository {
     FROM questions
     WHERE id = ANY($1::int[]);
   `;
-    const { rows } = await db.query(sql, [questionIds]);
+    const {
+      rows
+    } = await db.query(sql, [questionIds]);
     return rows;
   }
-
-  // Xác thực các câu hỏi phải thuộc đúng bài thi của topic chỉ định
   async findQuestionsByIdsAndTopic(questionIds, topicId) {
     if (!questionIds || questionIds.length === 0) return [];
     const sql = `
@@ -294,9 +298,10 @@ class ExamRepository {
       JOIN exams e ON e.id = q.exam_id
       WHERE q.id = ANY($1::int[]) AND e.topic_id = $2 AND e.exam_type = 'TOPIC';
     `;
-    const { rows } = await db.query(sql, [questionIds, topicId]);
+    const {
+      rows
+    } = await db.query(sql, [questionIds, topicId]);
     return rows;
   }
 }
-
 module.exports = new ExamRepository();

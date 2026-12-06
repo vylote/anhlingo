@@ -1,10 +1,5 @@
--- ==============================================================================
--- SEED 36 CHỦ ĐỀ HỌC TẬP (TOPICS) & MỤC TIÊU ƯU TIÊN (TOPIC_GOAL_PRIORITY)
--- ==============================================================================
-
--- 1. Chèn danh mục 36 Topics chuẩn với ID cố định, Độ khó và Thứ tự Lộ trình
 INSERT INTO topics (id, title, description, difficulty, order_index) VALUES
--- CẤP ĐỘ 1: BEGINNER (1 -> 12)
+
 (1, 'Food & Drink', 'đồ ăn, thức ăn, món ăn, nấu ăn, nhà hàng, thực phẩm, hoa quả, rau củ, gia vị, bữa ăn, đồ uống, thực đơn, gọi món, tiền tip, ăn chay, công thức nấu ăn, tiệc tùng, hương vị, dinh dưỡng', 'BEGINNER', 1),
 (2, 'Travel & Transport', 'du lịch, đi lại, giao thông, sân bay, khách sạn, hộ chiếu, vé máy bay, hành lý, chuyến đi, xe cộ, đặt phòng, hỏi đường, hoãn chuyến, quá cảnh, bản đồ, ga tàu, hải quan, tham quan', 'BEGINNER', 2),
 (3, 'Family & Relationships', 'gia đình, cha mẹ, con cái, anh chị em, họ hàng, người thân, hôn nhân, bạn bè, mối quan hệ, hẹn hò, thơ ấu, nuôi dạy, ly hôn, họp mặt, hàng xóm, tổ tiên, thế hệ, tình bạn', 'BEGINNER', 3),
@@ -18,7 +13,7 @@ INSERT INTO topics (id, title, description, difficulty, order_index) VALUES
 (11, 'Feelings & Senses', 'giác quan, cảm giác, thị giác, thính giác, khứu giác, vị giác, xúc giác, đau đớn, ngứa ngáy, ấm áp, lạnh lẽo, tê dại, nhạy cảm, nhận biết, trực giác, ảo giác', 'BEGINNER', 11),
 (12, 'Weather & Atmosphere', 'thời tiết, khí quyển, mây, mưa, gió, bão, nắng, tuyết, sương mù, độ ẩm, áp suất, nhiệt độ, dự báo, sấm sét, cầu vồng, oi bức, lạnh giá, gió mùa', 'BEGINNER', 12),
 
--- CẤP ĐỘ 2: INTERMEDIATE (13 -> 24)
+
 (13, 'Business & Finance', 'kinh doanh, công ty, thị trường, tài chính, lợi nhuận, hợp đồng, đầu tư, kinh tế, doanh nghiệp, tiền bạc, phỏng vấn, sơ yếu lý lịch, tiền lương, đồng nghiệp, ngân sách, thăng tiến, cổ phiếu, kế toán', 'INTERMEDIATE', 13),
 (14, 'Health & Medicine', 'sức khỏe, bệnh tật, bác sĩ, bệnh viện, thuốc, điều trị, cơ thể người, nội tạng, giải phẫu, y tế, triệu chứng, đơn thuốc, hiệu thuốc, thể hình, ăn kiêng, phòng tập, sơ cứu, bảo hiểm', 'INTERMEDIATE', 14),
 (15, 'Education & Science', 'giáo dục, học tập, trường học, giáo viên, học sinh, bài tập, kiến thức, thi cử, khoa học, nghiên cứu, học bổng, luận văn, thuyết trình, sinh học, hóa học, vật lý, phòng thí nghiệm, học thuật', 'INTERMEDIATE', 15),
@@ -32,7 +27,7 @@ INSERT INTO topics (id, title, description, difficulty, order_index) VALUES
 (23, 'Materials & Substances', 'chất liệu, vật chất, kim loại, nhựa, gỗ, thủy tinh, cao su, vải vóc, hóa chất, chất lỏng, chất rắn, chất khí, thuộc tính, độ bền, kết cấu, hợp chất, nguyên tố', 'INTERMEDIATE', 23),
 (24, 'Buildings & Infrastructure', 'tòa nhà, cơ sở hạ tầng, đường xá, cầu cống, công trình, xây dựng, kiến trúc, quy hoạch, đô thị, hệ thống thoát nước, ga tàu, bến cảng, quảng trường, tháp, trung tâm', 'INTERMEDIATE', 24),
 
--- CẤP ĐỘ 3: ADVANCED (25 -> 36)
+
 (25, 'Technology & IT', 'công nghệ, máy tính, phần mềm, internet, điện tử, kỹ thuật số, thiết bị, phần cứng, mạng, ứng dụng, mật khẩu, trí tuệ nhân tạo, an ninh mạng, lỗi hệ thống, lập trình, dữ liệu, viễn thông', 'ADVANCED', 25),
 (26, 'Law & Society', 'pháp luật, chính trị, luật sư, tòa án, tội phạm, cảnh sát, xã hội, tôn giáo, nhà thờ, quyền lợi, thời sự, công dân, từ thiện, bầu cử, phong tục, truyền thống, chính phủ, nhân quyền', 'ADVANCED', 26),
 (27, 'Philosophy & Thinking', 'triết học, tư duy, suy nghĩ, logic, quan điểm, lý thuyết, ý thức, nhận thức, niềm tin, giá trị, đạo đức, trí tuệ, phân tích, tưởng tượng, giả thuyết, định kiến, khách quan', 'ADVANCED', 27),
@@ -51,15 +46,15 @@ ON CONFLICT (id) DO UPDATE SET
   difficulty = EXCLUDED.difficulty,
   order_index = EXCLUDED.order_index;
 
--- Đồng bộ sequence tự tăng của bảng topics để tránh xung đột khi tạo mới sau này
+
 SELECT setval('topics_id_seq', (SELECT COALESCE(MAX(id), 1) FROM topics));
 
 
--- ==============================================================================
--- 2. Nạp liên kết mục tiêu học tập (TOPIC_GOAL_PRIORITY)
--- ==============================================================================
 
--- DAILY_COMMUNICATION: Giao tiếp đời sống thường nhật
+
+
+
+
 INSERT INTO topic_goal_priority (goal, topic_id)
 SELECT 'DAILY_COMMUNICATION', id FROM topics
 WHERE title IN (
@@ -72,7 +67,7 @@ WHERE title IN (
 )
 ON CONFLICT (goal, topic_id) DO NOTHING;
 
--- CAREER: Công việc & Phát triển sự nghiệp
+
 INSERT INTO topic_goal_priority (goal, topic_id)
 SELECT 'CAREER', id FROM topics
 WHERE title IN (
@@ -85,7 +80,7 @@ WHERE title IN (
 )
 ON CONFLICT (goal, topic_id) DO NOTHING;
 
--- TRAVEL: Du lịch & Khám phá
+
 INSERT INTO topic_goal_priority (goal, topic_id)
 SELECT 'TRAVEL', id FROM topics
 WHERE title IN (
@@ -98,7 +93,7 @@ WHERE title IN (
 )
 ON CONFLICT (goal, topic_id) DO NOTHING;
 
--- HOBBY: Sở thích & Đời sống tinh thần
+
 INSERT INTO topic_goal_priority (goal, topic_id)
 SELECT 'HOBBY', id FROM topics
 WHERE title IN (

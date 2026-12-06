@@ -1,5 +1,3 @@
-"""Evaluate topic suggestions against exact StarDict senses without writing to DB."""
-
 import argparse
 import csv
 from collections import Counter
@@ -17,7 +15,7 @@ from build_sense_embeddings import (
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Evaluate topic suggestions against StarDict senses without writing to the database.")
     parser.add_argument("--threshold", type=float, nargs="+", default=[0.45, 0.55, 0.65, 0.75])
     args = parser.parse_args()
     fixture = Path(__file__).with_name("data") / "sense_topic_test_set.tsv"

@@ -19,6 +19,17 @@ class TopicController {
       next(error);
     }
   }
+
+  async getTopics(req, res, next) {
+    try {
+      const topics = await topicService.getAllTopics();
+      return res
+        .status(200)
+        .json(ApiResponse.success(topics, "Lấy danh mục chủ đề thành công."));
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 module.exports = new TopicController();

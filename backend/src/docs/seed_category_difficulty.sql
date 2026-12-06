@@ -1,51 +1,51 @@
-UPDATE topics 
-SET difficulty = 'BEGINNER' 
+UPDATE topics
+SET difficulty = 'BEGINNER'
 WHERE title IN (
-    'Food & Drink', 
-    'Travel & Transport', 
-    'Family & Relationships', 
-    'Sports & Entertainment', 
-    'Actions & States', 
-    'Shopping & Fashion', 
-    'Home & Daily Life', 
-    'Time & Seasons', 
-    'Numbers & Measurement', 
-    'Colors & Shapes', 
-    'Feelings & Senses', 
+    'Food & Drink',
+    'Travel & Transport',
+    'Family & Relationships',
+    'Sports & Entertainment',
+    'Actions & States',
+    'Shopping & Fashion',
+    'Home & Daily Life',
+    'Time & Seasons',
+    'Numbers & Measurement',
+    'Colors & Shapes',
+    'Feelings & Senses',
     'Weather & Atmosphere'
 );
 
-UPDATE topics 
-SET difficulty = 'INTERMEDIATE' 
+UPDATE topics
+SET difficulty = 'INTERMEDIATE'
 WHERE title IN (
-    'Business & Finance', 
-    'Health & Medicine', 
-    'Education & Science', 
-    'Nature & Environment', 
-    'Emotions & Personality', 
-    'Communication & Media', 
-    'Arts & Literature', 
-    'History & Culture', 
-    'Geography & Places', 
-    'Work & Professions', 
-    'Materials & Substances', 
+    'Business & Finance',
+    'Health & Medicine',
+    'Education & Science',
+    'Nature & Environment',
+    'Emotions & Personality',
+    'Communication & Media',
+    'Arts & Literature',
+    'History & Culture',
+    'Geography & Places',
+    'Work & Professions',
+    'Materials & Substances',
     'Buildings & Infrastructure'
 );
 
-UPDATE topics 
-SET difficulty = 'ADVANCED' 
+UPDATE topics
+SET difficulty = 'ADVANCED'
 WHERE title IN (
-    'Technology & IT', 
-    'Law & Society', 
-    'Philosophy & Thinking', 
-    'Abstract Concepts', 
-    'Politics & Government', 
-    'Military & Warfare', 
-    'Agriculture & Farming', 
-    'Industry & Manufacturing', 
-    'Energy & Resources', 
-    'Religion & Spirituality', 
-    'Crime & Justice', 
+    'Technology & IT',
+    'Law & Society',
+    'Philosophy & Thinking',
+    'Abstract Concepts',
+    'Politics & Government',
+    'Military & Warfare',
+    'Agriculture & Farming',
+    'Industry & Manufacturing',
+    'Energy & Resources',
+    'Religion & Spirituality',
+    'Crime & Justice',
     'Disasters & Emergencies'
 );
 

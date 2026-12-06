@@ -1,3 +1,4 @@
+const adminExamService = require("../services/admin-exam.service");
 const examService = require("../services/exam.service");
 const ApiResponse = require("../common/api-response");
 const { ErrorCode } = require("../common/error-code");
@@ -257,6 +258,69 @@ class ExamController {
           .result(feedback)
           .build(),
       );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getManagedExams(req, res, next) {
+    try {
+      const { page, limit, search, topicId, examType, sortBy, order } = req.query;
+      const data = await adminExamService.getExams({
+        page,
+        limit,
+        search,
+        topicId,
+        examType,
+        sortBy,
+        order,
+      });
+
+      return res
+        .status(200)
+        .json(ApiResponse.success(data, "Lấy danh sách đề thi thành công."));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getManagedExamDetail(req, res, next) {
+    try {
+      const exam = await adminExamService.getExamDetail(req.params.id);
+      return res
+        .status(200)
+        .json(ApiResponse.success(exam, "Lấy chi tiết đề thi và câu hỏi thành công."));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async generateExam(req, res, next) {
+    try {
+      const { topicId, count, duration, title, method, examType } = req.body;
+      const createdExam = await adminExamService.generateExam({
+        topicId,
+        count,
+        duration,
+        title,
+        method,
+        examType,
+      });
+
+      return res
+        .status(201)
+        .json(ApiResponse.success(createdExam, "Sinh đề thi thành công!"));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteExam(req, res, next) {
+    try {
+      const deleted = await adminExamService.deleteExam(req.params.id);
+      return res
+        .status(200)
+        .json(ApiResponse.success(deleted, "Xóa đề thi thành công."));
     } catch (error) {
       next(error);
     }

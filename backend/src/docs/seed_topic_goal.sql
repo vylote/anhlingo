@@ -1,6 +1,3 @@
--- =========================================================
--- DAILY_COMMUNICATION: giao tiếp đời sống hằng ngày
--- =========================================================
 INSERT INTO topic_goal_priority (goal, topic_id)
 SELECT 'DAILY_COMMUNICATION', id FROM topics
 WHERE title IN (
@@ -13,9 +10,9 @@ WHERE title IN (
 )
 ON CONFLICT (goal, topic_id) DO NOTHING;
 
--- =========================================================
--- CAREER: công việc & sự nghiệp
--- =========================================================
+
+
+
 INSERT INTO topic_goal_priority (goal, topic_id)
 SELECT 'CAREER', id FROM topics
 WHERE title IN (
@@ -28,9 +25,9 @@ WHERE title IN (
 )
 ON CONFLICT (goal, topic_id) DO NOTHING;
 
--- =========================================================
--- TRAVEL: du lịch
--- =========================================================
+
+
+
 INSERT INTO topic_goal_priority (goal, topic_id)
 SELECT 'TRAVEL', id FROM topics
 WHERE title IN (
@@ -43,9 +40,9 @@ WHERE title IN (
 )
 ON CONFLICT (goal, topic_id) DO NOTHING;
 
--- =========================================================
--- HOBBY: sở thích cá nhân
--- =========================================================
+
+
+
 INSERT INTO topic_goal_priority (goal, topic_id)
 SELECT 'HOBBY', id FROM topics
 WHERE title IN (
