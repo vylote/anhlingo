@@ -28,23 +28,14 @@ Nếu đã có code thì dùng thư mục hiện tại, không cần clone lại
 
 ## 2. Tạo cấu hình và cài thư viện
 
-Tại thư mục gốc, sao chép cấu hình theo hệ điều hành.
+Trong trình soạn thảo, tạo hai file tại đúng đường dẫn tính từ thư mục gốc dự án:
 
-**Windows — PowerShell:**
+- `backend/.env`: sao chép toàn bộ nội dung từ `backend/.env.example`.
+- `frontend/.env`: sao chép toàn bộ nội dung từ `frontend/.env.example`.
 
-```powershell
-if (!(Test-Path ./backend/.env)) { Copy-Item ./backend/.env.example ./backend/.env }
-if (!(Test-Path ./frontend/.env)) { Copy-Item ./frontend/.env.example ./frontend/.env }
-```
+Nếu đã có `.env`, chỉ cập nhật các giá trị cần thiết, không ghi đè toàn bộ file.
 
-**Linux/macOS — Terminal:**
-
-```bash
-[ -f ./backend/.env ] || cp ./backend/.env.example ./backend/.env
-[ -f ./frontend/.env ] || cp ./frontend/.env.example ./frontend/.env
-```
-
-Sau đó cài thư viện, dùng chung cả ba hệ điều hành:
+Sau đó cài thư viện, dùng chung Windows, Linux và macOS:
 
 ```shell
 cd backend
@@ -53,8 +44,6 @@ cd ../frontend
 npm ci
 cd ..
 ```
-
-Các lệnh sao chép trên giữ nguyên `.env` nếu file đã tồn tại.
 
 Mở `backend/.env`. Cấu hình mẫu đã khớp với `docker-compose.yml`:
 
@@ -81,36 +70,30 @@ Khi phát triển, frontend gọi `/api` qua Vite proxy tới backend, không c�
 Tại thư mục gốc:
 
 ```shell
-docker compose up -d
-docker exec my_postgres pg_isready -U postgres -d els_db
+docker compose up
 ```
 
-Đợi PostgreSQL báo `accepting connections` rồi tiếp tục. Docker tạo database `els_db`; bước sau tạo các bảng bên trong.
+Giữ terminal này mở, đợi PostgreSQL và Redis sẵn sàng rồi tiếp tục bằng terminal khác. Docker tạo database `els_db`; bước sau tạo các bảng bên trong. Nếu muốn chạy nền để dùng tiếp terminal, thêm `-d`.
 
-## 4. Nạp SQL theo thứ tự
+## 4. Nạp SQL bằng client database
 
-Vẫn ở thư mục gốc. Các lệnh dưới dùng chung cho Windows, Linux và macOS. Sao chép file vào container rồi thực thi để giữ nguyên tiếng Việt, không phụ thuộc encoding của terminal.
+Mở client PostgreSQL bạn đang dùng, ví dụ DBeaver, pgAdmin hoặc DataGrip. Tạo kết nối:
 
-### 4.1. Tạo bảng
+- Host: `localhost`.
+- Port: `5432`.
+- Database: `els_db`.
+- Username: `postgres`.
+- Password: `3821`.
 
-```shell
-docker cp ./backend/src/docs/schema.sql my_postgres:/tmp/schema.sql
-docker exec my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db -f /tmp/schema.sql
-```
+Đây là thông tin mặc định trong `docker-compose.yml`. Nếu đã đổi cấu hình thì dùng giá trị tương ứng.
 
-### 4.2. Nạp vai trò và quyền
+Mở SQL Editor của kết nối `els_db`. Với mỗi file bên dưới, mở file trong dự án, sao chép **toàn bộ nội dung**, dán vào SQL Editor và chạy **toàn bộ script** theo đúng thứ tự:
 
-```shell
-docker cp ./backend/src/docs/seed_permissions.sql my_postgres:/tmp/seed_permissions.sql
-docker exec my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db -f /tmp/seed_permissions.sql
-```
+1. `backend/src/docs/schema.sql` — tạo các bảng.
+2. `backend/src/docs/seed_permissions.sql` — nạp vai trò và quyền.
+3. `backend/src/docs/migrate_dict_senses.sql` — tạo bảng nghĩa từ điển và các chỉ mục.
 
-### 4.3. Tạo bảng nghĩa từ điển
-
-```shell
-docker cp ./backend/src/docs/migrate_dict_senses.sql my_postgres:/tmp/migrate_dict_senses.sql
-docker exec my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db -f /tmp/migrate_dict_senses.sql
-```
+Đợi từng script chạy thành công rồi mới chạy file tiếp theo. Nếu client tắt tự động commit, commit sau mỗi script. Refresh danh sách bảng sau khi hoàn tất.
 
 Không nạp thêm `seed_topics.sql`, `seed_admin.sql`, `seed_category_difficulty.sql` hoặc `seed_topic_goal.sql` khi làm theo các script ở bước 5.
 
@@ -290,15 +273,77 @@ Nếu chưa khởi động Kafka thì bỏ qua lệnh đầu. `stop` giữ lại
 Lần chạy sau, bật lại các dịch vụ rồi mở các terminal ứng dụng như trên:
 
 ```shell
-docker compose up -d
+docker compose up
+```
+
+Nếu dùng Kafka, mở terminal khác tại thư mục gốc:
+
+```shell
 docker compose -f docker-compose.kafka.yml up -d
 ```
 
 Không cần chạy lại seed hoặc sinh đề mỗi lần mở dự án.
 
-## 9. Lưu ý về terminal và môi trường Python
+## 9. Kết nối Redis và Kafka để xem dữ liệu
 
-- Git Bash trên Windows dùng đường dẫn `./.venv/Scripts/python.exe` như Windows; lệnh sao chép file dùng `cp` như Bash.
+### Redis
+
+Sau khi PostgreSQL/Redis đã được bật ở bước 3, mở client Redis bạn đang dùng và thêm kết nối:
+
+- Tên kết nối: `Anhlingo Redis` (tùy đặt).
+- Host: `localhost`.
+- Port: `6379`.
+- Database: `0` hoặc `db0`.
+- Username/password: để trống theo cấu hình Docker hiện tại.
+- TLS/SSL: tắt cho kết nối local này.
+
+Sau khi kết nối, chọn `db0`, refresh danh sách key và bấm vào key để xem giá trị. Với giá trị JSON, chọn chế độ JSON của client để đọc dễ hơn.
+
+Một số key trong hệ thống:
+
+- `session:<userId>:<sessionId>`: phiên đăng nhập, xuất hiện sau khi đăng nhập thành công. Tiền tố lấy từ `SESSION_KEY_PREFIX` trong `backend/.env`.
+- `system:settings:all`: cache cấu hình hệ thống, được tạo khi backend đọc cấu hình.
+
+Nếu chưa thấy key, thực hiện thao tác tương ứng trên web rồi refresh. Key có thời hạn nên có thể tự biến mất. Redis không chứa các bảng PostgreSQL như `users`, `words` hoặc `exams`.
+
+### Kafka UI
+
+Sau khi đã bật Kafka như bước 8, mở trình duyệt tại:
+
+```text
+http://localhost:8085
+```
+
+Compose đã cấu hình sẵn cluster `anhlingo-cluster`; không cần nhập kết nối lại trong giao diện.
+
+Để xem dữ liệu:
+
+1. Chọn cluster `anhlingo-cluster`.
+2. Mở **Topics** và chọn topic cần xem.
+3. Mở **Messages**, chọn đọc từ đầu (**Beginning/Earliest**) để xem message còn lưu, hoặc **Latest** để theo dõi message mới; bắt đầu đọc bằng nút của giao diện.
+4. Mở message để xem nội dung JSON. Mở **Consumer Groups** để xem worker đang đọc tới đâu và số message còn chờ (lag).
+
+Các topic của dự án:
+
+- `exam.submissions`: sự kiện nộp bài thi.
+- `learning.activity.completed`: sự kiện hoàn thành hoạt động học.
+- `vocab.learning.events`: sự kiện học và ôn từ vựng.
+
+Chạy `npm run kafka:worker` tại `backend` để worker tạo các topic cần thiết. Sau đó thao tác nộp bài/học/ôn từ trên web để phát sinh message. Kafka mới khởi tạo có thể chưa có dữ liệu để xem.
+
+### Kết nối Kafka bằng client ngoài Docker
+
+Nếu dùng client Kafka trên máy thay vì Kafka UI có sẵn, tạo kết nối với:
+
+- Bootstrap servers: `localhost:9092,localhost:9093,localhost:9094`.
+- Security protocol: `PLAINTEXT`.
+- SASL và TLS: tắt theo cấu hình local hiện tại.
+
+Kafka UI chạy bên trong Docker nên dùng địa chỉ nội bộ `kafka-1:19092,kafka-2:19092,kafka-3:19092`, đã khai báo trong `docker-compose.kafka.yml`. Không dùng các địa chỉ nội bộ đó cho client trên máy host.
+
+## 10. Lưu ý về terminal và môi trường Python
+
+- Git Bash trên Windows dùng đường dẫn `./.venv/Scripts/python.exe` như Windows.
 - WSL dùng các lệnh Linux, bao gồm `./.venv/bin/python`. Nếu dùng Docker Desktop, bật tích hợp WSL cho distro đang chạy.
 - Không dùng chung `.venv` giữa Windows, WSL/Linux và macOS. Tạo lại môi trường và cài thư viện trên từng hệ điều hành.
 - Không cần chạy `Activate.ps1` hoặc `source .venv/bin/activate` vì hướng dẫn gọi trực tiếp Python trong `.venv`.
