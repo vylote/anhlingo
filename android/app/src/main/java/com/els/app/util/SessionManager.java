@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 import com.els.app.data.remote.dto.response.UserResponse;
 
-/** Lưu thông tin phiên đăng nhập (tương đương Redux authSlice ở frontend-web). */
+/** Lưu thông tin phiên đăng nhập (tương đương Redux authSlice ở frontend). */
 public class SessionManager {
 
     private final SharedPreferences prefs;

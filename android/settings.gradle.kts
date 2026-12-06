@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mobile-android"
+rootProject.name = "android"
 include(":app")

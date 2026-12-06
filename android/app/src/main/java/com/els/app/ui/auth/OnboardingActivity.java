@@ -21,7 +21,7 @@ import com.els.app.network.RetrofitClient;
 import com.els.app.ui.NavHelper;
 import com.els.app.util.SessionManager;
 
-/** Tương đương frontend-web/src/pages/OnboardingPage.jsx (2 bước khảo sát). */
+/** Tương đương frontend/src/pages/OnboardingPage.jsx (2 bước khảo sát). */
 public class OnboardingActivity extends AppCompatActivity {
 
     private String experience; // BEGINNER | EXPERIENCED

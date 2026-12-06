@@ -8,7 +8,7 @@ public final class TimeUtil {
 
     /**
      * Số phút lệch so với UTC (UTC+7 -> 420).
-     * Tương đương getBackendTimezoneOffset() trong frontend-web/src/utils/timezone.js
+     * Tương đương getBackendTimezoneOffset() trong frontend/src/utils/timezone.js
      * Backend dùng giá trị này để tính "ngày hôm nay" cho streak.
      */
     public static int offsetMinutes() {

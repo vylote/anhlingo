@@ -143,7 +143,7 @@ Multi-platform-English-learning-system/
 │   ├── .env.example
 │   └── package.json
 │
-├── frontend-web/                   # Ứng dụng giao diện web
+├── frontend/                   # Ứng dụng giao diện web
 │   ├── public/
 │   │   └── assets/                 # Tệp ảnh SVG tĩnh (cờ, biểu tượng chủ đề)
 │   ├── src/
@@ -154,7 +154,7 @@ Multi-platform-English-learning-system/
 │   │   └── store/                  # Quản lý trạng thái toàn cục Redux
 │   └── package.json
 │
-├── mobile-android/                 # Ứng dụng di động Android Native
+├── android/                 # Ứng dụng di động Android Native
 │   ├── app/
 │   │   ├── src/main/java/com/els/app/
 │   │   │   ├── data/local/         # Cơ sở dữ liệu Room SQLite nội bộ
@@ -259,8 +259,8 @@ Thực thi các tệp SQL theo thứ tự vào vùng chứa PostgreSQL:
    - `GROQ_API_KEY`: Khóa gọi trí tuệ nhân tạo để phân tích bài làm. Nếu để trống, hệ thống tự động chạy theo thuật toán nội bộ mà không cần Internet.
 
 2. Tạo tệp cấu hình cho giao diện web:
-   - Trên Linux/macOS: `cd ../frontend-web && cp .env.example .env`
-   - Trên Windows: `cd ..\frontend-web && copy .env.example .env`
+   - Trên Linux/macOS: `cd ../frontend && cp .env.example .env`
+   - Trên Windows: `cd ..\frontend && copy .env.example .env`
 
 ---
 
@@ -274,7 +274,7 @@ npm install
 npm run test:conn
 
 # Cài đặt cho giao diện web
-cd ../frontend-web
+cd ../frontend
 npm install
 ```
 
@@ -334,7 +334,7 @@ Mở 3 cửa sổ dòng lệnh riêng biệt:
 
 - Cửa sổ 3: Chạy giao diện web
   ```bash
-  cd frontend-web
+  cd frontend
   npm run dev
   ```
   Mở trình duyệt truy cập: `http://localhost:5173`
@@ -352,10 +352,10 @@ Truy cập bảng điều khiển Kafka UI tại địa chỉ `http://localhost:
 
 ### 6.9. Cài đặt và khởi chạy ứng dụng di động Android
 
-Ứng dụng di động nằm trong thư mục `mobile-android/`.
+Ứng dụng di động nằm trong thư mục `android/`.
 
 Các bước thực hiện trên Android Studio:
-1. Mở phần mềm Android Studio, chọn mục mở dự án và duyệt tới thư mục `mobile-android/`.
+1. Mở phần mềm Android Studio, chọn mục mở dự án và duyệt tới thư mục `android/`.
 2. Chờ phần mềm hoàn tất quá trình đồng bộ thư viện Gradle.
 3. Kiểm tra địa chỉ kết nối máy chủ trong tệp `app/build.gradle.kts`:
    - Nếu chạy trên máy ảo Android: Giữ nguyên địa chỉ mặc định `http://10.0.2.2:5000/api/v1/`.

@@ -10,7 +10,7 @@ import com.els.app.ui.auth.QuizActivity;
 import com.els.app.util.SessionManager;
 
 /**
- * Điều hướng sau khi xác thực - tái hiện ProtectedRoute trong frontend-web/src/routes/AppRoutes.jsx
+ * Điều hướng sau khi xác thực - tái hiện ProtectedRoute trong frontend/src/routes/AppRoutes.jsx
  *  - ADMIN                              -> AdminHome (như /admin/users ở web)
  *  - Đã có tier                         -> Home
  *  - Chưa khảo sát (experience == null) -> Onboarding

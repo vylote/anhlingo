@@ -38,13 +38,13 @@ backend/tmp/
 # ------------------------------------------
 # Frontend (React + Vite + TailwindCSS)
 # ------------------------------------------
-frontend-web/build/
-frontend-web/dist/
-frontend-web/dist-ssr/
-frontend-web/.vite/
-frontend-web/*.tsbuildinfo
-frontend-web/.eslintcache
-frontend-web/coverage/
+frontend/build/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/*.tsbuildinfo
+frontend/.eslintcache
+frontend/coverage/
 
 # ==========================================
 # 3. ANDROID NATIVE & GRADLE (Kotlin DSL / Java - Mobile App)
@@ -53,63 +53,63 @@ frontend-web/coverage/
 # ------------------------------------------
 # Gradle & Build
 # ------------------------------------------
-mobile-android/.gradle/
-mobile-android/**/build/
-mobile-android/build/
-mobile-android/buildSrc/build/
+android/.gradle/
+android/**/build/
+android/build/
+android/buildSrc/build/
 
 # Local SDK / environment configuration
-mobile-android/local.properties
+android/local.properties
 
 # Kotlin compiler cache
-mobile-android/.kotlin/
+android/.kotlin/
 
 # Native / CMake build
-mobile-android/.cxx/
-mobile-android/.externalNativeBuild/
+android/.cxx/
+android/.externalNativeBuild/
 
 # Android Studio captures & profiling
-mobile-android/captures/
-mobile-android/**/*.hprof
+android/captures/
+android/**/*.hprof
 
 # ------------------------------------------
 # Build Output Artifacts
 # ------------------------------------------
-mobile-android/**/*.apk
-mobile-android/**/*.aab
-mobile-android/**/*.ap_
-mobile-android/**/*.dex
-mobile-android/**/output-metadata.json
+android/**/*.apk
+android/**/*.aab
+android/**/*.ap_
+android/**/*.dex
+android/**/output-metadata.json
 
 # ------------------------------------------
 # Signing & Sensitive Config - NEVER COMMIT
 # ------------------------------------------
-mobile-android/**/*.keystore
-mobile-android/**/*.jks
-mobile-android/**/*.p12
-mobile-android/**/*.pem
-mobile-android/**/key.properties
-mobile-android/**/keystore.properties
+android/**/*.keystore
+android/**/*.jks
+android/**/*.p12
+android/**/*.pem
+android/**/key.properties
+android/**/keystore.properties
 
 # Firebase / Google services
-mobile-android/**/google-services.json
+android/**/google-services.json
 
 # Crashlytics / Fabric
-mobile-android/**/fabric.properties
-mobile-android/**/crashlytics.properties
-mobile-android/**/crashlytics-build.properties
+android/**/fabric.properties
+android/**/crashlytics.properties
+android/**/crashlytics-build.properties
 
 # ------------------------------------------
 # IntelliJ module files
 # ------------------------------------------
-mobile-android/**/*.iml
+android/**/*.iml
 
 # ------------------------------------------
 # Lint / Test Reports
 # ------------------------------------------
-mobile-android/**/lint/
-mobile-android/**/reports/
-mobile-android/**/test-results/
+android/**/lint/
+android/**/reports/
+android/**/test-results/
 
 # ==========================================
 # 4. HỆ THỐNG & IDE (VS Code, Android Studio, IntelliJ)
