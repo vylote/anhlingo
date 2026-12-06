@@ -274,21 +274,31 @@ Mở thư mục `mobile` bằng Android Studio, cài SDK được yêu cầu r�
 
 Nếu dùng điện thoại thật, sửa `BASE_URL` trong `mobile/app/build.gradle.kts` thành IP LAN của máy chạy backend; điện thoại và máy tính phải cùng mạng.
 
+### Dừng ứng dụng và Docker
+
+Nhấn `Ctrl + C` trong từng terminal đang chạy frontend, backend và Kafka worker. Lệnh này dùng chung cho Windows, Linux và macOS.
+
+Sau đó, tại thư mục gốc dự án, dừng các container:
+
+```shell
+docker compose -f docker-compose.kafka.yml stop
+docker compose stop
+```
+
+Nếu chưa khởi động Kafka thì bỏ qua lệnh đầu. `stop` giữ lại container và dữ liệu để dùng tiếp.
+
+Lần chạy sau, bật lại các dịch vụ rồi mở các terminal ứng dụng như trên:
+
+```shell
+docker compose up -d
+docker compose -f docker-compose.kafka.yml up -d
+```
+
+Không cần chạy lại seed hoặc sinh đề mỗi lần mở dự án.
+
 ## 9. Lưu ý về terminal và môi trường Python
 
 - Git Bash trên Windows dùng đường dẫn `./.venv/Scripts/python.exe` như Windows; lệnh sao chép file dùng `cp` như Bash.
 - WSL dùng các lệnh Linux, bao gồm `./.venv/bin/python`. Nếu dùng Docker Desktop, bật tích hợp WSL cho distro đang chạy.
 - Không dùng chung `.venv` giữa Windows, WSL/Linux và macOS. Tạo lại môi trường và cài thư viện trên từng hệ điều hành.
 - Không cần chạy `Activate.ps1` hoặc `source .venv/bin/activate` vì hướng dẫn gọi trực tiếp Python trong `.venv`.
-
-## 10. Lỗi thường gặp khi cài
-
-- **`py: command not found`**: dùng `python` trên Windows hoặc `python3` trên Linux/macOS/WSL. Cài Python nếu cả hai đều không có.
-- **`WinError 32` khi pip cài thư viện**: đóng Python, pip và notebook đang dùng `.venv`, rồi chạy lại lệnh cài. Nếu vẫn bị khóa file, khởi động lại Windows rồi cài lại trước khi chạy script.
-- **`No module named psycopg2` hoặc `torch`**: cài dependency chưa thành công hoặc đang dùng sai Python. Dùng đúng Python bên trong `.venv` như bước 6.
-- **Linux báo thiếu `venv`**: cài gói `python3-venv` của hệ điều hành rồi tạo lại môi trường.
-- **Thiếu bảng hoặc vai trò ADMIN**: kiểm tra đã chạy đủ bước 4 trước bước 5.
-- **Cổng 5432, 6379 hoặc 5000 đang được dùng**: dừng dịch vụ đang chiếm cổng hoặc sửa cấu hình tương ứng trong Docker và `.env`.
-- **Không đăng nhập được vì lỗi mạng**: kiểm tra backend đang chạy, `API_PROXY_TARGET` đúng địa chỉ và khởi động lại Vite sau khi sửa `.env`.
-
-Lần chạy sau chỉ cần bật Docker và các terminal ở bước 8. Không chạy lại toàn bộ seed hoặc sinh đề mỗi lần mở dự án.
