@@ -93,10 +93,10 @@ export default function AdminLoginPage() {
         <div className="rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] p-6 sm:p-8 shadow-xl text-left transition-colors">
           {/* BADGE ADMIN ICON */}
           <div className="flex flex-col items-center text-center mb-6">
-            <div className="w-16 h-16 rounded-3xl bg-gradient-to-b from-[#7e22ce] to-[#581c87] p-2 flex items-center justify-center shadow-lg shadow-purple-500/25 border-b-4 border-purple-900 mb-3">
+            <div className="w-16 h-16 rounded-3xl bg-gradient-to-b from-admin-accent-700 dark:from-[#7e22ce] to-admin-accent-900 dark:to-[#581c87] p-2 flex items-center justify-center shadow-lg shadow-admin-accent-500/25 border-b-4 border-admin-accent-900 mb-3">
               <svg viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-sm">
-                <rect x="3" y="4" width="30" height="28" rx="14" fill="#9333ea" />
-                <ellipse cx="18" cy="24" rx="9" ry="7" fill="#c084fc" />
+                <rect x="3" y="4" width="30" height="28" rx="14" fill={isDark ? "#9333ea" : "var(--color-admin-accent-600)"} />
+                <ellipse cx="18" cy="24" rx="9" ry="7" fill={isDark ? "#c084fc" : "var(--color-admin-accent-300)"} />
                 <circle cx="12" cy="14" r="5.5" fill="white" />
                 <circle cx="24" cy="14" r="5.5" fill="white" />
                 <circle cx="13" cy="14" r="3" fill="#0f172a" />
@@ -107,14 +107,14 @@ export default function AdminLoginPage() {
               </svg>
             </div>
 
-            <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-500/30 mb-1.5">
+            <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 border border-admin-accent-500/30 mb-1.5">
               Admin Portal
             </span>
             <h1 className="text-2xl font-black text-gray-950 dark:text-white tracking-tight">
-              Đăng nhập Quản trị
+              Đăng nhập
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Dành riêng cho Quản trị viên hệ thống anhlingo
+              Dành riêng cho Quản trị viên hệ thống
             </p>
           </div>
 
@@ -132,12 +132,12 @@ export default function AdminLoginPage() {
                 <input
                   type="text"
                   name="username"
-                  placeholder="admin hoặc email quản trị"
+                  placeholder="Tên đăng nhập"
                   value={form.username}
                   onChange={handleChange}
                   autoComplete="username"
                   required
-                  className="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder-gray-400 font-bold text-sm outline-none focus:border-purple-600 dark:focus:border-purple-500 focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-muted dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder:text-study-placeholder dark:placeholder:text-gray-400 font-bold text-sm outline-none focus:border-admin-accent-600 dark:focus:border-admin-accent-500 focus:bg-study-surface dark:focus:bg-gray-800 transition-all shadow-2xs"
                 />
               </div>
             </div>
@@ -159,7 +159,7 @@ export default function AdminLoginPage() {
                   onChange={handleChange}
                   autoComplete="current-password"
                   required
-                  className="w-full pl-10 pr-12 py-3 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder-gray-400 font-bold text-sm outline-none focus:border-purple-600 dark:focus:border-purple-500 focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
+                  className="w-full pl-10 pr-12 py-3 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-muted dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder:text-study-placeholder dark:placeholder:text-gray-400 font-bold text-sm outline-none focus:border-admin-accent-600 dark:focus:border-admin-accent-500 focus:bg-study-surface dark:focus:bg-gray-800 transition-all shadow-2xs"
                 />
                 <button
                   type="button"
@@ -188,7 +188,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full mt-2 py-3.5 px-4 rounded-2xl bg-gradient-to-b from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 text-white font-black text-sm uppercase tracking-wider shadow-md shadow-purple-600/30 border-b-4 border-purple-900 active:translate-y-0.5 active:border-b-2 transition-all cursor-pointer disabled:opacity-50"
+              className="w-full mt-2 py-3.5 px-4 rounded-2xl bg-gradient-to-b from-admin-accent-600 to-admin-accent-700 hover:from-admin-accent-500 hover:to-admin-accent-600 text-white font-black text-sm uppercase tracking-wider shadow-md shadow-admin-accent-600/30 border-b-4 border-admin-accent-900 active:translate-y-0.5 active:border-b-2 transition-all cursor-pointer disabled:opacity-50"
             >
               {submitting ? "Đang xác thực quyền..." : "Đăng nhập Quản trị viên"}
             </button>

@@ -1,18 +1,12 @@
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, ChevronLeft, ChevronRight, Sun, Moon, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sun, Moon } from "lucide-react";
+import SiteFooter from "../components/SiteFooter";
 import { useTheme } from "../context/ThemeContext";
 
 export default function HomePage() {
   const { isDark, toggleTheme } = useTheme();
-  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-  const [selectedLang, setSelectedLang] = useState("vi");
   const tickerRef = useRef(null);
-
-  const languages = [
-    { code: "vi", label: "Tiếng Việt", flag: "/assets/flags/vn.svg" },
-    { code: "en", label: "English", flag: "/assets/flags/uk.svg" },
-  ];
 
   const features = [
     { icon: "/assets/flags/us.svg", label: "Tiếng Anh Giao Tiếp" },
@@ -33,9 +27,9 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#ede8dc] dark:bg-[#16171d] text-gray-900 dark:text-gray-100 flex flex-col justify-between transition-colors duration-200 select-none overflow-x-hidden">
+    <div className="min-h-screen bg-study-background dark:bg-[#16171d] text-gray-900 dark:text-gray-100 flex flex-col justify-between transition-colors duration-200 select-none overflow-x-hidden">
       {/* 1. TOP HEADER */}
-      <header className="w-full border-b-2 border-[#d5cdbd] dark:border-gray-800 bg-[#f4efe4]/80 dark:bg-[#16171d]/80 backdrop-blur-md sticky top-0 z-40 transition-colors">
+      <header className="w-full border-b-2 border-study-border dark:border-gray-800 bg-study-sidebar/80 dark:bg-[#16171d]/80 backdrop-blur-md sticky top-0 z-40 transition-colors">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           {/* Logo Brand: anhlingo */}
           <Link to="/" className="flex items-center gap-2.5 group cursor-pointer">
@@ -59,72 +53,18 @@ export default function HomePage() {
             </div>
           </Link>
 
-          {/* Right Controls: Language Selector + Theme Toggle */}
-          <div className="flex items-center gap-2 sm:gap-4">
-            {/* Language Selector Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-[13px] uppercase tracking-wider text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-[#e4ded0] dark:hover:bg-gray-800 transition-all cursor-pointer"
-              >
-                <span className="hidden sm:inline text-gray-500 dark:text-gray-400 font-semibold">
-                  Ngôn ngữ hiển thị:
-                </span>
-                <span className="font-extrabold text-[#58cc02]">
-                  {selectedLang === "vi" ? "Tiếng Việt" : "English"}
-                </span>
-                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${langDropdownOpen ? "rotate-180" : ""}`} />
-              </button>
-
-              {langDropdownOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setLangDropdownOpen(false)}
-                  />
-                  <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-[#f4efe4] dark:bg-gray-800 border-2 border-[#d5cdbd] dark:border-gray-700 shadow-xl py-2 z-20 animate-in fade-in zoom-in-95 duration-150">
-                    <div className="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                      Chọn ngôn ngữ
-                    </div>
-                    {languages.map((l) => (
-                      <button
-                        key={l.code}
-                        type="button"
-                        onClick={() => {
-                          setSelectedLang(l.code);
-                          setLangDropdownOpen(false);
-                        }}
-                        className="w-full flex items-center justify-between px-3.5 py-2 text-sm font-bold text-gray-800 dark:text-gray-200 hover:bg-[#e4ded0] dark:hover:bg-gray-700/70 transition-colors cursor-pointer"
-                      >
-                        <span className="flex items-center gap-2">
-                          <img src={l.flag} alt={l.label} className="w-5 h-3.5 object-cover rounded shadow-2xs" />
-                          <span>{l.label}</span>
-                        </span>
-                        {selectedLang === l.code && (
-                          <Check className="w-4 h-4 text-[#58cc02] stroke-[3]" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Theme Toggle Button */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              title={isDark ? "Chuyển sang chế độ Sáng" : "Chuyển sang chế độ Tối"}
-              className="w-9 h-9 rounded-xl flex items-center justify-center border-2 border-[#d5cdbd] dark:border-gray-700 hover:border-[#b8af9c] dark:hover:border-gray-600 bg-[#f4efe4] dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white transition-all cursor-pointer shadow-xs"
-            >
-              {isDark ? (
-                <Sun className="w-4 h-4 text-amber-400 hover:rotate-45 transition-transform" />
-              ) : (
-                <Moon className="w-4 h-4 text-indigo-600 hover:-rotate-12 transition-transform" />
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={isDark ? "Chuyển sang chế độ Sáng" : "Chuyển sang chế độ Tối"}
+            className="w-9 h-9 rounded-xl flex items-center justify-center border-2 border-study-border dark:border-gray-700 hover:border-study-border dark:hover:border-gray-600 bg-study-sidebar dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white transition-all cursor-pointer shadow-xs"
+          >
+            {isDark ? (
+              <Sun className="w-4 h-4 text-amber-400 hover:rotate-45 transition-transform" />
+            ) : (
+              <Moon className="w-4 h-4 text-indigo-600 hover:-rotate-12 transition-transform" />
+            )}
+          </button>
         </div>
       </header>
 
@@ -289,7 +229,7 @@ export default function HomePage() {
             {/* Primary CTA: BẮT ĐẦU */}
             <Link
               to="/register"
-              className="w-full py-3.5 px-6 rounded-2xl bg-[#58cc02] hover:bg-[#4fb802] text-white font-black text-base uppercase tracking-wider text-center border-b-4 border-[#3b8702] active:translate-y-1 active:border-b-0 transition-all cursor-pointer shadow-sm hover:brightness-105"
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#58cc02] hover:bg-[#4fb802] text-study-action-ink dark:text-white font-black text-base uppercase tracking-wider text-center border-b-4 border-[#3b8702] active:translate-y-1 active:border-b-0 transition-all cursor-pointer shadow-sm hover:brightness-105"
             >
               Bắt đầu
             </Link>
@@ -297,7 +237,7 @@ export default function HomePage() {
             {/* Secondary CTA: TÔI ĐÃ CÓ TÀI KHOẢN */}
             <Link
               to="/login"
-              className="w-full py-3.5 px-6 rounded-2xl bg-[#ede8dc] dark:bg-[#16171d] hover:bg-[#e4ded0] dark:hover:bg-gray-800 text-[#1cb0f6] dark:text-[#38bdf8] font-black text-base uppercase tracking-wider text-center border-2 border-[#d5cdbd] dark:border-gray-700 border-b-4 hover:border-[#c8c0ad] active:translate-y-1 active:border-b-2 transition-all cursor-pointer shadow-xs"
+              className="w-full py-3.5 px-6 rounded-2xl bg-study-surface dark:bg-[#16171d] hover:bg-study-hover dark:hover:bg-gray-800 text-sky-800 dark:text-[#38bdf8] font-black text-base uppercase tracking-wider text-center border-2 border-study-border dark:border-gray-700 border-b-4 hover:border-study-border active:translate-y-1 active:border-b-2 transition-all cursor-pointer shadow-xs"
             >
               Tôi đã có tài khoản
             </Link>
@@ -306,14 +246,14 @@ export default function HomePage() {
       </main>
 
       {/* 3. BOTTOM TICKER / CAROUSEL */}
-      <footer className="w-full border-t-2 border-[#d5cdbd] dark:border-gray-800 bg-[#f4efe4]/90 dark:bg-[#111827]/90 backdrop-blur-md py-3.5 px-3 transition-colors">
+      <SiteFooter className="bg-study-sidebar/90 backdrop-blur-md transition-colors dark:bg-[#111827]/90">
         <div className="max-w-6xl mx-auto flex items-center gap-2">
           {/* Left Arrow */}
           <button
             type="button"
             onClick={() => scrollTicker("left")}
             aria-label="Cuộn sang trái"
-            className="p-1.5 rounded-xl text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-[#e4ded0] dark:hover:bg-gray-800 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-xl text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-study-hover dark:hover:bg-gray-800 transition-colors cursor-pointer shrink-0"
           >
             <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
           </button>
@@ -346,12 +286,12 @@ export default function HomePage() {
             type="button"
             onClick={() => scrollTicker("right")}
             aria-label="Cuộn sang phải"
-            className="p-1.5 rounded-xl text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-[#e4ded0] dark:hover:bg-gray-800 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-xl text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-study-hover dark:hover:bg-gray-800 transition-colors cursor-pointer shrink-0"
           >
             <ChevronRight className="w-5 h-5 stroke-[2.5]" />
           </button>
         </div>
-      </footer>
+      </SiteFooter>
     </div>
   );
 }

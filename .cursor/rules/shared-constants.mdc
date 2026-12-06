@@ -1,0 +1,10 @@
+---
+description: Quản lý tập trung hằng số dùng chung
+alwaysApply: true
+---
+
+# Hằng số dùng chung
+
+- Hằng số được dùng ở nhiều nơi phải có một nguồn định nghĩa theo miền nghiệp vụ. Import lại ở các nơi dùng.
+- Nếu frontend và backend cùng áp dụng một quy tắc, đặt giá trị chung trong `shared/`. Giữ kiểm tra cuối cùng ở backend.
+- Đặt tên theo ý nghĩa nghiệp vụ, ví dụ `passwordMinLength`, và tạo regex hay thông báo từ cùng giá trị đó.

@@ -1,3 +1,4 @@
+import SiteFooter from "./SiteFooter";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
@@ -57,12 +58,12 @@ export default function RightSidebar() {
           >
             <span
               className={`transition-transform group-hover:scale-125 shrink-0 ${
-                isLit ? "animate-pulse" : "grayscale opacity-50"
+                isLit ? "animate-pulse" : ""
               }`}
             >
               <img
                 src="/assets/icons/streak-fire.svg"
-                alt="Streak fire"
+                alt="Chuỗi ngày học"
                 className="w-5 h-5 object-contain"
               />
             </span>
@@ -205,7 +206,7 @@ export default function RightSidebar() {
         {/* 3D Duolingo CTA Button */}
         <button
           type="button"
-          className="w-full py-2.5 px-4 rounded-2xl bg-[#58cc02] hover:bg-[#4cb001] active:translate-y-0.5 border-b-4 border-[#3b8702] text-white font-black text-xs uppercase tracking-wider shadow-sm transition-all cursor-pointer text-center"
+          className="w-full py-2.5 px-4 rounded-2xl bg-[#58cc02] hover:bg-[#4cb001] active:translate-y-0.5 border-b-4 border-[#3b8702] text-study-action-ink dark:text-white font-black text-xs uppercase tracking-wider shadow-sm transition-all cursor-pointer text-center"
         >
           Dùng thử 7 ngày miễn phí
         </button>
@@ -371,7 +372,7 @@ export default function RightSidebar() {
       </div>
 
       {/* 5. FOOTER & COPYRIGHT */}
-      <footer className="shrink-0 mt-auto pt-4 border-t border-study-border dark:border-[#2b3840] text-[11px] text-gray-600 dark:text-gray-400 text-center leading-relaxed">
+      <SiteFooter className="mt-auto pt-4">
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-black mb-1.5 uppercase tracking-wider text-[10px]">
           <Link to="/learn" className="hover:text-black dark:hover:text-gray-200">
             Giới thiệu
@@ -389,10 +390,7 @@ export default function RightSidebar() {
             Trợ giúp
           </Link>
         </div>
-        <div className="font-bold text-gray-600 dark:text-gray-400">
-          © 2026 ANHLINGO • HỌC TIẾNG ANH THÔNG MINH
-        </div>
-      </footer>
+      </SiteFooter>
     </aside>
   );
 }

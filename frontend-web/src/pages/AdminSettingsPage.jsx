@@ -49,7 +49,7 @@ const GROUP_META = {
     title: "Trí tuệ Nhân tạo (AI)",
     desc: "Kích hoạt hoặc vô hiệu hóa động cơ sinh câu hỏi tự động qua mô hình LLM Groq/XAI.",
     icon: Sparkles,
-    badgeColor: "bg-purple-500/15 text-purple-700 dark:text-purple-400 border-purple-500/30",
+    badgeColor: "bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 border-admin-accent-500/30",
   },
 };
 
@@ -264,7 +264,7 @@ export default function AdminSettingsPage() {
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-purple-600/30 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-admin-accent-600 hover:bg-admin-accent-700 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-admin-accent-600/30 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                 >
                   <Save className={`w-3.5 h-3.5 ${saving ? "animate-spin" : ""}`} />
                   <span>Lưu ({changedKeys.length})</span>
@@ -304,7 +304,7 @@ export default function AdminSettingsPage() {
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Menu cấu hình</span>
                 </span>
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-400">
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400">
                   {settingsList.length} mục
                 </span>
               </div>
@@ -315,8 +315,8 @@ export default function AdminSettingsPage() {
                 onClick={() => setActiveTab("ALL")}
                 className={`w-full flex items-center justify-between p-3 rounded-2xl font-black text-xs tracking-tight transition-all cursor-pointer border-2 text-left ${
                   activeTab === "ALL"
-                    ? "bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-600/30 active:scale-[0.98]"
-                    : "bg-[#faf7f0] dark:bg-gray-800/60 border-transparent hover:border-purple-400/50 text-gray-800 dark:text-gray-200"
+                    ? "bg-admin-accent-600 text-white border-admin-accent-600 shadow-md shadow-admin-accent-600/30 active:scale-[0.98]"
+                    : "bg-[#faf7f0] dark:bg-gray-800/60 border-transparent hover:border-admin-accent-400/50 text-gray-800 dark:text-gray-200"
                 }`}
               >
                 <div className="flex items-center gap-2.5">
@@ -324,7 +324,7 @@ export default function AdminSettingsPage() {
                     className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                       activeTab === "ALL"
                         ? "bg-study-surface/20 text-white"
-                        : "bg-purple-500/15 text-purple-600 dark:text-purple-400"
+                        : "bg-admin-accent-500/15 text-admin-accent-600 dark:text-admin-accent-400"
                     }`}
                   >
                     <SlidersHorizontal className="w-4 h-4" />
@@ -334,7 +334,7 @@ export default function AdminSettingsPage() {
                     <div
                       className={`text-[10px] font-medium lowercase ${
                         activeTab === "ALL"
-                          ? "text-purple-100"
+                          ? "text-admin-accent-100"
                           : "text-gray-500 dark:text-gray-400"
                       }`}
                     >
@@ -367,8 +367,8 @@ export default function AdminSettingsPage() {
                     onClick={() => setActiveTab(grpKey)}
                     className={`w-full flex items-center justify-between p-3 rounded-2xl font-black text-xs tracking-tight transition-all cursor-pointer border-2 text-left ${
                       isActive
-                        ? "bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-600/30 active:scale-[0.98]"
-                        : "bg-[#faf7f0] dark:bg-gray-800/60 border-transparent hover:border-purple-400/50 text-gray-800 dark:text-gray-200"
+                        ? "bg-admin-accent-600 text-white border-admin-accent-600 shadow-md shadow-admin-accent-600/30 active:scale-[0.98]"
+                        : "bg-[#faf7f0] dark:bg-gray-800/60 border-transparent hover:border-admin-accent-400/50 text-gray-800 dark:text-gray-200"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -376,7 +376,7 @@ export default function AdminSettingsPage() {
                         className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                           isActive
                             ? "bg-study-surface/20 text-white"
-                            : "bg-purple-500/15 text-purple-600 dark:text-purple-400"
+                            : "bg-admin-accent-500/15 text-admin-accent-600 dark:text-admin-accent-400"
                         }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -386,7 +386,7 @@ export default function AdminSettingsPage() {
                         <div
                           className={`text-[10px] font-medium truncate ${
                             isActive
-                              ? "text-purple-100"
+                              ? "text-admin-accent-100"
                               : "text-gray-500 dark:text-gray-400"
                           }`}
                         >
@@ -412,7 +412,7 @@ export default function AdminSettingsPage() {
             {/* QUICK STATUS CARD: TÓM TẮT TRẠNG THÁI TOÀN HỆ THỐNG */}
             <div className="p-4 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-3">
               <span className="text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                <Shield className="w-3.5 h-3.5 text-admin-accent-600 dark:text-admin-accent-400" />
                 <span>Trạng thái nhanh</span>
               </span>
 
@@ -448,7 +448,7 @@ export default function AdminSettingsPage() {
                   <span
                     className={`font-black px-2 py-0.5 rounded-md text-[11px] ${
                       formValues["ai.enable_generation"]
-                        ? "bg-purple-500/20 text-purple-700 dark:text-purple-400"
+                        ? "bg-admin-accent-500/20 text-admin-accent-700 dark:text-admin-accent-400"
                         : "bg-gray-500/20 text-gray-700 dark:text-gray-400"
                     }`}
                   >
@@ -463,7 +463,7 @@ export default function AdminSettingsPage() {
           <main className="flex-1 w-full min-w-0 flex flex-col gap-6">
             {loading ? (
               <div className="py-20 flex flex-col items-center justify-center gap-3">
-                <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
+                <div className="w-10 h-10 border-4 border-admin-accent-600 border-t-transparent rounded-full animate-spin" />
                 <p className="text-xs font-black uppercase tracking-wider text-gray-500">
                   Đang tải danh sách cấu hình hệ thống...
                 </p>
@@ -491,7 +491,7 @@ export default function AdminSettingsPage() {
                       {/* GROUP HEADER */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-study-muted dark:border-gray-700/60">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-2xl bg-purple-500/15 text-purple-700 dark:text-purple-400 flex items-center justify-center font-black shrink-0">
+                          <div className="w-10 h-10 rounded-2xl bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 flex items-center justify-center font-black shrink-0">
                             <GroupIcon className="w-5 h-5" />
                           </div>
                           <div>
@@ -516,7 +516,7 @@ export default function AdminSettingsPage() {
                         <div className="p-4 rounded-2xl bg-study-sidebar dark:bg-gray-800/60 border border-study-border dark:border-gray-700 flex flex-col gap-2.5">
                           <div className="flex items-center justify-between text-xs font-black">
                             <span className="text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
-                              <Info className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                              <Info className="w-4 h-4 text-admin-accent-600 dark:text-admin-accent-400" />
                               <span>Tổng phân bổ Trọng số Độ thành thạo (Mastery)</span>
                             </span>
                             <span
@@ -544,7 +544,7 @@ export default function AdminSettingsPage() {
                               style={{
                                 width: `${Math.max(0, Math.min(100, (masteryWeights.exam / (masteryWeights.sum || 1)) * 100))}%`,
                               }}
-                              className="h-full bg-purple-500 transition-all duration-300"
+                              className="h-full bg-admin-accent-500 transition-all duration-300"
                               title={`Bài thi: ${Math.round(masteryWeights.exam * 100)}%`}
                             />
                             <div
@@ -562,7 +562,7 @@ export default function AdminSettingsPage() {
                               Từ vựng ({Math.round(masteryWeights.vocab * 100)}%)
                             </span>
                             <span className="flex items-center gap-1.5">
-                              <span className="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block" />
+                              <span className="w-2.5 h-2.5 rounded-full bg-admin-accent-500 inline-block" />
                               Bài thi ({Math.round(masteryWeights.exam * 100)}%)
                             </span>
                             <span className="flex items-center gap-1.5">
@@ -585,7 +585,7 @@ export default function AdminSettingsPage() {
                               key={item.key}
                               className={`p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${
                                 isModified
-                                  ? "bg-purple-50/50 dark:bg-purple-950/20 border-purple-400 dark:border-purple-600/70 shadow-xs"
+                                  ? "bg-admin-accent-50/50 dark:bg-admin-accent-950/20 border-admin-accent-400 dark:border-admin-accent-600/70 shadow-xs"
                                   : "bg-study-surface dark:bg-gray-800/40 border-data-divider hover:border-study-border dark:hover:border-gray-600"
                               }`}
                             >
@@ -596,7 +596,7 @@ export default function AdminSettingsPage() {
                                     {item.label}
                                   </h3>
                                   {isModified && (
-                                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-600 text-white shrink-0 animate-pulse">
+                                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-admin-accent-600 text-white shrink-0 animate-pulse">
                                       Đã sửa
                                     </span>
                                   )}
@@ -652,7 +652,7 @@ export default function AdminSettingsPage() {
                                       onChange={(e) =>
                                         handleChange(item.key, parseFloat(e.target.value) || 0)
                                       }
-                                      className="w-24 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-black text-right text-sm focus:outline-hidden focus:border-purple-600 transition-all"
+                                      className="w-24 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-black text-right text-sm focus:outline-hidden focus:border-admin-accent-600 transition-all"
                                     />
                                     {item.key.includes("threshold") && (
                                       <span className="text-xs font-black text-gray-600 dark:text-gray-400">
@@ -681,7 +681,7 @@ export default function AdminSettingsPage() {
                                     type="text"
                                     value={currentValue}
                                     onChange={(e) => handleChange(item.key, e.target.value)}
-                                    className="w-48 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-medium text-xs focus:outline-hidden focus:border-purple-600 transition-all"
+                                    className="w-48 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-medium text-xs focus:outline-hidden focus:border-admin-accent-600 transition-all"
                                   />
                                 )}
                               </div>
@@ -699,7 +699,7 @@ export default function AdminSettingsPage() {
 
         {/* ============ FLOATING ACTION BAR KHI CÓ THAY ĐỔI ============ */}
         {hasChanges && (
-          <div className="fixed bottom-6 right-6 z-40 bg-gray-900/90 dark:bg-purple-950/90 backdrop-blur-md text-white px-5 py-3.5 rounded-3xl shadow-2xl border border-white/10 flex items-center gap-4 animate-in slide-in-from-bottom-5">
+          <div className="fixed bottom-6 right-6 z-40 bg-gray-900/90 dark:bg-admin-accent-950/90 backdrop-blur-md text-white px-5 py-3.5 rounded-3xl shadow-2xl border border-white/10 flex items-center gap-4 animate-in slide-in-from-bottom-5">
             <div className="flex items-center gap-2 text-xs font-black">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping inline-block" />
               <span>Có {changedKeys.length} thay đổi chưa lưu</span>
@@ -718,7 +718,7 @@ export default function AdminSettingsPage() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-admin-accent-600 hover:bg-admin-accent-500 text-white text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer active:scale-95 disabled:opacity-50"
               >
                 <Save className={`w-3.5 h-3.5 ${saving ? "animate-spin" : ""}`} />
                 <span>Lưu ngay</span>

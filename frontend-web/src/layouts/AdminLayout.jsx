@@ -86,10 +86,10 @@ export default function AdminLayout({ children }) {
             to="/admin/dashboard"
             className="group flex items-center justify-center lg:justify-start gap-3 px-1.5 py-3 mb-5 rounded-2xl hover:bg-study-muted dark:hover:bg-gray-800/80 transition-all cursor-pointer"
           >
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-b from-[#7e22ce] to-[#6b21a8] p-1.5 flex items-center justify-center shadow-md shadow-purple-600/25 border-b-3 border-purple-900 group-hover:scale-105 transition-transform shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-b from-admin-accent-700 dark:from-[#7e22ce] to-admin-accent-800 dark:to-[#6b21a8] p-1.5 flex items-center justify-center shadow-md shadow-admin-accent-600/25 border-b-3 border-admin-accent-900 group-hover:scale-105 transition-transform shrink-0">
               <svg viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-xs">
-                <rect x="3" y="4" width="30" height="28" rx="14" fill="#9333ea" />
-                <ellipse cx="18" cy="24" rx="9" ry="7" fill="#c084fc" />
+                <rect x="3" y="4" width="30" height="28" rx="14" fill={isDark ? "#9333ea" : "var(--color-admin-accent-600)"} />
+                <ellipse cx="18" cy="24" rx="9" ry="7" fill={isDark ? "#c084fc" : "var(--color-admin-accent-300)"} />
                 <circle cx="12" cy="14" r="5.5" fill="white" />
                 <circle cx="24" cy="14" r="5.5" fill="white" />
                 <circle cx="13" cy="14" r="3" fill="#0f172a" />
@@ -102,14 +102,14 @@ export default function AdminLayout({ children }) {
 
             <div className="hidden lg:flex flex-col text-left">
               <div className="flex items-baseline tracking-tight">
-                <span className="text-[22px] font-black text-purple-700 dark:text-purple-400 lowercase leading-none">
+                <span className="text-[22px] font-black text-admin-accent-700 dark:text-admin-accent-400 lowercase leading-none">
                   anh
                 </span>
                 <span className="text-[22px] font-black text-gray-900 dark:text-white lowercase leading-none">
                   lingo
                 </span>
               </div>
-              <span className="text-[10px] uppercase font-black tracking-wider text-purple-600 dark:text-purple-400 mt-0.5">
+              <span className="text-[10px] uppercase font-black tracking-wider text-admin-accent-600 dark:text-admin-accent-400 mt-0.5">
                 Admin Portal
               </span>
             </div>
@@ -129,15 +129,15 @@ export default function AdminLayout({ children }) {
                   title={item.name}
                   className={`group relative flex items-center justify-center lg:justify-start gap-3.5 px-3 py-2.5 rounded-2xl font-black text-[13px] uppercase tracking-wider transition-all duration-150 cursor-pointer ${
                     isActive
-                      ? "bg-purple-500/20 text-purple-800 dark:text-purple-300 border-2 border-purple-500 border-b-4 shadow-xs"
+                      ? "bg-admin-accent-500/20 text-admin-accent-800 dark:text-admin-accent-300 border-2 border-admin-accent-500 border-b-4 shadow-xs"
                       : "text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white hover:bg-study-muted dark:hover:bg-gray-800 border-2 border-transparent hover:border-study-border dark:hover:border-gray-700"
                   }`}
                 >
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
                       isActive
-                        ? "bg-purple-600 text-white shadow-sm shadow-purple-600/40"
-                        : "text-purple-600 dark:text-purple-400 bg-purple-500/15 group-hover:scale-110"
+                        ? "bg-admin-accent-600 text-white shadow-sm shadow-admin-accent-600/40"
+                        : "text-admin-accent-600 dark:text-admin-accent-400 bg-admin-accent-500/15 group-hover:scale-110"
                     }`}
                   >
                     {item.icon}
@@ -146,7 +146,7 @@ export default function AdminLayout({ children }) {
                   <span className="hidden lg:inline">{item.name}</span>
 
                   {isActive && (
-                    <span className="hidden lg:inline ml-auto w-2 h-2 rounded-full bg-purple-600 shadow-sm animate-pulse" />
+                    <span className="hidden lg:inline ml-auto w-2 h-2 rounded-full bg-admin-accent-600 shadow-sm animate-pulse" />
                   )}
                 </Link>
               );
@@ -183,7 +183,7 @@ export default function AdminLayout({ children }) {
               )}
               <span className="hidden lg:inline">{isDark ? "Giao diện Tối" : "Giao diện Sáng"}</span>
             </div>
-            <div className="hidden lg:flex items-center w-7 h-3.5 rounded-full bg-study-border dark:bg-purple-600 p-0.5">
+            <div className="hidden lg:flex items-center w-7 h-3.5 rounded-full bg-study-border dark:bg-admin-accent-600 p-0.5">
               <div
                 className={`w-2.5 h-2.5 rounded-full bg-study-surface shadow-xs transition-transform ${
                   isDark ? "translate-x-3.5" : "translate-x-0"
@@ -195,14 +195,14 @@ export default function AdminLayout({ children }) {
           {/* Admin User Mini Card + Đăng xuất */}
           <div className="flex items-center justify-between p-2 rounded-2xl bg-study-muted/60 dark:bg-gray-800/50 border border-study-border dark:border-gray-800">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-purple-600 text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-admin-accent-600 text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0">
                 {user?.username?.[0] || "A"}
               </div>
               <div className="hidden lg:flex flex-col text-left min-w-0">
                 <span className="text-xs font-black text-gray-950 dark:text-white truncate">
                   {user?.username || "Admin"}
                 </span>
-                <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
+                <span className="text-[10px] font-bold text-admin-accent-600 dark:text-admin-accent-400">
                   Quản trị viên
                 </span>
               </div>

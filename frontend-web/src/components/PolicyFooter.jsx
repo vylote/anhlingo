@@ -13,9 +13,6 @@ export default function PolicyFooter({ mode = "login" }) {
           Chính sách bảo mật
         </a>.
       </p>
-      <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed">
-        Hệ thống được bảo vệ bởi reCAPTCHA Enterprise theo chính sách của Google.
-      </p>
     </div>
   );
 }

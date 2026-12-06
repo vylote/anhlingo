@@ -6,7 +6,6 @@ import {
   Layers,
   BookOpen,
   User,
-  Sparkles,
   ChevronRight,
   LayoutDashboard,
   Settings,
@@ -230,10 +229,6 @@ export default function LeftSidebar() {
           <div className="hidden lg:block flex-1 min-w-0 text-left">
             <div className="text-xs font-black text-gray-900 dark:text-white truncate">
               {user?.username || "Học viên"}
-            </div>
-            <div className="text-[11px] font-bold text-[#1c7400] dark:text-[#58cc02] truncate flex items-center gap-1">
-              <Sparkles className="w-3 h-3" />
-              <span>{user?.role === "ADMIN" ? "Quản trị viên" : "Super Anhlingo"}</span>
             </div>
           </div>
 

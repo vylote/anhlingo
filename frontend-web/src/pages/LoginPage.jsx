@@ -4,9 +4,8 @@ import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
 
-import AuthLayout from "../layouts/AuthLayout";
 import SocialButtons from "../components/SocialButtons";
-import PolicyFooter from "../components/PolicyFooter";
+import AuthLayout from "../layouts/AuthLayout";
 import api from "../api/api";
 import { loginSuccess } from "../store/slice/authSlice";
 
@@ -45,22 +44,23 @@ export default function LoginPage() {
 
   return (
     <AuthLayout onClose={() => navigate("/")} mode="login">
-      <h1 className="text-2xl sm:text-3xl font-black text-center mb-6 text-gray-900 dark:text-white tracking-tight">
+      <h1 className="text-2xl sm:text-3xl font-black text-center mb-4 text-gray-900 dark:text-white tracking-tight">
         Đăng nhập
       </h1>
 
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2.5">
         {/* Username Input */}
         <div>
           <input
             type="text"
             name="username"
+            aria-label="Tên đăng nhập hoặc email"
             placeholder="Tên đăng nhập hoặc Email"
             value={form.username}
             onChange={handleChange}
             autoComplete="username"
             required
-            className="w-full px-4 py-3 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-[#ede8dc]/30 dark:bg-gray-800/80 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 font-bold text-sm sm:text-base outline-none focus:border-[#58cc02] dark:focus:border-[#58cc02] focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
+            className="auth-input px-3.5 py-2.5 border"
           />
         </div>
 
@@ -69,18 +69,18 @@ export default function LoginPage() {
           <input
             type={showPassword ? "text" : "password"}
             name="password"
+            aria-label="Mật khẩu"
             placeholder="Mật khẩu"
             value={form.password}
             onChange={handleChange}
             autoComplete="current-password"
             required
-            className="w-full px-4 py-3 pr-12 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-[#ede8dc]/30 dark:bg-gray-800/80 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 font-bold text-sm sm:text-base outline-none focus:border-[#58cc02] dark:focus:border-[#58cc02] focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
+            className="auth-input pr-12 px-3.5 py-2.5 border"
           />
 
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            tabIndex={-1}
             aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
             className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors cursor-pointer"
           >
@@ -94,41 +94,33 @@ export default function LoginPage() {
 
         {/* Error Alert */}
         {errorMsg && (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-bold animate-in fade-in">
+          <div role="alert" className="flex items-center gap-2 p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-bold animate-in fade-in">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        {/* Forgot password */}
-        <div className="text-right -mt-1">
-          <a
-            href="/forgot-password"
-            className="text-xs font-black text-[#1cb0f6] dark:text-[#38bdf8] hover:underline"
-          >
-            QUÊN MẬT KHẨU?
-          </a>
-        </div>
-
         {/* 3D Submit Button */}
         <button
           type="submit"
           disabled={submitting || !form.username || !form.password}
-          className="w-full py-3.5 mt-1 rounded-2xl text-white font-black text-[15px] uppercase tracking-wider bg-[#58cc02] hover:bg-[#4fb802] border-b-4 border-[#3b8702] active:translate-y-1 active:border-b-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:border-b-4 transition-all shadow-sm cursor-pointer"
+          className="auth-button auth-button-primary mt-1 py-2.5"
         >
           {submitting ? "Đang đăng nhập..." : "Đăng nhập"}
         </button>
 
-        <SocialButtons />
-        <PolicyFooter mode="login" />
       </form>
 
+      <div className="mt-3 space-y-2">
+        <SocialButtons />
+      </div>
+
       {/* Switch to Register */}
-      <div className="text-center text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-400 mt-5 pt-4 border-t-2 border-[#d5cdbd]/60 dark:border-gray-700/60">
+      <div className="text-center text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-400 mt-3 pt-3 border-t border-study-border/60 dark:border-gray-700/60">
         Chưa có tài khoản?{" "}
         <Link
           to="/register"
-          className="text-[#58cc02] font-black uppercase tracking-wider hover:underline ml-1"
+          className="auth-text-link ml-1"
         >
           Đăng ký ngay
         </Link>

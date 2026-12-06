@@ -1,3 +1,4 @@
+const { usernameMinLength, usernameRequirementText, USERNAME_REGEX, passwordMinLength, passwordRequirementText, PASSWORD_REGEX, BCRYPT_SALT_ROUNDS } = require("../constants/auth.constants");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const ms = require("ms");
@@ -14,6 +15,20 @@ const SESSION_KEY_PREFIX = process.env.SESSION_KEY_PREFIX;
 
 class AuthService {
   async registerUser({ username, email, password }) {
+    if (typeof username !== "string" || !USERNAME_REGEX.test(username)) {
+      throw new AppException(
+        ErrorCode.INVALID_DATA,
+        `Tên đăng nhập phải có tối thiểu ${usernameMinLength} ký tự, ${usernameRequirementText}.`,
+      );
+    }
+
+    if (typeof password !== "string" || !PASSWORD_REGEX.test(password)) {
+      throw new AppException(
+        ErrorCode.INVALID_DATA,
+        `Mật khẩu phải có tối thiểu ${passwordMinLength} ký tự và có ${passwordRequirementText}.`,
+      );
+    }
+
     const allowRegistration = await systemSettingService.get(
       "system.allow_registration",
       true,
@@ -48,7 +63,7 @@ class AuthService {
       );
     }
 
-    const salt = await bcrypt.genSalt(10);
+    const salt = await bcrypt.genSalt(BCRYPT_SALT_ROUNDS);
     const passwordHash = await bcrypt.hash(password, salt);
 
     const newUser = await userRepository.create({
