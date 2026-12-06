@@ -75,13 +75,13 @@ STRICT REQUIREMENTS:
       signal: AbortSignal.timeout(15000)
     });
     if (!res.ok) {
-      throw new Error(`Groq status ${res.status}`);
+      throw new AppException(ErrorCode.AI_REQUEST_FAILED, { status: res.status });
     }
     const data = await res.json();
     const content = data.choices?.[0]?.message?.content;
     const parsed = JSON.parse(content);
     if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
-      throw new Error("Invalid AI questions structure");
+      throw new AppException(ErrorCode.AI_RESPONSE_INVALID);
     }
     return words.map((targetWord, idx) => {
       const aiQ = parsed.questions[idx] || parsed.questions[0];
@@ -130,7 +130,7 @@ STRICT REQUIREMENTS:
     const wordsPerLesson = await systemSettingService.get("learning.words_per_lesson", 10);
     const words = await wordRepository.findRandomByTopic(topicId, wordsPerLesson);
     if (words.length === 0) {
-      throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Chủ đề này chưa có từ vựng.");
+      throw new AppException(ErrorCode.TOPIC_VOCABULARY_EMPTY);
     }
     const wordIds = words.map(w => w.id);
     const existingRows = await wordQuestionRepository.findByWordIds(wordIds);
@@ -256,7 +256,7 @@ STRICT REQUIREMENTS:
       questionsWithAnswer = await examRepository.findQuestionsByIdsAndTopic(questionIds, topicId);
     }
     if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
-      throw new AppException(ErrorCode.INVALID_DATA, "Danh sách câu hỏi không hợp lệ hoặc phiên học đã hết hạn.");
+      throw new AppException(ErrorCode.LESSON_QUESTIONS_INVALID);
     }
     const quizScore = this.gradeQuiz(questionsWithAnswer, quizAnswers);
     const totalPronounced = pronunciationResults.length;

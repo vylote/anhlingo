@@ -1,3 +1,5 @@
+const DEFAULT_LIST_ORDER = require("../../../shared/list-order.json");
+const withTransaction = require("./transaction");
 const db = require("../config/db");
 const {
   Exam,
@@ -48,7 +50,7 @@ class ExamRepository {
     LEFT JOIN questions q ON q.exam_id = e.id
     ${whereClause}
     GROUP BY e.id
-    ORDER BY e.created_at DESC
+    ORDER BY e.id ASC
     LIMIT $${paramIndex++} OFFSET $${paramIndex++};
   `;
     const dataParams = [...params, pageSize, offset];
@@ -106,9 +108,7 @@ class ExamRepository {
     } = await db.query(sql, [examId]);
     return rows;
   }
-  async getClient() {
-    return db.pool.connect();
-  }
+
   async createSession(userId, examId) {
     const sql = `
       INSERT INTO exam_sessions (exam_id, user_id, status)
@@ -178,7 +178,7 @@ class ExamRepository {
       FROM exam_results r
       JOIN exams e ON e.id = r.exam_id
       WHERE r.user_id = $1
-      ORDER BY r.submitted_at DESC;
+      ORDER BY r.id ASC;
     `;
     const {
       rows
@@ -302,6 +302,165 @@ class ExamRepository {
       rows
     } = await db.query(sql, [questionIds, topicId]);
     return rows;
+  }
+
+  async findManagedPage({
+    page = 1,
+    limit = 10,
+    search = "",
+    topicId = "ALL",
+    examType = "ALL",
+    sortBy = DEFAULT_LIST_ORDER.sortBy,
+    order = DEFAULT_LIST_ORDER.order
+  }) {
+    const columns = {
+      id: "e.id",
+      question_count: "question_count",
+      duration: "e.duration",
+      created_at: "e.created_at"
+    };
+    const sortColumn = Object.hasOwn(columns, sortBy) ? columns[sortBy] : columns.id;
+    const direction = order === "desc" ? "DESC" : "ASC";
+    const idTieBreaker = sortColumn === columns.id ? "" : ", e.id ASC";
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.max(1, parseInt(limit, 10) || 10);
+    const offset = (pageNum - 1) * limitNum;
+    const conditions = [];
+    const params = [];
+    let paramIndex = 1;
+    if (search && search.trim()) {
+      conditions.push(`(e.title ILIKE $${paramIndex} OR t.title ILIKE $${paramIndex})`);
+      params.push(`%${search.trim()}%`);
+      paramIndex++;
+    }
+    if (topicId && topicId !== "ALL") {
+      conditions.push(`e.topic_id = $${paramIndex}`);
+      params.push(parseInt(topicId, 10));
+      paramIndex++;
+    }
+    if (examType && examType !== "ALL") {
+      conditions.push(`e.exam_type = $${paramIndex}`);
+      params.push(examType);
+      paramIndex++;
+    }
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    const countSql = `
+      SELECT COUNT(*) AS total
+      FROM exams e
+      LEFT JOIN topics t ON e.topic_id = t.id
+      ${whereClause}
+    `;
+    const countRes = await db.query(countSql, params);
+    const total = parseInt(countRes.rows[0]?.total || 0, 10);
+    const dataSql = `
+      SELECT
+        e.id,
+        e.topic_id,
+        e.title,
+        e.duration,
+        e.exam_type,
+        e.created_at,
+        t.title AS topic_title,
+        t.difficulty AS topic_difficulty,
+        COUNT(q.id) AS question_count
+      FROM exams e
+      LEFT JOIN topics t ON e.topic_id = t.id
+      LEFT JOIN questions q ON q.exam_id = e.id
+      ${whereClause}
+      GROUP BY e.id, t.title, t.difficulty
+      ORDER BY ${sortColumn} ${direction} NULLS LAST${idTieBreaker}
+      LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
+    `;
+    const dataParams = [...params, limitNum, offset];
+    const {
+      rows
+    } = await db.query(dataSql, dataParams);
+    return {
+      exams: rows,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.ceil(total / limitNum) || 1
+      }
+    };
+  }
+
+  async findManagedDetail(id) {
+    const examSql = `
+      SELECT
+        e.id,
+        e.topic_id,
+        e.title,
+        e.duration,
+        e.exam_type,
+        e.created_at,
+        t.title AS topic_title,
+        t.description AS topic_description,
+        t.difficulty AS topic_difficulty
+      FROM exams e
+      LEFT JOIN topics t ON e.topic_id = t.id
+      WHERE e.id = $1
+      LIMIT 1
+    `;
+    const examRes = await db.query(examSql, [id]);
+    if (examRes.rows.length === 0) {
+      return null;
+    }
+    const questionsSql = `
+      SELECT
+        id,
+        question_text,
+        option_a,
+        option_b,
+        option_c,
+        option_d,
+        correct_option
+      FROM questions
+      WHERE exam_id = $1
+      ORDER BY id ASC
+    `;
+    const questionsRes = await db.query(questionsSql, [id]);
+    return {
+      ...examRes.rows[0],
+      questions: questionsRes.rows,
+      question_count: questionsRes.rows.length
+    };
+  }
+
+  async deleteWithRelations(id) {
+    return withTransaction(async (client) => {
+      const existing = await client.query("SELECT id, title FROM exams WHERE id = $1 FOR UPDATE", [id]);
+      if (!existing.rows.length) return null;
+      await client.query("DELETE FROM exam_answers WHERE session_id IN (SELECT id FROM exam_sessions WHERE exam_id = $1)", [id]);
+      await client.query("DELETE FROM exam_results WHERE exam_id = $1", [id]);
+      await client.query("DELETE FROM exam_sessions WHERE exam_id = $1", [id]);
+      await client.query("DELETE FROM questions WHERE exam_id = $1", [id]);
+      const result = await client.query("DELETE FROM exams WHERE id = $1 RETURNING id, title", [id]);
+      return result.rows[0] || null;
+    });
+  }
+
+  async createWithQuestions({ topicId, title, duration, examType, questions }) {
+    return withTransaction(async (client) => {
+      const result = await client.query("INSERT INTO exams (topic_id, title, duration, exam_type) VALUES ($1, $2, $3, $4) RETURNING id", [topicId, title, duration, examType]);
+      const examId = result.rows[0].id;
+      for (const question of questions) {
+        await client.query(
+          "INSERT INTO questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_option) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          [examId, question.question_text, question.option_a, question.option_b, question.option_c, question.option_d, question.correct_option],
+        );
+      }
+      return examId;
+    });
+  }
+
+  async saveSubmission({ userId, examId, sessionId, answers, score, timeSpent }) {
+    return withTransaction(async (client) => {
+      await this.markSessionSubmitted(sessionId, client);
+      await this.insertAnswers({ sessionId, answers }, client);
+      return this.insertResult({ userId, examId, sessionId, score, timeSpent }, client);
+    });
   }
 }
 module.exports = new ExamRepository();

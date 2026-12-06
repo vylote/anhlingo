@@ -105,13 +105,13 @@ export default function AdminLoginPage() {
 
             <div>
               <label className="block text-xs font-black uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">
-                Tên đăng nhập / Email
+                Tài khoản
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
                   <User className="w-4 h-4" />
                 </div>
-                <input type="text" name="username" placeholder="Tên đăng nhập" value={form.username} onChange={handleChange} autoComplete="username" required className="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-muted dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder:text-study-placeholder dark:placeholder:text-gray-400 font-bold text-sm outline-none focus:border-admin-accent-600 dark:focus:border-admin-accent-500 focus:bg-study-surface dark:focus:bg-gray-800 transition-all shadow-2xs" />
+                <input type="text" name="username" placeholder="Tên đăng nhập hoặc email" value={form.username} onChange={handleChange} autoComplete="username" required className="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-muted dark:bg-gray-800/60 text-gray-900 dark:text-white placeholder:text-study-placeholder dark:placeholder:text-gray-400 font-bold text-sm outline-none focus:border-admin-accent-600 dark:focus:border-admin-accent-500 focus:bg-study-surface dark:focus:bg-gray-800 transition-all shadow-2xs" />
               </div>
             </div>
 

@@ -28,7 +28,7 @@ class LessonController {
       const { question_ids, quiz_answers, pronunciation_results, timezone_offset } = req.body || {};
 
       if (!Array.isArray(question_ids) || !Array.isArray(quiz_answers) || !Array.isArray(pronunciation_results)) {
-        throw new AppException(ErrorCode.INVALID_DATA, "Thiếu dữ liệu hoàn thành bài luyện tập");
+        throw new AppException(ErrorCode.LESSON_COMPLETION_INVALID);
       }
 
       const timezoneOffsetMinutes = Number.isInteger(timezone_offset) ? timezone_offset : null;

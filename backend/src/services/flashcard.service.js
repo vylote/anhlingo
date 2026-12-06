@@ -1,5 +1,4 @@
 const flashcardRepository = require("../repositories/flashcard.repository");
-const wordRepository = require("../repositories/word.repository");
 const topicRepository = require("../repositories/topic.repository");
 const systemSettingService = require("./system-setting.service");
 const {
@@ -18,7 +17,7 @@ class FlashcardService {
   async getDailySet(userId) {
     const anyTopicExists = await topicRepository.existsAny();
     if (!anyTopicExists) {
-      throw new AppException(ErrorCode.SYSTEM_ERROR, "Hệ thống chưa có chủ đề học tập nào được cấu hình. Vui lòng liên hệ quản trị viên.");
+      throw new AppException(ErrorCode.TOPICS_NOT_CONFIGURED);
     }
     const topicInProgress = await topicRepository.findRandomTopicInProgress(userId);
     if (topicInProgress) {
@@ -32,48 +31,30 @@ class FlashcardService {
   }
   async _buildDailySetForTopic(userId, topic) {
     const dailyTarget = await this._getDailyTarget();
-    const client = await flashcardRepository.getClient();
-    try {
-      await client.query("BEGIN");
-      await client.query("SELECT pg_advisory_xact_lock($1::int, $2::int)", [userId, topic.id]);
-      let current = await flashcardRepository.findByUserAndTopic(userId, topic.id, client);
-      if (current.length === 0) {
-        const words = await wordRepository.findRandomByTopicExcludingOwned(topic.id, userId, dailyTarget, client);
-        if (words.length > 0) {
-          await flashcardRepository.bulkInsertNew(userId, topic.id, words, client);
-          current = await flashcardRepository.findByUserAndTopic(userId, topic.id, client);
-        }
-      }
-      await client.query("COMMIT");
-      return current.slice(0, dailyTarget);
-    } catch (error) {
-      await client.query("ROLLBACK");
-      throw error;
-    } finally {
-      client.release();
-    }
+    const cards = await flashcardRepository.findOrCreateUnmasteredSet(userId, topic.id, dailyTarget);
+    return cards.slice(0, dailyTarget);
   }
   async getPracticeSet(userId, topicId) {
     const topic = await topicRepository.findById(topicId);
     if (!topic) {
-      throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy chủ đề này");
+      throw new AppException(ErrorCode.TOPIC_NOT_FOUND);
     }
     return this._buildDailySetForTopic(userId, topic);
   }
   async updateStatus(userId, flashcardId, newStatus) {
     if (!VALID_STATUSES.includes(newStatus)) {
-      throw new AppException(ErrorCode.INVALID_DATA, `Trạng thái không hợp lệ: ${newStatus}`);
+      throw new AppException(ErrorCode.FLASHCARD_STATUS_INVALID, { status: newStatus });
     }
     const updated = await flashcardRepository.updateStatus(flashcardId, userId, newStatus);
     if (!updated) {
-      throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy thẻ ghi nhớ hoặc bạn không có quyền chỉnh sửa");
+      throw new AppException(ErrorCode.FLASHCARD_NOT_ACCESSIBLE);
     }
     return updated;
   }
   async deleteFlashcard(userId, flashcardId) {
     const deleted = await flashcardRepository.deleteById(flashcardId, userId);
     if (!deleted) {
-      throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy thẻ ghi nhớ hoặc bạn không có quyền xóa");
+      throw new AppException(ErrorCode.FLASHCARD_NOT_ACCESSIBLE);
     }
   }
   async checkDailyCompletion(userId, timezoneOffsetMinutes) {

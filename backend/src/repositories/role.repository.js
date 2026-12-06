@@ -20,17 +20,18 @@ class RoleRepository {
       JOIN role_permissions rp ON rp.permission_id = p.id
       JOIN roles r ON r.id = rp.role_id
       WHERE r.code = $1
+      ORDER BY p.id ASC
     `;
     const result = await db.query(query, [roleCode]);
     return result.rows.map(row => row.code);
   }
   async findAll() {
-    const query = `SELECT id, code, name, description FROM roles ORDER BY id`;
+    const query = `SELECT id, code, name, description FROM roles ORDER BY id ASC`;
     const result = await db.query(query);
     return result.rows.map(row => new Role(row));
   }
   async getAllPermissions() {
-    const query = `SELECT id, code, name, description FROM permissions ORDER BY id`;
+    const query = `SELECT id, code, name, description FROM permissions ORDER BY id ASC`;
     const result = await db.query(query);
     return result.rows;
   }
@@ -40,6 +41,7 @@ class RoleRepository {
       FROM role_permissions rp
       JOIN roles r ON r.id = rp.role_id
       JOIN permissions p ON p.id = rp.permission_id
+      ORDER BY rp.role_id ASC, rp.permission_id ASC
     `;
     const result = await db.query(query);
     return result.rows;

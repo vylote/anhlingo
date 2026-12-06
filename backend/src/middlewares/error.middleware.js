@@ -9,7 +9,7 @@ const globalExceptionHandler = (err, req, res, next) => {
     return res.status(errorCode.statusCode).json(ApiResponse.builder().code(errorCode.code).message(err.message || errorCode.message).build());
   }
   if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
-    const errorCode = ErrorCode.UNAUTHENTICATED;
+    const errorCode = ErrorCode.AUTH_SESSION_INVALID;
     return res.status(errorCode.statusCode).json(ApiResponse.builder().code(errorCode.code).message(errorCode.message).build());
   }
   console.error('BẮT ĐƯỢC THỦ PHẠM GÂY LỖI 9999:', err);

@@ -13,7 +13,7 @@ const {
 } = require("../common/error-code");
 const requireAdmin = (req, res, next) => {
   if (!req.user || req.user.role !== "ADMIN") {
-    return next(new AppException(ErrorCode.UNAUTHORIZED, "Truy cập bị từ chối: Yêu cầu quyền Quản trị viên (ADMIN)."));
+    return next(new AppException(ErrorCode.ADMIN_REQUIRED));
   }
   next();
 };

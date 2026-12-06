@@ -1,3 +1,8 @@
+const roleRepository = require("../repositories/role.repository");
+const AppException = require("../exceptions/app.exception");
+const {
+  ErrorCode
+} = require("../common/error-code");
 const userRepository = require("../repositories/user.repository");
 class UserService {
   async completeOnboarding(userId, {
@@ -13,6 +18,35 @@ class UserService {
       learning_purpose,
       tier
     });
+    return updatedUser;
+  }
+
+  async getUsers(params) {
+    return await userRepository.findUsers(params);
+  }
+
+  async getUserStats() {
+    return await userRepository.getUserStats();
+  }
+
+  async updateUserRole(currentAdminId, targetUserId, roleId) {
+    const roleIdNum = parseInt(roleId, 10);
+    const targetUserIdNum = parseInt(targetUserId, 10);
+    if (isNaN(roleIdNum)) {
+      throw new AppException(ErrorCode.ROLE_ID_INVALID);
+    }
+    const targetRole = await roleRepository.findById(roleIdNum);
+    if (!targetRole) {
+      throw new AppException(ErrorCode.ROLE_NOT_FOUND);
+    }
+    const targetUser = await userRepository.findById(targetUserIdNum);
+    if (!targetUser) {
+      throw new AppException(ErrorCode.USER_NOT_EXISTED);
+    }
+    if (Number(currentAdminId) === targetUserIdNum && targetRole.code !== "ADMIN") {
+      throw new AppException(ErrorCode.SELF_ADMIN_ROLE_REVOKE_FORBIDDEN);
+    }
+    const updatedUser = await userRepository.updateUserRole(targetUserIdNum, roleIdNum);
     return updatedUser;
   }
 }

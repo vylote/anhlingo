@@ -1,4 +1,4 @@
-const adminUserService = require("../services/admin-user.service");
+const userService = require("../services/user.service");
 const ApiResponse = require("../common/api-response");
 class UserController {
   async getUsers(req, res, next) {
@@ -12,7 +12,7 @@ class UserController {
         sortBy,
         order
       } = req.query;
-      const data = await adminUserService.getUsers({
+      const data = await userService.getUsers({
         search,
         role,
         tier,
@@ -28,7 +28,7 @@ class UserController {
   }
   async getUserStats(req, res, next) {
     try {
-      const stats = await adminUserService.getUserStats();
+      const stats = await userService.getUserStats();
       return res.status(200).json(ApiResponse.success(stats, "Lấy thống kê người dùng thành công."));
     } catch (error) {
       next(error);
@@ -41,7 +41,7 @@ class UserController {
         role_id
       } = req.body;
       const currentAdminId = req.user.id;
-      const updatedUser = await adminUserService.updateUserRole(currentAdminId, targetUserId, role_id);
+      const updatedUser = await userService.updateUserRole(currentAdminId, targetUserId, role_id);
       return res.status(200).json(ApiResponse.success(updatedUser, "Cập nhật vai trò người dùng thành công."));
     } catch (error) {
       next(error);

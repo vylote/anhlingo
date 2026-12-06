@@ -1,3 +1,4 @@
+const DEFAULT_LIST_ORDER = require("../../../shared/list-order.json");
 const db = require("../config/db");
 const User = require("../models/user.model");
 class UserRepository {
@@ -81,8 +82,8 @@ class UserRepository {
     tier = "ALL",
     page = 1,
     limit = 10,
-    sortBy = "id",
-    order = "desc"
+    sortBy = DEFAULT_LIST_ORDER.sortBy,
+    order = DEFAULT_LIST_ORDER.order
   }) {
     const columns = {
       id: "u.id",
@@ -90,8 +91,8 @@ class UserRepository {
       created_at: "u.created_at"
     };
     const sortColumn = Object.hasOwn(columns, sortBy) ? columns[sortBy] : columns.id;
-    const direction = order === "asc" ? "ASC" : "DESC";
-    const idTieBreaker = sortColumn === columns.id ? "" : ", u.id DESC";
+    const direction = order === "desc" ? "DESC" : "ASC";
+    const idTieBreaker = sortColumn === columns.id ? "" : ", u.id ASC";
     const offset = (page - 1) * limit;
     const conditions = [];
     const params = [];

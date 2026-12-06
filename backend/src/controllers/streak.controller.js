@@ -10,7 +10,7 @@ class StreakController {
       const userId = req.user.id;
       const timezoneOffset = parseInt(req.body?.timezone_offset, 10);
       if (Number.isNaN(timezoneOffset)) {
-        throw new AppException(ErrorCode.INVALID_DATA, "Thiếu hoặc sai định dạng timezone_offset (đơn vị: phút)");
+        throw new AppException(ErrorCode.TIMEZONE_OFFSET_INVALID);
       }
       const status = await streakService.recordActivity(userId, timezoneOffset);
       return res.status(ErrorCode.SUCCESS.statusCode).json(ApiResponse.builder().code(ErrorCode.SUCCESS.code).message("Ghi nhận hoạt động thành công").result(status.toJSON()).build());
@@ -24,10 +24,10 @@ class StreakController {
       const timezoneOffset = parseInt(req.body?.timezone_offset, 10);
       const daysAgo = parseInt(req.body?.daysAgo, 10);
       if (Number.isNaN(timezoneOffset)) {
-        throw new AppException(ErrorCode.INVALID_DATA, "Thiếu hoặc sai định dạng timezone_offset (đơn vị: phút)");
+        throw new AppException(ErrorCode.TIMEZONE_OFFSET_INVALID);
       }
       if (Number.isNaN(daysAgo)) {
-        throw new AppException(ErrorCode.INVALID_DATA, "Thiếu hoặc sai định dạng daysAgo");
+        throw new AppException(ErrorCode.STREAK_DAYS_AGO_INVALID);
       }
       const status = await streakService.testRecordActivity(userId, timezoneOffset, daysAgo);
       return res.status(ErrorCode.SUCCESS.statusCode).json(ApiResponse.builder().code(ErrorCode.SUCCESS.code).message("Ghi nhận hoạt động thành công").result(status.toJSON()).build());
@@ -40,7 +40,7 @@ class StreakController {
       const userId = req.user.id;
       const timezoneOffset = parseInt(req.query?.timezone_offset, 10);
       if (Number.isNaN(timezoneOffset)) {
-        throw new AppException(ErrorCode.INVALID_DATA, "Thiếu hoặc sai định dạng timezone_offset (đơn vị: phút)");
+        throw new AppException(ErrorCode.TIMEZONE_OFFSET_INVALID);
       }
       const status = await streakService.getStatus(userId, timezoneOffset);
       return res.status(ErrorCode.SUCCESS.statusCode).json(ApiResponse.builder().code(ErrorCode.SUCCESS.code).message("Lấy trạng thái streak thành công").result(status.toJSON()).build());
@@ -53,7 +53,7 @@ class StreakController {
       const userId = req.user.id;
       const timezoneOffset = parseInt(req.query?.timezone_offset, 10);
       if (Number.isNaN(timezoneOffset)) {
-        throw new AppException(ErrorCode.INVALID_DATA, "Thiếu hoặc sai định dạng timezone_offset (đơn vị: phút)");
+        throw new AppException(ErrorCode.TIMEZONE_OFFSET_INVALID);
       }
       const week = await streakService.getWeekView(userId, timezoneOffset);
       return res.status(ErrorCode.SUCCESS.statusCode).json(ApiResponse.builder().code(ErrorCode.SUCCESS.code).message("Lấy lịch sử 7 ngày gần nhất thành công").result(week).build());

@@ -1,7 +1,8 @@
+import DEFAULT_LIST_ORDER from "../../../shared/list-order.json";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import { RefreshCw, ShieldAlert, X } from "lucide-react";
+import { RefreshCw, ShieldAlert, UserCog, X } from "lucide-react";
 import api from "../api/api";
 import FilterBar from "../components/FilterBar";
 import SortableTableHeader from "../components/SortableTableHeader";
@@ -30,10 +31,7 @@ export default function AdminUsersPage() {
   const [{
     sortBy,
     order
-  }, setSort] = useState({
-    sortBy: "id",
-    order: "desc"
-  });
+  }, setSort] = useState({ ...DEFAULT_LIST_ORDER });
   const [loading, setLoading] = useState(true);
   const usersRequest = useRef(null);
   const [search, setSearch] = useState("");
@@ -172,7 +170,7 @@ export default function AdminUsersPage() {
                   sortBy: "created_at",
                   order: next
                 })} className="px-4 py-2" />
-                  <th scope="col" className="px-3 py-2 sm:px-4">Phân quyền</th>
+                  <th scope="col" className="px-3 py-2 sm:px-4">Thao tác</th>
                 </tr>
               </thead>
 
@@ -239,9 +237,11 @@ export default function AdminUsersPage() {
 
 
                         <td className="py-2 px-3 sm:px-4 whitespace-nowrap">
-                          <button type="button" onClick={() => handleOpenRoleModal(u)} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-semibold text-xs bg-study-surface hover:bg-study-hover dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-study-border dark:border-gray-700 transition-colors cursor-pointer">
-                            <span>Đổi vai trò</span>
-                          </button>
+                          <div className="flex items-center gap-1.5">
+                            <button type="button" onClick={() => handleOpenRoleModal(u)} title="Đổi vai trò" aria-label={`Đổi vai trò của ${u.username}`} className="inline-flex h-8 w-8 items-center justify-center rounded text-gray-600 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors cursor-pointer">
+                              <UserCog className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </div>
                         </td>
                       </tr>;
               })}

@@ -1,3 +1,4 @@
+const AppException = require("../exceptions/app.exception");
 const authService = require("../services/auth.service");
 const ApiResponse = require("../common/api-response");
 const {
@@ -13,7 +14,7 @@ class AuthController {
         password
       } = req.body;
       if (!username || !email || !password) {
-        return res.status(ErrorCode.INVALID_DATA.statusCode).json(ApiResponse.builder().code(ErrorCode.INVALID_DATA.code).message("Vui lòng cung cấp đầy đủ username, email và password.").build());
+        throw new AppException(ErrorCode.REGISTRATION_FIELDS_REQUIRED);
       }
       const newUser = await authService.registerUser({
         username,
@@ -32,7 +33,7 @@ class AuthController {
         password
       } = req.body;
       if (!username || !password) {
-        return res.status(ErrorCode.INVALID_DATA.statusCode).json(ApiResponse.builder().code(ErrorCode.INVALID_DATA.code).message("Vui lòng điền tên đăng nhập và mật khẩu.").build());
+        throw new AppException(ErrorCode.LOGIN_FIELDS_REQUIRED);
       }
       const {
         user,

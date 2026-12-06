@@ -92,14 +92,14 @@ class WordService {
   }
   validateQuery(queryStr) {
     if (!queryStr) {
-      throw new AppException(ErrorCode.INVALID_DATA, "Từ khóa tìm kiếm không được để trống");
+      throw new AppException(ErrorCode.DICTIONARY_QUERY_REQUIRED);
     }
     if (queryStr.length > MAX_QUERY_LENGTH) {
-      throw new AppException(ErrorCode.INVALID_DATA, "Vui lòng nhập một từ hoặc cụm từ ngắn để tra cứu, không phải cả câu.");
+      throw new AppException(ErrorCode.DICTIONARY_QUERY_TOO_LONG);
     }
     const wordCount = queryStr.split(/\s+/).filter(Boolean).length;
     if (wordCount > MAX_QUERY_WORDS) {
-      throw new AppException(ErrorCode.INVALID_DATA, "Vui lòng nhập tối đa 4 từ để tra cứu từ điển.");
+      throw new AppException(ErrorCode.DICTIONARY_QUERY_TOO_MANY_WORDS);
     }
   }
   async getCachedResult(cacheKey) {
@@ -126,7 +126,7 @@ class WordService {
   async searchWords(rawQuery) {
     const queryStr = (rawQuery || "").trim();
     if (!queryStr) {
-      throw new AppException(ErrorCode.INVALID_DATA, "Từ khóa tìm kiếm không được để trống");
+      throw new AppException(ErrorCode.DICTIONARY_QUERY_REQUIRED);
     }
     const cacheKey = `${CACHE_KEY_PREFIX}${queryStr.toLowerCase()}`;
     const cachedResponse = await this.getCachedResult(cacheKey);
@@ -168,7 +168,7 @@ class WordService {
         return response;
       }
     }
-    throw new AppException(ErrorCode.WORD_NOT_FOUND, `Không tìm thấy thông tin cho từ "${queryStr}"`);
+    throw new AppException(ErrorCode.WORD_NOT_FOUND);
   }
   async upsertWord(wordData, client) {
     return wordRepository.upsert(wordData, client);

@@ -1,7 +1,7 @@
 const db = require("../config/db");
 class TopicRepository {
   async findAll() {
-    const sql = `SELECT id, title, description, difficulty, order_index FROM topics ORDER BY order_index ASC NULLS LAST, id ASC;`;
+    const sql = `SELECT id, title, description, difficulty, order_index FROM topics ORDER BY id ASC;`;
     const {
       rows
     } = await db.query(sql);
@@ -68,7 +68,7 @@ class TopicRepository {
     LEFT JOIN exam_results er ON er.exam_id = e.id AND er.user_id = $1
     LEFT JOIN lesson_attempts la ON la.topic_id = t.id AND la.user_id = $1
     GROUP BY t.id
-    ORDER BY t.order_index ASC;
+    ORDER BY t.id ASC;
   `;
     const {
       rows

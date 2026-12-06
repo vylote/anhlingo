@@ -1,10 +1,10 @@
+const withTransaction = require("./transaction");
+const wordRepository = require("./word.repository");
 const db = require("../config/db");
 const Flashcard = require("../models/flashcard.model");
 const Word = require("../models/word.model");
 class FlashcardRepository {
-  async getClient() {
-    return db.pool.connect();
-  }
+
   async bulkInsertNew(userId, topicId, wordItems, client = db) {
     for (const w of wordItems) {
       await client.query(`INSERT INTO flashcards (user_id, word_id, topic_id, status)
@@ -19,7 +19,7 @@ class FlashcardRepository {
       FROM flashcards f
       JOIN words w ON w.id = f.word_id
       WHERE f.user_id = $1
-      ORDER BY f.id DESC;
+      ORDER BY f.id ASC;
     `;
     const {
       rows
@@ -33,8 +33,7 @@ class FlashcardRepository {
     FROM flashcards f
     JOIN words w ON w.id = f.word_id
     WHERE f.user_id = $1 AND f.topic_id = $2 AND f.status != 'MASTERED'
-    ORDER BY
-      (f.status = 'LEARNING') DESC, f.id ASC;
+    ORDER BY f.id ASC;
   `;
     const {
       rows
@@ -120,6 +119,21 @@ class FlashcardRepository {
         isExternal: false
       })
     }));
+  }
+
+  async findOrCreateUnmasteredSet(userId, topicId, limit) {
+    return withTransaction(async (client) => {
+      await client.query("SELECT pg_advisory_xact_lock($1::int, $2::int)", [userId, topicId]);
+      let current = await this.findByUserAndTopic(userId, topicId, client);
+      if (current.length === 0) {
+        const words = await wordRepository.findRandomByTopicExcludingOwned(topicId, userId, limit, client);
+        if (words.length > 0) {
+          await this.bulkInsertNew(userId, topicId, words, client);
+          current = await this.findByUserAndTopic(userId, topicId, client);
+        }
+      }
+      return current;
+    });
   }
 }
 module.exports = new FlashcardRepository();

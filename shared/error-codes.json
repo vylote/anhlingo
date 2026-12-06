@@ -1,0 +1,126 @@
+{
+  "COMMON": {
+    "name": "Chung",
+    "range": "1xxx",
+    "codes": {
+      "SUCCESS": 1000,
+      "CREATED": 1000,
+      "INVALID_DATA": 1001,
+      "RESOURCE_EXISTED": 1002,
+      "RESOURCE_NOT_FOUND": 1003,
+      "PAGE_INVALID": 1004,
+      "PAGE_SIZE_INVALID": 1005
+    }
+  },
+  "AUTH": {
+    "name": "Xác thực",
+    "range": "2xxx",
+    "codes": {
+      "INVALID_CREDENTIALS": 2001,
+      "UNAUTHENTICATED": 2002,
+      "PASSWORD_INVALID": 2003,
+      "REGISTRATION_DISABLED": 2004,
+      "REGISTRATION_FIELDS_REQUIRED": 2005,
+      "LOGIN_FIELDS_REQUIRED": 2006,
+      "TOKEN_REQUIRED": 2007,
+      "AUTH_SESSION_INVALID": 2008,
+      "AUTH_SESSION_EXPIRED": 2009
+    }
+  },
+  "USER": {
+    "name": "Người dùng",
+    "range": "3xxx",
+    "codes": {
+      "USERNAME_INVALID": 3001,
+      "USERNAME_EXISTED": 3002,
+      "EMAIL_EXISTED": 3003,
+      "USER_NOT_EXISTED": 3004
+    }
+  },
+  "ACCESS": {
+    "name": "Vai trò và phân quyền",
+    "range": "4xxx",
+    "codes": {
+      "ROLE_ID_INVALID": 4001,
+      "ROLE_NOT_FOUND": 4002,
+      "SELF_ADMIN_ROLE_REVOKE_FORBIDDEN": 4003,
+      "USER_ROLE_MISSING": 4004,
+      "PERMISSION_REQUIRED": 4005,
+      "ADMIN_REQUIRED": 4006,
+      "UNAUTHORIZED": 4007,
+      "STUDENT_ROLE_NOT_CONFIGURED": 4008
+    }
+  },
+  "EXAM": {
+    "name": "Đề thi và phiên làm bài",
+    "range": "5xxx",
+    "codes": {
+      "EXAM_NOT_FOUND": 5001,
+      "EXAM_EXPIRED": 5002,
+      "EXAM_ALREADY_IN_PROGRESS": 5003,
+      "EXAM_SESSION_INVALID": 5004,
+      "EXAM_ID_INVALID": 5005,
+      "EXAM_RESULT_NOT_FOUND": 5006,
+      "EXAM_RESULT_ID_INVALID": 5007,
+      "EXAM_SESSION_NOT_FOUND": 5008,
+      "EXAM_ALREADY_SUBMITTED": 5009,
+      "EXAM_SESSION_CANCELLED": 5010,
+      "EXAM_GENERATION_DISABLED": 5011,
+      "EXAM_GENERATION_FAILED": 5012,
+      "PLACEMENT_AI_REQUIRED": 5013,
+      "EXAM_QUESTIONS_NOT_GENERATED": 5014,
+      "TOPIC_WORDS_INSUFFICIENT": 5015,
+      "PLACEMENT_EXAM_NOT_FOUND": 5016,
+      "EXAM_SESSION_ID_REQUIRED": 5017,
+      "EXAM_SUBMISSION_INVALID": 5018
+    }
+  },
+  "LEARNING": {
+    "name": "Học tập, từ vựng ôn tập và chuỗi ngày học",
+    "range": "6xxx",
+    "codes": {
+      "TOPIC_NOT_FOUND": 6001,
+      "TOPICS_NOT_CONFIGURED": 6002,
+      "TOPIC_VOCABULARY_EMPTY": 6003,
+      "TOPIC_ID_INVALID": 6004,
+      "LESSON_QUESTIONS_INVALID": 6005,
+      "LESSON_COMPLETION_INVALID": 6006,
+      "FLASHCARD_STATUS_INVALID": 6007,
+      "FLASHCARD_NOT_ACCESSIBLE": 6008,
+      "TIMEZONE_OFFSET_INVALID": 6009,
+      "STREAK_DAYS_AGO_INVALID": 6010
+    }
+  },
+  "DICTIONARY": {
+    "name": "Tra cứu từ điển",
+    "range": "7xxx",
+    "codes": {
+      "WORD_NOT_FOUND": 7001,
+      "DICTIONARY_QUERY_REQUIRED": 7002,
+      "DICTIONARY_QUERY_TOO_LONG": 7003,
+      "DICTIONARY_QUERY_TOO_MANY_WORDS": 7004
+    }
+  },
+  "AI": {
+    "name": "Dịch vụ AI",
+    "range": "8xxx",
+    "codes": {
+      "AI_RESPONSE_EMPTY": 8001,
+      "AI_RESPONSE_INVALID": 8002,
+      "AI_RATE_LIMITED": 8003,
+      "AI_REQUEST_FAILED": 8004,
+      "AI_QUESTIONS_INVALID": 8005,
+      "AI_QUESTIONS_EMPTY": 8006
+    }
+  },
+  "SYSTEM": {
+    "name": "Hệ thống và cấu hình",
+    "range": "9xxx",
+    "codes": {
+      "SYSTEM_ERROR": 9001,
+      "MAINTENANCE_MODE": 9002,
+      "SETTINGS_INVALID": 9003,
+      "UNCATEGORIZED_EXCEPTION": 9999
+    }
+  }
+}
