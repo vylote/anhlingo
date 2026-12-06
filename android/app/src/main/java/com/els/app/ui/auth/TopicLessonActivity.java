@@ -34,7 +34,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Tương đương frontend-web/src/pages/TopicLessonPage.jsx
+ * Tương đương frontend/src/pages/TopicLessonPage.jsx
  *   Giai đoạn 1: xem từ vựng  ->  2: Quiz  ->  3: Phát âm  ->  gửi kết quả (POST /lessons/topics/{id}/complete)
  */
 public class TopicLessonActivity extends AppCompatActivity {

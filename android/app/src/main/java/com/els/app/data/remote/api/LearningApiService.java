@@ -14,7 +14,7 @@ import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
-/** Tất cả endpoint nghiệp vụ mà frontend-web đang dùng (prefix /api/v1 nằm trong BASE_URL). */
+/** Tất cả endpoint nghiệp vụ mà frontend đang dùng (prefix /api/v1 nằm trong BASE_URL). */
 public interface LearningApiService {
 
     // ---------- Onboarding ----------

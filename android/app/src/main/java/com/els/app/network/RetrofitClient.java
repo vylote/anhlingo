@@ -66,7 +66,7 @@ public class RetrofitClient {
     }
 
     /**
-     * Giống axios interceptor trong frontend-web/src/api/api.js:
+     * Giống axios interceptor trong frontend/src/api/api.js:
      * 401 (token hết hạn / bị revoke trong Redis) -> xóa phiên và quay về Login.
      * Bỏ qua các endpoint /auth/* (401 ở login nghĩa là sai mật khẩu).
      */

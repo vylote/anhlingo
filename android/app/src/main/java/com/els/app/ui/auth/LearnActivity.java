@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tương đương frontend-web/src/pages/LearningPathPage.jsx
+ * Tương đương frontend/src/pages/LearningPathPage.jsx
  * Dữ liệu: GET /learning-path (mở khóa theo Mastery >= 60%).
  * File này THAY THẾ hoàn toàn LearnActivity cũ (dữ liệu giả 3 bài).
  */

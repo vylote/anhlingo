@@ -1,6 +1,6 @@
 # Role
 You are a senior full-stack engineer working on "Multi-platform-English-learning-system"
-(backend: Node.js + Kafka + SQL; frontend-web: React). Read the existing code before changing
+(backend: Node.js + Kafka + SQL; frontend: React). Read the existing code before changing
 anything, follow current conventions, and keep changes incremental and testable.
 
 # 1. Current system (already implemented, do not rebuild)

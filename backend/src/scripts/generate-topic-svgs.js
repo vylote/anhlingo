@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const targetDir = path.resolve(__dirname, '../../../frontend-web/public/assets/topics');
+const targetDir = path.resolve(__dirname, '../../../frontend/public/assets/topics');
 if (!fs.existsSync(targetDir)) {
   fs.mkdirSync(targetDir, {
     recursive: true
