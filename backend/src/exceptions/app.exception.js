@@ -1,28 +1,19 @@
-function formatMessage(template, parameters) {
-  return template.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (_, key) => {
-    if (!Object.hasOwn(parameters, key) || parameters[key] == null) {
-      throw new TypeError(`Missing error parameter: ${key}`);
-    }
-    return String(parameters[key]);
-  });
-}
+const { formatApplicationMessage } = require("../common/application-code");
 
 class AppException extends Error {
-  constructor(errorCode, parameters = {}, options = {}) {
-    if (!errorCode || errorCode.code == null || !errorCode.message || !errorCode.statusCode) {
-      throw new TypeError("A registered error code is required.");
+  constructor(applicationCode, parameters = {}, options = {}) {
+    if (!applicationCode || applicationCode.statusCode < 400) {
+      throw new TypeError("AppException requires an error application code.");
     }
-    if (!parameters || typeof parameters !== "object" || Array.isArray(parameters)) {
-      throw new TypeError("Error parameters must be an object, not a custom message.");
-    }
-    super(formatMessage(errorCode.message, parameters), options);
+    super(formatApplicationMessage(applicationCode, parameters), options);
     this.name = "AppException";
-    this.errorCode = errorCode;
+    this.applicationCode = applicationCode;
+    this.parameters = Object.freeze({ ...parameters });
     Error.captureStackTrace(this, this.constructor);
   }
 
-  getErrorCode() {
-    return this.errorCode;
+  getApplicationCode() {
+    return this.applicationCode;
   }
 }
 

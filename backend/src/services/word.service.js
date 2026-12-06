@@ -2,8 +2,8 @@ const wordRepository = require("../repositories/word.repository");
 const Word = require("../models/word.model");
 const translationService = require("./translation.service");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 const redisClient = require("../config/redis");
 const MW_COLLEGIATE_KEY = process.env.MW_COLLEGIATE_API_KEY;
@@ -92,14 +92,14 @@ class WordService {
   }
   validateQuery(queryStr) {
     if (!queryStr) {
-      throw new AppException(ErrorCode.DICTIONARY_QUERY_REQUIRED);
+      throw new AppException(ApplicationCode.DICTIONARY_QUERY_REQUIRED);
     }
     if (queryStr.length > MAX_QUERY_LENGTH) {
-      throw new AppException(ErrorCode.DICTIONARY_QUERY_TOO_LONG);
+      throw new AppException(ApplicationCode.DICTIONARY_QUERY_TOO_LONG);
     }
     const wordCount = queryStr.split(/\s+/).filter(Boolean).length;
     if (wordCount > MAX_QUERY_WORDS) {
-      throw new AppException(ErrorCode.DICTIONARY_QUERY_TOO_MANY_WORDS);
+      throw new AppException(ApplicationCode.DICTIONARY_QUERY_TOO_MANY_WORDS);
     }
   }
   async getCachedResult(cacheKey) {
@@ -126,7 +126,7 @@ class WordService {
   async searchWords(rawQuery) {
     const queryStr = (rawQuery || "").trim();
     if (!queryStr) {
-      throw new AppException(ErrorCode.DICTIONARY_QUERY_REQUIRED);
+      throw new AppException(ApplicationCode.DICTIONARY_QUERY_REQUIRED);
     }
     const cacheKey = `${CACHE_KEY_PREFIX}${queryStr.toLowerCase()}`;
     const cachedResponse = await this.getCachedResult(cacheKey);
@@ -168,7 +168,7 @@ class WordService {
         return response;
       }
     }
-    throw new AppException(ErrorCode.WORD_NOT_FOUND);
+    throw new AppException(ApplicationCode.WORD_NOT_FOUND);
   }
   async upsertWord(wordData, client) {
     return wordRepository.upsert(wordData, client);

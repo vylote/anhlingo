@@ -1,7 +1,7 @@
 const AppException = require("../exceptions/app.exception");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 const PERMISSION_GROUPS = {
   DICTIONARY: {
     name: "Từ điển & Thành ngữ",
@@ -82,11 +82,11 @@ class PermissionService {
   async updateRolePermissions(roleId, permissionIds) {
     const id = parseInt(roleId, 10);
     if (isNaN(id)) {
-      throw new AppException(ErrorCode.ROLE_ID_INVALID);
+      throw new AppException(ApplicationCode.ROLE_ID_INVALID);
     }
     const role = await roleRepository.findById(id);
     if (!role) {
-      throw new AppException(ErrorCode.ROLE_NOT_FOUND);
+      throw new AppException(ApplicationCode.ROLE_NOT_FOUND);
     }
     const permIds = Array.isArray(permissionIds) ? permissionIds.map(p => parseInt(p, 10)).filter(p => !isNaN(p)) : [];
     await roleRepository.updateRolePermissions(id, permIds);

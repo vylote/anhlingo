@@ -1,8 +1,8 @@
 const roleRepository = require("../repositories/role.repository");
 const AppException = require("../exceptions/app.exception");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 const userRepository = require("../repositories/user.repository");
 class UserService {
   async completeOnboarding(userId, {
@@ -33,18 +33,18 @@ class UserService {
     const roleIdNum = parseInt(roleId, 10);
     const targetUserIdNum = parseInt(targetUserId, 10);
     if (isNaN(roleIdNum)) {
-      throw new AppException(ErrorCode.ROLE_ID_INVALID);
+      throw new AppException(ApplicationCode.ROLE_ID_INVALID);
     }
     const targetRole = await roleRepository.findById(roleIdNum);
     if (!targetRole) {
-      throw new AppException(ErrorCode.ROLE_NOT_FOUND);
+      throw new AppException(ApplicationCode.ROLE_NOT_FOUND);
     }
     const targetUser = await userRepository.findById(targetUserIdNum);
     if (!targetUser) {
-      throw new AppException(ErrorCode.USER_NOT_EXISTED);
+      throw new AppException(ApplicationCode.USER_NOT_EXISTED);
     }
     if (Number(currentAdminId) === targetUserIdNum && targetRole.code !== "ADMIN") {
-      throw new AppException(ErrorCode.SELF_ADMIN_ROLE_REVOKE_FORBIDDEN);
+      throw new AppException(ApplicationCode.SELF_ADMIN_ROLE_REVOKE_FORBIDDEN);
     }
     const updatedUser = await userRepository.updateUserRole(targetUserIdNum, roleIdNum);
     return updatedUser;

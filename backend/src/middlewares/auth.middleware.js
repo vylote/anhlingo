@@ -1,31 +1,31 @@
 const jwt = require("jsonwebtoken");
 const AppException = require("../exceptions/app.exception");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 const redisClient = require("../config/redis");
 const SESSION_KEY_PREFIX = "session:";
 module.exports = async (req, res, next) => {
   const token = req.cookies?.access_token;
   if (!token) {
-    return next(new AppException(ErrorCode.TOKEN_REQUIRED));
+    return next(new AppException(ApplicationCode.TOKEN_REQUIRED));
   }
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     if (!decoded.sid) {
-      return next(new AppException(ErrorCode.AUTH_SESSION_INVALID));
+      return next(new AppException(ApplicationCode.AUTH_SESSION_INVALID));
     }
     const storedToken = await redisClient.get(`${SESSION_KEY_PREFIX}${decoded.id}:${decoded.sid}`);
     if (!storedToken || storedToken !== token) {
       console.log("token from cookies", token);
-      return next(new AppException(ErrorCode.AUTH_SESSION_EXPIRED));
+      return next(new AppException(ApplicationCode.AUTH_SESSION_EXPIRED));
     }
     req.user = decoded;
     if (decoded.role !== "ADMIN") {
       const systemSettingService = require("../services/system-setting.service");
       const maintenanceMode = await systemSettingService.get("system.maintenance_mode", false);
       if (maintenanceMode) {
-        return next(new AppException(ErrorCode.MAINTENANCE_MODE));
+        return next(new AppException(ApplicationCode.MAINTENANCE_MODE));
       }
     }
     next();

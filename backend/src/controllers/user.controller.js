@@ -1,3 +1,4 @@
+const { ApplicationCode } = require("../common/application-code");
 const userService = require("../services/user.service");
 const ApiResponse = require("../common/api-response");
 class UserController {
@@ -21,7 +22,7 @@ class UserController {
         page: page ? parseInt(page, 10) : 1,
         limit: limit ? parseInt(limit, 10) : 10
       });
-      return res.status(200).json(ApiResponse.success(data, "Lấy danh sách người dùng thành công."));
+      return ApiResponse.send(res, ApplicationCode.USERS_FETCHED, data);
     } catch (error) {
       next(error);
     }
@@ -29,7 +30,7 @@ class UserController {
   async getUserStats(req, res, next) {
     try {
       const stats = await userService.getUserStats();
-      return res.status(200).json(ApiResponse.success(stats, "Lấy thống kê người dùng thành công."));
+      return ApiResponse.send(res, ApplicationCode.USER_STATS_FETCHED, stats);
     } catch (error) {
       next(error);
     }
@@ -42,7 +43,7 @@ class UserController {
       } = req.body;
       const currentAdminId = req.user.id;
       const updatedUser = await userService.updateUserRole(currentAdminId, targetUserId, role_id);
-      return res.status(200).json(ApiResponse.success(updatedUser, "Cập nhật vai trò người dùng thành công."));
+      return ApiResponse.send(res, ApplicationCode.USER_ROLE_UPDATED, updatedUser);
     } catch (error) {
       next(error);
     }

@@ -1,5 +1,5 @@
 const AppException = require("../exceptions/app.exception");
-const { ErrorCode } = require("../common/error-code");
+const { ApplicationCode } = require("../common/application-code");
 const systemSettingRepository = require("../repositories/system-setting.repository");
 const redisClient = require("../config/redis");
 const {
@@ -91,7 +91,7 @@ class SystemSettingService {
   }
   async updateSettings(settingsMap) {
     if (!settingsMap || typeof settingsMap !== "object") {
-      throw new AppException(ErrorCode.SETTINGS_INVALID);
+      throw new AppException(ApplicationCode.SETTINGS_INVALID);
     }
     const updates = Object.entries(settingsMap).map(([key, value]) => ({
       key,

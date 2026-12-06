@@ -12,8 +12,8 @@ const roleRepository = require("../repositories/role.repository");
 const redisClient = require("../config/redis");
 const systemSettingService = require("./system-setting.service");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 const DEFAULT_ROLE_CODE = "STUDENT";
 const SESSION_KEY_PREFIX = process.env.SESSION_KEY_PREFIX;
@@ -24,26 +24,26 @@ class AuthService {
     password
   }) {
     if (typeof username !== "string" || !USERNAME_REGEX.test(username)) {
-      throw new AppException(ErrorCode.USERNAME_INVALID);
+      throw new AppException(ApplicationCode.USERNAME_INVALID);
     }
     if (typeof password !== "string" || !PASSWORD_REGEX.test(password)) {
-      throw new AppException(ErrorCode.PASSWORD_INVALID);
+      throw new AppException(ApplicationCode.PASSWORD_INVALID);
     }
     const allowRegistration = await systemSettingService.get("system.allow_registration", true);
     if (!allowRegistration) {
-      throw new AppException(ErrorCode.REGISTRATION_DISABLED);
+      throw new AppException(ApplicationCode.REGISTRATION_DISABLED);
     }
     const existingUser = await userRepository.findByUsername(username);
     if (existingUser) {
-      throw new AppException(ErrorCode.USERNAME_EXISTED);
+      throw new AppException(ApplicationCode.USERNAME_EXISTED);
     }
     const existingEmail = await userRepository.findByEmail(email);
     if (existingEmail) {
-      throw new AppException(ErrorCode.EMAIL_EXISTED);
+      throw new AppException(ApplicationCode.EMAIL_EXISTED);
     }
     const studentRole = await roleRepository.findByCode(DEFAULT_ROLE_CODE);
     if (!studentRole) {
-      throw new AppException(ErrorCode.STUDENT_ROLE_NOT_CONFIGURED);
+      throw new AppException(ApplicationCode.STUDENT_ROLE_NOT_CONFIGURED);
     }
     const salt = await bcrypt.genSalt(BCRYPT_SALT_ROUNDS);
     const passwordHash = await bcrypt.hash(password, salt);
@@ -64,15 +64,15 @@ class AuthService {
       user = await userRepository.findByEmail(username);
     }
     if (!user) {
-      throw new AppException(ErrorCode.INVALID_CREDENTIALS);
+      throw new AppException(ApplicationCode.INVALID_CREDENTIALS);
     }
     const isMatch = await bcrypt.compare(password, user.password_hash);
     if (!isMatch) {
-      throw new AppException(ErrorCode.INVALID_CREDENTIALS);
+      throw new AppException(ApplicationCode.INVALID_CREDENTIALS);
     }
     const maintenanceMode = await systemSettingService.get("system.maintenance_mode", false);
     if (maintenanceMode && user.role !== "ADMIN") {
-      throw new AppException(ErrorCode.MAINTENANCE_MODE);
+      throw new AppException(ApplicationCode.MAINTENANCE_MODE);
     }
     const sessionId = crypto.randomUUID();
     const payload = {
@@ -107,7 +107,7 @@ class AuthService {
   async getUserProfile(userId) {
     const user = await userRepository.findById(userId);
     if (!user) {
-      throw new AppException(ErrorCode.USER_NOT_EXISTED);
+      throw new AppException(ApplicationCode.USER_NOT_EXISTED);
     }
     return user.toJSON();
   }

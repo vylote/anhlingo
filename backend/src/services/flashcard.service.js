@@ -2,8 +2,8 @@ const flashcardRepository = require("../repositories/flashcard.repository");
 const topicRepository = require("../repositories/topic.repository");
 const systemSettingService = require("./system-setting.service");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 const DEFAULT_DAILY_TARGET = 10;
 const VALID_STATUSES = ["NEW", "LEARNING", "MASTERED"];
@@ -17,7 +17,7 @@ class FlashcardService {
   async getDailySet(userId) {
     const anyTopicExists = await topicRepository.existsAny();
     if (!anyTopicExists) {
-      throw new AppException(ErrorCode.TOPICS_NOT_CONFIGURED);
+      throw new AppException(ApplicationCode.TOPICS_NOT_CONFIGURED);
     }
     const topicInProgress = await topicRepository.findRandomTopicInProgress(userId);
     if (topicInProgress) {
@@ -37,24 +37,24 @@ class FlashcardService {
   async getPracticeSet(userId, topicId) {
     const topic = await topicRepository.findById(topicId);
     if (!topic) {
-      throw new AppException(ErrorCode.TOPIC_NOT_FOUND);
+      throw new AppException(ApplicationCode.TOPIC_NOT_FOUND);
     }
     return this._buildDailySetForTopic(userId, topic);
   }
   async updateStatus(userId, flashcardId, newStatus) {
     if (!VALID_STATUSES.includes(newStatus)) {
-      throw new AppException(ErrorCode.FLASHCARD_STATUS_INVALID, { status: newStatus });
+      throw new AppException(ApplicationCode.FLASHCARD_STATUS_INVALID, { status: newStatus });
     }
     const updated = await flashcardRepository.updateStatus(flashcardId, userId, newStatus);
     if (!updated) {
-      throw new AppException(ErrorCode.FLASHCARD_NOT_ACCESSIBLE);
+      throw new AppException(ApplicationCode.FLASHCARD_NOT_ACCESSIBLE);
     }
     return updated;
   }
   async deleteFlashcard(userId, flashcardId) {
     const deleted = await flashcardRepository.deleteById(flashcardId, userId);
     if (!deleted) {
-      throw new AppException(ErrorCode.FLASHCARD_NOT_ACCESSIBLE);
+      throw new AppException(ApplicationCode.FLASHCARD_NOT_ACCESSIBLE);
     }
   }
   async checkDailyCompletion(userId, timezoneOffsetMinutes) {

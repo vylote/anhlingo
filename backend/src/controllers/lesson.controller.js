@@ -1,6 +1,6 @@
 const topicLessonService = require("../services/topic-lesson.service");
 const ApiResponse = require("../common/api-response");
-const { ErrorCode } = require("../common/error-code");
+const { ApplicationCode } = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 
 class LessonController {
@@ -9,13 +9,7 @@ class LessonController {
       const { topicId } = req.params;
       const userId = req.user?.id;
       const lesson = await topicLessonService.getLesson(topicId, userId);
-      return res.status(ErrorCode.SUCCESS.statusCode).json(
-        ApiResponse.builder()
-          .code(ErrorCode.SUCCESS.code)
-          .message("Lấy bài luyện tập kết hợp thành công")
-          .result(lesson)
-          .build(),
-      );
+      return ApiResponse.send(res, ApplicationCode.LESSON_FETCHED, lesson);
     } catch (error) {
       next(error);
     }
@@ -28,7 +22,7 @@ class LessonController {
       const { question_ids, quiz_answers, pronunciation_results, timezone_offset } = req.body || {};
 
       if (!Array.isArray(question_ids) || !Array.isArray(quiz_answers) || !Array.isArray(pronunciation_results)) {
-        throw new AppException(ErrorCode.LESSON_COMPLETION_INVALID);
+        throw new AppException(ApplicationCode.LESSON_COMPLETION_INVALID);
       }
 
       const timezoneOffsetMinutes = Number.isInteger(timezone_offset) ? timezone_offset : null;
@@ -42,13 +36,7 @@ class LessonController {
         timezoneOffsetMinutes,
       });
 
-      return res.status(ErrorCode.SUCCESS.statusCode).json(
-        ApiResponse.builder()
-          .code(ErrorCode.SUCCESS.code)
-          .message("Hoàn thành bài luyện tập")
-          .result(result)
-          .build(),
-      );
+      return ApiResponse.send(res, ApplicationCode.LESSON_COMPLETED, result);
     } catch (error) {
       next(error);
     }

@@ -1,20 +1,12 @@
 const topicService = require("../services/topic.service");
 const ApiResponse = require("../common/api-response");
-const { ErrorCode } = require("../common/error-code");
+const { ApplicationCode } = require("../common/application-code");
 
 class TopicController {
   async getAll(req, res, next) {
     try {
       const topics = await topicService.getAllTopics();
-      return res
-        .status(ErrorCode.SUCCESS.statusCode)
-        .json(
-          ApiResponse.builder()
-            .code(ErrorCode.SUCCESS.code)
-            .message("Lấy danh sách chủ đề thành công")
-            .result(topics)
-            .build(),
-        );
+      return ApiResponse.send(res, ApplicationCode.TOPICS_FETCHED, topics);
     } catch (error) {
       next(error);
     }
@@ -23,9 +15,7 @@ class TopicController {
   async getTopics(req, res, next) {
     try {
       const topics = await topicService.getAllTopics();
-      return res
-        .status(200)
-        .json(ApiResponse.success(topics, "Lấy danh mục chủ đề thành công."));
+      return ApiResponse.send(res, ApplicationCode.TOPICS_FETCHED, topics);
     } catch (error) {
       next(error);
     }

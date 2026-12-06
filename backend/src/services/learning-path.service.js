@@ -3,8 +3,8 @@ const userRepository = require("../repositories/user.repository");
 const systemSettingService = require("./system-setting.service");
 const AppException = require("../exceptions/app.exception");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 const {
   DIFFICULTY_ORDER
 } = require("../utils/tier-classifier");
@@ -30,7 +30,7 @@ class LearningPathService {
   }
   async getLearningPath(userId) {
     const user = await userRepository.findById(userId);
-    if (!user) throw new AppException(ErrorCode.USER_NOT_EXISTED);
+    if (!user) throw new AppException(ApplicationCode.USER_NOT_EXISTED);
     const isAdmin = user.role === "ADMIN";
     const tier = user.tier || (isAdmin ? "ADVANCED" : null);
     const rawProgress = await topicRepository.getProgressForUser(userId);

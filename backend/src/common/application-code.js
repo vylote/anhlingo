@@ -1,21 +1,70 @@
-const codeGroups = require("../../../shared/error-codes.json");
+const codeGroups = require("../../../shared/application-codes.json");
 const authPolicy = require("../../../shared/auth-policy.json");
 
 const HttpStatus = Object.freeze({ OK: 200, CREATED: 201, BAD_REQUEST: 400, UNAUTHORIZED: 401, FORBIDDEN: 403, NOT_FOUND: 404, CONFLICT: 409, INTERNAL_SERVER_ERROR: 500 });
 
 function defineGroup(group, definitions) {
   const metadata = codeGroups[group];
-  const errors = Object.fromEntries(Object.entries(definitions).map(([key, [message, statusCode]]) => [
-    key,
-    Object.freeze({ code: metadata.codes[key], group, message, statusCode }),
-  ]));
-  return Object.freeze({ name: metadata.name, range: metadata.range, errors: Object.freeze(errors) });
+  const codes = Object.fromEntries(Object.entries(definitions).map(([key, [message, statusCode]]) => {
+    if (metadata.codes[key] == null) throw new TypeError(`Unregistered application code: ${group}.${key}`);
+    return [key, Object.freeze({ key, code: metadata.codes[key], group, message, statusCode })];
+  }));
+  return Object.freeze({ name: metadata.name, range: metadata.range, codes: Object.freeze(codes) });
 }
 
-const ErrorGroups = Object.freeze({
-  COMMON: defineGroup("COMMON", {
+const ApplicationGroups = Object.freeze({
+  SUCCESS: defineGroup("SUCCESS", {
     SUCCESS: ["Thành công", HttpStatus.OK],
     CREATED: ["Tạo mới thành công", HttpStatus.CREATED],
+    USER_REGISTERED: ["Đăng ký tài khoản học viên thành công!", HttpStatus.OK],
+    LOGIN_COMPLETED: ["Đăng nhập thành công", HttpStatus.OK],
+    AUTH_SESSION_FETCHED: ["Lấy thông tin phiên đăng nhập thành công", HttpStatus.OK],
+    LOGOUT_COMPLETED: ["Đăng xuất thành công", HttpStatus.OK],
+    PROFILE_FETCHED: ["Lấy hồ sơ cá nhân thành công", HttpStatus.OK],
+    PLACEMENT_EXAM_FETCHED: ["Lấy bài kiểm tra đầu vào thành công", HttpStatus.OK],
+    EXAMS_FETCHED: ["Lấy danh sách đề thi thành công", HttpStatus.OK],
+    EXAM_DETAIL_FETCHED: ["Lấy chi tiết đề thi thành công", HttpStatus.OK],
+    EXAM_HISTORY_FETCHED: ["Lấy lịch sử làm bài thành công", HttpStatus.OK],
+    EXAM_HISTORY_DETAIL_FETCHED: ["Lấy chi tiết lịch sử làm bài thành công.", HttpStatus.OK],
+    EXAM_STARTED: ["Bắt đầu bài thi thành công", HttpStatus.CREATED],
+    EXAM_QUESTIONS_PAGE_FETCHED: ["Lấy trang câu hỏi thành công", HttpStatus.OK],
+    EXAM_SUBMITTED: ["Nộp bài thi thành công", HttpStatus.OK],
+    EXAM_CANCELLATION_COMPLETED: ["Đã hủy phiên làm bài", HttpStatus.OK],
+    EXAM_CANCELLATION_SKIPPED: ["Phiên làm bài không ở trạng thái đang làm dở", HttpStatus.OK],
+    EXAM_AI_FEEDBACK_FETCHED: ["Lấy kết quả phân tích AI thành công", HttpStatus.OK],
+    EXAM_WITH_QUESTIONS_FETCHED: ["Lấy chi tiết đề thi và câu hỏi thành công.", HttpStatus.OK],
+    EXAM_GENERATED: ["Sinh đề thi thành công!", HttpStatus.CREATED],
+    EXAM_DELETED: ["Xóa đề thi thành công.", HttpStatus.OK],
+    FLASHCARDS_FETCHED: ["Lấy danh sách thẻ ghi nhớ thành công", HttpStatus.OK],
+    DAILY_FLASHCARDS_FETCHED: ["Lấy bộ từ ôn tập hôm nay thành công", HttpStatus.OK],
+    FLASHCARD_PROGRESS_UPDATED: ["Cập nhật tiến độ ôn tập thành công", HttpStatus.OK],
+    FLASHCARD_DELETED: ["Xóa thẻ ghi nhớ thành công", HttpStatus.OK],
+    PRACTICE_FLASHCARDS_FETCHED: ["Lấy bộ từ luyện tập thành công", HttpStatus.OK],
+    WEEKLY_LEADERBOARD_FETCHED: ["Lấy bảng xếp hạng tuần thành công", HttpStatus.OK],
+    LEARNING_STATS_FETCHED: ["Lấy thông tin cấp độ & EXP thành công", HttpStatus.OK],
+    LEARNING_PATH_FETCHED: ["Lấy lộ trình học thành công", HttpStatus.OK],
+    LESSON_FETCHED: ["Lấy bài luyện tập kết hợp thành công", HttpStatus.OK],
+    LESSON_COMPLETED: ["Hoàn thành bài luyện tập", HttpStatus.OK],
+    ONBOARDING_UPDATED: ["Cập nhật thông tin Onboarding thành công", HttpStatus.OK],
+    PERMISSION_MATRIX_FETCHED: ["Lấy ma trận phân quyền thành công.", HttpStatus.OK],
+    ROLE_PERMISSIONS_UPDATED: ["Cập nhật phân quyền vai trò thành công.", HttpStatus.OK],
+    ROLES_FETCHED: ["Lấy danh sách vai trò thành công", HttpStatus.OK],
+    STREAK_ACTIVITY_RECORDED: ["Ghi nhận hoạt động thành công", HttpStatus.OK],
+    STREAK_STATUS_FETCHED: ["Lấy trạng thái streak thành công", HttpStatus.OK],
+    STREAK_WEEK_FETCHED: ["Lấy lịch sử 7 ngày gần nhất thành công", HttpStatus.OK],
+    SETTINGS_FETCHED: ["Lấy danh sách cấu hình hệ thống thành công.", HttpStatus.OK],
+    SETTINGS_UPDATED: ["Cập nhật cấu hình hệ thống thành công.", HttpStatus.OK],
+    SETTINGS_RESET: ["Đã khôi phục toàn bộ cấu hình hệ thống về mặc định.", HttpStatus.OK],
+    TOPICS_FETCHED: ["Lấy danh sách chủ đề thành công", HttpStatus.OK],
+    USERS_FETCHED: ["Lấy danh sách người dùng thành công.", HttpStatus.OK],
+    USER_STATS_FETCHED: ["Lấy thống kê người dùng thành công.", HttpStatus.OK],
+    USER_ROLE_UPDATED: ["Cập nhật vai trò người dùng thành công.", HttpStatus.OK],
+    WORD_SEARCH_LOCAL: ["Tìm kiếm thành công (Dữ liệu nội bộ)", HttpStatus.OK],
+    WORD_SEARCH_MEANING: ["Tìm kiếm theo nghĩa (Từ điển thông minh)", HttpStatus.OK],
+    WORD_SEARCH_EXTERNAL: ["Tìm kiếm thành công (Từ điển Online)", HttpStatus.OK],
+    WEAK_WORD_ANALYTICS_FETCHED: ["Lấy thống kê từ vựng yếu thành công", HttpStatus.OK],
+  }),
+  COMMON: defineGroup("COMMON", {
     INVALID_DATA: ["Dữ liệu không hợp lệ hoặc thiếu thông tin bắt buộc", HttpStatus.BAD_REQUEST],
     RESOURCE_EXISTED: ["Resource already existed", HttpStatus.CONFLICT],
     RESOURCE_NOT_FOUND: ["Resource not found", HttpStatus.NOT_FOUND],
@@ -103,6 +152,21 @@ const ErrorGroups = Object.freeze({
   }),
 });
 
-const ErrorCode = Object.freeze(Object.assign({}, ...Object.values(ErrorGroups).map((group) => group.errors)));
+const ApplicationCode = Object.freeze(Object.assign({}, ...Object.values(ApplicationGroups).map((group) => group.codes)));
 
-module.exports = { ErrorCode, ErrorGroups, HttpStatus };
+function formatApplicationMessage(applicationCode, parameters = {}) {
+  if (!applicationCode || applicationCode.code == null || !applicationCode.message || !applicationCode.statusCode) {
+    throw new TypeError("A registered application code is required.");
+  }
+  if (!parameters || typeof parameters !== "object" || Array.isArray(parameters)) {
+    throw new TypeError("Application parameters must be an object, not a custom message.");
+  }
+  return applicationCode.message.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (_, key) => {
+    if (!Object.hasOwn(parameters, key) || parameters[key] == null) {
+      throw new TypeError(`Missing application parameter: ${key}`);
+    }
+    return String(parameters[key]);
+  });
+}
+
+module.exports = { ApplicationCode, ApplicationGroups, HttpStatus, formatApplicationMessage };

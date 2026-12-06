@@ -1,4 +1,4 @@
-import ERROR_CODES from "../../../shared/error-codes.json";
+import APPLICATION_CODES from "../../../shared/application-codes.json";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { CircleCheck, CircleX, Target, Timer } from "lucide-react";
@@ -232,7 +232,7 @@ export default function ExamTakingPage() {
     } catch (error) {
       const errorCode = Number(error.response?.data?.code);
       const statusCode = error.response?.status;
-      if (errorCode === ERROR_CODES.EXAM.codes.EXAM_SESSION_INVALID || statusCode === 400) {
+      if (errorCode === APPLICATION_CODES.EXAM.codes.EXAM_SESSION_INVALID || statusCode === 400) {
         try {
           const startRes = await api.post(`/exams/${id}/start`, null, {
             params: {

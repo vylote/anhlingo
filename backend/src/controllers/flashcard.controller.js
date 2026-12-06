@@ -1,20 +1,14 @@
 const streakService = require("../services/streak.service");
 const flashcardService = require("../services/flashcard.service");
 const ApiResponse = require("../common/api-response");
-const { ErrorCode } = require("../common/error-code");
+const { ApplicationCode } = require("../common/application-code");
 
 class FlashcardController {
   async getMyFlashcards(req, res, next) {
     try {
       const userId = req.user.id;
       const flashcards = await flashcardService.getFlashcardsByUser(userId);
-      return res.status(ErrorCode.SUCCESS.statusCode).json(
-        ApiResponse.builder()
-          .code(ErrorCode.SUCCESS.code)
-          .message("Lấy danh sách thẻ ghi nhớ thành công")
-          .result(flashcards.map((f) => f.toJSON()))
-          .build(),
-      );
+      return ApiResponse.send(res, ApplicationCode.FLASHCARDS_FETCHED, flashcards.map((f) => f.toJSON()));
     } catch (error) {
       next(error);
     }
@@ -24,13 +18,7 @@ class FlashcardController {
     try {
       const userId = req.user.id;
       const items = await flashcardService.getDailySet(userId);
-      return res.status(ErrorCode.SUCCESS.statusCode).json(
-        ApiResponse.builder()
-          .code(ErrorCode.SUCCESS.code)
-          .message("Lấy bộ từ ôn tập hôm nay thành công")
-          .result(items.map((f) => f.toJSON()))
-          .build(),
-      );
+      return ApiResponse.send(res, ApplicationCode.DAILY_FLASHCARDS_FETCHED, items.map((f) => f.toJSON()));
     } catch (error) {
       next(error);
     }
@@ -60,16 +48,10 @@ class FlashcardController {
         }
       }
 
-      return res.status(ErrorCode.SUCCESS.statusCode).json(
-        ApiResponse.builder()
-          .code(ErrorCode.SUCCESS.code)
-          .message("Cập nhật tiến độ ôn tập thành công")
-          .result({
+      return ApiResponse.send(res, ApplicationCode.FLASHCARD_PROGRESS_UPDATED, {
             flashcard: flashcard.toJSON(),
             streak: streakData ? streakData.toJSON() : null,
-          })
-          .build(),
-      );
+          });
     } catch (error) {
       next(error);
     }
@@ -81,14 +63,7 @@ class FlashcardController {
       const { id } = req.params;
 
       await flashcardService.deleteFlashcard(userId, id);
-      return res
-        .status(ErrorCode.SUCCESS.statusCode)
-        .json(
-          ApiResponse.builder()
-            .code(ErrorCode.SUCCESS.code)
-            .message("Xóa thẻ ghi nhớ thành công")
-            .build(),
-        );
+      return ApiResponse.send(res, ApplicationCode.FLASHCARD_DELETED, null);
     } catch (error) {
       next(error);
     }
@@ -100,13 +75,7 @@ class FlashcardController {
       const { topicId } = req.params;
 
       const items = await flashcardService.getPracticeSet(userId, topicId);
-      return res.status(ErrorCode.SUCCESS.statusCode).json(
-        ApiResponse.builder()
-          .code(ErrorCode.SUCCESS.code)
-          .message("Lấy bộ từ luyện tập thành công")
-          .result(items.map((f) => f.toJSON()))
-          .build(),
-      );
+      return ApiResponse.send(res, ApplicationCode.PRACTICE_FLASHCARDS_FETCHED, items.map((f) => f.toJSON()));
     } catch (error) {
       next(error);
     }
