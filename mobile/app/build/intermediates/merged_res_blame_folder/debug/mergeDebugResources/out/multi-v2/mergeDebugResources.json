@@ -58,6 +58,25 @@
             "outputFile": "com.els.app-debug-39:/values-night-v8_values-night-v8.arsc.flat",
             "map": [
                 {
+                    "source": "/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/res/values-night/themes.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "100",
+                        "endLines": "14",
+                        "endColumns": "12",
+                        "endOffsets": "802"
+                    },
+                    "to": {
+                        "startLines": "64",
+                        "startColumns": "4",
+                        "startOffsets": "7307",
+                        "endLines": "76",
+                        "endColumns": "12",
+                        "endOffsets": "7888"
+                    }
+                },
+                {
                     "source": "/home/vylote/.gradle/caches/9.5.0/transforms/2f478eef5f675ae8dd05735e67488d60/transformed/appcompat-1.7.1/res/values-night-v8/values-night-v8.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9",
@@ -89,25 +108,6 @@
                         "startOffsets": "687,762,873,962,1063,1186,1297,1404,1533,1640,1737,1836,1957,2064,2167,2292,2419,2568,2663,2772,2893,3036,3167,3294,3443,3570,3687,3806,3947,4070,4215,4362,4531,4619,4743,4845,4947,5063,5187,5289,5403,5531,5667,5783,5905,6041,6185,6309,6429,6563,6705,6825,6935,7047,7173,7982,8099,8236,8360,8490,8612,8750,8884,9000",
                         "endColumns": "74,110,88,100,122,110,106,128,106,96,98,120,106,102,124,126,148,94,108,120,142,130,126,148,126,116,118,140,122,144,146,168,87,123,101,101,115,123,101,113,127,135,115,121,135,143,123,119,133,141,119,109,111,125,133,116,136,123,129,121,137,133,115,119",
                         "endOffsets": "757,868,957,1058,1181,1292,1399,1528,1635,1732,1831,1952,2059,2162,2287,2414,2563,2658,2767,2888,3031,3162,3289,3438,3565,3682,3801,3942,4065,4210,4357,4526,4614,4738,4840,4942,5058,5182,5284,5398,5526,5662,5778,5900,6036,6180,6304,6424,6558,6700,6820,6930,7042,7168,7302,8094,8231,8355,8485,8607,8745,8879,8995,9115"
-                    }
-                },
-                {
-                    "source": "/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/res/values-night/themes.xml",
-                    "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "100",
-                        "endLines": "14",
-                        "endColumns": "12",
-                        "endOffsets": "802"
-                    },
-                    "to": {
-                        "startLines": "64",
-                        "startColumns": "4",
-                        "startOffsets": "7307",
-                        "endLines": "76",
-                        "endColumns": "12",
-                        "endOffsets": "7888"
                     }
                 }
             ]
@@ -3614,23 +3614,6 @@
                     }
                 },
                 {
-                    "source": "/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/res/values/strings.xml",
-                    "from": {
-                        "startLines": "1",
-                        "startColumns": "4",
-                        "startOffsets": "16",
-                        "endColumns": "51",
-                        "endOffsets": "63"
-                    },
-                    "to": {
-                        "startLines": "2564",
-                        "startColumns": "4",
-                        "startOffsets": "174113",
-                        "endColumns": "51",
-                        "endOffsets": "174160"
-                    }
-                },
-                {
                     "source": "/home/vylote/.gradle/caches/9.5.0/transforms/3c10c6ecc89613ddc94fb4e73d93ad56/transformed/recyclerview-1.2.1/res/values/values.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10",
@@ -3760,25 +3743,6 @@
                     }
                 },
                 {
-                    "source": "/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/res/values/themes.xml",
-                    "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "106",
-                        "endLines": "6",
-                        "endColumns": "12",
-                        "endOffsets": "319"
-                    },
-                    "to": {
-                        "startLines": "9687",
-                        "startColumns": "4",
-                        "startOffsets": "713471",
-                        "endLines": "9691",
-                        "endColumns": "12",
-                        "endOffsets": "713653"
-                    }
-                },
-                {
                     "source": "/home/vylote/.gradle/caches/9.5.0/transforms/daf325864ac3d8c30ca3d32faa8bba21/transformed/constraintlayout-2.2.2/res/values/values.xml",
                     "from": {
                         "startLines": "2,9,10,15,16,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,42,43,44,45,55,63,64,65,70,71,76,81,82,83,88,89,94,95,100,101,102,108,109,110,115,121,122,123,124,130,131,132,133,136,139,142,143,146,149,150,151,152,153,156,159,160,161,162,168,173,176,179,180,181,186,187,188,191,194,195,198,201,204,207,208,209,212,215,216,221,222,228,233,236,239,240,241,242,243,244,245,246,247,248,249,250,266,272,273,274,275,276,283,291,292,293,296,301,302,310,311,312,313,314,315,316,317,326,327,328,334,335,341,345,346,347,348,349,358,362,363,382,547,675,681,685,834,980,993,1009,1025,1050,1073,1076,1079,1082,1110,1137,1154,1240,1248,1261,1277,1281,1311,1324,1328,1338,1348,1392,1404,1408,1411,1427,1464,1499,1506,1523",
@@ -3814,6 +3778,25 @@
                         "endLines": "35,754,755,756,757,1298,1299,1300,2801,6835,6838,6841,14516",
                         "endColumns": "51,60,61,61,63,58,56,53,12,12,12,12,24",
                         "endOffsets": "1687,40455,40517,40579,40643,77996,78053,78107,202747,495240,495366,495494,1013055"
+                    }
+                },
+                {
+                    "source": "/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/res/values/themes.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "106",
+                        "endLines": "6",
+                        "endColumns": "12",
+                        "endOffsets": "319"
+                    },
+                    "to": {
+                        "startLines": "9687",
+                        "startColumns": "4",
+                        "startOffsets": "713471",
+                        "endLines": "9691",
+                        "endColumns": "12",
+                        "endOffsets": "713653"
                     }
                 },
                 {
@@ -3872,6 +3855,23 @@
                     }
                 },
                 {
+                    "source": "/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/res/values/colors.xml",
+                    "from": {
+                        "startLines": "7,2,3,4,5,6,8",
+                        "startColumns": "4,4,4,4,4,4,4",
+                        "startOffsets": "286,55,102,149,196,241,328",
+                        "endColumns": "41,46,46,46,44,44,41",
+                        "endOffsets": "323,97,144,191,236,281,365"
+                    },
+                    "to": {
+                        "startLines": "743,1198,1199,1200,1211,1212,1215",
+                        "startColumns": "4,4,4,4,4,4,4",
+                        "startOffsets": "39585,71337,71384,71431,72175,72220,72386",
+                        "endColumns": "41,46,46,46,44,44,41",
+                        "endOffsets": "39622,71379,71426,71473,72215,72260,72423"
+                    }
+                },
+                {
                     "source": "/home/vylote/.gradle/caches/9.5.0/transforms/0a3667b16a7b2f47386dcb7eb9c62e3f/transformed/startup-runtime-1.1.1/res/values/values.xml",
                     "from": {
                         "startLines": "2",
@@ -3889,20 +3889,20 @@
                     }
                 },
                 {
-                    "source": "/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/res/values/colors.xml",
+                    "source": "/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/res/values/strings.xml",
                     "from": {
-                        "startLines": "7,2,3,4,5,6,8",
-                        "startColumns": "4,4,4,4,4,4,4",
-                        "startOffsets": "286,55,102,149,196,241,328",
-                        "endColumns": "41,46,46,46,44,44,41",
-                        "endOffsets": "323,97,144,191,236,281,365"
+                        "startLines": "1",
+                        "startColumns": "4",
+                        "startOffsets": "16",
+                        "endColumns": "51",
+                        "endOffsets": "63"
                     },
                     "to": {
-                        "startLines": "743,1198,1199,1200,1211,1212,1215",
-                        "startColumns": "4,4,4,4,4,4,4",
-                        "startOffsets": "39585,71337,71384,71431,72175,72220,72386",
-                        "endColumns": "41,46,46,46,44,44,41",
-                        "endOffsets": "39622,71379,71426,71473,72215,72260,72423"
+                        "startLines": "2564",
+                        "startColumns": "4",
+                        "startOffsets": "174113",
+                        "endColumns": "51",
+                        "endOffsets": "174160"
                     }
                 },
                 {
