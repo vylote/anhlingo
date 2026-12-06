@@ -1,10 +1,11 @@
+const { ApplicationCode } = require("../common/application-code");
 const permissionService = require("../services/permission.service");
 const ApiResponse = require("../common/api-response");
 class PermissionController {
   async getRolePermissionsData(req, res, next) {
     try {
       const data = await permissionService.getRolePermissionsData();
-      return res.status(200).json(ApiResponse.success(data, "Lấy ma trận phân quyền thành công."));
+      return ApiResponse.send(res, ApplicationCode.PERMISSION_MATRIX_FETCHED, data);
     } catch (error) {
       next(error);
     }
@@ -18,7 +19,7 @@ class PermissionController {
         permissionIds
       } = req.body;
       const result = await permissionService.updateRolePermissions(roleId, permissionIds);
-      return res.status(200).json(ApiResponse.success(result, "Cập nhật phân quyền vai trò thành công."));
+      return ApiResponse.send(res, ApplicationCode.ROLE_PERMISSIONS_UPDATED, result);
     } catch (error) {
       next(error);
     }

@@ -1,7 +1,7 @@
 const ApiResponse = require("../common/api-response");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 const userService = require("../services/user.service");
 class OnboardingController {
   async completeInfo(req, res, next) {
@@ -15,7 +15,7 @@ class OnboardingController {
         experience_level,
         learning_purpose
       });
-      return res.status(ErrorCode.SUCCESS.statusCode).json(ApiResponse.builder().code(ErrorCode.SUCCESS.code).message("Cập nhật thông tin Onboarding thành công").result(updatedUser.toJSON()).build());
+      return ApiResponse.send(res, ApplicationCode.ONBOARDING_UPDATED, updatedUser.toJSON());
     } catch (error) {
       next(error);
     }

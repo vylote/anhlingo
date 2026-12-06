@@ -10,8 +10,8 @@ const {
   ExamResultDetail
 } = require("../models/exam.model");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 const PageResponse = require("../models/page-response.model");
 const {
@@ -31,7 +31,7 @@ class ExamService {
   async getDetailExam(id) {
     const exam = await examRepository.findById(id);
     if (!exam) {
-      throw new AppException(ErrorCode.EXAM_NOT_FOUND);
+      throw new AppException(ApplicationCode.EXAM_NOT_FOUND);
     }
     return exam;
   }
@@ -65,7 +65,7 @@ class ExamService {
   async getHistoryDetail(userId, resultId) {
     const result = await examRepository.findHistoryDetail(userId, resultId);
     if (!result) {
-      throw new AppException(ErrorCode.EXAM_RESULT_NOT_FOUND);
+      throw new AppException(ApplicationCode.EXAM_RESULT_NOT_FOUND);
     }
     const review = result.review?.length ? result.review.map(item => new ExamReviewItem(item)) : null;
     return {
@@ -84,7 +84,7 @@ class ExamService {
     } = params;
     const exam = await examRepository.findById(examId);
     if (!exam) {
-      throw new AppException(ErrorCode.EXAM_NOT_FOUND);
+      throw new AppException(ApplicationCode.EXAM_NOT_FOUND);
     }
     let session = await examRepository.findActiveSession(userId, examId);
     if (session) {
@@ -122,10 +122,10 @@ class ExamService {
   }) {
     const session = await examRepository.findSessionById(sessionId, userId);
     if (!session || session.exam_id !== Number(examId)) {
-      throw new AppException(ErrorCode.EXAM_SESSION_NOT_FOUND);
+      throw new AppException(ApplicationCode.EXAM_SESSION_NOT_FOUND);
     }
     if (session.status !== "IN_PROGRESS") {
-      throw new AppException(ErrorCode.EXAM_SESSION_INVALID);
+      throw new AppException(ApplicationCode.EXAM_SESSION_INVALID);
     }
     const [questions, totalElements] = await Promise.all([examRepository.findQuestionsSafePage(examId, page, pageSize), examRepository.countQuestions(examId)]);
     return PageResponse.of({
@@ -138,7 +138,7 @@ class ExamService {
   async cancelExam(userId, examId, sessionId) {
     const session = await examRepository.findSessionById(sessionId, userId);
     if (!session || session.exam_id !== Number(examId)) {
-      throw new AppException(ErrorCode.EXAM_SESSION_INVALID);
+      throw new AppException(ApplicationCode.EXAM_SESSION_INVALID);
     }
     if (session.status !== "IN_PROGRESS") {
       return {
@@ -154,13 +154,13 @@ class ExamService {
   }
   async _validateAntiCheat(session, exam, examId) {
     if (!session || session.exam_id !== Number(examId)) {
-      throw new AppException(ErrorCode.EXAM_SESSION_NOT_FOUND);
+      throw new AppException(ApplicationCode.EXAM_SESSION_NOT_FOUND);
     }
     if (session.status === "SUBMITTED") {
-      throw new AppException(ErrorCode.EXAM_ALREADY_SUBMITTED);
+      throw new AppException(ApplicationCode.EXAM_ALREADY_SUBMITTED);
     }
     if (session.status === "CANCELLED") {
-      throw new AppException(ErrorCode.EXAM_SESSION_CANCELLED);
+      throw new AppException(ApplicationCode.EXAM_SESSION_CANCELLED);
     }
     const now = new Date();
     const startedAt = new Date(session.started_at);
@@ -168,7 +168,7 @@ class ExamService {
     const networkBuffer = await systemSettingService.get("exam.network_buffer_seconds", DEFAULT_NETWORK_BUFFER_SECONDS);
     const maxAllowedSeconds = exam.duration * 60 + networkBuffer;
     if (timeSpentSeconds > maxAllowedSeconds) {
-      throw new AppException(ErrorCode.EXAM_EXPIRED, { duration: exam.duration });
+      throw new AppException(ApplicationCode.EXAM_EXPIRED, { duration: exam.duration });
     }
     return timeSpentSeconds;
   }
@@ -217,7 +217,7 @@ class ExamService {
     } = params;
     const exam = await examRepository.findById(examId);
     if (!exam) {
-      throw new AppException(ErrorCode.EXAM_NOT_FOUND);
+      throw new AppException(ApplicationCode.EXAM_NOT_FOUND);
     }
     const session = await examRepository.findSessionById(sessionId, userId);
     const timeSpentSeconds = await this._validateAntiCheat(session, exam, examId);
@@ -291,7 +291,7 @@ class ExamService {
   async getAiFeedback(userId, sessionId) {
     const session = await examRepository.findSessionById(sessionId, userId);
     if (!session) {
-      throw new AppException(ErrorCode.EXAM_SESSION_NOT_FOUND);
+      throw new AppException(ApplicationCode.EXAM_SESSION_NOT_FOUND);
     }
     const redisClient = require("../config/redis");
     const raw = await redisClient.get(`exam:ai_feedback:${sessionId}`);
@@ -310,7 +310,7 @@ class ExamService {
   }
   async getPlacementExam() {
     const exam = await examRepository.findByType("PLACEMENT");
-    if (!exam) throw new AppException(ErrorCode.PLACEMENT_EXAM_NOT_FOUND);
+    if (!exam) throw new AppException(ApplicationCode.PLACEMENT_EXAM_NOT_FOUND);
     return exam;
   }
 
@@ -320,17 +320,17 @@ class ExamService {
 
   async getManagedExamDetail(examId) {
     const id = parseInt(examId, 10);
-    if (isNaN(id)) throw new AppException(ErrorCode.EXAM_ID_INVALID);
+    if (isNaN(id)) throw new AppException(ApplicationCode.EXAM_ID_INVALID);
     const exam = await examRepository.findManagedDetail(id);
-    if (!exam) throw new AppException(ErrorCode.EXAM_NOT_FOUND);
+    if (!exam) throw new AppException(ApplicationCode.EXAM_NOT_FOUND);
     return exam;
   }
 
   async deleteExam(examId) {
     const id = parseInt(examId, 10);
-    if (isNaN(id)) throw new AppException(ErrorCode.EXAM_ID_INVALID);
+    if (isNaN(id)) throw new AppException(ApplicationCode.EXAM_ID_INVALID);
     const deleted = await examRepository.deleteWithRelations(id);
-    if (!deleted) throw new AppException(ErrorCode.EXAM_NOT_FOUND);
+    if (!deleted) throw new AppException(ApplicationCode.EXAM_NOT_FOUND);
     return deleted;
   }
 
@@ -349,11 +349,11 @@ class ExamService {
     if (examType === "TOPIC") {
       const tId = parseInt(topicId, 10);
       if (isNaN(tId)) {
-        throw new AppException(ErrorCode.TOPIC_ID_INVALID);
+        throw new AppException(ApplicationCode.TOPIC_ID_INVALID);
       }
       targetTopic = await topicRepository.findById(tId);
       if (!targetTopic) {
-        throw new AppException(ErrorCode.TOPIC_NOT_FOUND);
+        throw new AppException(ApplicationCode.TOPIC_NOT_FOUND);
       }
       if (!finalTitle) {
         finalTitle = `Đề thi: ${targetTopic.title}`;
@@ -367,7 +367,7 @@ class ExamService {
     let generationSource = "DATABASE";
     const aiEnabled = await systemSettingService.get("ai.enable_generation", true);
     if (method === "AI" && !aiEnabled) {
-      throw new AppException(ErrorCode.EXAM_GENERATION_DISABLED);
+      throw new AppException(ApplicationCode.EXAM_GENERATION_DISABLED);
     }
     if ((method === "AI" || method === "AUTO") && GROQ_API_KEY && aiEnabled) {
       try {
@@ -389,7 +389,7 @@ class ExamService {
       } catch (aiError) {
         console.warn("AI generation thất bại:", aiError.message);
         if (method === "AI") {
-          throw new AppException(ErrorCode.EXAM_GENERATION_FAILED);
+          throw new AppException(ApplicationCode.EXAM_GENERATION_FAILED);
         }
       }
     }
@@ -398,11 +398,11 @@ class ExamService {
         questions = await this._generateQuestionsFromDb(targetTopic, questionCount);
         generationSource = "Kho từ vựng chuẩn (Database)";
       } else {
-        throw new AppException(ErrorCode.PLACEMENT_AI_REQUIRED);
+        throw new AppException(ApplicationCode.PLACEMENT_AI_REQUIRED);
       }
     }
     if (questions.length === 0) {
-      throw new AppException(ErrorCode.EXAM_QUESTIONS_NOT_GENERATED);
+      throw new AppException(ApplicationCode.EXAM_QUESTIONS_NOT_GENERATED);
     }
     const examId = await examRepository.createWithQuestions({
       topicId: targetTopic ? targetTopic.id : null,
@@ -500,23 +500,23 @@ Format:
         continue;
       }
       if (!res.ok) {
-        throw new AppException(ErrorCode.AI_REQUEST_FAILED, { status: res.status });
+        throw new AppException(ApplicationCode.AI_REQUEST_FAILED, { status: res.status });
       }
       const data = await res.json();
       const content = data.choices?.[0]?.message?.content;
-      if (!content) throw new AppException(ErrorCode.AI_RESPONSE_EMPTY);
+      if (!content) throw new AppException(ApplicationCode.AI_RESPONSE_EMPTY);
       try {
         return JSON.parse(content);
       } catch (e) {
-        throw new AppException(ErrorCode.AI_RESPONSE_INVALID);
+        throw new AppException(ApplicationCode.AI_RESPONSE_INVALID);
       }
     }
-    throw new AppException(ErrorCode.AI_RATE_LIMITED);
+    throw new AppException(ApplicationCode.AI_RATE_LIMITED);
   }
 
   _validateQuestions(parsed) {
     if (!parsed || !Array.isArray(parsed.questions)) {
-      throw new AppException(ErrorCode.AI_QUESTIONS_INVALID);
+      throw new AppException(ApplicationCode.AI_QUESTIONS_INVALID);
     }
     const valid = [];
     for (const q of parsed.questions) {
@@ -525,7 +525,7 @@ Format:
       if (ok) valid.push(q);
     }
     if (valid.length === 0) {
-      throw new AppException(ErrorCode.AI_QUESTIONS_EMPTY);
+      throw new AppException(ApplicationCode.AI_QUESTIONS_EMPTY);
     }
     return valid;
   }
@@ -533,7 +533,7 @@ Format:
   async _generateQuestionsFromDb(topic, count) {
     const topicWords = await wordRepository.findExamVocabularyByTopic(topic.id);
     if (topicWords.length < 4) {
-      throw new AppException(ErrorCode.TOPIC_WORDS_INSUFFICIENT, { topicTitle: topic.title });
+      throw new AppException(ApplicationCode.TOPIC_WORDS_INSUFFICIENT, { topicTitle: topic.title });
     }
     const otherWords = await wordRepository.findExamDistractorsOutsideTopic(topic.id);
     const cleanMeaning = str => {

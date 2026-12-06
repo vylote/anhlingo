@@ -1,7 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-require('dotenv').config();
+require('dotenv').config({ path: require('node:path').resolve(__dirname, '../.env') });
+const corsOptions = require('./config/cors');
 const authRoutes = require('./routes/auth.routes');
 const roleRoutes = require('./routes/role.routes');
 const wordRoutes = require('./routes/word.routes');
@@ -20,10 +21,7 @@ const {
 } = require('./middlewares/error.middleware');
 const app = express();
 const PORT = process.env.PORT;
-app.use(cors({
-  origin: process.env.FRONTEND_URL,
-  credentials: true
-}));
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(cookieParser());
 app.get('/health', (req, res) => {

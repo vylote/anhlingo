@@ -1,3 +1,4 @@
+import { AUTH_MESSAGES } from "../constants/auth-messages";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -51,7 +52,7 @@ export default function AdminLoginPage() {
       toast.success(`Xin chào Quản trị viên ${loggedUser.username}!`);
       navigate("/admin/dashboard");
     } catch (err) {
-      const message = err.response?.data?.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.";
+      const message = err.response?.data?.message || (err.response ? AUTH_MESSAGES.LOGIN_FAILED : AUTH_MESSAGES.CONNECTION_FAILED);
       setErrorMsg(message);
     } finally {
       setSubmitting(false);

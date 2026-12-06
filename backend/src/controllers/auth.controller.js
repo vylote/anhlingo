@@ -2,8 +2,8 @@ const AppException = require("../exceptions/app.exception");
 const authService = require("../services/auth.service");
 const ApiResponse = require("../common/api-response");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 const COOKIE_NAME = process.env.COOKIE_NAME;
 class AuthController {
   async register(req, res, next) {
@@ -14,14 +14,14 @@ class AuthController {
         password
       } = req.body;
       if (!username || !email || !password) {
-        throw new AppException(ErrorCode.REGISTRATION_FIELDS_REQUIRED);
+        throw new AppException(ApplicationCode.REGISTRATION_FIELDS_REQUIRED);
       }
       const newUser = await authService.registerUser({
         username,
         email,
         password
       });
-      return res.status(ErrorCode.SUCCESS.statusCode).json(ApiResponse.builder().code(ErrorCode.SUCCESS.code).message("Đăng ký tài khoản học viên thành công!").result(newUser).build());
+      return ApiResponse.send(res, ApplicationCode.USER_REGISTERED, newUser);
     } catch (error) {
       next(error);
     }
@@ -33,7 +33,7 @@ class AuthController {
         password
       } = req.body;
       if (!username || !password) {
-        throw new AppException(ErrorCode.LOGIN_FIELDS_REQUIRED);
+        throw new AppException(ApplicationCode.LOGIN_FIELDS_REQUIRED);
       }
       const {
         user,
@@ -49,9 +49,9 @@ class AuthController {
         sameSite: "lax",
         maxAge: expirySeconds * 1000
       });
-      return res.status(ErrorCode.SUCCESS.statusCode).json(ApiResponse.builder().code(ErrorCode.SUCCESS.code).message("Đăng nhập thành công").result({
+      return ApiResponse.send(res, ApplicationCode.LOGIN_COMPLETED, {
         user
-      }).build());
+      });
     } catch (error) {
       next(error);
     }
@@ -59,7 +59,7 @@ class AuthController {
   async me(req, res, next) {
     try {
       const profile = await authService.getUserProfile(req.user.id);
-      return res.status(ErrorCode.SUCCESS.statusCode).json(ApiResponse.builder().code(ErrorCode.SUCCESS.code).message("Lấy thông tin phiên đăng nhập thành công").result(profile).build());
+      return ApiResponse.send(res, ApplicationCode.AUTH_SESSION_FETCHED, profile);
     } catch (error) {
       next(error);
     }
@@ -83,7 +83,7 @@ class AuthController {
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax"
       });
-      return res.status(ErrorCode.SUCCESS.statusCode).json(ApiResponse.builder().code(ErrorCode.SUCCESS.code).message("Đăng xuất thành công").build());
+      return ApiResponse.send(res, ApplicationCode.LOGOUT_COMPLETED, null);
     } catch (error) {
       next(error);
     }
@@ -91,7 +91,7 @@ class AuthController {
   async getProfile(req, res, next) {
     try {
       const profile = await authService.getUserProfile(req.user.id);
-      return res.status(ErrorCode.SUCCESS.statusCode).json(ApiResponse.builder().code(ErrorCode.SUCCESS.code).message("Lấy hồ sơ cá nhân thành công").result(profile).build());
+      return ApiResponse.send(res, ApplicationCode.PROFILE_FETCHED, profile);
     } catch (error) {
       next(error);
     }

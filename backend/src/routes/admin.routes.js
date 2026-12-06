@@ -9,11 +9,11 @@ const topicController = require("../controllers/topic.controller");
 const authMiddleware = require("../middlewares/auth.middleware");
 const AppException = require("../exceptions/app.exception");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 const requireAdmin = (req, res, next) => {
   if (!req.user || req.user.role !== "ADMIN") {
-    return next(new AppException(ErrorCode.ADMIN_REQUIRED));
+    return next(new AppException(ApplicationCode.ADMIN_REQUIRED));
   }
   next();
 };

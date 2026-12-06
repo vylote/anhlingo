@@ -1,6 +1,6 @@
 const learningPathService = require("../services/learning-path.service");
 const ApiResponse = require("../common/api-response");
-const { ErrorCode } = require("../common/error-code");
+const { ApplicationCode } = require("../common/application-code");
 
 class LearningPathController {
   async getMyLearningPath(req, res, next) {
@@ -8,15 +8,7 @@ class LearningPathController {
       const userId = req.user.id;
       const path = await learningPathService.getLearningPath(userId);
 
-      return res
-        .status(ErrorCode.SUCCESS.statusCode)
-        .json(
-          ApiResponse.builder()
-            .code(ErrorCode.SUCCESS.code)
-            .message("Lấy lộ trình học thành công")
-            .result(path)
-            .build(),
-        );
+      return ApiResponse.send(res, ApplicationCode.LEARNING_PATH_FETCHED, path);
     } catch (error) {
       next(error);
     }

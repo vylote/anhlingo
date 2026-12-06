@@ -1,3 +1,4 @@
+import { AUTH_MESSAGES } from "../constants/auth-messages";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -36,7 +37,7 @@ export default function LoginPage() {
       toast.success("Đăng nhập thành công!");
       navigate("/");
     } catch (err) {
-      const message = err.response?.data?.message || "Đăng nhập thất bại, vui lòng kiểm tra lại tài khoản.";
+      const message = err.response?.data?.message || (err.response ? AUTH_MESSAGES.LOGIN_FAILED : AUTH_MESSAGES.CONNECTION_FAILED);
       setErrorMsg(message);
     } finally {
       setSubmitting(false);

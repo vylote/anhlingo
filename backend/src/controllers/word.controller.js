@@ -1,6 +1,6 @@
 const wordService = require("../services/word.service");
 const ApiResponse = require("../common/api-response");
-const { ErrorCode } = require("../common/error-code");
+const { ApplicationCode } = require("../common/application-code");
 
 class WordController {
 
@@ -8,19 +8,9 @@ class WordController {
     try {
       const { source, results } = await wordService.searchWords(req.query.q);
 
-      const messageBySource = {
-        local: "Tìm kiếm thành công (Dữ liệu nội bộ)",
-        "local-meaning": "Tìm kiếm theo nghĩa (Từ điển thông minh)",
-        external: "Tìm kiếm thành công (Từ điển Online)",
-      };
+      const codeBySource = { local: ApplicationCode.WORD_SEARCH_LOCAL, "local-meaning": ApplicationCode.WORD_SEARCH_MEANING, external: ApplicationCode.WORD_SEARCH_EXTERNAL };
 
-      return res.status(ErrorCode.SUCCESS.statusCode).json(
-        ApiResponse.builder()
-          .code(ErrorCode.SUCCESS.code)
-          .message(messageBySource[source])
-          .result(results)
-          .build(),
-      );
+      return ApiResponse.send(res, codeBySource[source] || ApplicationCode.SUCCESS, results);
     } catch (error) {
       next(error);
     }
@@ -32,13 +22,7 @@ class WordController {
       const limit = parseInt(req.query.limit, 10) || 5;
       const data = await wordService.getWeakWordsAnalytics(userId, limit);
 
-      return res.status(ErrorCode.SUCCESS.statusCode).json(
-        ApiResponse.builder()
-          .code(ErrorCode.SUCCESS.code)
-          .message("Lấy thống kê từ vựng yếu thành công")
-          .result(data)
-          .build()
-      );
+      return ApiResponse.send(res, ApplicationCode.WEAK_WORD_ANALYTICS_FETCHED, data);
     } catch (error) {
       next(error);
     }

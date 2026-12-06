@@ -9,8 +9,8 @@ const vocabProducer = require("../kafka/producers/vocab.producer");
 const redisClient = require("../config/redis");
 const AppException = require("../exceptions/app.exception");
 const {
-  ErrorCode
-} = require("../common/error-code");
+  ApplicationCode
+} = require("../common/application-code");
 function shuffleArray(array) {
   const arr = [...array];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -75,13 +75,13 @@ STRICT REQUIREMENTS:
       signal: AbortSignal.timeout(15000)
     });
     if (!res.ok) {
-      throw new AppException(ErrorCode.AI_REQUEST_FAILED, { status: res.status });
+      throw new AppException(ApplicationCode.AI_REQUEST_FAILED, { status: res.status });
     }
     const data = await res.json();
     const content = data.choices?.[0]?.message?.content;
     const parsed = JSON.parse(content);
     if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
-      throw new AppException(ErrorCode.AI_RESPONSE_INVALID);
+      throw new AppException(ApplicationCode.AI_RESPONSE_INVALID);
     }
     return words.map((targetWord, idx) => {
       const aiQ = parsed.questions[idx] || parsed.questions[0];
@@ -130,7 +130,7 @@ STRICT REQUIREMENTS:
     const wordsPerLesson = await systemSettingService.get("learning.words_per_lesson", 10);
     const words = await wordRepository.findRandomByTopic(topicId, wordsPerLesson);
     if (words.length === 0) {
-      throw new AppException(ErrorCode.TOPIC_VOCABULARY_EMPTY);
+      throw new AppException(ApplicationCode.TOPIC_VOCABULARY_EMPTY);
     }
     const wordIds = words.map(w => w.id);
     const existingRows = await wordQuestionRepository.findByWordIds(wordIds);
@@ -256,7 +256,7 @@ STRICT REQUIREMENTS:
       questionsWithAnswer = await examRepository.findQuestionsByIdsAndTopic(questionIds, topicId);
     }
     if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
-      throw new AppException(ErrorCode.LESSON_QUESTIONS_INVALID);
+      throw new AppException(ApplicationCode.LESSON_QUESTIONS_INVALID);
     }
     const quizScore = this.gradeQuiz(questionsWithAnswer, quizAnswers);
     const totalPronounced = pronunciationResults.length;

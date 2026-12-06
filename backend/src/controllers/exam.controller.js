@@ -1,21 +1,13 @@
 const examService = require("../services/exam.service");
 const ApiResponse = require("../common/api-response");
-const { ErrorCode } = require("../common/error-code");
+const { ApplicationCode } = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 
 class ExamController {
   async getPlacementExam(req, res, next) {
     try {
       const exam = await examService.getPlacementExam();
-      return res
-        .status(ErrorCode.SUCCESS.statusCode)
-        .json(
-          ApiResponse.builder()
-            .code(ErrorCode.SUCCESS.code)
-            .message("Lấy bài kiểm tra đầu vào thành công")
-            .result(exam.toJSON())
-            .build(),
-        );
+      return ApiResponse.send(res, ApplicationCode.PLACEMENT_EXAM_FETCHED, exam.toJSON());
     } catch (error) {
       next(error);
     }
@@ -29,10 +21,10 @@ class ExamController {
       const parsedPageSize = parseInt(pageSize, 10) || 10;
 
       if (parsedPage < 1) {
-        throw new AppException(ErrorCode.PAGE_INVALID);
+        throw new AppException(ApplicationCode.PAGE_INVALID);
       }
       if (parsedPageSize < 1 || parsedPageSize > 100) {
-        throw new AppException(ErrorCode.PAGE_SIZE_INVALID);
+        throw new AppException(ApplicationCode.PAGE_SIZE_INVALID);
       }
 
       const result = await examService.searchExams({
@@ -43,15 +35,7 @@ class ExamController {
         pageSize: parsedPageSize,
       });
 
-      return res
-        .status(ErrorCode.SUCCESS.statusCode)
-        .json(
-          ApiResponse.builder()
-            .code(ErrorCode.SUCCESS.code)
-            .message("Lấy danh sách đề thi thành công")
-            .result(result.toJSON())
-            .build(),
-        );
+      return ApiResponse.send(res, ApplicationCode.EXAMS_FETCHED, result.toJSON());
     } catch (error) {
       next(error);
     }
@@ -63,15 +47,7 @@ class ExamController {
 
       const data = await examService.getDetailExam(id);
 
-      return res
-        .status(ErrorCode.SUCCESS.statusCode)
-        .json(
-          ApiResponse.builder()
-            .code(ErrorCode.SUCCESS.code)
-            .message("Lấy chi tiết đề thi thành công")
-            .result(data.toJSON())
-            .build(),
-        );
+      return ApiResponse.send(res, ApplicationCode.EXAM_DETAIL_FETCHED, data.toJSON());
     } catch (error) {
       next(error);
     }
@@ -81,15 +57,7 @@ class ExamController {
     try {
       const userId = req.user.id;
       const history = await examService.getHistory(userId);
-      return res
-        .status(ErrorCode.SUCCESS.statusCode)
-        .json(
-          ApiResponse.builder()
-            .code(ErrorCode.SUCCESS.code)
-            .message("Lấy lịch sử làm bài thành công")
-            .result(history)
-            .build(),
-        );
+      return ApiResponse.send(res, ApplicationCode.EXAM_HISTORY_FETCHED, history);
     } catch (error) {
       next(error);
     }
@@ -99,10 +67,10 @@ class ExamController {
     try {
       const resultId = Number(req.params.resultId);
       if (!/^\d+$/.test(req.params.resultId) || resultId < 1 || resultId > 2147483647) {
-        throw new AppException(ErrorCode.EXAM_RESULT_ID_INVALID);
+        throw new AppException(ApplicationCode.EXAM_RESULT_ID_INVALID);
       }
       const result = await examService.getHistoryDetail(req.user.id, resultId);
-      return res.json(ApiResponse.success(result));
+      return ApiResponse.send(res, ApplicationCode.EXAM_HISTORY_DETAIL_FETCHED, result);
     } catch (error) {
       next(error);
     }
@@ -122,15 +90,7 @@ class ExamController {
         pageSize,
       });
 
-      return res
-        .status(ErrorCode.CREATED.statusCode)
-        .json(
-          ApiResponse.builder()
-            .code(ErrorCode.SUCCESS.code)
-            .message("Bắt đầu bài thi thành công")
-            .result(data)
-            .build(),
-        );
+      return ApiResponse.send(res, ApplicationCode.EXAM_STARTED, data);
     } catch (error) {
       next(error);
     }
@@ -145,7 +105,7 @@ class ExamController {
       const pageSize = parseInt(req.query.pageSize, 10) || 10;
 
       if (!session_id) {
-        throw new AppException(ErrorCode.EXAM_SESSION_ID_REQUIRED);
+        throw new AppException(ApplicationCode.EXAM_SESSION_ID_REQUIRED);
       }
 
       const pageResult = await examService.getQuestionsPage({
@@ -155,15 +115,7 @@ class ExamController {
         page,
         pageSize,
       });
-      return res
-        .status(ErrorCode.SUCCESS.statusCode)
-        .json(
-          ApiResponse.builder()
-            .code(ErrorCode.SUCCESS.code)
-            .message("Lấy trang câu hỏi thành công")
-            .result(pageResult.toJSON())
-            .build(),
-        );
+      return ApiResponse.send(res, ApplicationCode.EXAM_QUESTIONS_PAGE_FETCHED, pageResult.toJSON());
     } catch (error) {
       next(error);
     }
@@ -176,7 +128,7 @@ class ExamController {
       const { session_id, answers, timezone_offset } = req.body || {};
 
       if (!session_id || !Array.isArray(answers)) {
-        throw new AppException(ErrorCode.EXAM_SUBMISSION_INVALID);
+        throw new AppException(ApplicationCode.EXAM_SUBMISSION_INVALID);
       }
 
       const timezoneOffsetMinutes = Number.isInteger(timezone_offset)
@@ -191,15 +143,7 @@ class ExamController {
         timezoneOffsetMinutes,
       });
 
-      return res
-        .status(ErrorCode.SUCCESS.statusCode)
-        .json(
-          ApiResponse.builder()
-            .code(ErrorCode.SUCCESS.code)
-            .message("Nộp bài thi thành công")
-            .result(result.toJSON())
-            .build(),
-        );
+      return ApiResponse.send(res, ApplicationCode.EXAM_SUBMITTED, result.toJSON());
     } catch (error) {
       next(error);
     }
@@ -212,21 +156,11 @@ class ExamController {
       const { session_id } = req.body || {};
 
       if (!session_id) {
-        throw new AppException(ErrorCode.EXAM_SESSION_ID_REQUIRED);
+        throw new AppException(ApplicationCode.EXAM_SESSION_ID_REQUIRED);
       }
 
       const result = await examService.cancelExam(userId, id, session_id);
-      return res.status(ErrorCode.SUCCESS.statusCode).json(
-        ApiResponse.builder()
-          .code(ErrorCode.SUCCESS.code)
-          .message(
-            result.cancelled
-              ? "Đã hủy phiên làm bài"
-              : "Phiên làm bài không ở trạng thái đang làm dở",
-          )
-          .result(result)
-          .build(),
-      );
+      return ApiResponse.send(res, result.cancelled ? ApplicationCode.EXAM_CANCELLATION_COMPLETED : ApplicationCode.EXAM_CANCELLATION_SKIPPED, result);
     } catch (error) {
       next(error);
     }
@@ -238,13 +172,7 @@ class ExamController {
       const { sessionId } = req.params;
       const feedback = await examService.getAiFeedback(userId, sessionId);
 
-      return res.status(ErrorCode.SUCCESS.statusCode).json(
-        ApiResponse.builder()
-          .code(ErrorCode.SUCCESS.code)
-          .message("Lấy kết quả phân tích AI thành công")
-          .result(feedback)
-          .build(),
-      );
+      return ApiResponse.send(res, ApplicationCode.EXAM_AI_FEEDBACK_FETCHED, feedback);
     } catch (error) {
       next(error);
     }
@@ -263,9 +191,7 @@ class ExamController {
         order,
       });
 
-      return res
-        .status(200)
-        .json(ApiResponse.success(data, "Lấy danh sách đề thi thành công."));
+      return ApiResponse.send(res, ApplicationCode.EXAMS_FETCHED, data);
     } catch (error) {
       next(error);
     }
@@ -274,9 +200,7 @@ class ExamController {
   async getManagedExamDetail(req, res, next) {
     try {
       const exam = await examService.getManagedExamDetail(req.params.id);
-      return res
-        .status(200)
-        .json(ApiResponse.success(exam, "Lấy chi tiết đề thi và câu hỏi thành công."));
+      return ApiResponse.send(res, ApplicationCode.EXAM_WITH_QUESTIONS_FETCHED, exam);
     } catch (error) {
       next(error);
     }
@@ -294,9 +218,7 @@ class ExamController {
         examType,
       });
 
-      return res
-        .status(201)
-        .json(ApiResponse.success(createdExam, "Sinh đề thi thành công!"));
+      return ApiResponse.send(res, ApplicationCode.EXAM_GENERATED, createdExam);
     } catch (error) {
       next(error);
     }
@@ -305,9 +227,7 @@ class ExamController {
   async deleteExam(req, res, next) {
     try {
       const deleted = await examService.deleteExam(req.params.id);
-      return res
-        .status(200)
-        .json(ApiResponse.success(deleted, "Xóa đề thi thành công."));
+      return ApiResponse.send(res, ApplicationCode.EXAM_DELETED, deleted);
     } catch (error) {
       next(error);
     }
