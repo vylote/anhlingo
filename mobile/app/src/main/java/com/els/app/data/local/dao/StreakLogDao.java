@@ -12,6 +12,6 @@ public interface StreakLogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertStreakLog(StreakLogEntity log);
 
-    @Query("SELECT * FROM streak_logs WHERE userId = :userId ORDER BY activity_date DESC")
+    @Query("SELECT * FROM streak_logs WHERE userId = :userId ORDER BY id ASC")
     List<StreakLogEntity> getStreakLogsByUserId(long userId);
 }

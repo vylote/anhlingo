@@ -13,7 +13,7 @@ public interface WordDao {
     void insertWords(List<WordEntity> words);
 
     // Hỗ trợ tra từ offline bằng gợi ý tìm kiếm theo tiền tố
-    @Query("SELECT * FROM words WHERE word LIKE :searchQuery || '%' ORDER BY word ASC LIMIT 50")
+    @Query("SELECT * FROM words WHERE word LIKE :searchQuery || '%' ORDER BY id ASC LIMIT 50")
     List<WordEntity> searchWords(String searchQuery);
 
     @Query("SELECT * FROM words WHERE id = :id LIMIT 1")

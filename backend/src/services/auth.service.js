@@ -1,9 +1,5 @@
 const {
-  usernameMinLength,
-  usernameRequirementText,
   USERNAME_REGEX,
-  passwordMinLength,
-  passwordRequirementText,
   PASSWORD_REGEX,
   BCRYPT_SALT_ROUNDS
 } = require("../constants/auth.constants");
@@ -28,26 +24,26 @@ class AuthService {
     password
   }) {
     if (typeof username !== "string" || !USERNAME_REGEX.test(username)) {
-      throw new AppException(ErrorCode.INVALID_DATA, `Tên đăng nhập phải có tối thiểu ${usernameMinLength} ký tự, ${usernameRequirementText}.`);
+      throw new AppException(ErrorCode.USERNAME_INVALID);
     }
     if (typeof password !== "string" || !PASSWORD_REGEX.test(password)) {
-      throw new AppException(ErrorCode.INVALID_DATA, `Mật khẩu phải có tối thiểu ${passwordMinLength} ký tự và có ${passwordRequirementText}.`);
+      throw new AppException(ErrorCode.PASSWORD_INVALID);
     }
     const allowRegistration = await systemSettingService.get("system.allow_registration", true);
     if (!allowRegistration) {
-      throw new AppException(ErrorCode.UNAUTHORIZED, "Hệ thống đang tạm khóa tính năng đăng ký thành viên mới. Vui lòng quay lại sau.");
+      throw new AppException(ErrorCode.REGISTRATION_DISABLED);
     }
     const existingUser = await userRepository.findByUsername(username);
     if (existingUser) {
-      throw new AppException(ErrorCode.RESOURCE_EXISTED, "Tên đăng nhập đã được sử dụng");
+      throw new AppException(ErrorCode.USERNAME_EXISTED);
     }
     const existingEmail = await userRepository.findByEmail(email);
     if (existingEmail) {
-      throw new AppException(ErrorCode.RESOURCE_EXISTED, "Địa chỉ email đã được đăng ký.");
+      throw new AppException(ErrorCode.EMAIL_EXISTED);
     }
     const studentRole = await roleRepository.findByCode(DEFAULT_ROLE_CODE);
     if (!studentRole) {
-      throw new AppException(ErrorCode.SYSTEM_ERROR, "Vai trò STUDENT chưa được khởi tạo trong hệ thống. Vui lòng seed bảng roles trước.");
+      throw new AppException(ErrorCode.STUDENT_ROLE_NOT_CONFIGURED);
     }
     const salt = await bcrypt.genSalt(BCRYPT_SALT_ROUNDS);
     const passwordHash = await bcrypt.hash(password, salt);
@@ -68,15 +64,15 @@ class AuthService {
       user = await userRepository.findByEmail(username);
     }
     if (!user) {
-      throw new AppException(ErrorCode.UNAUTHENTICATED, "Tên đăng nhập hoặc mật khẩu không chính xác");
+      throw new AppException(ErrorCode.INVALID_CREDENTIALS);
     }
     const isMatch = await bcrypt.compare(password, user.password_hash);
     if (!isMatch) {
-      throw new AppException(ErrorCode.UNAUTHENTICATED, "Tên đăng nhập hoặc mật khẩu không chính xác");
+      throw new AppException(ErrorCode.INVALID_CREDENTIALS);
     }
     const maintenanceMode = await systemSettingService.get("system.maintenance_mode", false);
     if (maintenanceMode && user.role !== "ADMIN") {
-      throw new AppException(ErrorCode.SYSTEM_ERROR, "Hệ thống đang trong chế độ bảo trì nâng cấp. Chỉ Quản trị viên mới có thể truy cập.");
+      throw new AppException(ErrorCode.MAINTENANCE_MODE);
     }
     const sessionId = crypto.randomUUID();
     const payload = {
@@ -111,7 +107,7 @@ class AuthService {
   async getUserProfile(userId) {
     const user = await userRepository.findById(userId);
     if (!user) {
-      throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy hồ sơ người dùng.");
+      throw new AppException(ErrorCode.USER_NOT_EXISTED);
     }
     return user.toJSON();
   }

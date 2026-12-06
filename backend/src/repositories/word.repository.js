@@ -191,5 +191,15 @@ class WordRepository {
     } = await db.query(sql, params);
     return rows.map(r => r.meaning_vi).filter(Boolean);
   }
+
+  async findExamVocabularyByTopic(topicId) {
+    const { rows } = await db.query("SELECT id, word, pronunciation, part_of_speech, meaning_vi FROM words WHERE topic_id = $1", [topicId]);
+    return rows;
+  }
+
+  async findExamDistractorsOutsideTopic(topicId, limit = 150) {
+    const { rows } = await db.query("SELECT id, word, meaning_vi, part_of_speech FROM words WHERE topic_id != $1 AND topic_id IS NOT NULL ORDER BY RANDOM() LIMIT $2", [topicId, limit]);
+    return rows;
+  }
 }
 module.exports = new WordRepository();

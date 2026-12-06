@@ -1,3 +1,5 @@
+const AppException = require("../exceptions/app.exception");
+const { ErrorCode } = require("../common/error-code");
 const systemSettingRepository = require("../repositories/system-setting.repository");
 const redisClient = require("../config/redis");
 const {
@@ -89,7 +91,7 @@ class SystemSettingService {
   }
   async updateSettings(settingsMap) {
     if (!settingsMap || typeof settingsMap !== "object") {
-      throw new Error("Dữ liệu cấu hình không hợp lệ.");
+      throw new AppException(ErrorCode.SETTINGS_INVALID);
     }
     const updates = Object.entries(settingsMap).map(([key, value]) => ({
       key,

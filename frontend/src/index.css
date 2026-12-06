@@ -129,6 +129,10 @@
 }
 
 @layer components {
+  .auth-field-label {
+    @apply block text-xs font-black uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5;
+  }
+
   .auth-layout:where(.dark, .dark *) {
     --color-study-background: #c7d3cd;
     --color-study-sidebar: #d5dfd7;

@@ -1,111 +1,108 @@
-const HttpStatus = {
-  OK: 200,
-  CREATED: 201,
-  BAD_REQUEST: 400,
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  CONFLICT: 409,
-  INTERNAL_SERVER_ERROR: 500
-};
-const ErrorCode = Object.freeze({
-  SUCCESS: {
-    code: 1000,
-    message: "Thành công",
-    statusCode: HttpStatus.OK
-  },
-  CREATED: {
-    code: 1000,
-    message: "Tạo mới thành công",
-    statusCode: HttpStatus.CREATED
-  },
-  UNCATEGORIZED_EXCEPTION: {
-    code: 9999,
-    message: "Uncategorized error",
-    statusCode: HttpStatus.INTERNAL_SERVER_ERROR
-  },
-  SYSTEM_ERROR: {
-    code: 1016,
-    message: "Lỗi hệ thống khi xử lý dữ liệu",
-    statusCode: HttpStatus.INTERNAL_SERVER_ERROR
-  },
-  INVALID_DATA: {
-    code: 1021,
-    message: "Dữ liệu không hợp lệ hoặc thiếu thông tin bắt buộc",
-    statusCode: HttpStatus.BAD_REQUEST
-  },
-  RESOURCE_EXISTED: {
-    code: 1001,
-    message: "Resource already existed",
-    statusCode: HttpStatus.CONFLICT
-  },
-  RESOURCE_NOT_FOUND: {
-    code: 1002,
-    message: "Resource not found",
-    statusCode: HttpStatus.NOT_FOUND
-  },
-  UNAUTHENTICATED: {
-    code: 1013,
-    message: "Unauthenticated",
-    statusCode: HttpStatus.UNAUTHORIZED
-  },
-  UNAUTHORIZED: {
-    code: 1009,
-    message: "You don't have permission to do that",
-    statusCode: HttpStatus.FORBIDDEN
-  },
-  WORD_NOT_FOUND: {
-    code: 2001,
-    message: "Không tìm thấy từ vựng trong từ điển",
-    statusCode: HttpStatus.NOT_FOUND
-  },
-  EXAM_NOT_FOUND: {
-    code: 2002,
-    message: "Đề thi không tồn tại",
-    statusCode: HttpStatus.NOT_FOUND
-  },
-  EXAM_EXPIRED: {
-    code: 2003,
-    message: "Thời gian làm bài thi đã hết",
-    statusCode: HttpStatus.BAD_REQUEST
-  },
-  EXAM_ALREADY_IN_PROGRESS: {
-    code: 2005,
-    message: "Bạn đang có một phiên làm bài thi này chưa hoàn thành",
-    statusCode: HttpStatus.CONFLICT
-  },
-  EXAM_SESSION_INVALID: {
-    code: 2006,
-    message: "Phiên làm bài không hợp lệ hoặc đã kết thúc",
-    statusCode: HttpStatus.BAD_REQUEST
-  },
-  TOPIC_NOT_FOUND: {
-    code: 2004,
-    message: "Không tìm thấy chủ đề trong hệ thống",
-    statusCode: HttpStatus.NOT_FOUND
-  },
-  USERNAME_EXISTED: {
-    code: "1022",
-    message: "Tên đăng nhập đã tồn tại.",
-    statusCode: 400
-  },
-  EMAIL_EXISTED: {
-    code: "1023",
-    message: "Email đã được sử dụng.",
-    statusCode: 400
-  },
-  INVALID_CREDENTIALS: {
-    code: "1024",
-    message: "Tên đăng nhập hoặc mật khẩu không đúng.",
-    statusCode: 401
-  },
-  USER_NOT_EXISTED: {
-    code: "1025",
-    message: "Không tìm thấy người dùng.",
-    statusCode: 404
-  }
+const codeGroups = require("../../../shared/error-codes.json");
+const authPolicy = require("../../../shared/auth-policy.json");
+
+const HttpStatus = Object.freeze({ OK: 200, CREATED: 201, BAD_REQUEST: 400, UNAUTHORIZED: 401, FORBIDDEN: 403, NOT_FOUND: 404, CONFLICT: 409, INTERNAL_SERVER_ERROR: 500 });
+
+function defineGroup(group, definitions) {
+  const metadata = codeGroups[group];
+  const errors = Object.fromEntries(Object.entries(definitions).map(([key, [message, statusCode]]) => [
+    key,
+    Object.freeze({ code: metadata.codes[key], group, message, statusCode }),
+  ]));
+  return Object.freeze({ name: metadata.name, range: metadata.range, errors: Object.freeze(errors) });
+}
+
+const ErrorGroups = Object.freeze({
+  COMMON: defineGroup("COMMON", {
+    SUCCESS: ["Thành công", HttpStatus.OK],
+    CREATED: ["Tạo mới thành công", HttpStatus.CREATED],
+    INVALID_DATA: ["Dữ liệu không hợp lệ hoặc thiếu thông tin bắt buộc", HttpStatus.BAD_REQUEST],
+    RESOURCE_EXISTED: ["Resource already existed", HttpStatus.CONFLICT],
+    RESOURCE_NOT_FOUND: ["Resource not found", HttpStatus.NOT_FOUND],
+    PAGE_INVALID: ["Số trang phải lớn hơn hoặc bằng 1.", HttpStatus.BAD_REQUEST],
+    PAGE_SIZE_INVALID: ["Số phần tử mỗi trang phải nằm trong khoảng 1–100.", HttpStatus.BAD_REQUEST],
+  }),
+  AUTH: defineGroup("AUTH", {
+    INVALID_CREDENTIALS: ["Tên đăng nhập hoặc mật khẩu không chính xác.", HttpStatus.UNAUTHORIZED],
+    UNAUTHENTICATED: ["Unauthenticated", HttpStatus.UNAUTHORIZED],
+    PASSWORD_INVALID: [`Mật khẩu phải có tối thiểu ${authPolicy.passwordMinLength} ký tự và có ${authPolicy.passwordRequirementText}.`, HttpStatus.BAD_REQUEST],
+    REGISTRATION_DISABLED: ["Hệ thống đang tạm khóa tính năng đăng ký thành viên mới. Vui lòng quay lại sau.", HttpStatus.FORBIDDEN],
+    REGISTRATION_FIELDS_REQUIRED: ["Vui lòng cung cấp đầy đủ tên đăng nhập, email và mật khẩu.", HttpStatus.BAD_REQUEST],
+    LOGIN_FIELDS_REQUIRED: ["Vui lòng điền tài khoản và mật khẩu.", HttpStatus.BAD_REQUEST],
+    TOKEN_REQUIRED: ["Không tìm thấy token xác thực. Vui lòng đăng nhập.", HttpStatus.UNAUTHORIZED],
+    AUTH_SESSION_INVALID: ["Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.", HttpStatus.UNAUTHORIZED],
+    AUTH_SESSION_EXPIRED: ["Phiên đăng nhập đã hết hạn hoặc đã bị thu hồi. Vui lòng đăng nhập lại.", HttpStatus.UNAUTHORIZED],
+  }),
+  USER: defineGroup("USER", {
+    USERNAME_INVALID: [`Tên đăng nhập phải có tối thiểu ${authPolicy.usernameMinLength} ký tự, ${authPolicy.usernameRequirementText}.`, HttpStatus.BAD_REQUEST],
+    USERNAME_EXISTED: ["Tên đăng nhập đã được sử dụng.", HttpStatus.CONFLICT],
+    EMAIL_EXISTED: ["Địa chỉ email đã được đăng ký.", HttpStatus.CONFLICT],
+    USER_NOT_EXISTED: ["Không tìm thấy người dùng.", HttpStatus.NOT_FOUND],
+  }),
+  ACCESS: defineGroup("ACCESS", {
+    ROLE_ID_INVALID: ["Mã vai trò không hợp lệ.", HttpStatus.BAD_REQUEST],
+    ROLE_NOT_FOUND: ["Vai trò được chọn không tồn tại trong hệ thống.", HttpStatus.NOT_FOUND],
+    SELF_ADMIN_ROLE_REVOKE_FORBIDDEN: ["Bạn không thể tự thu hồi quyền quản trị viên của tài khoản đang đăng nhập.", HttpStatus.BAD_REQUEST],
+    USER_ROLE_MISSING: ["Không xác định được vai trò người dùng.", HttpStatus.UNAUTHORIZED],
+    PERMISSION_REQUIRED: ["Bạn không có quyền thực hiện hành động này (yêu cầu quyền: {permissionCode}).", HttpStatus.FORBIDDEN],
+    ADMIN_REQUIRED: ["Truy cập bị từ chối: yêu cầu quyền quản trị viên.", HttpStatus.FORBIDDEN],
+    UNAUTHORIZED: ["You don't have permission to do that", HttpStatus.FORBIDDEN],
+    STUDENT_ROLE_NOT_CONFIGURED: ["Vai trò học viên chưa được khởi tạo trong hệ thống.", HttpStatus.INTERNAL_SERVER_ERROR],
+  }),
+  EXAM: defineGroup("EXAM", {
+    EXAM_NOT_FOUND: ["Đề thi không tồn tại", HttpStatus.NOT_FOUND],
+    EXAM_EXPIRED: ["Thời gian làm bài đã vượt quá giới hạn cho phép ({duration} phút).", HttpStatus.BAD_REQUEST],
+    EXAM_ALREADY_IN_PROGRESS: ["Bạn đang có một phiên làm bài thi này chưa hoàn thành", HttpStatus.CONFLICT],
+    EXAM_SESSION_INVALID: ["Phiên làm bài không hợp lệ hoặc đã kết thúc", HttpStatus.BAD_REQUEST],
+    EXAM_ID_INVALID: ["Mã đề thi không hợp lệ.", HttpStatus.BAD_REQUEST],
+    EXAM_RESULT_NOT_FOUND: ["Không tìm thấy lần làm bài.", HttpStatus.NOT_FOUND],
+    EXAM_RESULT_ID_INVALID: ["Mã lần làm bài không hợp lệ.", HttpStatus.BAD_REQUEST],
+    EXAM_SESSION_NOT_FOUND: ["Không tìm thấy phiên làm bài hợp lệ.", HttpStatus.NOT_FOUND],
+    EXAM_ALREADY_SUBMITTED: ["Bài thi này đã được nộp trước đó.", HttpStatus.BAD_REQUEST],
+    EXAM_SESSION_CANCELLED: ["Phiên làm bài này đã bị hủy.", HttpStatus.BAD_REQUEST],
+    EXAM_GENERATION_DISABLED: ["Tính năng sinh đề bằng AI đang bị quản trị viên vô hiệu hóa.", HttpStatus.INTERNAL_SERVER_ERROR],
+    EXAM_GENERATION_FAILED: ["Không thể sinh đề bằng AI. Vui lòng thử lại sau.", HttpStatus.INTERNAL_SERVER_ERROR],
+    PLACEMENT_AI_REQUIRED: ["Bài kiểm tra đầu vào yêu cầu cấu hình API key AI.", HttpStatus.BAD_REQUEST],
+    EXAM_QUESTIONS_NOT_GENERATED: ["Không thể tạo được câu hỏi trắc nghiệm nào.", HttpStatus.INTERNAL_SERVER_ERROR],
+    TOPIC_WORDS_INSUFFICIENT: ["Chủ đề \"{topicTitle}\" không đủ từ vựng để tạo bốn lựa chọn.", HttpStatus.BAD_REQUEST],
+    PLACEMENT_EXAM_NOT_FOUND: ["Chưa có bài kiểm tra đầu vào.", HttpStatus.NOT_FOUND],
+    EXAM_SESSION_ID_REQUIRED: ["Yêu cầu cung cấp session_id.", HttpStatus.BAD_REQUEST],
+    EXAM_SUBMISSION_INVALID: ["Yêu cầu cung cấp session_id và danh sách answers.", HttpStatus.BAD_REQUEST],
+  }),
+  LEARNING: defineGroup("LEARNING", {
+    TOPIC_NOT_FOUND: ["Không tìm thấy chủ đề trong hệ thống", HttpStatus.NOT_FOUND],
+    TOPICS_NOT_CONFIGURED: ["Hệ thống chưa có chủ đề học tập nào được cấu hình. Vui lòng liên hệ quản trị viên.", HttpStatus.INTERNAL_SERVER_ERROR],
+    TOPIC_VOCABULARY_EMPTY: ["Chủ đề này chưa có từ vựng.", HttpStatus.NOT_FOUND],
+    TOPIC_ID_INVALID: ["Vui lòng chọn một chủ đề hợp lệ.", HttpStatus.BAD_REQUEST],
+    LESSON_QUESTIONS_INVALID: ["Danh sách câu hỏi không hợp lệ hoặc phiên học đã hết hạn.", HttpStatus.BAD_REQUEST],
+    LESSON_COMPLETION_INVALID: ["Thiếu dữ liệu hoàn thành bài luyện tập.", HttpStatus.BAD_REQUEST],
+    FLASHCARD_STATUS_INVALID: ["Trạng thái thẻ ghi nhớ không hợp lệ: {status}.", HttpStatus.BAD_REQUEST],
+    FLASHCARD_NOT_ACCESSIBLE: ["Không tìm thấy thẻ ghi nhớ hoặc bạn không có quyền truy cập.", HttpStatus.NOT_FOUND],
+    TIMEZONE_OFFSET_INVALID: ["Thiếu hoặc sai định dạng timezone_offset (đơn vị: phút).", HttpStatus.BAD_REQUEST],
+    STREAK_DAYS_AGO_INVALID: ["Thiếu hoặc sai định dạng daysAgo.", HttpStatus.BAD_REQUEST],
+  }),
+  DICTIONARY: defineGroup("DICTIONARY", {
+    WORD_NOT_FOUND: ["Không tìm thấy từ vựng trong từ điển", HttpStatus.NOT_FOUND],
+    DICTIONARY_QUERY_REQUIRED: ["Từ khóa tìm kiếm không được để trống.", HttpStatus.BAD_REQUEST],
+    DICTIONARY_QUERY_TOO_LONG: ["Vui lòng nhập một từ hoặc cụm từ ngắn để tra cứu, không phải cả câu.", HttpStatus.BAD_REQUEST],
+    DICTIONARY_QUERY_TOO_MANY_WORDS: ["Vui lòng nhập tối đa bốn từ để tra cứu từ điển.", HttpStatus.BAD_REQUEST],
+  }),
+  AI: defineGroup("AI", {
+    AI_RESPONSE_EMPTY: ["Dịch vụ AI trả về phản hồi rỗng.", HttpStatus.INTERNAL_SERVER_ERROR],
+    AI_RESPONSE_INVALID: ["Dịch vụ AI trả về dữ liệu không đúng định dạng.", HttpStatus.INTERNAL_SERVER_ERROR],
+    AI_RATE_LIMITED: ["Quá giới hạn tần suất yêu cầu AI, vui lòng thử lại sau.", HttpStatus.INTERNAL_SERVER_ERROR],
+    AI_REQUEST_FAILED: ["Dịch vụ AI xử lý yêu cầu thất bại (HTTP {status}).", HttpStatus.INTERNAL_SERVER_ERROR],
+    AI_QUESTIONS_INVALID: ["Dữ liệu câu hỏi AI không đúng định dạng mảng.", HttpStatus.INTERNAL_SERVER_ERROR],
+    AI_QUESTIONS_EMPTY: ["Không có câu hỏi trắc nghiệm hợp lệ nào được tạo ra.", HttpStatus.INTERNAL_SERVER_ERROR],
+  }),
+  SYSTEM: defineGroup("SYSTEM", {
+    SYSTEM_ERROR: ["Lỗi hệ thống khi xử lý dữ liệu", HttpStatus.INTERNAL_SERVER_ERROR],
+    MAINTENANCE_MODE: ["Hệ thống đang bảo trì nâng cấp. Vui lòng quay lại sau.", HttpStatus.INTERNAL_SERVER_ERROR],
+    SETTINGS_INVALID: ["Dữ liệu cấu hình không hợp lệ.", HttpStatus.BAD_REQUEST],
+    UNCATEGORIZED_EXCEPTION: ["Uncategorized error", HttpStatus.INTERNAL_SERVER_ERROR],
+  }),
 });
-module.exports = {
-  ErrorCode,
-  HttpStatus
-};
+
+const ErrorCode = Object.freeze(Object.assign({}, ...Object.values(ErrorGroups).map((group) => group.errors)));
+
+module.exports = { ErrorCode, ErrorGroups, HttpStatus };

@@ -17,7 +17,7 @@ class StreakRepository {
       SELECT TO_CHAR(activity_date, 'YYYY-MM-DD') AS date_str
       FROM streak_logs
       WHERE user_id = $1
-      ORDER BY activity_date DESC;
+      ORDER BY id ASC;
     `;
     const {
       rows

@@ -7,11 +7,11 @@ const authorize = permissionCode => {
   return async (req, res, next) => {
     try {
       if (!req.user?.role) {
-        return next(new AppException(ErrorCode.UNAUTHENTICATED, "Không xác định được vai trò người dùng."));
+        return next(new AppException(ErrorCode.USER_ROLE_MISSING));
       }
       const rolePermissions = await permissionService.getRolePermissions(req.user.role);
       if (!rolePermissions.includes(permissionCode)) {
-        return next(new AppException(ErrorCode.UNAUTHORIZED, `Bạn không có quyền thực hiện hành động này (yêu cầu quyền: ${permissionCode}).`));
+        return next(new AppException(ErrorCode.PERMISSION_REQUIRED, { permissionCode }));
       }
       next();
     } catch (error) {

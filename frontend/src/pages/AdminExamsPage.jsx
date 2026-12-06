@@ -1,3 +1,4 @@
+import DEFAULT_LIST_ORDER from "../../../shared/list-order.json";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -29,10 +30,7 @@ export default function AdminExamsPage() {
   const [{
     sortBy,
     order
-  }, setSort] = useState({
-    sortBy: "created_at",
-    order: "desc"
-  });
+  }, setSort] = useState({ ...DEFAULT_LIST_ORDER });
   const [selectedExamDetail, setSelectedExamDetail] = useState(null);
   const [examToDelete, setExamToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);

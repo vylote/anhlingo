@@ -12,7 +12,7 @@ public interface FlashcardDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertFlashcards(List<FlashcardEntity> flashcards);
 
-    @Query("SELECT * FROM flashcards WHERE userId = :userId")
+    @Query("SELECT * FROM flashcards WHERE userId = :userId ORDER BY id ASC")
     List<FlashcardEntity> getFlashcardsByUserId(long userId);
 
     @Query("UPDATE flashcards SET status = :status, last_reviewed = :lastReviewed WHERE id = :id")

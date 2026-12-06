@@ -1,4 +1,3 @@
-const adminExamService = require("../services/admin-exam.service");
 const examService = require("../services/exam.service");
 const ApiResponse = require("../common/api-response");
 const { ErrorCode } = require("../common/error-code");
@@ -30,13 +29,10 @@ class ExamController {
       const parsedPageSize = parseInt(pageSize, 10) || 10;
 
       if (parsedPage < 1) {
-        throw new AppException(ErrorCode.INVALID_DATA, "page phải >= 1");
+        throw new AppException(ErrorCode.PAGE_INVALID);
       }
       if (parsedPageSize < 1 || parsedPageSize > 100) {
-        throw new AppException(
-          ErrorCode.INVALID_DATA,
-          "pageSize phải trong khoảng 1-100",
-        );
+        throw new AppException(ErrorCode.PAGE_SIZE_INVALID);
       }
 
       const result = await examService.searchExams({
@@ -103,7 +99,7 @@ class ExamController {
     try {
       const resultId = Number(req.params.resultId);
       if (!/^\d+$/.test(req.params.resultId) || resultId < 1 || resultId > 2147483647) {
-        throw new AppException(ErrorCode.INVALID_DATA, "Mã lần làm bài không hợp lệ.");
+        throw new AppException(ErrorCode.EXAM_RESULT_ID_INVALID);
       }
       const result = await examService.getHistoryDetail(req.user.id, resultId);
       return res.json(ApiResponse.success(result));
@@ -149,10 +145,7 @@ class ExamController {
       const pageSize = parseInt(req.query.pageSize, 10) || 10;
 
       if (!session_id) {
-        throw new AppException(
-          ErrorCode.INVALID_DATA,
-          "Yêu cầu cung cấp session_id",
-        );
+        throw new AppException(ErrorCode.EXAM_SESSION_ID_REQUIRED);
       }
 
       const pageResult = await examService.getQuestionsPage({
@@ -183,10 +176,7 @@ class ExamController {
       const { session_id, answers, timezone_offset } = req.body || {};
 
       if (!session_id || !Array.isArray(answers)) {
-        throw new AppException(
-          ErrorCode.INVALID_DATA,
-          "Yêu cầu cung cấp session_id và danh sách answers",
-        );
+        throw new AppException(ErrorCode.EXAM_SUBMISSION_INVALID);
       }
 
       const timezoneOffsetMinutes = Number.isInteger(timezone_offset)
@@ -222,10 +212,7 @@ class ExamController {
       const { session_id } = req.body || {};
 
       if (!session_id) {
-        throw new AppException(
-          ErrorCode.INVALID_DATA,
-          "Yêu cầu cung cấp session_id",
-        );
+        throw new AppException(ErrorCode.EXAM_SESSION_ID_REQUIRED);
       }
 
       const result = await examService.cancelExam(userId, id, session_id);
@@ -266,7 +253,7 @@ class ExamController {
   async getManagedExams(req, res, next) {
     try {
       const { page, limit, search, topicId, examType, sortBy, order } = req.query;
-      const data = await adminExamService.getExams({
+      const data = await examService.getManagedExams({
         page,
         limit,
         search,
@@ -286,7 +273,7 @@ class ExamController {
 
   async getManagedExamDetail(req, res, next) {
     try {
-      const exam = await adminExamService.getExamDetail(req.params.id);
+      const exam = await examService.getManagedExamDetail(req.params.id);
       return res
         .status(200)
         .json(ApiResponse.success(exam, "Lấy chi tiết đề thi và câu hỏi thành công."));
@@ -298,7 +285,7 @@ class ExamController {
   async generateExam(req, res, next) {
     try {
       const { topicId, count, duration, title, method, examType } = req.body;
-      const createdExam = await adminExamService.generateExam({
+      const createdExam = await examService.generateExam({
         topicId,
         count,
         duration,
@@ -317,7 +304,7 @@ class ExamController {
 
   async deleteExam(req, res, next) {
     try {
-      const deleted = await adminExamService.deleteExam(req.params.id);
+      const deleted = await examService.deleteExam(req.params.id);
       return res
         .status(200)
         .json(ApiResponse.success(deleted, "Xóa đề thi thành công."));
