@@ -8,6 +8,7 @@ import MainLayout from "../layouts/MainLayout";
 import PronunciationPractice from "../components/PronunciationPractice";
 import { getBackendTimezoneOffset } from "../utils/timezone";
 import { fetchStreakStatus } from "../store/slice/streakSlice";
+import { playAudio } from "../utils/audio";
 
 const PHASES = [
   { key: "learn", label: "Học từ vựng" },
@@ -17,11 +18,7 @@ const PHASES = [
 const OPTION_KEYS = ["A", "B", "C", "D"];
 
 function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-US";
-  utterance.rate = 0.85;
-  window.speechSynthesis.speak(utterance);
+  playAudio(text);
 }
 
 function BackButton({ onClick }) {
@@ -227,6 +224,7 @@ export default function TopicLessonPage() {
   }
 
   if (result) {
+    const isPassed = Math.round(result.combinedScore) >= 80;
     const scoreCards = [
       { label: "Trắc nghiệm", value: result.quizScore, icon: ClipboardList },
       { label: "Phát âm", value: result.pronunciationScore, icon: Mic },
@@ -239,10 +237,12 @@ export default function TopicLessonPage() {
             <CircleCheck aria-hidden="true" className="h-8 w-8 text-[#58cc02]" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">
-            Hoàn thành bài học!
+            {isPassed ? "Chúc mừng! Bạn đã đạt điểm giỏi bài học" : "Hoàn thành bài học"}
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-8">
-            Kết quả của bạn đã được cập nhật trực tiếp vào lộ trình học tập.
+            {isPassed
+              ? "Bạn đã đạt chuẩn bài học (từ 80% trở lên). Hãy tiếp tục làm bài thi chủ đề để hoàn thành toàn bộ điều kiện mở khóa chủ đề tiếp theo."
+              : "Bạn cần đạt tối thiểu 80% tổng điểm bài học (đúng từ 8/10 câu trắc nghiệm và phát âm) để đủ điều kiện xét mở khóa."}
           </p>
 
           <div className="grid grid-cols-3 gap-3 mb-8">
@@ -258,7 +258,11 @@ export default function TopicLessonPage() {
                 <c.icon aria-hidden="true" className="mx-auto mb-1 h-5 w-5 text-sky-600 dark:text-sky-400" />
                 <p
                   className={`text-2xl sm:text-3xl font-black ${
-                    c.highlight ? "text-[#58cc02]" : "text-gray-900 dark:text-white"
+                    c.highlight
+                      ? isPassed
+                        ? "text-[#58cc02]"
+                        : "text-amber-500"
+                      : "text-gray-900 dark:text-white"
                   }`}
                 >
                   {Math.round(c.value)}%
@@ -279,7 +283,11 @@ export default function TopicLessonPage() {
             </button>
             <button
               onClick={() => navigate("/learn")}
-              className="flex-1 py-3.5 rounded-2xl font-black text-sm uppercase text-white bg-[#58cc02] hover:bg-[#4cb001] transition-all shadow-md shadow-[#58cc02]/25 cursor-pointer"
+              className={`flex-1 py-3.5 rounded-2xl font-black text-sm uppercase text-white transition-all shadow-md cursor-pointer inline-flex items-center justify-center gap-2 ${
+                isPassed
+                  ? "bg-[#58cc02] hover:bg-[#4cb001] shadow-[#58cc02]/25"
+                  : "bg-gray-700 hover:bg-gray-800 shadow-gray-700/25"
+              }`}
             >
               Về lộ trình <ArrowRight aria-hidden="true" className="ml-1 inline h-4 w-4" />
             </button>

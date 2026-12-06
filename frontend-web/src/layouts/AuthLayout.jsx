@@ -1,10 +1,13 @@
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { X, ArrowLeft, Sun, Moon } from "lucide-react";
 import SiteFooter from "../components/SiteFooter";
 import { useTheme } from "../context/ThemeContext";
 
 export default function AuthLayout({ onClose, onBack, mode = "login", children }) {
   const { isDark, toggleTheme } = useTheme();
+  const user = useSelector((state) => state.auth?.user);
+  const showAuthAction = mode !== "onboarding" && !user;
 
   return (
     <div className="auth-layout min-h-dvh w-full bg-study-background dark:bg-[#16171d] text-gray-900 dark:text-gray-100 flex flex-col justify-between transition-colors duration-200 select-none">
@@ -35,30 +38,35 @@ export default function AuthLayout({ onClose, onBack, mode = "login", children }
 
           {/* Right Controls: Switch Mode + Theme + Close */}
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-3">
-            <Link
-              to="/admin/login"
-              aria-label="Đăng nhập quản trị"
-              title="Đăng nhập quản trị"
-              className="auth-header-control px-3 sm:px-4 text-study-secondary dark:text-teal-300 text-xs sm:text-sm font-black uppercase tracking-wider"
-            >
-              Đăng nhập quản trị
-            </Link>
+            {showAuthAction && (
+              <>
+                <Link
+                  to="/admin/login"
+                  aria-label="Đăng nhập quản trị"
+                  title="Đăng nhập quản trị"
+                  className="auth-header-control px-3 sm:px-4 text-study-secondary dark:text-teal-300 text-xs sm:text-sm font-black uppercase tracking-wider"
+                >
+                  Đăng nhập quản trị
+                </Link>
 
-            {/* Quick Switch Mode Button (Duolingo Header Style) */}
-            {mode === "login" ? (
-              <Link
-                to="/register"
-                className="auth-header-control px-3 sm:px-4 text-sky-800 dark:text-[#38bdf8] font-black text-xs sm:text-sm uppercase tracking-wider"
-              >
-                Đăng ký
-              </Link>
-            ) : (
-              <Link
-                to="/login"
-                className="auth-header-control px-3 sm:px-4 text-sky-800 dark:text-[#38bdf8] font-black text-xs sm:text-sm uppercase tracking-wider"
-              >
-                Đăng nhập
-              </Link>
+                {/* Quick Switch Mode Button (Duolingo Header Style) */}
+                {mode === "login" ? (
+                  <Link
+                    to="/register"
+                    className="auth-header-control px-3 sm:px-4 text-sky-800 dark:text-[#38bdf8] font-black text-xs sm:text-sm uppercase tracking-wider"
+                  >
+                    Đăng ký
+                  </Link>
+                ) : (
+                  <Link
+                    to="/login"
+                    className="auth-header-control px-3 sm:px-4 text-sky-800 dark:text-[#38bdf8] font-black text-xs sm:text-sm uppercase tracking-wider"
+                  >
+                    Đăng nhập
+                  </Link>
+                )}
+
+              </>
             )}
 
             {/* Theme Toggle Button */}
