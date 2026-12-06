@@ -12,11 +12,11 @@
 9-->INJECTED
 10
 11    <uses-permission android:name="android.permission.INTERNET" />
-11-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:4:5-67
-11-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:4:22-64
+11-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:4:5-67
+11-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:4:22-64
 12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-12-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:5:5-79
-12-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:5:22-76
+12-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:5:5-79
+12-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:5:22-76
 13
 14    <permission
 14-->[androidx.core:core:1.16.0] /home/vylote/.gradle/caches/9.5.0/transforms/55c283df3ceea6eead53966e8b695252/transformed/core-1.16.0/AndroidManifest.xml:22:5-24:47
@@ -30,205 +30,205 @@
 18-->[androidx.core:core:1.16.0] /home/vylote/.gradle/caches/9.5.0/transforms/55c283df3ceea6eead53966e8b695252/transformed/core-1.16.0/AndroidManifest.xml:26:22-94
 19
 20    <application
-20-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:7:5-66:19
+20-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:7:5-66:19
 21        android:allowBackup="true"
-21-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:8:9-35
+21-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:8:9-35
 22        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
 22-->[androidx.core:core:1.16.0] /home/vylote/.gradle/caches/9.5.0/transforms/55c283df3ceea6eead53966e8b695252/transformed/core-1.16.0/AndroidManifest.xml:28:18-86
 23        android:dataExtractionRules="@xml/data_extraction_rules"
-23-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:9:9-65
+23-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:9:9-65
 24        android:debuggable="true"
 25        android:extractNativeLibs="false"
 25-->INJECTED
 26        android:fullBackupContent="@xml/backup_rules"
-26-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:10:9-54
+26-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:10:9-54
 27        android:icon="@mipmap/ic_launcher"
-27-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:11:9-43
+27-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:11:9-43
 28        android:label="@string/app_name"
-28-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:12:9-41
+28-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:12:9-41
 29        android:networkSecurityConfig="@xml/network_security_config"
-29-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/debug/AndroidManifest.xml:3:18-78
+29-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/debug/AndroidManifest.xml:3:18-78
 30        android:roundIcon="@mipmap/ic_launcher_round"
-30-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:13:9-54
+30-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:13:9-54
 31        android:supportsRtl="true"
-31-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:14:9-35
+31-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:14:9-35
 32        android:theme="@style/Theme.Mobileandroid" >
-32-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:15:9-51
+32-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:15:9-51
 33        <activity
-33-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:17:9-24:20
+33-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:17:9-24:20
 34            android:name="com.els.app.ui.SplashActivity"
-34-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:18:13-46
+34-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:18:13-46
 35            android:exported="true" >
-35-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:19:13-36
+35-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:19:13-36
 36            <intent-filter>
-36-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:20:13-23:29
+36-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:20:13-23:29
 37                <action android:name="android.intent.action.MAIN" />
-37-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:21:17-69
-37-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:21:25-66
+37-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:21:17-69
+37-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:21:25-66
 38
 39                <category android:name="android.intent.category.LAUNCHER" />
-39-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:22:17-77
-39-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:22:27-74
+39-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:22:17-77
+39-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:22:27-74
 40            </intent-filter>
 41        </activity>
 42        <activity
-42-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:26:9-87
+42-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:26:9-87
 43            android:name="com.els.app.ui.auth.RegisterActivity"
-43-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:26:19-59
+43-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:26:19-59
 44            android:exported="false" />
-44-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:26:60-84
+44-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:26:60-84
 45        <activity
-45-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:27:9-84
+45-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:27:9-84
 46            android:name="com.els.app.ui.auth.LoginActivity"
-46-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:27:19-56
+46-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:27:19-56
 47            android:exported="false" /> <!-- ===== MỚI ===== -->
-47-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:27:57-81
+47-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:27:57-81
 48        <activity
-48-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:30:9-89
+48-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:30:9-89
 49            android:name="com.els.app.ui.auth.OnboardingActivity"
-49-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:30:19-61
+49-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:30:19-61
 50            android:exported="false" />
-50-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:30:62-86
+50-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:30:62-86
 51        <activity
-51-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:31:9-90
+51-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:31:9-90
 52            android:name="com.els.app.ui.auth.TopicLessonActivity"
-52-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:31:19-62
+52-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:31:19-62
 53            android:exported="false" />
-53-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:31:63-87
+53-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:31:63-87
 54        <activity
-54-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:32:9-87
+54-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:32:9-87
 55            android:name="com.els.app.ui.auth.ExamListActivity"
-55-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:32:19-59
+55-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:32:19-59
 56            android:exported="false" />
-56-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:32:60-84
+56-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:32:60-84
 57        <activity
-57-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:33:9-90
+57-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:33:9-90
 58            android:name="com.els.app.ui.auth.TopicPickerActivity"
-58-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:33:19-62
+58-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:33:19-62
 59            android:exported="false" />
-59-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:33:63-87
+59-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:33:63-87
 60        <activity
-60-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:34:9-90
+60-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:34:9-90
 61            android:name="com.els.app.ui.auth.ExamHistoryActivity"
-61-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:34:19-62
+61-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:34:19-62
 62            android:exported="false" /> <!-- ===== MỚI: khu vực quản trị (chỉ ADMIN) ===== -->
-62-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:34:63-87
+62-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:34:63-87
 63        <activity
-63-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:37:9-89
+63-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:37:9-89
 64            android:name="com.els.app.ui.admin.AdminHomeActivity"
-64-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:37:19-61
+64-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:37:19-61
 65            android:exported="false" />
-65-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:37:62-86
+65-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:37:62-86
 66        <activity
-66-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:38:9-39:58
+66-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:38:9-39:58
 67            android:name="com.els.app.ui.admin.AdminUsersActivity"
-67-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:38:19-62
+67-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:38:19-62
 68            android:exported="false"
-68-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:38:63-87
+68-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:38:63-87
 69            android:windowSoftInputMode="adjustResize" />
-69-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:39:13-55
+69-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:39:13-55
 70        <activity
-70-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:40:9-96
+70-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:40:9-96
 71            android:name="com.els.app.ui.admin.AdminPermissionsActivity"
-71-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:40:19-68
+71-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:40:19-68
 72            android:exported="false" />
-72-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:40:69-93
+72-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:40:69-93
 73        <activity
-73-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:41:9-42:58
+73-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:41:9-42:58
 74            android:name="com.els.app.ui.admin.AdminExamsActivity"
-74-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:41:19-62
+74-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:41:19-62
 75            android:exported="false"
-75-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:41:63-87
+75-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:41:63-87
 76            android:windowSoftInputMode="adjustResize" />
-76-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:42:13-55
+76-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:42:13-55
 77        <activity
-77-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:43:9-44:58
+77-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:43:9-44:58
 78            android:name="com.els.app.ui.admin.AdminExamGenerateActivity"
-78-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:43:19-69
+78-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:43:19-69
 79            android:exported="false"
-79-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:43:70-94
+79-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:43:70-94
 80            android:windowSoftInputMode="adjustResize" />
-80-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:44:13-55
+80-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:44:13-55
 81        <activity
-81-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:45:9-46:58
+81-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:45:9-46:58
 82            android:name="com.els.app.ui.admin.AdminSettingsActivity"
-82-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:45:19-65
+82-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:45:19-65
 83            android:exported="false"
-83-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:45:66-90
+83-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:45:66-90
 84            android:windowSoftInputMode="adjustResize" />
-84-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:46:13-55
+84-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:46:13-55
 85        <activity
-85-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:48:9-49:58
+85-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:48:9-49:58
 86            android:name="com.els.app.ui.auth.HomeActivity"
-86-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:48:19-55
+86-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:48:19-55
 87            android:exported="false"
-87-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:48:56-80
+87-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:48:56-80
 88            android:windowSoftInputMode="adjustResize" />
-88-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:49:13-55
+88-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:49:13-55
 89        <activity
-89-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:50:9-51:58
+89-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:50:9-51:58
 90            android:name="com.els.app.ui.auth.ProfileActivity"
-90-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:50:19-58
+90-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:50:19-58
 91            android:exported="false"
-91-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:50:59-83
+91-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:50:59-83
 92            android:windowSoftInputMode="adjustResize" />
-92-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:51:13-55
+92-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:51:13-55
 93        <activity
-93-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:52:9-53:58
+93-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:52:9-53:58
 94            android:name="com.els.app.ui.auth.ProgressActivity"
-94-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:52:19-59
+94-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:52:19-59
 95            android:exported="false"
-95-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:52:60-84
+95-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:52:60-84
 96            android:windowSoftInputMode="adjustResize" />
-96-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:53:13-55
+96-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:53:13-55
 97        <activity
-97-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:54:9-55:58
+97-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:54:9-55:58
 98            android:name="com.els.app.ui.auth.LearnActivity"
-98-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:54:19-56
+98-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:54:19-56
 99            android:exported="false"
-99-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:54:57-81
+99-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:54:57-81
 100            android:windowSoftInputMode="adjustResize" />
-100-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:55:13-55
+100-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:55:13-55
 101        <activity
-101-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:56:9-57:58
+101-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:56:9-57:58
 102            android:name="com.els.app.ui.auth.VocabularyActivity"
-102-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:56:19-61
+102-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:56:19-61
 103            android:exported="false"
-103-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:56:62-86
+103-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:56:62-86
 104            android:windowSoftInputMode="adjustResize" />
-104-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:57:13-55
+104-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:57:13-55
 105        <activity
-105-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:58:9-59:58
+105-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:58:9-59:58
 106            android:name="com.els.app.ui.auth.DictionaryActivity"
-106-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:58:19-61
+106-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:58:19-61
 107            android:exported="false"
-107-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:58:62-86
+107-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:58:62-86
 108            android:windowSoftInputMode="adjustResize" />
-108-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:59:13-55
+108-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:59:13-55
 109        <activity
-109-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:60:9-61:58
+109-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:60:9-61:58
 110            android:name="com.els.app.ui.auth.GrammarActivity"
-110-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:60:19-58
+110-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:60:19-58
 111            android:exported="false"
-111-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:60:59-83
+111-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:60:59-83
 112            android:windowSoftInputMode="adjustResize" />
-112-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:61:13-55
+112-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:61:13-55
 113        <activity
-113-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:62:9-63:58
+113-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:62:9-63:58
 114            android:name="com.els.app.ui.auth.QuizActivity"
-114-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:62:19-55
+114-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:62:19-55
 115            android:exported="false"
-115-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:62:56-80
+115-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:62:56-80
 116            android:windowSoftInputMode="adjustResize" />
-116-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:63:13-55
+116-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:63:13-55
 117        <activity
-117-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:64:9-65:58
+117-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:64:9-65:58
 118            android:name="com.els.app.ui.auth.AchievementsActivity"
-118-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:64:19-63
+118-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:64:19-63
 119            android:exported="false"
-119-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:64:64-88
+119-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:64:64-88
 120            android:windowSoftInputMode="adjustResize" />
-120-->/home/vylote/Projects/Multi-platform-English-learning-system/android/app/src/main/AndroidManifest.xml:65:13-55
+120-->/home/vylote/Projects/Multi-platform-English-learning-system/mobile/app/src/main/AndroidManifest.xml:65:13-55
 121
 122        <provider
 122-->[androidx.emoji2:emoji2:1.3.0] /home/vylote/.gradle/caches/9.5.0/transforms/4d9c3a88b22043cd13482fa7ce8cc109/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
