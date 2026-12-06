@@ -1,6 +1,11 @@
 # Cài đặt và chạy Anhlingo
 
-Hướng dẫn cho máy mới, database trống. Các khối lệnh chính dùng **PowerShell trên Windows**. Chạy từng lệnh và đợi hoàn tất; nếu có lỗi thì dừng để xử lý trước khi sang bước tiếp theo.
+Hướng dẫn cho máy mới, database trống trên **Windows, Linux và macOS**. Chạy từng lệnh và đợi hoàn tất; nếu có lỗi thì dừng để xử lý trước khi sang bước tiếp theo.
+
+- Windows: dùng PowerShell.
+- Linux: dùng Terminal (Bash).
+- macOS: dùng Terminal (Zsh hoặc Bash).
+- Các khối `shell` dùng chung cho cả ba hệ điều hành. Lệnh khác nhau được ghi riêng theo hệ điều hành.
 
 ## 1. Chuẩn bị
 
@@ -8,13 +13,13 @@ Cài sẵn:
 
 - Git.
 - Node.js 22.12 trở lên, kèm npm.
-- Docker Desktop và bật Docker trước khi chạy lệnh.
-- Python 3.11 hoặc 3.12 bản 64-bit, chọn thêm Python vào PATH khi cài.
+- Docker và Docker Compose: Windows/macOS dùng Docker Desktop; Linux dùng Docker Engine kèm Compose plugin hoặc Docker Desktop. Bật Docker trước khi chạy lệnh.
+- Python 3.11 hoặc 3.12 bản 64-bit. Windows chọn thêm Python vào PATH khi cài; Linux/macOS kiểm tra `python3 --version` và dùng đúng bản đã cài. Nếu cài bằng tên phiên bản, dùng `python3.12` hoặc `python3.11` ở lệnh tạo môi trường.
 - Android Studio nếu cần chạy ứng dụng mobile.
 
-Clone dự án rồi mở PowerShell tại thư mục vừa tải:
+Clone dự án trong terminal của hệ điều hành đang dùng:
 
-```powershell
+```shell
 git clone https://github.com/vylote/Multi-platform-English-learning-system.git
 cd Multi-platform-English-learning-system
 ```
@@ -23,12 +28,25 @@ Nếu đã có code thì dùng thư mục hiện tại, không cần clone lại
 
 ## 2. Tạo cấu hình và cài thư viện
 
-Tại thư mục gốc:
+Tại thư mục gốc, sao chép cấu hình theo hệ điều hành.
+
+**Windows — PowerShell:**
 
 ```powershell
-Copy-Item ./backend/.env.example ./backend/.env
-Copy-Item ./frontend/.env.example ./frontend/.env
+if (!(Test-Path ./backend/.env)) { Copy-Item ./backend/.env.example ./backend/.env }
+if (!(Test-Path ./frontend/.env)) { Copy-Item ./frontend/.env.example ./frontend/.env }
+```
 
+**Linux/macOS — Terminal:**
+
+```bash
+[ -f ./backend/.env ] || cp ./backend/.env.example ./backend/.env
+[ -f ./frontend/.env ] || cp ./frontend/.env.example ./frontend/.env
+```
+
+Sau đó cài thư viện, dùng chung cả ba hệ điều hành:
+
+```shell
 cd backend
 npm ci
 cd ../frontend
@@ -36,7 +54,7 @@ npm ci
 cd ..
 ```
 
-Chỉ sao chép `.env` khi chưa có, tránh ghi đè cấu hình của bạn.
+Các lệnh sao chép trên giữ nguyên `.env` nếu file đã tồn tại.
 
 Mở `backend/.env`. Cấu hình mẫu đã khớp với `docker-compose.yml`:
 
@@ -62,7 +80,7 @@ Khi phát triển, frontend gọi `/api` qua Vite proxy tới backend, không c�
 
 Tại thư mục gốc:
 
-```powershell
+```shell
 docker compose up -d
 docker exec my_postgres pg_isready -U postgres -d els_db
 ```
@@ -71,25 +89,25 @@ docker exec my_postgres pg_isready -U postgres -d els_db
 
 ## 4. Nạp SQL theo thứ tự
 
-Vẫn ở thư mục gốc. Sao chép file vào container rồi thực thi để giữ nguyên tiếng Việt, không phụ thuộc encoding của PowerShell.
+Vẫn ở thư mục gốc. Các lệnh dưới dùng chung cho Windows, Linux và macOS. Sao chép file vào container rồi thực thi để giữ nguyên tiếng Việt, không phụ thuộc encoding của terminal.
 
 ### 4.1. Tạo bảng
 
-```powershell
+```shell
 docker cp ./backend/src/docs/schema.sql my_postgres:/tmp/schema.sql
 docker exec my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db -f /tmp/schema.sql
 ```
 
 ### 4.2. Nạp vai trò và quyền
 
-```powershell
+```shell
 docker cp ./backend/src/docs/seed_permissions.sql my_postgres:/tmp/seed_permissions.sql
 docker exec my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db -f /tmp/seed_permissions.sql
 ```
 
 ### 4.3. Tạo bảng nghĩa từ điển
 
-```powershell
+```shell
 docker cp ./backend/src/docs/migrate_dict_senses.sql my_postgres:/tmp/migrate_dict_senses.sql
 docker exec my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db -f /tmp/migrate_dict_senses.sql
 ```
@@ -100,13 +118,13 @@ Không nạp thêm `seed_topics.sql`, `seed_admin.sql`, `seed_category_difficult
 
 Từ thư mục gốc, vào backend:
 
-```powershell
+```shell
 cd backend
 ```
 
 Chạy lần lượt:
 
-```powershell
+```shell
 npm run init:settings
 npm run seed:topics
 npm run seed:policy
@@ -127,10 +145,20 @@ Các lệnh bên dưới vẫn chạy tại `backend`. Không cần kích hoạt
 
 ### 6.1. Tạo môi trường và cài thư viện
 
+**Windows — PowerShell:**
+
 ```powershell
 python -m venv .venv
 ./.venv/Scripts/python.exe -m pip install --upgrade pip
 ./.venv/Scripts/python.exe -m pip install psycopg2-binary python-dotenv sentence-transformers wordfreq
+```
+
+**Linux/macOS — Terminal:**
+
+```bash
+python3 -m venv .venv
+./.venv/bin/python -m pip install --upgrade pip
+./.venv/bin/python -m pip install psycopg2-binary python-dotenv sentence-transformers wordfreq
 ```
 
 Nếu máy chỉ có Python Launcher, thay lệnh đầu bằng `py -3.12 -m venv .venv` khi đã cài Python 3.12.
@@ -139,24 +167,48 @@ Nếu máy chỉ có Python Launcher, thay lệnh đầu bằng `py -3.12 -m ven
 
 ### 6.2. Phân loại từ vào chủ đề
 
+**Windows:**
+
 ```powershell
 ./.venv/Scripts/python.exe src/scripts/classify_topics.py
+```
+
+**Linux/macOS:**
+
+```bash
+./.venv/bin/python src/scripts/classify_topics.py
 ```
 
 Script ghi chủ đề vào `words.topic_id`, được các luồng bài học và sinh đề từ database sử dụng. Đây là phân loại tự động, có thể cần rà soát chất lượng nhãn sau khi chạy.
 
 ### 6.3. Tách từng nghĩa của từ
 
+**Windows:**
+
 ```powershell
 ./.venv/Scripts/python.exe src/scripts/split_senses.py --batch 15000
+```
+
+**Linux/macOS:**
+
+```bash
+./.venv/bin/python src/scripts/split_senses.py --batch 15000
 ```
 
 Script đọc từ điển và nạp từng nghĩa vào `dict_senses`. `--batch 15000` là kích thước mỗi lô, không phải giới hạn tổng số nghĩa.
 
 ### 6.4. Tạo embedding cho từng nghĩa
 
+**Windows:**
+
 ```powershell
 ./.venv/Scripts/python.exe src/scripts/build_sense_embeddings.py
+```
+
+**Linux/macOS:**
+
+```bash
+./.venv/bin/python src/scripts/build_sense_embeddings.py
 ```
 
 Script lưu embedding và gán chủ đề theo nghĩa vào `dict_senses`. Nhãn ở bảng này riêng với `words.topic_id` của bước 6.2. Xử lý toàn bộ từ điển có thể lâu; đợi lệnh hoàn tất.
@@ -165,7 +217,7 @@ Script lưu embedding và gán chủ đề theo nghĩa vào `dict_senses`. Nhãn
 
 Tại `backend`, sau khi đã nạp từ điển và phân loại chủ đề:
 
-```powershell
+```shell
 npm run gen:exams
 ```
 
@@ -181,7 +233,7 @@ Mỗi tiến trình chạy trong một terminal riêng.
 
 Tại thư mục gốc:
 
-```powershell
+```shell
 cd backend
 npm run dev
 ```
@@ -192,7 +244,7 @@ Backend: `http://localhost:5000`.
 
 Mở terminal mới tại thư mục gốc:
 
-```powershell
+```shell
 cd frontend
 npm run dev
 ```
@@ -203,13 +255,13 @@ Mở `http://localhost:5173`. Trang quản trị: `http://localhost:5173/admin/l
 
 Để xử lý các tác vụ nền như phản hồi AI và sự kiện học tập, khởi động Kafka tại thư mục gốc:
 
-```powershell
+```shell
 docker compose -f docker-compose.kafka.yml up -d
 ```
 
 Mở terminal riêng tại thư mục gốc:
 
-```powershell
+```shell
 cd backend
 npm run kafka:worker
 ```
@@ -222,27 +274,16 @@ Mở thư mục `mobile` bằng Android Studio, cài SDK được yêu cầu r�
 
 Nếu dùng điện thoại thật, sửa `BASE_URL` trong `mobile/app/build.gradle.kts` thành IP LAN của máy chạy backend; điện thoại và máy tính phải cùng mạng.
 
-## 9. Linux, WSL hoặc Git Bash
+## 9. Lưu ý về terminal và môi trường Python
 
-Các lệnh Docker, npm và đường dẫn `./backend/...` ở trên dùng được trên Bash. Thay `Copy-Item` bằng `cp`.
-
-Với Linux/WSL, tạo môi trường Python và chạy bằng đường dẫn `bin`:
-
-```bash
-cd backend
-python3 -m venv .venv
-./.venv/bin/python -m pip install --upgrade pip
-./.venv/bin/python -m pip install psycopg2-binary python-dotenv sentence-transformers wordfreq
-./.venv/bin/python src/scripts/classify_topics.py
-./.venv/bin/python src/scripts/split_senses.py --batch 15000
-./.venv/bin/python src/scripts/build_sense_embeddings.py
-```
-
-Git Bash trên Windows vẫn dùng `./.venv/Scripts/python.exe`. Không dùng chung `.venv` giữa Windows và WSL/Linux.
+- Git Bash trên Windows dùng đường dẫn `./.venv/Scripts/python.exe` như Windows; lệnh sao chép file dùng `cp` như Bash.
+- WSL dùng các lệnh Linux, bao gồm `./.venv/bin/python`. Nếu dùng Docker Desktop, bật tích hợp WSL cho distro đang chạy.
+- Không dùng chung `.venv` giữa Windows, WSL/Linux và macOS. Tạo lại môi trường và cài thư viện trên từng hệ điều hành.
+- Không cần chạy `Activate.ps1` hoặc `source .venv/bin/activate` vì hướng dẫn gọi trực tiếp Python trong `.venv`.
 
 ## 10. Lỗi thường gặp khi cài
 
-- **`py: command not found`**: dùng `python` trên Windows hoặc `python3` trên Linux/WSL. Cài Python nếu cả hai đều không có.
+- **`py: command not found`**: dùng `python` trên Windows hoặc `python3` trên Linux/macOS/WSL. Cài Python nếu cả hai đều không có.
 - **`WinError 32` khi pip cài thư viện**: đóng Python, pip và notebook đang dùng `.venv`, rồi chạy lại lệnh cài. Nếu vẫn bị khóa file, khởi động lại Windows rồi cài lại trước khi chạy script.
 - **`No module named psycopg2` hoặc `torch`**: cài dependency chưa thành công hoặc đang dùng sai Python. Dùng đúng Python bên trong `.venv` như bước 6.
 - **Linux báo thiếu `venv`**: cài gói `python3-venv` của hệ điều hành rồi tạo lại môi trường.
