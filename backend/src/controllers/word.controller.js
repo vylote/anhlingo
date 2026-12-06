@@ -3,7 +3,7 @@ const ApiResponse = require("../common/api-response");
 const { ErrorCode } = require("../common/error-code");
 
 class WordController {
-  
+
   async searchWords(req, res, next) {
     try {
       const { source, results } = await wordService.searchWords(req.query.q);

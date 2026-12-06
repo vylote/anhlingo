@@ -1,23 +1,3 @@
-"""
-Feature 1 evaluation: measure how well meaning-based (semantic) search surfaces
-the correct headword for a polysemous Vietnamese description.
-
-For each labeled case (a Vietnamese description of a specific SENSE) it:
-  1. Embeds the query with the same multilingual model used for the senses.
-  2. Ranks every headword in `dict_senses` (that has embeddings) by the MAXIMUM
-     cosine between the query and any of that headword's senses.
-  3. Reports top-1 and top-5 headword accuracy, plus (when a case carries
-     `expected_topic`) whether the best sense of the correct word is tagged
-     with that topic.
-
-This is the "top-1 / top-5 accuracy" deliverable for Feature 1 (tasks 5). The
-candidate space is the full embedded corpus, so the numbers reflect real
-retrieval difficulty, not a hand-picked shortlist.
-
-Usage:
-    python src/scripts/eval_polysemy.py
-"""
-
 import argparse
 import json
 import os
@@ -39,17 +19,17 @@ def load_corpus(conn):
     cur.execute("SELECT id, title FROM topics")
     topic_title = {row[0]: row[1] for row in cur.fetchall()}
 
-    # Unique headword metadata.
+
     cur.execute("SELECT id, word FROM words")
     word_info = {row[0]: row[1] for row in cur.fetchall()}
 
-    # Every embedded sense.
+
     cur.execute(
         "SELECT word_id, pos, meaning_vi, topic_id, "
         "embedding AS emb "
         "FROM dict_senses WHERE embedding IS NOT NULL"
     )
-    per_word = {}  # word_id -> list of (tuple_vec, topic_title, pos, meaning)
+    per_word = {}
     for wid, pos, meaning, topic_id, emb_json in cur.fetchall():
         if not emb_json:
             continue
@@ -72,7 +52,7 @@ def main():
     word_info, per_word = load_corpus(conn)
     conn.close()
 
-    # Stack all senses into one matrix for a single matmul per query.
+
     order = []
     for wid, rows in per_word.items():
         for (vec, topic, pos, meaning) in rows:
@@ -93,7 +73,7 @@ def main():
         qv = qv / (np.linalg.norm(qv) + 1e-9)
         scores = all_vecs @ qv
         order_idx = np.argsort(scores)[::-1]
-        # collapse to best sense per headword
+
         seen = {}
         for rank in order_idx:
             wid, vec, topic, pos, meaning = all_meta[rank]
@@ -110,7 +90,7 @@ def main():
         topic_cell = ""
         if case.get("expected_topic"):
             topic_total += 1
-            # best sense of the EXPECTED word
+
             topic = next((v[2] for v in seen.values() if v[0] == expected), None)
             ok = topic == case["expected_topic"]
             topic_hit += int(ok)

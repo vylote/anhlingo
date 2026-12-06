@@ -8,8 +8,9 @@ const activityProducer = require("../kafka/producers/activity.producer");
 const vocabProducer = require("../kafka/producers/vocab.producer");
 const redisClient = require("../config/redis");
 const AppException = require("../exceptions/app.exception");
-const { ErrorCode } = require("../common/error-code");
-
+const {
+  ErrorCode
+} = require("../common/error-code");
 function shuffleArray(array) {
   const arr = [...array];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -18,7 +19,6 @@ function shuffleArray(array) {
   }
   return arr;
 }
-
 function cleanMeaning(rawMeaning) {
   if (!rawMeaning) return "";
   let cleaned = rawMeaning.split(/[;\n]/)[0].trim();
@@ -28,12 +28,10 @@ function cleanMeaning(rawMeaning) {
   }
   return cleaned;
 }
-
 class TopicLessonService {
   async _generateAiQuestions(words) {
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey || words.length === 0) return [];
-
     const prompt = `You are an expert Cambridge English exam creator.
 Generate exactly ${words.length} multiple-choice English questions to test these ${words.length} vocabulary words:
 ${words.map((w, i) => `${i + 1}. "${w.word}" (Meaning: ${w.meaning_vi})`).join("\n")}
@@ -57,34 +55,34 @@ STRICT REQUIREMENTS:
     }
   ]
 }`;
-
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${apiKey}`
       },
       body: JSON.stringify({
         model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
-        messages: [{ role: "user", content: prompt }],
-        response_format: { type: "json_object" },
-        temperature: 0.6,
+        messages: [{
+          role: "user",
+          content: prompt
+        }],
+        response_format: {
+          type: "json_object"
+        },
+        temperature: 0.6
       }),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(15000)
     });
-
     if (!res.ok) {
       throw new Error(`Groq status ${res.status}`);
     }
-
     const data = await res.json();
     const content = data.choices?.[0]?.message?.content;
     const parsed = JSON.parse(content);
-
     if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
       throw new Error("Invalid AI questions structure");
     }
-
     return words.map((targetWord, idx) => {
       const aiQ = parsed.questions[idx] || parsed.questions[0];
       return {
@@ -95,37 +93,27 @@ STRICT REQUIREMENTS:
         optionB: aiQ.option_b,
         optionC: aiQ.option_c,
         optionD: aiQ.option_d,
-        correctOption: ["A", "B", "C", "D"].includes(aiQ.correct_option) ? aiQ.correct_option : "A",
+        correctOption: ["A", "B", "C", "D"].includes(aiQ.correct_option) ? aiQ.correct_option : "A"
       };
     });
   }
-
   async _generateFallbackQuestions(words) {
-    const excludeIds = words.map((w) => w.id);
+    const excludeIds = words.map(w => w.id);
     const distractorWords = await wordRepository.findDistractorWords(excludeIds, 35);
     const OPTION_LETTERS = ["A", "B", "C", "D"];
-
-    return words.map((targetWord) => {
+    return words.map(targetWord => {
       const correctWord = targetWord.word.trim();
-      const otherLessonWords = words
-        .filter((w) => w.id !== targetWord.id)
-        .map((w) => w.word.trim());
-
-      const allWrongOptions = Array.from(
-        new Set([...otherLessonWords, ...distractorWords]),
-      ).filter((w) => w && w.toLowerCase() !== correctWord.toLowerCase());
-
+      const otherLessonWords = words.filter(w => w.id !== targetWord.id).map(w => w.word.trim());
+      const allWrongOptions = Array.from(new Set([...otherLessonWords, ...distractorWords])).filter(w => w && w.toLowerCase() !== correctWord.toLowerCase());
       const selectedWrong = shuffleArray(allWrongOptions).slice(0, 3);
       const fallbackOptions = ["example", "practice", "lesson"];
       let fbIdx = 0;
       while (selectedWrong.length < 3) {
         selectedWrong.push(fallbackOptions[fbIdx++] || `word_${selectedWrong.length + 1}`);
       }
-
       const options = shuffleArray([correctWord, ...selectedWrong]);
       const correctIndex = options.indexOf(correctWord);
       const correctOption = OPTION_LETTERS[correctIndex];
-
       return {
         wordId: targetWord.id,
         word: targetWord.word,
@@ -134,31 +122,20 @@ STRICT REQUIREMENTS:
         optionB: options[1],
         optionC: options[2],
         optionD: options[3],
-        correctOption,
+        correctOption
       };
     });
   }
-
   async getLesson(topicId, userId = null) {
     const wordsPerLesson = await systemSettingService.get("learning.words_per_lesson", 10);
     const words = await wordRepository.findRandomByTopic(topicId, wordsPerLesson);
-
     if (words.length === 0) {
-      throw new AppException(
-        ErrorCode.RESOURCE_NOT_FOUND,
-        "Chủ đề này chưa có từ vựng.",
-      );
+      throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Chủ đề này chưa có từ vựng.");
     }
-
-    // 1. Kiểm tra ngân hàng câu hỏi AI đã lưu trong DB (Tốc độ cực nhanh ~5ms)
-    const wordIds = words.map((w) => w.id);
+    const wordIds = words.map(w => w.id);
     const existingRows = await wordQuestionRepository.findByWordIds(wordIds);
-    const existingMap = new Map(existingRows.map((q) => [q.word_id, q]));
-
-    // Xác định các từ còn thiếu câu hỏi trong DB
-    const missingWords = words.filter((w) => !existingMap.has(w.id));
-
-    // 2. Nếu có từ chưa có câu hỏi trong DB -> gọi AI sinh và lưu vào DB
+    const existingMap = new Map(existingRows.map(q => [q.word_id, q]));
+    const missingWords = words.filter(w => !existingMap.has(w.id));
     if (missingWords.length > 0) {
       let newlyGenerated = null;
       try {
@@ -166,24 +143,21 @@ STRICT REQUIREMENTS:
       } catch (aiErr) {
         console.warn("[TopicLesson AI Gen Warning - Using fallback]", aiErr.message);
       }
-
       if (!newlyGenerated || newlyGenerated.length === 0) {
         newlyGenerated = await this._generateFallbackQuestions(missingWords);
       }
-
-      // Lưu các câu hỏi mới vào DB để dùng vĩnh viễn
       try {
-        const toSave = newlyGenerated.map((q) => ({
+        const toSave = newlyGenerated.map(q => ({
           wordId: q.wordId,
           questionText: q.questionText,
           optionA: q.optionA,
           optionB: q.optionB,
           optionC: q.optionC,
           optionD: q.optionD,
-          correctOption: q.correctOption,
+          correctOption: q.correctOption
         }));
         const savedRows = await wordQuestionRepository.saveBatch(toSave);
-        savedRows.forEach((r) => {
+        savedRows.forEach(r => {
           existingMap.set(r.wordId, {
             id: r.id,
             word_id: r.wordId,
@@ -192,16 +166,14 @@ STRICT REQUIREMENTS:
             option_b: r.optionB,
             option_c: r.optionC,
             option_d: r.optionD,
-            correct_option: r.correctOption,
+            correct_option: r.correctOption
           });
         });
       } catch (saveErr) {
         console.warn("[WordQuestion DB Save Warning]", saveErr.message);
       }
     }
-
-    // 3. Ghép danh sách câu hỏi theo đúng thứ tự 5 từ vựng của bài học
-    const finalQuestions = words.map((w) => {
+    const finalQuestions = words.map(w => {
       const q = existingMap.get(w.id);
       return {
         id: q.id,
@@ -212,57 +184,47 @@ STRICT REQUIREMENTS:
         optionB: q.option_b,
         optionC: q.option_c,
         optionD: q.option_d,
-        correctOption: q.correct_option,
+        correctOption: q.correct_option
       };
     });
-
-    // 4. Lưu phiên làm bài trắc nghiệm vào Redis trong 1 giờ để chấm điểm an toàn
     if (userId) {
       const sessionKey = `lesson:quiz:${userId}:${topicId}`;
-      await redisClient
-        .set(sessionKey, JSON.stringify(finalQuestions), { EX: 3600 })
-        .catch((err) => {
-          console.warn("[Redis Lesson Session Cache Warning]", err.message);
-        });
+      await redisClient.set(sessionKey, JSON.stringify(finalQuestions), {
+        EX: 3600
+      }).catch(err => {
+        console.warn("[Redis Lesson Session Cache Warning]", err.message);
+      });
     }
-
     return {
-      vocabulary: words.map((w) => ({
+      vocabulary: words.map(w => ({
         wordId: w.id,
         word: w.word,
         pronunciation: w.pronunciation,
-        meaningVi: w.meaning_vi,
+        meaningVi: w.meaning_vi
       })),
-      // Ẩn correctOption khi gửi về giao diện người dùng
-      questions: finalQuestions.map((q) => ({
+      questions: finalQuestions.map(q => ({
         id: q.id,
         questionText: q.questionText,
         optionA: q.optionA,
         optionB: q.optionB,
         optionC: q.optionC,
-        optionD: q.optionD,
+        optionD: q.optionD
       })),
-      pronunciationWords: words.map((w) => ({
+      pronunciationWords: words.map(w => ({
         word: w.word,
-        pronunciation: w.pronunciation,
-      })),
+        pronunciation: w.pronunciation
+      }))
     };
   }
-
   gradeQuiz(questionsWithAnswer, answers) {
-    const answerMap = new Map(
-      answers.map((a) => [Number(a.question_id), a.selected_option]),
-    );
+    const answerMap = new Map(answers.map(a => [Number(a.question_id), a.selected_option]));
     let correctCount = 0;
     for (const q of questionsWithAnswer) {
       const correct = q.correctOption || q.correct_option;
       if (answerMap.get(q.id) === correct) correctCount++;
     }
-    return questionsWithAnswer.length > 0
-      ? (correctCount / questionsWithAnswer.length) * 100
-      : 0;
+    return questionsWithAnswer.length > 0 ? correctCount / questionsWithAnswer.length * 100 : 0;
   }
-
   async _recordStreakSafely(userId, timezoneOffsetMinutes) {
     if (!Number.isInteger(timezoneOffsetMinutes)) return;
     try {
@@ -271,16 +233,14 @@ STRICT REQUIREMENTS:
       console.error("Lỗi ghi nhận streak sau khi hoàn thành bài học:", err);
     }
   }
-
   async completeLesson({
     userId,
     topicId,
     questionIds,
     quizAnswers,
     pronunciationResults,
-    timezoneOffsetMinutes,
+    timezoneOffsetMinutes
   }) {
-    // 1. Phục hồi danh sách câu hỏi trắc nghiệm đã sinh từ Redis cache
     let questionsWithAnswer = null;
     const sessionKey = `lesson:quiz:${userId}:${topicId}`;
     try {
@@ -292,86 +252,54 @@ STRICT REQUIREMENTS:
     } catch (cacheErr) {
       console.warn("[Redis Lesson Cache Read Error]", cacheErr.message);
     }
-
-    // 2. Dự phòng: Nếu Redis hết hạn hoặc dùng đề thi ngân hàng tĩnh cũ
     if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
-      questionsWithAnswer =
-        await examRepository.findQuestionsByIdsAndTopic(questionIds, topicId);
+      questionsWithAnswer = await examRepository.findQuestionsByIdsAndTopic(questionIds, topicId);
     }
-
-    if (
-      !questionsWithAnswer ||
-      questionsWithAnswer.length === 0
-    ) {
-      throw new AppException(
-        ErrorCode.INVALID_DATA,
-        "Danh sách câu hỏi không hợp lệ hoặc phiên học đã hết hạn.",
-      );
+    if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
+      throw new AppException(ErrorCode.INVALID_DATA, "Danh sách câu hỏi không hợp lệ hoặc phiên học đã hết hạn.");
     }
-
     const quizScore = this.gradeQuiz(questionsWithAnswer, quizAnswers);
-
     const totalPronounced = pronunciationResults.length;
-    const correctPronounced = pronunciationResults.filter(
-      (r) => r.isCorrect,
-    ).length;
-    const pronunciationScore =
-      totalPronounced > 0 ? (correctPronounced / totalPronounced) * 100 : 0;
-
+    const correctPronounced = pronunciationResults.filter(r => r.isCorrect).length;
+    const pronunciationScore = totalPronounced > 0 ? correctPronounced / totalPronounced * 100 : 0;
     const attempt = await lessonRepository.saveAttempt({
       userId,
       topicId,
       quizScore: Math.round(quizScore * 100) / 100,
-      pronunciationScore: Math.round(pronunciationScore * 100) / 100,
+      pronunciationScore: Math.round(pronunciationScore * 100) / 100
     });
-
-    // Tự động ghi nhận chuỗi ngày học streak khi hoàn thành bài học
     await this._recordStreakSafely(userId, timezoneOffsetMinutes);
-
-    // Bắn event hoạt động học tập hoàn thành vào Kafka Topic (async, non-blocking)
     const combinedScore = (quizScore + pronunciationScore) / 2;
-    activityProducer
-      .publishActivityCompleted({
-        userId,
-        activityType: "LESSON_COMPLETED",
-        referenceId: Number(topicId),
-        score: Math.round((combinedScore + Number.EPSILON) * 100) / 100,
-        timezoneOffsetMinutes: Number.isInteger(timezoneOffsetMinutes)
-          ? timezoneOffsetMinutes
-          : 0,
-      })
-      .catch((err) => {
-        console.warn("[Kafka Activity Publish Error]", err.message);
-      });
-
-    // Thu thập các từ học viên làm sai trắc nghiệm hoặc phát âm chưa đạt
+    activityProducer.publishActivityCompleted({
+      userId,
+      activityType: "LESSON_COMPLETED",
+      referenceId: Number(topicId),
+      score: Math.round((combinedScore + Number.EPSILON) * 100) / 100,
+      timezoneOffsetMinutes: Number.isInteger(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 0
+    }).catch(err => {
+      console.warn("[Kafka Activity Publish Error]", err.message);
+    });
     const failedItems = [];
-
-    // Từ làm sai trắc nghiệm
     for (const q of questionsWithAnswer) {
-      const selected = quizAnswers.find((a) => Number(a.question_id) === q.id)?.selected_option;
+      const selected = quizAnswers.find(a => Number(a.question_id) === q.id)?.selected_option;
       const correct = q.correctOption || q.correct_option;
       if (selected && selected !== correct && q.word) {
         failedItems.push({
           word: q.word,
           wordId: q.wordId || q.id,
-          reason: "Chọn sai từ vựng trong bài trắc nghiệm",
+          reason: "Chọn sai từ vựng trong bài trắc nghiệm"
         });
       }
     }
-
-    // Từ phát âm yếu
-    for (const item of pronunciationResults.filter((r) => !r.isCorrect)) {
-      if (!failedItems.some((f) => f.word.toLowerCase() === item.word.toLowerCase())) {
+    for (const item of pronunciationResults.filter(r => !r.isCorrect)) {
+      if (!failedItems.some(f => f.word.toLowerCase() === item.word.toLowerCase())) {
         failedItems.push({
           word: item.word,
           wordId: null,
-          reason: "Phát âm chưa chuẩn trong bài học chủ đề",
+          reason: "Phát âm chưa chuẩn trong bài học chủ đề"
         });
       }
     }
-
-    // Bắn event từ vựng yếu vào Kafka Topic vocab.learning.events (chạy nền, không block)
     if (failedItems.length > 0) {
       (async () => {
         try {
@@ -386,7 +314,7 @@ STRICT REQUIREMENTS:
                 topicId: Number(topicId),
                 eventType: "VOCAB_FAILED",
                 mistakeDetail: item.reason,
-                timestamp: Date.now(),
+                timestamp: Date.now()
               });
             }
           }
@@ -398,14 +326,12 @@ STRICT REQUIREMENTS:
         }
       })();
     }
-
     return {
       quizScore: Math.round((quizScore + Number.EPSILON) * 100) / 100,
       pronunciationScore: Math.round((pronunciationScore + Number.EPSILON) * 100) / 100,
       combinedScore: Math.round((combinedScore + Number.EPSILON) * 100) / 100,
-      completedAt: attempt.completed_at,
+      completedAt: attempt.completed_at
     };
   }
 }
-
 module.exports = new TopicLessonService();

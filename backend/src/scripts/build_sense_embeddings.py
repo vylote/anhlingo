@@ -1,22 +1,3 @@
-"""
-Compute semantic embeddings for every sense in `dict_senses` and, in the same
-pass, tag each sense with its best topic (Feature 1, tasks 3 & 4).
-
-Both the per-sense topic tag and the stored embedding come from the SAME
-multilingual model, so they live in one consistent vector space. Topic seeds
-(titles + descriptions) are read from `topic_config.json`, exactly like
-`classify_topics.py` does, which keeps topic tagging consistent with the
-existing single-topic tagging.
-
-Usage (loads DATABASE_URL from ../.env; model = paraphrase-multilingual-MiniLM-L12-v2):
-    python src/scripts/build_sense_embeddings.py                 # full corpus, resumable
-    python src/scripts/build_sense_embeddings.py --limit 2000    # first 2000 unembedded senses
-    python src/scripts/build_sense_embeddings.py --min-topic 0.45  # topic threshold
-
-The script is RESUMABLE: it only processes senses whose embedding is NULL and
-commits every batch, so an interrupted run can simply be re-invoked.
-"""
-
 import argparse
 import json
 import os
@@ -83,7 +64,7 @@ def main():
     conn = connect()
     cur = conn.cursor()
 
-    # Map topic title -> topics.id once for the whole run (mirrors classify_topics.py).
+
     title_to_topic_id = {}
     for title in titles:
         cur.execute("SELECT id FROM topics WHERE lower(title) = lower(%s) LIMIT 1", [title])

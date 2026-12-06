@@ -1,8 +1,3 @@
--- ==============================================================================
--- BẢN SEED CẤU HÌNH HỆ THỐNG: CHÍNH SÁCH MỞ KHÓA LỘ TRÌNH VÀ BÀI HỌC
--- Khớp 100% với giao diện Quản trị viên (Admin Settings)
--- ==============================================================================
-
 INSERT INTO system_settings (key, value, data_type, group_name, label, description, updated_at)
 VALUES
   (

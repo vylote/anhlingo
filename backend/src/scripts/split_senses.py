@@ -1,26 +1,3 @@
-"""
-Split StarDict dictionary entries into individual SENSES (one row per meaning)
-and load them into the `dict_senses` table.
-
-This is the Feature 1 data foundation. It reuses the plain-text line format of
-`backend/src/data/stardict_en_vi.txt`:
-
-    word\t@<headword> /pron/  or  @word [pron]
-              *<pos>            (part-of-speech marker, may appear several times)
-              @<domain>         (subject/domain label, e.g. "Chuyên ngành kinh tế")
-              -<meaning>        (one Vietnamese meaning == one SENSE)
-              =<example>        (example phrase, ignored for senses)
-
-Every `-<meaning>` token becomes a dict_senses row, remembering the part of
-speech and the subject (label) that was in effect at that point. This is what
-lets "bank" keep, e.g., a finance sense and a riverside sense separately.
-
-Usage (loads DATABASE_URL from ../.env):
-    python src/scripts/split_senses.py                 # whole file
-    python src/scripts/split_senses.py --limit 5000    # first 5000 senses emitted
-    python src/scripts/split_senses.py --dry-run       # parse + count, no DB, no connect
-"""
-
 import argparse
 import os
 
@@ -34,8 +11,8 @@ load_dotenv()
 
 DEFAULT_FILE = os.path.join(script_dir, "..", "data", "stardict_en_vi.txt")
 
-# Mirrors the POS normalization in import-dictionary.js (single source of truth
-# for a human-readable -> normalized part-of-speech mapping).
+
+
 POS_MAP = {
     "danh từ": "noun",
     "động từ": "verb",
@@ -50,7 +27,7 @@ POS_MAP = {
     "mạo từ": "article",
     "số từ": "numeral",
 }
-# Longest first so "nội động từ" is not mis-matched by "động từ".
+
 POS_NAMES = sorted(
     ["nội động từ", "ngoại động từ", "động từ", "danh từ", "tính từ", "phó từ",
      "giới từ", "liên từ", "thán từ", "đại từ", "mạo từ", "số từ"],
@@ -73,10 +50,10 @@ def truncate(value, max_len):
 
 
 def extract_senses(line):
-    """Parse one StarDict line into ordered sense dicts (word, pos, subject, meaning_vi).
 
-    Returns an empty list when the line is not a usable entry.
-    """
+
+
+
     line = line.rstrip("\r").rstrip("\n")
     tab = line.find("\t")
     if tab == -1:
@@ -92,18 +69,18 @@ def extract_senses(line):
     subject = ""
     body = tokens[1:]
 
-    # tokens[0] is usually "@<headword> /pron/" (skip). But some entries start
-    # the definition with a domain label instead, e.g. "abampere centimeter
-    # squared\t@Chuyên ngành kỹ thuật\n-aAcm2" — in that case it seeds subject.
+
+
+
     head = tokens[0]
     if head.startswith("@"):
         m = head[1:].lstrip()
         key = word.lower().rstrip()
-        # Headword header: text starts with the exact word, followed by a
-        # non-letter (space, slash, bracket, ...) or nothing.
+
+
         boundary = m[len(key):len(key) + 1]
         if m.startswith(key) and (not boundary or not boundary.isalpha()):
-            head = None  # normal headword header line, no subject seed
+            head = None
         else:
             subject = m.strip()
 
@@ -117,7 +94,7 @@ def extract_senses(line):
         elif token.startswith("@"):
             subject = token[1:].strip()
         elif token.startswith("="):
-            continue  # example phrase, not a sense
+            continue
         elif token.startswith("-"):
             meaning = token[1:].strip()
             if not meaning:
@@ -136,7 +113,7 @@ def extract_senses(line):
 
 
 def iter_senses(path, limit=None):
-    """Yield (word, pos, subject, meaning_vi) tuples from the StarDict file."""
+
     count = 0
     with open(path, "r", encoding="utf-8", errors="replace") as fh:
         for raw in fh:
@@ -148,7 +125,7 @@ def iter_senses(path, limit=None):
 
 
 def resolve_word_ids(cur, words):
-    """Return a dict lower(word) -> words.id for the given headwords."""
+
     if not words:
         return {}
     cur.execute(
@@ -159,7 +136,7 @@ def resolve_word_ids(cur, words):
 
 
 def upsert_batch(cur, rows):
-    """rows: list of (word_id, pos, subject, meaning_vi). Returns rows affected."""
+
     if not rows:
         return 0
     cur.execute(
@@ -209,7 +186,7 @@ def run_structured(conn, args):
     cur = conn.cursor(cursor_factory=RealDictCursor)
     processed = 0
     kept = 0
-    pending = []  # list of (word, pos, subject, meaning)
+    pending = []
 
     def flush():
         nonlocal kept

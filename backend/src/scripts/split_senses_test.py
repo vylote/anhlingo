@@ -1,21 +1,13 @@
-"""Unit tests for the StarDict sense parser (pure, no DB). Run with:
-    .venv/bin/python src/scripts/split_senses_test.py     # or via pytest
-
-StarDict format reminder: each entry is ONE file line, and sub-tokens inside
-the entry are separated by the LITERAL two-character sequence "\\n" (a real
-newline only separates one entry from the next).
-"""
-
 import os
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from split_senses import extract_senses, normalize_pos  # noqa: E402
+from split_senses import extract_senses, normalize_pos
 
 
-# NB: in these samples "\\n" is the literal 2-char sequence used inside an
-# entry, exactly as it appears in the data file.
+
+
 class TestExtractSenses(unittest.TestCase):
     def test_single_word_single_sense(self):
         line = "apple\t@apple /'æpəl/\\n* danh từ\\n- quả táo"
@@ -55,14 +47,14 @@ class TestExtractSenses(unittest.TestCase):
         self.assertEqual(extract_senses("no tab here"), [])
 
     def test_headword_mismatched_label_still_parsed_as_subject(self):
-        # A @-token that is not the headword is treated as a domain label.
+
         line = "ship\t@Chuyên ngành kỹ thuật\\n- con tàu\\n* động từ\\n- vận chuyển"
         senses = extract_senses(line)
         self.assertEqual(senses[0]["subject"], "Chuyên ngành kỹ thuật")
         self.assertEqual(senses[1]["pos"], "verb")
 
     def test_truncated_word_and_pos(self):
-        # Fields are capped at column widths before hitting the database.
+
         line = "x" * 200 + "\t@head\\n* " + "d" * 200 + "\\n- nghĩa"
         senses = extract_senses(line)
         self.assertEqual(len(senses[0]["word"]), 150)

@@ -18,6 +18,17 @@ class RoleController {
       next(error);
     }
   }
+
+  async getRoles(req, res, next) {
+    try {
+      const roles = await roleRepository.findAll();
+      return res
+        .status(200)
+        .json(ApiResponse.success(roles, "Lấy danh sách vai trò thành công."));
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 module.exports = new RoleController();

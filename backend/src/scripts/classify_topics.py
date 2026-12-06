@@ -1,24 +1,3 @@
-"""
-Script phân loại từ vựng theo chủ đề học tập (Topic) bằng zero-shot classification
-dựa trên sentence embedding đa ngôn ngữ (miễn phí, chạy local, không cần API trả phí).
-
-Yêu cầu:
-    pip install sentence-transformers psycopg2-binary python-dotenv wordfreq --break-system-packages
-
-Cách dùng:
-    python classify_topics.py --limit 5000 --threshold 0.5 --dry-run   # xem thử, chưa ghi DB
-    python classify_topics.py --limit 5000 --threshold 0.5             # ghi thật vào DB
-
-Chiến lược:
-    1. Chỉ lấy TỪ ĐƠN (không có khoảng trắng/gạch nối), độ dài 3-15 ký tự, chưa có topic_id,
-       VÀ đủ phổ biến trong tiếng Anh thực tế (lọc bằng wordfreq) -> tránh phân loại từ cổ/hiếm/rác.
-    2. Với mỗi TOPIC, viết vài từ khóa/mô tả tiếng Việt đại diện (seed) -> encode thành vector.
-    3. Encode meaning_vi của từng từ ứng viên -> so cosine similarity với từng topic.
-    4. Nếu similarity cao nhất VƯỢT NGƯỠNG (threshold) -> gán topic đó.
-       Nếu KHÔNG -> để topic_id = NULL (không ép gán sai, thà bỏ trống còn hơn gán nhầm).
-    5. Các case gần ngưỡng (threshold đến threshold+0.15) được xuất ra CSV để review thủ công.
-"""
-
 import argparse
 import csv
 import os
@@ -28,20 +7,20 @@ from dotenv import load_dotenv
 from sentence_transformers import SentenceTransformer, util
 from wordfreq import word_frequency
 
-# Lấy đường dẫn tuyệt đối của thư mục chứa script hiện tại
+
 script_dir = os.path.dirname(os.path.abspath(__file__))
 env_path = os.path.join(script_dir, "..", "..", ".env")
 load_dotenv(env_path)
 load_dotenv()
 
-MIN_WORD_FREQUENCY = 1e-6  # ngưỡng tần suất tối thiểu
+MIN_WORD_FREQUENCY = 1e-6
 
-# ==========================================================================
-# ĐỌC CHỦ ĐỀ TỪ FILE JSON
-# ==========================================================================
+
+
+
 json_path = os.path.join(script_dir, 'topic_config.json')
 
-# Đọc và nạp dữ liệu vào biến TOPIC_SEEDS
+
 try:
     with open(json_path, 'r', encoding='utf-8') as f:
         TOPIC_SEEDS = json.load(f)
@@ -51,7 +30,7 @@ except FileNotFoundError:
 
 
 def fetch_candidate_words(conn, limit, last_id):
-    """Sử dụng con trỏ last_id để trượt qua các từ đã xử lý (tránh lặp vô tận)"""
+
     filtered = []
     current_last_id = last_id
 
@@ -85,7 +64,7 @@ def fetch_candidate_words(conn, limit, last_id):
 
 
 def get_or_create_topic_ids(conn, topic_seeds_dict):
-    """Đảm bảo topic tồn tại và cập nhật luôn cả cột description vào Database."""
+
     result = {}
     with conn.cursor() as cur:
         for title, description in topic_seeds_dict.items():
@@ -93,10 +72,10 @@ def get_or_create_topic_ids(conn, topic_seeds_dict):
             row = cur.fetchone()
             if row:
                 result[title] = row[0]
-                # Nếu topic đã có, tiện thể cập nhật luôn description cho mới
+
                 cur.execute("UPDATE topics SET description = %s WHERE id = %s", (description, row[0]))
             else:
-                # Nếu topic chưa có, tạo mới với đầy đủ cả title và description
+
                 cur.execute("INSERT INTO topics (title, description) VALUES (%s, %s) RETURNING id", (title, description))
                 result[title] = cur.fetchone()[0]
         conn.commit()
@@ -104,11 +83,11 @@ def get_or_create_topic_ids(conn, topic_seeds_dict):
 
 
 def classify(model, topic_titles, topic_seed_texts, candidates, threshold):
-    """Trả về list (word_id, word, topic_title hoặc None, similarity_score) cho từng ứng viên."""
+
     topic_embeddings = model.encode(topic_seed_texts, convert_to_tensor=True)
 
-    # Chỉ dùng nghĩa tiếng Việt để encode - đồng ngôn ngữ với topic seeds (thuần Việt)
-    # giúp cosine similarity phản ánh đúng ngữ nghĩa hơn, tránh bị pha loãng bởi từ tiếng Anh
+
+
     word_texts = [meaning for (_id, word, meaning) in candidates]
     word_embeddings = model.encode(word_texts, convert_to_tensor=True, batch_size=64, show_progress_bar=True)
 
@@ -125,14 +104,14 @@ def classify(model, topic_titles, topic_seed_texts, candidates, threshold):
 
 
 def export_borderline_to_csv(results, low, high, filename="borderline_review.csv"):
-    """Xuất case gần ngưỡng ra CSV (ghi nối tiếp 'a' để lưu dữ liệu của tất cả các mẻ)."""
+
     borderline = [r for r in results if r[2] is not None and low <= r[3] < high]
     if not borderline:
         return
-    
-    # Kiểm tra xem file đã tồn tại chưa để quyết định có in dòng Tiêu đề (Header) hay không
+
+
     file_exists = os.path.isfile(filename)
-    
+
     with open(filename, "a", newline="", encoding="utf-8-sig") as f:
         writer = csv.writer(f)
         if not file_exists:
@@ -142,7 +121,7 @@ def export_borderline_to_csv(results, low, high, filename="borderline_review.csv
 
 
 def apply_updates(conn, results):
-    """Cập nhật trực tiếp cột topic_id vào bảng words."""
+
     updated = 0
     with conn.cursor() as cur:
         for word_id, word, topic_id, score in results:
@@ -170,7 +149,7 @@ def main():
         return
     conn = psycopg2.connect(db_url)
 
-    # 1. ĐỌC FILE CẤU HÌNH JSON
+
     script_dir = os.path.dirname(__file__)
     json_path = os.path.join(script_dir, 'topic_config.json')
     try:
@@ -189,35 +168,35 @@ def main():
 
     if os.path.exists("borderline_review.csv"):
         os.remove("borderline_review.csv")
-    
-    # KHỞI TẠO BỘ ĐẾM THỐNG KÊ TỔNG VÀ CON TRỞ ID
+
+
     total_processed = 0
     total_classified = 0
-    last_id = 0  # <--- Bắt đầu quét từ ID số 0
+    last_id = 0
 
     print(f"\n🚀 BẮT ĐẦU CHẠY TỰ ĐỘNG THEO MẺ (Mỗi mẻ {args.limit} từ)...\n")
 
-    # 3. VÒNG LẶP XỬ LÝ TỪNG CỤC
+
     while True:
-        # Truyền last_id vào và nhận lại highest_id
+
         candidates, highest_id = fetch_candidate_words(conn, args.limit, last_id)
         batch_size = len(candidates)
-        
+
         if batch_size == 0:
             print("\n✅ Đã duyệt hết toàn bộ kho từ vựng hợp lệ trong Database!")
             break
-            
+
         total_processed += batch_size
         print(f"-> Đang xử lý mẻ {batch_size} từ (Tổng số đã duyệt: {total_processed})...")
-        
+
         results = classify(model, topic_titles, topic_seed_texts, candidates, args.threshold)
-        
+
         classified = [r for r in results if r[2] is not None]
         total_classified += len(classified)
 
         export_borderline_to_csv(results, low=args.threshold, high=args.threshold + 0.15)
 
-        # Nếu là chạy thử, in ra 1 mẻ rồi ngắt luôn vòng lặp để tránh lặp vô tận
+
         if args.dry_run:
             print(f"   [DRY RUN] Mẻ này gán được {len(classified)}/{batch_size} từ.")
             print("Ví dụ 10 kết quả đầu:")
@@ -237,7 +216,7 @@ def main():
 
         last_id = highest_id
 
-    # 4. BẢNG TỔNG KẾT TỶ LỆ THẤT THOÁT
+
     if total_processed > 0 and not args.dry_run:
         success_rate = (total_classified / total_processed) * 100
         loss_rate = 100 - success_rate

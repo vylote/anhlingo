@@ -1,12 +1,11 @@
 const fs = require('fs');
 const path = require('path');
-
 const targetDir = path.resolve(__dirname, '../../../frontend-web/public/assets/topics');
 if (!fs.existsSync(targetDir)) {
-  fs.mkdirSync(targetDir, { recursive: true });
+  fs.mkdirSync(targetDir, {
+    recursive: true
+  });
 }
-
-// 36 Topic SVGs with rich colors and Duolingo aesthetic
 const TOPICS = {
   "food-drink": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M8 20C8 11.2 15.2 6 24 6C32.8 6 40 11.2 40 20H8Z" fill="#FFA629"/><circle cx="18" cy="11" r="1.5" fill="#FFF2D6"/><circle cx="28" cy="11" r="1.5" fill="#FFF2D6"/><rect x="6" y="20" width="36" height="3" rx="1.5" fill="#FF3838"/><polygon points="10,23 38,23 34,27 30,24 24,28 18,24 14,27" fill="#FFC700"/><rect x="6" y="26" width="36" height="7" rx="3.5" fill="#87431D"/><rect x="8" y="34" width="32" height="7" rx="3.5" fill="#FFA629"/></svg>`,
   "travel-transport": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="18" fill="#1CB0F6" fill-opacity="0.2"/><path d="M38 10L30 22L16 20L10 26L20 28L14 36L10 35L7 38L12 41L15 40L14 36L22 30L32 32L38 26L36 12L38 10Z" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/></svg>`,
@@ -45,10 +44,8 @@ const TOPICS = {
   "crime-justice": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M24 6L38 12V22C38 31 24 40 24 40C24 40 10 31 10 22V12L24 6Z" fill="#1E293B"/><polygon points="24,14 26,20 32,20 27,24 29,30 24,26 19,30 21,24 16,20 22,20" fill="#FBBF24"/></svg>`,
   "disasters-emergencies": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><polygon points="24,6 44,40 4,40" fill="#EF4444"/><rect x="22" y="18" width="4" height="12" rx="2" fill="#FFFFFF"/><circle cx="24" cy="34" r="2.5" fill="#FFFFFF"/></svg>`
 };
-
 for (const [name, svgContent] of Object.entries(TOPICS)) {
   const filePath = path.join(targetDir, `${name}.svg`);
   fs.writeFileSync(filePath, svgContent.trim(), 'utf8');
 }
-
 console.log(`Đã tạo thành công ${Object.keys(TOPICS).length} icon chủ đề SVG tĩnh tại: ${targetDir}`);
