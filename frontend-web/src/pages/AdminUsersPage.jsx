@@ -2,10 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import {
-  UserCog,
-  Crown,
   RefreshCw,
-  GraduationCap,
   ShieldAlert,
   X,
 } from "lucide-react";
@@ -17,9 +14,9 @@ import Pagination from "../components/Pagination";
 import AdminLayout from "../layouts/AdminLayout";
 
 const TIER_META = {
-  BEGINNER: { label: "Cơ bản", color: "#58cc02" },
-  INTERMEDIATE: { label: "Trung cấp", color: "#1cb0f6" },
-  ADVANCED: { label: "Nâng cao", color: "#ce82ff" },
+  BEGINNER: { label: "Cơ bản" },
+  INTERMEDIATE: { label: "Trung cấp" },
+  ADVANCED: { label: "Nâng cao" },
 };
 
 export default function AdminUsersPage() {
@@ -198,7 +195,7 @@ export default function AdminUsersPage() {
                 {loading ? (
                   <tr>
                     <td colSpan="6" className="py-12 text-center text-gray-400 font-semibold">
-                      <div className="w-8 h-8 border-3 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                      <div className="w-8 h-8 border-3 border-admin-accent-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
                       <span>Đang tải dữ liệu người dùng...</span>
                     </td>
                   </tr>
@@ -217,7 +214,7 @@ export default function AdminUsersPage() {
                     return (
                       <tr
                         key={u.id}
-                        className="hover:bg-purple-500/5 dark:hover:bg-purple-500/10 transition-colors"
+                        className="hover:bg-admin-accent-500/5 dark:hover:bg-admin-accent-500/10 transition-colors"
                       >
                         {/* ID */}
                         <td className="py-2 px-3 sm:px-4 text-gray-600 dark:text-gray-300 font-mono text-xs">
@@ -230,7 +227,7 @@ export default function AdminUsersPage() {
                             <div
                               className={`w-8 h-8 rounded-lg flex items-center justify-center text-white font-black text-sm shrink-0 shadow-xs ${
                                 isAdmin
-                                  ? "bg-gradient-to-br from-purple-600 to-purple-800"
+                                  ? "bg-gradient-to-br from-admin-accent-600 to-admin-accent-800"
                                   : "bg-gradient-to-br from-[#58cc02] to-[#46a302]"
                               }`}
                             >
@@ -242,8 +239,8 @@ export default function AdminUsersPage() {
                                   {u.username}
                                 </span>
                                 {isSelf && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-                                    Bạn
+                                  <span className="text-xs font-normal text-gray-600 dark:text-gray-400">
+                                    (Bạn)
                                   </span>
                                 )}
                               </div>
@@ -254,40 +251,14 @@ export default function AdminUsersPage() {
                           </div>
                         </td>
 
-                        {/* Vai trò (Role Badge) */}
-                        <td className="py-3.5 px-4">
-                          <span
-                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider border ${
-                              isAdmin
-                                ? "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30"
-                                : "bg-[#58cc02]/15 text-[#1c7400] dark:text-[#58cc02] border-[#58cc02]/30"
-                            }`}
-                          >
-                            {isAdmin ? (
-                              <Crown className="w-3.5 h-3.5 text-amber-500" />
-                            ) : (
-                              <GraduationCap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                            )}
-                            <span>{u.role_name || u.role_code}</span>
-                          </span>
+                        {/* Vai trò */}
+                        <td className="py-3.5 px-4 text-gray-800 dark:text-gray-200 font-medium">
+                          {u.role_name || u.role_code}
                         </td>
 
                         {/* Trình độ */}
-                        <td className="py-3.5 px-4">
-                          {tierMeta ? (
-                            <span
-                              className="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider inline-block"
-                              style={{
-                                backgroundColor: `${tierMeta.color}15`,
-                                color: tierMeta.color,
-                                border: `1px solid ${tierMeta.color}35`,
-                              }}
-                            >
-                              {tierMeta.label}
-                            </span>
-                          ) : (
-                            <span className="text-gray-400 text-xs font-semibold">Chưa test</span>
-                          )}
+                        <td className="py-3.5 px-4 text-gray-800 dark:text-gray-200 font-medium">
+                          {tierMeta?.label || "Chưa đánh giá"}
                         </td>
 
                         {/* Ngày tạo */}
@@ -306,9 +277,8 @@ export default function AdminUsersPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenRoleModal(u)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-semibold text-xs bg-gray-100 hover:bg-purple-600 dark:bg-gray-800 dark:hover:bg-purple-600 text-gray-700 hover:text-white dark:text-gray-200 dark:hover:text-white border border-study-border dark:border-gray-700 hover:border-purple-600 transition-all cursor-pointer shadow-2xs active:scale-95"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-semibold text-xs bg-study-surface hover:bg-study-hover dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-study-border dark:border-gray-700 transition-colors cursor-pointer"
                           >
-                            <UserCog className="w-3.5 h-3.5" />
                             <span>Đổi vai trò</span>
                           </button>
                         </td>
@@ -352,9 +322,6 @@ export default function AdminUsersPage() {
 
               {/* Modal Header */}
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-700 dark:text-purple-400 flex items-center justify-center shrink-0">
-                  <UserCog className="w-4 h-4" />
-                </div>
                 <div>
                   <h3 className="text-lg font-black text-gray-900 dark:text-white leading-tight">
                     Phân quyền vai trò
@@ -378,7 +345,7 @@ export default function AdminUsersPage() {
                 </div>
                 <div>
                   <span className="text-gray-400">Vai trò hiện tại:</span>{" "}
-                  <span className="text-purple-600 dark:text-purple-400 font-black">
+                  <span className="text-admin-accent-600 dark:text-admin-accent-400 font-black">
                     {selectedUserForRole.role_name} ({selectedUserForRole.role_code})
                   </span>
                 </div>
@@ -397,13 +364,13 @@ export default function AdminUsersPage() {
               <fieldset className="mb-4 space-y-1.5" disabled={updatingRole}>
                 <legend className="mb-2 text-xs font-semibold text-gray-600 dark:text-gray-300">Vai trò mới</legend>
                 {roles.map((role) => (
-                  <label key={role.id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-study-border px-3 py-2 text-sm has-checked:border-violet-600 has-checked:bg-violet-500/10 dark:border-gray-700">
+                  <label key={role.id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-study-border px-3 py-2 text-sm has-checked:border-admin-highlight-600 has-checked:bg-admin-highlight-500/10 dark:border-gray-700">
                     <input
                       type="radio"
                       name="new-role"
                       checked={String(newRoleId) === String(role.id)}
                       onChange={() => setNewRoleId(String(role.id))}
-                      className="accent-violet-700"
+                      className="accent-admin-highlight-700"
                     />
                     <span className="min-w-0">
                       <span className="block font-semibold">{role.name}</span>
@@ -426,7 +393,7 @@ export default function AdminUsersPage() {
                   type="button"
                   disabled={updatingRole || newRoleId === selectedUserForRole.role_id?.toString()}
                   onClick={handleSaveUserRole}
-                  className="flex-1 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-purple-600/30 transition-all cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex-1 py-3 rounded-2xl bg-admin-accent-600 hover:bg-admin-accent-700 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-admin-accent-600/30 transition-all cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {updatingRole ? "Đang lưu..." : "Lưu vai trò"}
                 </button>

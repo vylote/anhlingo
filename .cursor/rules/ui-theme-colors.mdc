@@ -1,0 +1,22 @@
+---
+description: Phối màu giao diện, phân cấp nền và độ tương phản
+globs: frontend-web/src/**/*.{css,jsx,js,tsx,ts}
+alwaysApply: false
+---
+
+# Phối màu giao diện
+
+- Khi chỉnh theme, tham khảo bánh xe màu sắc để phối màu có chủ đích; cân bằng sắc độ, độ sáng và độ bão hòa.
+- Giữ xanh thương hiệu rõ, tươi ở logo và hành động chính. Light mode dùng nền trung tính, xanh lá–xanh ngọc làm màu chủ đạo. Không phủ một màu pastel lên toàn bộ nền, thanh điều hướng và khung nội dung.
+- Vùng hành động nổi bật có thể dùng nền xanh ngọc đậm và chữ sáng; giữ màu thương hiệu tươi, phân cấp bằng độ sáng thay vì chỉ so góc hue trên HSL.
+- Phân biệt rõ nền ngoài, thanh điều hướng, khung nội dung và ô nhập bằng độ sáng, viền nhẹ và màu nền; tránh tất cả cùng một tông nhạt hoặc nền trắng quá chói.
+- Dark mode hiện tại đã được người dùng chấp nhận. Khi chỉnh light mode, giữ nguyên màu và trạng thái tương tác của dark mode; chỉ thay đổi khi người dùng yêu cầu.
+- Bánh xe màu sắc hỗ trợ phối màu, không thay thế phép đo độ tương phản chữ/nền. Nhắm tối thiểu 4,5:1 cho chữ thường, kể cả placeholder, liên kết và chữ trên nút; 3:1 cho chữ lớn theo WCAG.
+- Với nút xanh sáng, ưu tiên chữ tối ở light mode nếu chữ trắng không đủ tương phản. Giữ màu logo và nút rõ ràng, tránh giảm opacity khiến trông bạc màu.
+- Tập trung các màu tái sử dụng thành token có ý nghĩa trong `frontend-web/src/index.css`; dùng lại token, không chép mã màu vào nhiều component. Ví dụ: `study-background`, `study-surface`, `study-border`, `study-action-ink`.
+- Kiểm tra trạng thái mặc định, hover, focus, lỗi và disabled. Kiểm tra light/dark trên giao diện thực tế khi có thể; báo rõ nếu chỉ mới build hoặc đo các cặp màu, không kết luận toàn bộ hệ thống đạt WCAG.
+
+Tham khảo:
+- Shondo, các nguyên tắc phối màu: https://shondoshoes.com/blogs/cung-cap-thong-tin/banh-xe-mau-sac
+- Adobe Color Wheel: https://www.adobe.com/uk/creativecloud/design/discover/color-wheel.html
+- WCAG Contrast Minimum: https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html

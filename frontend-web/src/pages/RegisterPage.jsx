@@ -1,44 +1,61 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Eye, EyeOff, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
+import ValidationInput from "../components/ValidationInput";
+import SocialButtons from "../components/SocialButtons";
 import AuthLayout from "../layouts/AuthLayout";
-import PolicyFooter from "../components/PolicyFooter";
 import api from "../api/api";
+import { usernameMinLength, usernameRequiredPattern, usernameRequirementText, passwordMinLength, passwordRequiredPattern, passwordRequirementText } from "../../../shared/auth-policy.json";
+
+const passwordRegex = new RegExp(`${passwordRequiredPattern}[\\s\\S]{${passwordMinLength},}$`, "u");
+const usernameRegex = new RegExp(`^(?=[\\s\\S]{${usernameMinLength},}$)${usernameRequiredPattern}(?![\\s\\S])`, "u");
+const usernameHint = `Tối thiểu ${usernameMinLength} ký tự, ${usernameRequirementText}.`;
+const passwordHint = `Tối thiểu ${passwordMinLength} ký tự, có ${passwordRequirementText}.`;
+
+function validateRegistration(values) {
+  if (!values.username) return { username: "Vui lòng nhập tên đăng nhập." };
+  if (!usernameRegex.test(values.username)) return { username: usernameHint };
+  if (!values.email.trim()) return { email: "Vui lòng nhập email." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+    return { email: "Email không hợp lệ." };
+  }
+  if (!passwordRegex.test(values.password)) return { password: passwordHint };
+  if (!values.confirmPassword) return { confirmPassword: "Vui lòng nhập lại mật khẩu." };
+  if (values.password !== values.confirmPassword) {
+    return { confirmPassword: "Mật khẩu nhập lại không khớp." };
+  }
+  return {};
+}
 
 export default function RegisterPage() {
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({
-    username: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
+  const [form, setForm] = useState({ username: "", email: "", password: "", confirmPassword: "" });
   const [errorMsg, setErrorMsg] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const formRef = useRef(null);
 
-  const handleChange = (e) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const handleChange = (event) => {
+    const next = { ...form, [event.target.name]: event.target.value };
+    setForm(next);
+    setFieldErrors(validateRegistration(next));
+    setErrorMsg("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const { username, email, password, confirmPassword } = form;
-    if (!username || !email || !password || !confirmPassword) return;
-
-    if (password.length < 6) {
-      setErrorMsg("Mật khẩu phải có tối thiểu 6 ký tự.");
+    if (submitting) return;
+    const errors = validateRegistration(form);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) {
+      formRef.current.elements[Object.keys(errors)[0]].focus();
       return;
     }
-
-    if (password !== confirmPassword) {
-      setErrorMsg("Mật khẩu xác nhận không khớp.");
-      return;
-    }
+    const { username, email, password } = form;
 
     setErrorMsg("");
     setSubmitting(true);
@@ -57,132 +74,113 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout onClose={() => navigate("/")} mode="register">
-      <h1 className="text-2xl sm:text-3xl font-black text-center mb-6 text-gray-900 dark:text-white tracking-tight">
-        Tạo hồ sơ
-      </h1>
+      <div className="flex flex-col gap-4">
+        <div className="text-center space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight">
+            Tạo tài khoản
+          </h1>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Bắt đầu hành trình học tiếng Anh của bạn.
+          </p>
+        </div>
 
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-        {/* Username Input */}
-        <div>
-          <input
+        <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <ValidationInput
+            error={fieldErrors.username}
             type="text"
             name="username"
+            aria-label="Tên đăng nhập"
             placeholder="Tên đăng nhập"
             value={form.username}
             onChange={handleChange}
             autoComplete="username"
             required
-            className="w-full px-4 py-3 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-[#ede8dc]/30 dark:bg-gray-800/80 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 font-bold text-sm sm:text-base outline-none focus:border-[#58cc02] dark:focus:border-[#58cc02] focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
+            className="auth-input"
           />
-        </div>
 
-        {/* Email Input */}
-        <div>
-          <input
+          <ValidationInput
+            error={fieldErrors.email}
             type="email"
             name="email"
+            aria-label="Email"
             placeholder="Địa chỉ Email"
             value={form.email}
             onChange={handleChange}
             autoComplete="email"
             required
-            className="w-full px-4 py-3 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-[#ede8dc]/30 dark:bg-gray-800/80 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 font-bold text-sm sm:text-base outline-none focus:border-[#58cc02] dark:focus:border-[#58cc02] focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
+            className="auth-input"
           />
-        </div>
 
-        {/* Password Input */}
-        <div className="relative">
-          <input
+          <ValidationInput
+            error={fieldErrors.password}
             type={showPassword ? "text" : "password"}
             name="password"
+            aria-label="Mật khẩu"
             placeholder="Mật khẩu"
             value={form.password}
             onChange={handleChange}
             autoComplete="new-password"
             required
-            minLength={6}
-            className="w-full px-4 py-3 pr-12 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-[#ede8dc]/30 dark:bg-gray-800/80 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 font-bold text-sm sm:text-base outline-none focus:border-[#58cc02] dark:focus:border-[#58cc02] focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
+            minLength={passwordMinLength}
+            className="auth-input"
           />
 
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            tabIndex={-1}
-            aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-            className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors cursor-pointer"
-          >
-            {showPassword ? (
-              <EyeOff className="w-5 h-5 stroke-[2]" />
-            ) : (
-              <Eye className="w-5 h-5 stroke-[2]" />
-            )}
-          </button>
-        </div>
-
-        {/* Confirm Password Input */}
-        <div className="relative">
-          <input
-            type={showConfirmPassword ? "text" : "password"}
+          <ValidationInput
+            error={fieldErrors.confirmPassword}
+            type={showPassword ? "text" : "password"}
             name="confirmPassword"
-            placeholder="Xác nhận mật khẩu"
+            aria-label="Nhập lại mật khẩu"
+            placeholder="Nhập lại mật khẩu"
             value={form.confirmPassword}
             onChange={handleChange}
             autoComplete="new-password"
             required
-            minLength={6}
-            className="w-full px-4 py-3 pr-12 rounded-2xl border-2 border-[#d5cdbd] dark:border-gray-700 bg-[#ede8dc]/30 dark:bg-gray-800/80 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 font-bold text-sm sm:text-base outline-none focus:border-[#58cc02] dark:focus:border-[#58cc02] focus:bg-white dark:focus:bg-gray-800 transition-all shadow-2xs"
+            className="auth-input"
           />
 
+          <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 cursor-pointer w-fit">
+            <input
+              type="checkbox"
+              checked={showPassword}
+              onChange={(event) => setShowPassword(event.target.checked)}
+              className="h-4 w-4 accent-[#58cc02] cursor-pointer"
+            />
+            Hiện mật khẩu
+          </label>
+
+          {/* Error Alert */}
+          {errorMsg && (
+            <div role="alert" className="flex items-center gap-2 p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-bold animate-in fade-in">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {/* 3D Submit Button */}
           <button
-            type="button"
-            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-            tabIndex={-1}
-            aria-label={showConfirmPassword ? "Ẩn xác nhận mật khẩu" : "Hiện xác nhận mật khẩu"}
-            className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors cursor-pointer"
+            type="submit"
+            disabled={submitting}
+            className="auth-button auth-button-primary"
           >
-            {showConfirmPassword ? (
-              <EyeOff className="w-5 h-5 stroke-[2]" />
-            ) : (
-              <Eye className="w-5 h-5 stroke-[2]" />
-            )}
+            {submitting ? "Đang tạo tài khoản..." : "Tạo tài khoản"}
           </button>
+
+        </form>
+
+        <div>
+          <SocialButtons stacked evenlySpaced />
         </div>
 
-        {/* Error Alert */}
-        {errorMsg && (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-bold animate-in fade-in">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        {/* 3D Submit Button */}
-        <button
-          type="submit"
-          disabled={
-            submitting ||
-            !form.username ||
-            !form.email ||
-            !form.password ||
-            !form.confirmPassword
-          }
-          className="w-full py-3.5 mt-2 rounded-2xl text-white font-black text-[15px] uppercase tracking-wider bg-[#58cc02] hover:bg-[#4fb802] border-b-4 border-[#3b8702] active:translate-y-1 active:border-b-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:border-b-4 transition-all shadow-sm cursor-pointer"
-        >
-          {submitting ? "Đang tạo tài khoản..." : "Tạo tài khoản"}
-        </button>
-
-        <PolicyFooter mode="register" />
-      </form>
-
-      {/* Switch to Login */}
-      <div className="text-center text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-400 mt-5 pt-4 border-t-2 border-[#d5cdbd]/60 dark:border-gray-700/60">
-        Đã có tài khoản?{" "}
-        <Link
-          to="/login"
-          className="text-[#58cc02] font-black uppercase tracking-wider hover:underline ml-1"
-        >
-          Đăng nhập
-        </Link>
+        {/* Switch to Login */}
+        <div className="text-center text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-400 pt-4 border-t border-study-border/60 dark:border-gray-700/60">
+          Đã có tài khoản?{" "}
+          <Link
+            to="/login"
+            className="auth-text-link ml-1"
+          >
+            Đăng nhập
+          </Link>
+        </div>
       </div>
     </AuthLayout>
   );

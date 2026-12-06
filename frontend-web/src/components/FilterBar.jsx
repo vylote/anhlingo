@@ -1,6 +1,6 @@
 import SearchIcon from "./SearchIcon";
 
-const controlClass = "h-9 rounded-lg border border-study-border bg-study-surface px-3 text-sm text-gray-900 focus-visible:outline-2 focus-visible:outline-violet-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus-visible:outline-violet-400";
+const controlClass = "h-9 rounded-lg border border-study-border bg-study-surface px-3 text-sm text-gray-900 focus-visible:outline-2 focus-visible:outline-study-secondary dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus-visible:outline-violet-400";
 
 export default function FilterBar({
   search,
@@ -47,7 +47,7 @@ export default function FilterBar({
         </select>
       ))}
       {onSubmit && (
-        <button type="submit" className="h-9 rounded-lg bg-violet-700 px-3 text-sm font-semibold text-white hover:bg-violet-800">
+        <button type="submit" className="h-9 rounded-lg bg-study-secondary px-3 text-sm font-semibold text-white hover:bg-study-feature dark:bg-violet-700 dark:hover:bg-violet-800">
           {submitLabel}
         </button>
       )}

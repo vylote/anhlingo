@@ -4,8 +4,8 @@ import toast from "react-hot-toast";
 import {
   Sparkles,
   RotateCw,
-  Trash2,
   Eye,
+  Trash2,
   AlertTriangle,
   X,
   FileQuestion,
@@ -17,6 +17,11 @@ import FilterBar from "../components/FilterBar";
 import SortableTableHeader from "../components/SortableTableHeader";
 import Pagination from "../components/Pagination";
 import AdminLayout from "../layouts/AdminLayout";
+
+const EXAM_TYPE_LABELS = {
+  TOPIC: "Đề theo chủ đề",
+  PLACEMENT: "Kiểm tra đầu vào",
+};
 
 export default function AdminExamsPage() {
   const [topics, setTopics] = useState([]);
@@ -128,7 +133,7 @@ export default function AdminExamsPage() {
           {/* NÚT ĐI TỚI TRANG SINH ĐỀ */}
           <Link
             to="/admin/exams/generate"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-b from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-purple-600/30 border-b-4 border-purple-900 active:translate-y-0.5 active:border-b-2 transition-all cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-b from-admin-accent-600 to-admin-accent-700 hover:from-admin-accent-500 hover:to-admin-accent-600 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-admin-accent-600/30 border-b-4 border-admin-accent-900 active:translate-y-0.5 active:border-b-2 transition-all cursor-pointer shrink-0"
           >
             <Sparkles className="w-4 h-4" />
             <span>+ Sinh đề thi mới</span>
@@ -155,8 +160,8 @@ export default function AdminExamsPage() {
                 id: "type", label: "Loại đề", value: filterType, onChange: setFilterType,
                 options: [
                   { value: "ALL", label: "Tất cả loại đề" },
-                  { value: "TOPIC", label: "Đề theo chủ đề" },
-                  { value: "PLACEMENT", label: "Kiểm tra đầu vào" },
+                  { value: "TOPIC", label: EXAM_TYPE_LABELS.TOPIC },
+                  { value: "PLACEMENT", label: EXAM_TYPE_LABELS.PLACEMENT },
                 ],
               },
             ]}
@@ -188,12 +193,12 @@ export default function AdminExamsPage() {
                   <th scope="col" className="px-4 py-3">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="text-gray-800 dark:text-gray-200 font-bold text-left">
+              <tbody className="text-gray-800 dark:text-gray-200 font-medium text-left">
                 {loadingExams ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-gray-500">
                       <div className="flex items-center justify-center gap-2">
-                        <RotateCw className="w-4 h-4 animate-spin text-purple-600" />
+                        <RotateCw className="w-4 h-4 animate-spin text-admin-accent-600" />
                         <span>Đang tải danh sách đề thi...</span>
                       </div>
                     </td>
@@ -206,7 +211,7 @@ export default function AdminExamsPage() {
                         <span>Chưa có đề thi nào phù hợp với bộ lọc.</span>
                         <Link
                           to="/admin/exams/generate"
-                          className="mt-2 text-xs font-black text-purple-600 hover:underline inline-flex items-center gap-1"
+                          className="mt-2 text-xs font-black text-admin-accent-600 hover:underline inline-flex items-center gap-1"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Sinh đề thi mới ngay</span>
@@ -218,43 +223,27 @@ export default function AdminExamsPage() {
                   exams.map((exam) => (
                     <tr
                       key={exam.id}
-                      className="hover:bg-purple-500/5 transition-colors"
+                      className="hover:bg-admin-accent-500/5 transition-colors"
                     >
-                      <td className="py-3 px-4 font-mono text-purple-700 dark:text-purple-400 font-black">
+                      <td className="py-3 px-4 font-mono text-gray-700 dark:text-gray-300">
                         {exam.id}
                       </td>
-                      <td className="py-3 px-4 font-black text-gray-950 dark:text-white">
+                      <td className="py-3 px-4 font-semibold text-gray-950 dark:text-white">
                         {exam.title}
                       </td>
                       <td className="py-3 px-4">
-                        {exam.topic_title ? (
-                          <span className="px-2 py-0.5 rounded-md text-[10px] uppercase font-black bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
-                            {exam.topic_title}
-                          </span>
-                        ) : (
-                          <span className="text-gray-400 font-normal">—</span>
-                        )}
+                        {exam.topic_title || "—"}
                       </td>
                       <td className="py-3 px-4">
-                        <span
-                          className={`px-2 py-0.5 rounded-md text-[10px] uppercase font-black ${
-                            exam.exam_type === "PLACEMENT"
-                              ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
-                              : "bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-500/30"
-                          }`}
-                        >
-                          {exam.exam_type}
-                        </span>
+                        {EXAM_TYPE_LABELS[exam.exam_type] || exam.exam_type}
                       </td>
-                      <td className="py-3 px-4 font-black">
-                        <span className="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700">
-                          {exam.question_count || 0} câu
-                        </span>
+                      <td className="py-3 px-4">
+                        {exam.question_count || 0} câu
                       </td>
-                      <td className="py-3 px-4 font-black">
+                      <td className="py-3 px-4">
                         {exam.duration} phút
                       </td>
-                      <td className="py-3 px-4 text-gray-500 text-[11px]">
+                      <td className="py-3 px-4 text-gray-600 dark:text-gray-400 text-[11px]">
                         {new Date(exam.created_at).toLocaleDateString("vi-VN", {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -270,9 +259,10 @@ export default function AdminExamsPage() {
                             type="button"
                             onClick={() => handleViewExamDetail(exam.id)}
                             title="Xem chi tiết câu hỏi"
-                            className="p-1.5 rounded-lg border border-study-border dark:border-gray-700 hover:border-purple-600 hover:bg-purple-500/10 text-purple-700 dark:text-purple-400 transition-colors cursor-pointer"
+                            aria-label="Xem chi tiết câu hỏi"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded text-gray-600 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors cursor-pointer"
                           >
-                            <Eye className="w-3.5 h-3.5" />
+                            <Eye className="h-4 w-4" aria-hidden="true" />
                           </button>
 
                           {/* Nút xóa */}
@@ -280,9 +270,10 @@ export default function AdminExamsPage() {
                             type="button"
                             onClick={() => setExamToDelete(exam)}
                             title="Xóa đề thi"
-                            className="p-1.5 rounded-lg border border-rose-300 dark:border-rose-800/60 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 transition-colors cursor-pointer"
+                            aria-label="Xóa đề thi"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded text-gray-600 dark:text-gray-300 hover:text-rose-700 dark:hover:text-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>
                       </td>
@@ -311,7 +302,7 @@ export default function AdminExamsPage() {
             {/* Modal Header */}
             <div className="p-5 border-b border-study-border dark:border-gray-800 flex items-center justify-between bg-study-surface dark:bg-gray-900">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center">
+                <div className="w-10 h-10 rounded-2xl bg-admin-accent-600 text-white flex items-center justify-center">
                   <FileQuestion className="w-5 h-5" />
                 </div>
                 <div>
@@ -341,7 +332,7 @@ export default function AdminExamsPage() {
                   className="p-4 rounded-2xl border border-data-divider bg-study-surface dark:bg-gray-900"
                 >
                   <div className="flex items-baseline gap-2 mb-3">
-                    <span className="w-6 h-6 rounded-lg bg-purple-500/15 text-purple-700 dark:text-purple-400 font-black text-xs flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-lg bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 font-black text-xs flex items-center justify-center shrink-0">
                       {idx + 1}
                     </span>
                     <p className="text-sm font-black text-gray-900 dark:text-white leading-relaxed">

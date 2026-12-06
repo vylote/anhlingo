@@ -1,0 +1,8 @@
+{
+  "passwordMinLength": 8,
+  "passwordRequiredPattern": "^(?=[\\s\\S]*\\p{Lu})(?=[\\s\\S]*\\p{Ll})(?=[\\s\\S]*\\p{Nd})(?=[\\s\\S]*[\\p{P}\\p{S}])",
+  "passwordRequirementText": "chữ hoa, chữ thường, số và ký tự đặc biệt",
+  "usernameMinLength": 6,
+  "usernameRequiredPattern": "[A-Za-z][A-Za-z0-9]*",
+  "usernameRequirementText": "bắt đầu bằng chữ cái A–Z hoặc a–z, chỉ chứa chữ cái và số"
+}

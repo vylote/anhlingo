@@ -1,3 +1,4 @@
+const { BCRYPT_SALT_ROUNDS } = require("../constants/auth.constants");
 require("dotenv").config();
 const bcrypt = require("bcryptjs");
 const db = require("../config/db");
@@ -15,7 +16,7 @@ async function seedAdmin() {
     const adminRoleId = roleRes.rows[0].id;
 
     // 2. Hash mật khẩu admin123
-    const passwordHash = await bcrypt.hash("admin123", 10);
+    const passwordHash = await bcrypt.hash("admin123", BCRYPT_SALT_ROUNDS);
 
     // 3. Chèn hoặc cập nhật admin
     const userRes = await client.query(

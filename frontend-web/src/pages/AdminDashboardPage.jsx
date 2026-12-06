@@ -11,10 +11,10 @@ function MetricsPanel({ title, Icon, status, metrics, link, linkLabel }) {
     <section className="rounded-2xl border border-study-border bg-study-surface p-4 sm:p-5 dark:border-gray-700 dark:bg-gray-900">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Icon aria-hidden="true" className="h-5 w-5 text-violet-700 dark:text-violet-400" />
+          <Icon aria-hidden="true" className="h-5 w-5 text-admin-highlight-700 dark:text-admin-highlight-400" />
           {title}
         </h2>
-        <Link to={link} className="inline-flex items-center gap-1 text-sm font-semibold text-violet-800 hover:underline dark:text-violet-300">
+        <Link to={link} className="inline-flex items-center gap-1 text-sm font-semibold text-admin-highlight-800 hover:underline dark:text-admin-highlight-300">
           {linkLabel} <ArrowRight aria-hidden="true" size={16} />
         </Link>
       </div>

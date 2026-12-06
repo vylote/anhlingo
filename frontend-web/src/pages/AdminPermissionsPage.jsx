@@ -6,7 +6,7 @@ import api from "../api/api";
 import AdminLayout from "../layouts/AdminLayout";
 
 const GROUP_ICONS = {
-  DICTIONARY: <BookOpen className="w-4 h-4 text-purple-600 dark:text-purple-400" />,
+  DICTIONARY: <BookOpen className="w-4 h-4 text-admin-accent-600 dark:text-admin-accent-400" />,
   LEARNING: <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />,
   TESTING: <GraduationCap className="w-4 h-4 text-sky-600 dark:text-sky-400" />,
   SYSTEM: <Settings className="w-4 h-4 text-amber-600 dark:text-amber-400" />,
@@ -158,7 +158,7 @@ export default function AdminPermissionsPage() {
     }
   };
 
-  const controlClass = "rounded-lg border border-study-border bg-study-surface px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-purple-600 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800";
+  const controlClass = "rounded-lg border border-study-border bg-study-surface px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-admin-accent-600 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800";
 
   return (
     <AdminLayout>
@@ -201,7 +201,7 @@ export default function AdminPermissionsPage() {
                   type="button"
                   onClick={handleSave}
                   disabled={saving || !hasChanges}
-                  className="rounded-lg bg-purple-700 px-3 py-2 text-sm font-semibold text-white hover:bg-purple-800 focus-visible:outline-2 focus-visible:outline-purple-600 disabled:opacity-50"
+                  className="rounded-lg bg-admin-accent-700 px-3 py-2 text-sm font-semibold text-white hover:bg-admin-accent-800 focus-visible:outline-2 focus-visible:outline-admin-accent-600 disabled:opacity-50"
                 >
                   {saving ? "Đang lưu…" : "Lưu thay đổi"}
                 </button>
@@ -232,7 +232,7 @@ export default function AdminPermissionsPage() {
                               checked={activeSet.has(permission.id)}
                               onChange={() => handleTogglePermission(permission.id)}
                               disabled={saving}
-                              className="mt-0.5 h-4 w-4 shrink-0 accent-purple-700 focus-visible:outline-2 focus-visible:outline-purple-600"
+                              className="mt-0.5 h-4 w-4 shrink-0 accent-admin-accent-700 focus-visible:outline-2 focus-visible:outline-admin-accent-600"
                             />
                             <span className="min-w-0">
                               <span className="block text-sm font-medium">{permission.name}</span>
