@@ -5,7 +5,7 @@ import api from "../api/api";
 import MainLayout from "../layouts/MainLayout";
 import { withReturnTo } from "../utils/navigation";
 import { TopicIcon } from "../utils/topicIcons";
-const UNLOCK_THRESHOLD = 70;
+const UNLOCK_THRESHOLD = 60;
 const RING_R = 34;
 const RING_C = 2 * Math.PI * RING_R;
 const GOLD = "#ffc800";

@@ -1,7 +1,7 @@
 const db = require("../config/db");
 const DEFAULT_SETTINGS = [{
   key: "learning.unlock_threshold",
-  value: "70",
+  value: "60",
   data_type: "number",
   group_name: "LEARNING",
   label: "Ngưỡng mở khóa chủ đề (%)",
@@ -29,14 +29,14 @@ const DEFAULT_SETTINGS = [{
   description: "Số lượng từ vựng cần ôn tập mỗi ngày để hoàn thành mục tiêu ngày."
 }, {
   key: "learning.vocab_weight",
-  value: "0.5",
+  value: "0.30",
   data_type: "number",
   group_name: "LEARNING",
   label: "Trọng số Từ vựng (Mastery)",
   description: "Tỷ trọng của từ vựng trong công thức tính độ thành thạo chủ đề (0.0 - 1.0)."
 }, {
   key: "learning.exam_weight",
-  value: "0.25",
+  value: "0.45",
   data_type: "number",
   group_name: "LEARNING",
   label: "Trọng số Bài thi (Mastery)",

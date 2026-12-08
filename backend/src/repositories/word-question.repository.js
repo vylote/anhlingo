@@ -12,6 +12,20 @@ class WordQuestionRepository {
     return rows;
   }
 
+  async findByIdsAndTopic(questionIds, topicId) {
+    if (!questionIds || questionIds.length === 0) return [];
+    const sql = `
+      SELECT wq.id, wq.word_id, wq.question_text,
+             wq.option_a, wq.option_b, wq.option_c, wq.option_d, wq.correct_option
+      FROM word_questions wq
+      JOIN words w ON w.id = wq.word_id
+      WHERE wq.id = ANY($1::int[]) AND w.topic_id = $2
+      ORDER BY array_position($1::int[], wq.id);
+    `;
+    const { rows } = await db.query(sql, [questionIds, topicId]);
+    return rows;
+  }
+
   async saveBatch(questions) {
     if (!questions || questions.length === 0) return [];
     const results = [];
