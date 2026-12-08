@@ -1,4 +1,5 @@
 const fs = require("fs");
+const { safeErrorSummary } = require("../utils/safe-error");
 const readline = require("readline");
 const path = require("path");
 const BATCH_SIZE = 500;
@@ -141,7 +142,7 @@ async function importDictionary(db, filePath) {
   console.log(`\nHoàn tất. Đã xử lý: ${totalImported} mục từ. Bỏ qua (không parse được): ${totalSkipped} dòng.`);
 }
 async function main() {
-  require("dotenv").config();
+  require("../config/env");
   const {
     pool
   } = require("../config/db");
@@ -155,7 +156,7 @@ async function main() {
 }
 if (require.main === module) {
   main().catch(error => {
-    console.error("Lỗi import:", error);
+    console.error("Lỗi import:", safeErrorSummary(error));
     process.exitCode = 1;
   });
 }

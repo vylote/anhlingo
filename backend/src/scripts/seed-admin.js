@@ -1,7 +1,8 @@
 const {
   BCRYPT_SALT_ROUNDS
 } = require("../constants/auth.constants");
-require("dotenv").config();
+require("../config/env");
+const { safeErrorSummary } = require("../utils/safe-error");
 const bcrypt = require("bcryptjs");
 const db = require("../config/db");
 async function seedAdmin() {
@@ -23,10 +24,9 @@ async function seedAdmin() {
     console.log("Khởi tạo tài khoản ADMIN thành công!");
     console.log(`   - Username: ${userRes.rows[0].username}`);
     console.log(`   - Email: ${userRes.rows[0].email}`);
-    console.log("   - Password: admin123");
     console.log("Đăng nhập tại: http://localhost:5173/admin/login");
   } catch (err) {
-    console.error("Lỗi khi khởi tạo tài khoản ADMIN:", err.message);
+    console.error("Lỗi khi khởi tạo tài khoản ADMIN:", safeErrorSummary(err));
     process.exit(1);
   } finally {
     client.release();

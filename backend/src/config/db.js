@@ -1,5 +1,5 @@
+require("./env");
 const { Pool } = require('pg');
-require('dotenv').config();
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -10,7 +10,7 @@ pool.on('connect', () => {
 });
 
 pool.on('error', (err) => {
-  console.error('Lỗi kết nối PostgreSQL:', err);
+  console.error('Lỗi kết nối PostgreSQL:', err?.code || err?.name || 'Error');
   process.exit(-1);
 });
 

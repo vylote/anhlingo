@@ -2,6 +2,7 @@ const AppException = require("../exceptions/app.exception");
 const { ApplicationCode } = require("../common/application-code");
 const systemSettingRepository = require("../repositories/system-setting.repository");
 const redisClient = require("../config/redis");
+const { safeErrorSummary } = require("../utils/safe-error");
 const {
   DEFAULT_SETTINGS
 } = require("../scripts/init-settings");
@@ -34,7 +35,7 @@ class SystemSettingService {
         return JSON.parse(cached);
       }
     } catch (err) {
-      console.warn("Redis get settings error, fallback DB:", err.message);
+      console.warn("Redis get settings error, fallback DB:", safeErrorSummary(err));
     }
     const rows = await systemSettingRepository.findAll();
     const map = {};
@@ -46,7 +47,7 @@ class SystemSettingService {
         EX: CACHE_TTL_SECONDS
       });
     } catch (err) {
-      console.warn("Redis set settings error:", err.message);
+      console.warn("Redis set settings error:", safeErrorSummary(err));
     }
     return map;
   }
@@ -90,19 +91,21 @@ class SystemSettingService {
     };
   }
   async updateSettings(settingsMap) {
-    if (!settingsMap || typeof settingsMap !== "object") {
+    if (!settingsMap || typeof settingsMap !== "object" || Array.isArray(settingsMap)) {
       throw new AppException(ApplicationCode.SETTINGS_INVALID);
     }
-    const updates = Object.entries(settingsMap).map(([key, value]) => ({
-      key,
-      value: String(value)
-    }));
+    const updates = Object.entries(settingsMap).map(([key, value]) => {
+      if (!key.trim() || !["string", "number", "boolean"].includes(typeof value) || (typeof value === "number" && !Number.isFinite(value))) {
+        throw new AppException(ApplicationCode.SETTINGS_INVALID);
+      }
+      return { key, value: String(value) };
+    });
     if (updates.length > 0) {
       await systemSettingRepository.updateBatch(updates);
       try {
         await redisClient.del(CACHE_KEY);
       } catch (err) {
-        console.warn("Redis del settings error:", err.message);
+        console.warn("Redis del settings error:", safeErrorSummary(err));
       }
     }
     return await this.getAllForAdmin();
@@ -112,7 +115,7 @@ class SystemSettingService {
     try {
       await redisClient.del(CACHE_KEY);
     } catch (err) {
-      console.warn("Redis del settings error:", err.message);
+      console.warn("Redis del settings error:", safeErrorSummary(err));
     }
     return await this.getAllForAdmin();
   }

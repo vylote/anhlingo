@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("../config/env");
 const { ensureTopicsExist } = require("./topics");
 const { publishActivityCompleted } = require("./producers/activity.producer");
 

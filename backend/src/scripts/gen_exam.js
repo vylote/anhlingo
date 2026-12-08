@@ -1,4 +1,5 @@
-require("dotenv").config();
+require("../config/env");
+const { safeErrorSummary } = require("../utils/safe-error");
 const db = require("../config/db");
 const topicRepository = require("../repositories/topic.repository");
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
@@ -222,7 +223,7 @@ async function runPlacementGeneration({
     });
     console.log(`Tạo bài Placement id=${examId} với ${questions.length} câu hỏi.`);
   } catch (err) {
-    console.error(`Lỗi sinh bài Placement: ${err.message}`);
+    console.error("Lỗi sinh bài Placement:", safeErrorSummary(err));
   }
 }
 async function generateQuestionsFromDb(topic, count) {
@@ -330,7 +331,7 @@ async function runTopicGeneration({
         console.log(`Tạo đề id=${examId}"${title}"với ${questions.length} câu hỏi tiếng Anh chuẩn.`);
         okCount++;
       } catch (err) {
-        console.error(`Lỗi tạo bộ đề ${setIdx}: ${err.message}`);
+        console.error(`Lỗi tạo bộ đề ${setIdx}:`, safeErrorSummary(err));
         failCount++;
       }
       if (GROQ_API_KEY) {
@@ -369,7 +370,7 @@ async function main() {
   process.exit(0);
 }
 main().catch(async err => {
-  console.error("Lỗi không xử lý được:", err);
+  console.error("Lỗi không xử lý được:", safeErrorSummary(err));
   try {
     await db.pool.end();
   } catch (_) {}

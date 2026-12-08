@@ -1,4 +1,5 @@
-require('dotenv').config();
+require('../config/env');
+const { safeErrorSummary } = require('../utils/safe-error');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -109,7 +110,7 @@ async function seedTopics() {
     console.log('\n SEED TOPICS THÀNH CÔNG VÀ SẴN SÀNG SỬ DỤNG!');
   } catch (err) {
     await client.query('ROLLBACK');
-    console.error('Lỗi khi seed topics:', err);
+    console.error('Lỗi khi seed topics:', safeErrorSummary(err));
     process.exit(1);
   } finally {
     client.release();

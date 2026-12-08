@@ -1,4 +1,5 @@
 const wordRepository = require("../repositories/word.repository");
+const { safeErrorSummary } = require("../utils/safe-error");
 const wordQuestionRepository = require("../repositories/word-question.repository");
 const lessonRepository = require("../repositories/lesson.repository");
 const streakService = require("./streak.service");
@@ -191,7 +192,7 @@ STRICT REQUIREMENTS:
       await redisClient.set(sessionKey, JSON.stringify(finalQuestions), {
         EX: 3600
       }).catch(err => {
-        console.warn("[Redis Lesson Session Cache Warning]", err.message);
+        console.warn("[Redis Lesson Session Cache Warning]", safeErrorSummary(err));
       });
     }
     return {
@@ -225,11 +226,10 @@ STRICT REQUIREMENTS:
     return questionsWithAnswer.length > 0 ? correctCount / questionsWithAnswer.length * 100 : 0;
   }
   async _recordStreakSafely(userId, timezoneOffsetMinutes) {
-    if (!Number.isInteger(timezoneOffsetMinutes)) return;
     try {
-      await streakService.recordActivity(userId, timezoneOffsetMinutes);
+      await streakService.recordActivity(userId, Number.isInteger(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 0);
     } catch (err) {
-      console.error("Lỗi ghi nhận streak sau khi hoàn thành bài học:", err);
+      console.error("Lỗi ghi nhận streak sau khi hoàn thành bài học:", safeErrorSummary(err));
     }
   }
   async completeLesson({
@@ -249,7 +249,7 @@ STRICT REQUIREMENTS:
         await redisClient.del(sessionKey);
       }
     } catch (cacheErr) {
-      console.warn("[Redis Lesson Cache Read Error]", cacheErr.message);
+      console.warn("[Redis Lesson Cache Read Error]", safeErrorSummary(cacheErr));
     }
     if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
       questionsWithAnswer = await wordQuestionRepository.findByIdsAndTopic(questionIds, topicId);
@@ -267,16 +267,17 @@ STRICT REQUIREMENTS:
       quizScore: Math.round(quizScore * 100) / 100,
       pronunciationScore: Math.round(pronunciationScore * 100) / 100
     });
-    await this._recordStreakSafely(userId, timezoneOffsetMinutes);
+    const effectiveTimezoneOffsetMinutes = Number.isInteger(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 0;
+    await this._recordStreakSafely(userId, effectiveTimezoneOffsetMinutes);
     const combinedScore = (quizScore + pronunciationScore) / 2;
     activityProducer.publishActivityCompleted({
       userId,
       activityType: "LESSON_COMPLETED",
       referenceId: Number(topicId),
       score: Math.round((combinedScore + Number.EPSILON) * 100) / 100,
-      timezoneOffsetMinutes: Number.isInteger(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 0
+      timezoneOffsetMinutes: effectiveTimezoneOffsetMinutes
     }).catch(err => {
-      console.warn("[Kafka Activity Publish Error]", err.message);
+      console.warn("[Kafka Activity Publish Error]", safeErrorSummary(err));
     });
     const failedItems = [];
     for (const q of questionsWithAnswer) {

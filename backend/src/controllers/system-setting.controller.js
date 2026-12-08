@@ -14,7 +14,7 @@ class SystemSettingController {
     try {
       const {
         settings
-      } = req.body;
+      } = req.body || {};
       const data = await systemSettingService.updateSettings(settings);
       return ApiResponse.send(res, ApplicationCode.SETTINGS_UPDATED, data);
     } catch (error) {

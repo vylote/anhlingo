@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-require('dotenv').config({ path: require('node:path').resolve(__dirname, '../.env') });
+require('./config/env');
 const corsOptions = require('./config/cors');
 const authRoutes = require('./routes/auth.routes');
 const roleRoutes = require('./routes/role.routes');

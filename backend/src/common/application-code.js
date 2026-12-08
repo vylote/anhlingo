@@ -127,6 +127,7 @@ const ApplicationGroups = Object.freeze({
     LESSON_COMPLETION_INVALID: ["Thiếu dữ liệu hoàn thành bài luyện tập.", HttpStatus.BAD_REQUEST],
     FLASHCARD_STATUS_INVALID: ["Trạng thái thẻ ghi nhớ không hợp lệ: {status}.", HttpStatus.BAD_REQUEST],
     FLASHCARD_NOT_ACCESSIBLE: ["Không tìm thấy thẻ ghi nhớ hoặc bạn không có quyền truy cập.", HttpStatus.NOT_FOUND],
+    FLASHCARD_NOT_DUE: ["Thẻ này chưa đến lịch ôn tập tiếp theo.", HttpStatus.CONFLICT],
     TIMEZONE_OFFSET_INVALID: ["Thiếu hoặc sai định dạng timezone_offset (đơn vị: phút).", HttpStatus.BAD_REQUEST],
     STREAK_DAYS_AGO_INVALID: ["Thiếu hoặc sai định dạng daysAgo.", HttpStatus.BAD_REQUEST],
   }),

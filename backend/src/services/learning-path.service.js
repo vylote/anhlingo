@@ -13,6 +13,28 @@ const DEFAULT_EXAM_WEIGHT = 0.45;
 const DEFAULT_LESSON_WEIGHT = 0.25;
 const DEFAULT_UNLOCK_THRESHOLD = 60;
 class LearningPathService {
+  async _getLearningPolicy() {
+    const [vocabWeight, examWeight, lessonWeight, unlockThreshold] = await Promise.all([
+      systemSettingService.get("learning.vocab_weight", DEFAULT_VOCAB_WEIGHT),
+      systemSettingService.get("learning.exam_weight", DEFAULT_EXAM_WEIGHT),
+      systemSettingService.get("learning.lesson_weight", DEFAULT_LESSON_WEIGHT),
+      systemSettingService.get("learning.unlock_threshold", DEFAULT_UNLOCK_THRESHOLD)
+    ]);
+    const weights = [vocabWeight, examWeight, lessonWeight];
+    const validWeights = weights.every(weight => Number.isFinite(weight) && weight >= 0 && weight <= 1);
+    const weightTotal = weights.reduce((sum, weight) => sum + weight, 0);
+    if (!validWeights || Math.abs(weightTotal - 1) > 0.000001) {
+      throw new AppException(ApplicationCode.SETTINGS_INVALID);
+    }
+    if (!Number.isFinite(unlockThreshold) || unlockThreshold < 0 || unlockThreshold > 100) {
+      throw new AppException(ApplicationCode.SETTINGS_INVALID);
+    }
+    return {
+      weights: { vocabWeight, examWeight, lessonWeight },
+      unlockThreshold
+    };
+  }
+
   calculateMastery({
     totalWords,
     masteredWords,
@@ -36,7 +58,10 @@ class LearningPathService {
     const rawProgress = await topicRepository.getProgressForUser(userId);
     const maxAllowedIndex = isAdmin ? DIFFICULTY_ORDER.length - 1 : tier === null ? 0 : DIFFICULTY_ORDER.indexOf(tier);
     const relevantTopics = rawProgress.filter(t => DIFFICULTY_ORDER.indexOf(t.difficulty) <= maxAllowedIndex);
-    const priorityTopicIds = await topicRepository.findPriorityTopicIdsByGoal(user.learning_purpose);
+    const learningPurpose = user.learning_purpose === "COMMUNICATION"
+      ? "DAILY_COMMUNICATION"
+      : user.learning_purpose;
+    const priorityTopicIds = await topicRepository.findPriorityTopicIdsByGoal(learningPurpose);
     const sorted = [...relevantTopics].sort((a, b) => {
       const tierDiff = DIFFICULTY_ORDER.indexOf(a.difficulty) - DIFFICULTY_ORDER.indexOf(b.difficulty);
       if (tierDiff !== 0) return tierDiff;
@@ -45,12 +70,7 @@ class LearningPathService {
       if (aPriority !== bPriority) return aPriority - bPriority;
       return a.orderIndex - b.orderIndex;
     });
-    const [vocabWeight, examWeight, lessonWeight, unlockThreshold] = await Promise.all([systemSettingService.get("learning.vocab_weight", DEFAULT_VOCAB_WEIGHT), systemSettingService.get("learning.exam_weight", DEFAULT_EXAM_WEIGHT), systemSettingService.get("learning.lesson_weight", DEFAULT_LESSON_WEIGHT), systemSettingService.get("learning.unlock_threshold", DEFAULT_UNLOCK_THRESHOLD)]);
-    const weights = {
-      vocabWeight,
-      examWeight,
-      lessonWeight
-    };
+    const { weights, unlockThreshold } = await this._getLearningPolicy();
     const topicsWithMastery = sorted.map(topic => ({
       ...topic,
       masteryPercent: this.calculateMastery(topic, weights)

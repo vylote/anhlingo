@@ -4,18 +4,37 @@ const {
   ApplicationCode
 } = require("../common/application-code");
 const userRepository = require("../repositories/user.repository");
+const { parseBoundedInteger } = require("../utils/request-validation");
+const LEARNING_PURPOSE_ALIASES = {
+  COMMUNICATION: "DAILY_COMMUNICATION"
+};
+const LEARNING_PURPOSES = new Set([
+  "DAILY_COMMUNICATION",
+  "CAREER",
+  "TRAVEL",
+  "HOBBY"
+]);
 class UserService {
   async completeOnboarding(userId, {
     experience_level,
     learning_purpose
   }) {
+    if (!new Set(["BEGINNER", "EXPERIENCED"]).has(experience_level)) {
+      throw new AppException(ApplicationCode.INVALID_DATA);
+    }
+    const normalizedPurpose = learning_purpose == null
+      ? null
+      : LEARNING_PURPOSE_ALIASES[learning_purpose] || learning_purpose;
+    if (normalizedPurpose !== null && !LEARNING_PURPOSES.has(normalizedPurpose)) {
+      throw new AppException(ApplicationCode.INVALID_DATA);
+    }
     let tier = null;
     if (experience_level === "BEGINNER") {
       tier = "BEGINNER";
     }
     const updatedUser = await userRepository.updateOnboarding(userId, {
       experience_level,
-      learning_purpose,
+      learning_purpose: normalizedPurpose,
       tier
     });
     return updatedUser;
@@ -30,11 +49,8 @@ class UserService {
   }
 
   async updateUserRole(currentAdminId, targetUserId, roleId) {
-    const roleIdNum = parseInt(roleId, 10);
-    const targetUserIdNum = parseInt(targetUserId, 10);
-    if (isNaN(roleIdNum)) {
-      throw new AppException(ApplicationCode.ROLE_ID_INVALID);
-    }
+    const roleIdNum = parseBoundedInteger(roleId, { errorCode: ApplicationCode.ROLE_ID_INVALID });
+    const targetUserIdNum = parseBoundedInteger(targetUserId);
     const targetRole = await roleRepository.findById(roleIdNum);
     if (!targetRole) {
       throw new AppException(ApplicationCode.ROLE_NOT_FOUND);

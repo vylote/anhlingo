@@ -1,4 +1,5 @@
 const kafka = require("./client");
+const { safeErrorSummary } = require("../utils/safe-error");
 const TOPIC_NAMES = {
   EXAM_SUBMITTED: "exam.submissions",
   LEARNING_ACTIVITY_COMPLETED: "learning.activity.completed",
@@ -32,7 +33,8 @@ async function ensureTopicsExist() {
       console.log("[Kafka Admin] Đã tạo topic thành công và bầu Leader partitions xong!");
     }
   } catch (err) {
-    console.warn("[Kafka Admin] Kiểm tra/tạo topic:", err.message);
+    console.error("[Kafka Admin] Kiểm tra/tạo topic thất bại:", safeErrorSummary(err));
+    throw err;
   } finally {
     try {
       await admin.disconnect();

@@ -113,7 +113,7 @@ export default function DailyFlashcardReview({
             Bạn đã ôn tập hết toàn bộ từ vựng hiện có!
           </p>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
-            Hãy tiếp tục học thêm các chủ đề mới trên lộ trình học để mở rộng vốn từ nhé.
+            Thẻ đã thuộc sẽ không xuất hiện lại; thẻ đang học sẽ quay lại khi đến lịch ôn tiếp theo.
           </p>
         </div>
       </div>;
@@ -255,7 +255,7 @@ export default function DailyFlashcardReview({
             </button>
             <button onClick={() => handleAnswer("MASTERED")} disabled={isSubmitting} className="flex-1 py-4 rounded-2xl font-black text-sm sm:text-base bg-[#58cc02] hover:bg-[#4cb001] text-white active:scale-98 transition-all shadow-md shadow-[#58cc02]/25 cursor-pointer flex items-center justify-center gap-2">
               <span>✓</span>
-              <span>Đã thuộc (Phím 2)</span>
+              <span>Nhớ được (Phím 2)</span>
             </button>
           </div>
 

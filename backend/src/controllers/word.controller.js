@@ -1,6 +1,7 @@
 const wordService = require("../services/word.service");
 const ApiResponse = require("../common/api-response");
 const { ApplicationCode } = require("../common/application-code");
+const { parseBoundedInteger } = require("../utils/request-validation");
 
 class WordController {
 
@@ -19,7 +20,11 @@ class WordController {
   async getWeakWordsAnalytics(req, res, next) {
     try {
       const userId = req.user?.id || null;
-      const limit = parseInt(req.query.limit, 10) || 5;
+      const limit = parseBoundedInteger(req.query.limit, {
+        min: 1,
+        max: 100,
+        defaultValue: 5
+      });
       const data = await wordService.getWeakWordsAnalytics(userId, limit);
 
       return ApiResponse.send(res, ApplicationCode.WEAK_WORD_ANALYTICS_FETCHED, data);

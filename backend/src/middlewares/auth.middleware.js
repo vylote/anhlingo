@@ -3,10 +3,13 @@ const AppException = require("../exceptions/app.exception");
 const {
   ApplicationCode
 } = require("../common/application-code");
+const {
+  cookieName: COOKIE_NAME,
+  sessionKeyPrefix: SESSION_KEY_PREFIX
+} = require("../config/auth");
 const redisClient = require("../config/redis");
-const SESSION_KEY_PREFIX = "session:";
 module.exports = async (req, res, next) => {
-  const token = req.cookies?.access_token;
+  const token = req.cookies?.[COOKIE_NAME];
   if (!token) {
     return next(new AppException(ApplicationCode.TOKEN_REQUIRED));
   }
@@ -17,7 +20,6 @@ module.exports = async (req, res, next) => {
     }
     const storedToken = await redisClient.get(`${SESSION_KEY_PREFIX}${decoded.id}:${decoded.sid}`);
     if (!storedToken || storedToken !== token) {
-      console.log("token from cookies", token);
       return next(new AppException(ApplicationCode.AUTH_SESSION_EXPIRED));
     }
     req.user = decoded;
