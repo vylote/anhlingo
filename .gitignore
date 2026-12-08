@@ -45,6 +45,11 @@ frontend/.vite/
 frontend/*.tsbuildinfo
 frontend/.eslintcache
 frontend/coverage/
+*.local
+
+# Frontend editor files
+.vscode/*
+!.vscode/extensions.json
 
 # ==========================================
 # 3. ANDROID NATIVE & GRADLE (Kotlin DSL / Java - Mobile App)
@@ -53,63 +58,63 @@ frontend/coverage/
 # ------------------------------------------
 # Gradle & Build
 # ------------------------------------------
-android/.gradle/
-android/**/build/
-android/build/
-android/buildSrc/build/
+mobile/.gradle/
+mobile/**/build/
+mobile/build/
+mobile/buildSrc/build/
 
 # Local SDK / environment configuration
-android/local.properties
+mobile/local.properties
 
 # Kotlin compiler cache
-android/.kotlin/
+mobile/.kotlin/
 
 # Native / CMake build
-android/.cxx/
-android/.externalNativeBuild/
+mobile/.cxx/
+mobile/.externalNativeBuild/
 
 # Android Studio captures & profiling
-android/captures/
-android/**/*.hprof
+mobile/captures/
+mobile/**/*.hprof
 
 # ------------------------------------------
 # Build Output Artifacts
 # ------------------------------------------
-android/**/*.apk
-android/**/*.aab
-android/**/*.ap_
-android/**/*.dex
-android/**/output-metadata.json
+mobile/**/*.apk
+mobile/**/*.aab
+mobile/**/*.ap_
+mobile/**/*.dex
+mobile/**/output-metadata.json
 
 # ------------------------------------------
 # Signing & Sensitive Config - NEVER COMMIT
 # ------------------------------------------
-android/**/*.keystore
-android/**/*.jks
-android/**/*.p12
-android/**/*.pem
-android/**/key.properties
-android/**/keystore.properties
+mobile/**/*.keystore
+mobile/**/*.jks
+mobile/**/*.p12
+mobile/**/*.pem
+mobile/**/key.properties
+mobile/**/keystore.properties
 
 # Firebase / Google services
-android/**/google-services.json
+mobile/**/google-services.json
 
 # Crashlytics / Fabric
-android/**/fabric.properties
-android/**/crashlytics.properties
-android/**/crashlytics-build.properties
+mobile/**/fabric.properties
+mobile/**/crashlytics.properties
+mobile/**/crashlytics-build.properties
 
 # ------------------------------------------
 # IntelliJ module files
 # ------------------------------------------
-android/**/*.iml
+mobile/**/*.iml
 
 # ------------------------------------------
 # Lint / Test Reports
 # ------------------------------------------
-android/**/lint/
-android/**/reports/
-android/**/test-results/
+mobile/**/lint/
+mobile/**/reports/
+mobile/**/test-results/
 
 # ==========================================
 # 4. HỆ THỐNG & IDE (VS Code, Android Studio, IntelliJ)
@@ -145,3 +150,4 @@ backend/borderline_review.csv
 
 # Kiểm thử nhập từ điển chỉ dùng cục bộ
 /backend/src/scripts/import-dictionary.test.js
+BaoCaoPJ1.docx
