@@ -1,16 +1,18 @@
 const streakRepository = require("../repositories/streak.repository");
 const AppException = require("../exceptions/app.exception");
 const { ApplicationCode } = require("../common/application-code");
-const {
-  StreakStatus
-} = require("../models/streak.model");
+const { StreakStatus } = require("../models/streak.model");
 const DEFAULT_TIMEZONE_OFFSET_MINUTES = 0;
 const MIN_TIMEZONE_OFFSET_MINUTES = -720;
 const MAX_TIMEZONE_OFFSET_MINUTES = 840;
 class StreakService {
   _normalizeTimezoneOffset(timezoneOffsetMinutes) {
     const offset = timezoneOffsetMinutes ?? DEFAULT_TIMEZONE_OFFSET_MINUTES;
-    if (!Number.isInteger(offset) || offset < MIN_TIMEZONE_OFFSET_MINUTES || offset > MAX_TIMEZONE_OFFSET_MINUTES) {
+    if (
+      !Number.isInteger(offset) ||
+      offset < MIN_TIMEZONE_OFFSET_MINUTES ||
+      offset > MAX_TIMEZONE_OFFSET_MINUTES
+    ) {
       throw new AppException(ApplicationCode.TIMEZONE_OFFSET_INVALID);
     }
     return offset;
@@ -18,7 +20,10 @@ class StreakService {
 
   _getLocalDateStr(timezoneOffsetMinutes, daysAgo = 0) {
     const now = new Date();
-    const localMillis = now.getTime() + timezoneOffsetMinutes * 60 * 1000 - daysAgo * 24 * 60 * 60 * 1000;
+    const localMillis =
+      now.getTime() +
+      timezoneOffsetMinutes * 60 * 1000 -
+      daysAgo * 24 * 60 * 60 * 1000;
     const localDate = new Date(localMillis);
     const year = localDate.getUTCFullYear();
     const month = String(localDate.getUTCMonth() + 1).padStart(2, "0");
@@ -35,19 +40,33 @@ class StreakService {
     return `${year}-${month}-${day}`;
   }
   async testRecordActivity(userId, timezoneOffsetMinutes, daysAgo) {
-    timezoneOffsetMinutes = this._normalizeTimezoneOffset(timezoneOffsetMinutes);
+    timezoneOffsetMinutes = this._normalizeTimezoneOffset(
+      timezoneOffsetMinutes,
+    );
     const todayStr = this._getLocalDateStr(timezoneOffsetMinutes, daysAgo);
-    await streakRepository.recordActivity(userId, todayStr, timezoneOffsetMinutes);
+    await streakRepository.recordActivity(
+      userId,
+      todayStr,
+      timezoneOffsetMinutes,
+    );
     return this.getStatus(userId, timezoneOffsetMinutes);
   }
   async recordActivity(userId, timezoneOffsetMinutes) {
-    timezoneOffsetMinutes = this._normalizeTimezoneOffset(timezoneOffsetMinutes);
+    timezoneOffsetMinutes = this._normalizeTimezoneOffset(
+      timezoneOffsetMinutes,
+    );
     const todayStr = this._getLocalDateStr(timezoneOffsetMinutes);
-    await streakRepository.recordActivity(userId, todayStr, timezoneOffsetMinutes);
+    await streakRepository.recordActivity(
+      userId,
+      todayStr,
+      timezoneOffsetMinutes,
+    );
     return this.getStatus(userId, timezoneOffsetMinutes);
   }
   async getStatus(userId, timezoneOffsetMinutes) {
-    timezoneOffsetMinutes = this._normalizeTimezoneOffset(timezoneOffsetMinutes);
+    timezoneOffsetMinutes = this._normalizeTimezoneOffset(
+      timezoneOffsetMinutes,
+    );
     const dates = await streakRepository.findActivityDates(userId);
     const dateSet = new Set(dates);
     const todayStr = this._getLocalDateStr(timezoneOffsetMinutes);
@@ -57,7 +76,7 @@ class StreakService {
     if (!hasToday && !hasYesterday) {
       return new StreakStatus({
         currentStreak: 0,
-        completedToday: false
+        completedToday: false,
       });
     }
     const completedToday = hasToday;
@@ -69,11 +88,13 @@ class StreakService {
     }
     return new StreakStatus({
       currentStreak,
-      completedToday
+      completedToday,
     });
   }
   async getWeekView(userId, timezoneOffsetMinutes, days = 7) {
-    timezoneOffsetMinutes = this._normalizeTimezoneOffset(timezoneOffsetMinutes);
+    timezoneOffsetMinutes = this._normalizeTimezoneOffset(
+      timezoneOffsetMinutes,
+    );
     const dates = await streakRepository.findActivityDates(userId);
     const dateSet = new Set(dates);
     const todayStr = this._getLocalDateStr(timezoneOffsetMinutes);
@@ -82,7 +103,7 @@ class StreakService {
     for (let i = 0; i < days; i++) {
       result.unshift({
         date: cursor,
-        completed: dateSet.has(cursor)
+        completed: dateSet.has(cursor),
       });
       cursor = this._subtractOneDay(cursor);
     }

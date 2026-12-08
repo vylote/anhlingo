@@ -9,5 +9,5 @@ function classifyTier(placementScore, thresholds = {}) {
 }
 module.exports = {
   classifyTier,
-  DIFFICULTY_ORDER
+  DIFFICULTY_ORDER,
 };

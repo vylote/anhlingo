@@ -6,10 +6,10 @@ const scripts = [
   { name: "36 Chủ đề & Lộ trình học (Topics)", file: "seed-topics.js" },
   { name: "Đề thi đầu vào (Placement Exam)", file: "seed-placement-exam.js" },
   { name: "Tài khoản Quản trị viên (Admin)", file: "seed-admin.js" },
-  { 
-    name: "Ngân hàng đề thi 36 chủ đề (Exams)", 
+  {
+    name: "Ngân hàng đề thi 36 chủ đề (Exams)",
     file: "gen_exam.js",
-    args: ["--topics=1-36", "--count=10", "--duration=15"]
+    args: ["--topics=1-36", "--count=10", "--duration=15"],
   },
 ];
 
@@ -29,7 +29,9 @@ for (let i = 0; i < scripts.length; i++) {
   });
 
   if (result.status !== 0) {
-    console.error(`\n Script ${item.file} thất bại (Exit code: ${result.status})`);
+    console.error(
+      `\n Script ${item.file} thất bại (Exit code: ${result.status})`,
+    );
     process.exit(result.status || 1);
   }
   console.log(`Hoàn thành: ${item.name}\n`);

@@ -7,7 +7,12 @@ class LessonRepository {
       VALUES ($1, $2, $3, $4)
       RETURNING id, completed_at;
     `;
-    const { rows } = await db.query(sql, [userId, topicId, quizScore, pronunciationScore]);
+    const { rows } = await db.query(sql, [
+      userId,
+      topicId,
+      quizScore,
+      pronunciationScore,
+    ]);
     return rows[0];
   }
 
@@ -18,7 +23,9 @@ class LessonRepository {
       WHERE user_id = $1 AND topic_id = $2;
     `;
     const { rows } = await db.query(sql, [userId, topicId]);
-    return rows[0]?.best_combined_score !== null ? Number(rows[0].best_combined_score) : null;
+    return rows[0]?.best_combined_score !== null
+      ? Number(rows[0].best_combined_score)
+      : null;
   }
 }
 

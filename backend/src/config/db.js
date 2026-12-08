@@ -1,16 +1,16 @@
 require("./env");
-const { Pool } = require('pg');
+const { Pool } = require("pg");
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-pool.on('connect', () => {
-  console.log('Đã kết nối thành công tới cơ sở dữ liệu PostgreSQL!');
+pool.on("connect", () => {
+  console.log("Đã kết nối thành công tới cơ sở dữ liệu PostgreSQL!");
 });
 
-pool.on('error', (err) => {
-  console.error('Lỗi kết nối PostgreSQL:', err?.code || err?.name || 'Error');
+pool.on("error", (err) => {
+  console.error("Lỗi kết nối PostgreSQL:", err?.code || err?.name || "Error");
   process.exit(-1);
 });
 

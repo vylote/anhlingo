@@ -18,12 +18,14 @@ async function testProduceActivity() {
   const ok = await publishActivityCompleted(mockActivity);
   if (ok) {
     console.log(
-      "Test Producer thành công! Message đã được đẩy lên Kafka Topic: learning.activity.completed"
+      "Test Producer thành công! Message đã được đẩy lên Kafka Topic: learning.activity.completed",
     );
     console.log(
-      "Kiểm tra Terminal chạy Worker: cả 2 Consumer Groups (streak-tracker-group và gamification-exp-group) sẽ cùng xử lý message này!"
+      "Kiểm tra Terminal chạy Worker: cả 2 Consumer Groups (streak-tracker-group và gamification-exp-group) sẽ cùng xử lý message này!",
     );
-    console.log("Mở http://localhost:8085 (Kafka UI) để xem 2 Consumer Groups tiêu thụ cùng lúc.");
+    console.log(
+      "Mở http://localhost:8085 (Kafka UI) để xem 2 Consumer Groups tiêu thụ cùng lúc.",
+    );
   } else {
     console.error("Gửi message thất bại.");
   }
@@ -32,4 +34,3 @@ async function testProduceActivity() {
 }
 
 testProduceActivity();
-

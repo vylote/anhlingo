@@ -1,25 +1,23 @@
 require("../config/env");
 const { safeErrorSummary } = require("../utils/safe-error");
+const { ensureTopicsExist } = require("./topics");
 const {
-  ensureTopicsExist
-} = require("./topics");
-const {
-  startExamGradingConsumer
+  startExamGradingConsumer,
 } = require("./consumers/exam-grading.consumer");
 const {
-  startStreakTrackerConsumer
+  startStreakTrackerConsumer,
 } = require("./consumers/streak-tracker.consumer");
 const {
-  startGamificationExpConsumer
+  startGamificationExpConsumer,
 } = require("./consumers/gamification-exp.consumer");
 const {
-  startSmartFlashcardConsumer
+  startSmartFlashcardConsumer,
 } = require("./consumers/smart-flashcard.consumer");
 const {
-  startVocabAnalyticsConsumer
+  startVocabAnalyticsConsumer,
 } = require("./consumers/vocab-analytics.consumer");
 const {
-  runLessonAiPregenConsumer
+  runLessonAiPregenConsumer,
 } = require("./consumers/lesson-pregen.consumer");
 const consumerModules = [
   require("./consumers/exam-grading.consumer"),
@@ -27,7 +25,7 @@ const consumerModules = [
   require("./consumers/gamification-exp.consumer"),
   require("./consumers/smart-flashcard.consumer"),
   require("./consumers/vocab-analytics.consumer"),
-  require("./consumers/lesson-pregen.consumer")
+  require("./consumers/lesson-pregen.consumer"),
 ];
 const db = require("../config/db");
 const redisClient = require("../config/redis");
@@ -42,10 +40,10 @@ async function shutdown(signal) {
   const cleanup = [
     ...consumerModules.map(({ consumer }) => consumer.disconnect()),
     db.pool.end(),
-    redisClient.isOpen ? redisClient.quit() : Promise.resolve()
+    redisClient.isOpen ? redisClient.quit() : Promise.resolve(),
   ];
   const results = await Promise.allSettled(cleanup);
-  const failures = results.filter(result => result.status === "rejected");
+  const failures = results.filter((result) => result.status === "rejected");
   if (failures.length > 0) {
     console.error(`[Kafka Worker] ${failures.length} tác vụ cleanup thất bại.`);
     process.exitCode = 1;
@@ -55,7 +53,14 @@ async function runWorker() {
   try {
     await ensureTopicsExist();
     console.log("Connecting consumers to Kafka brokers...");
-    await Promise.all([startExamGradingConsumer(), startStreakTrackerConsumer(), startGamificationExpConsumer(), startSmartFlashcardConsumer(), startVocabAnalyticsConsumer(), runLessonAiPregenConsumer()]);
+    await Promise.all([
+      startExamGradingConsumer(),
+      startStreakTrackerConsumer(),
+      startGamificationExpConsumer(),
+      startSmartFlashcardConsumer(),
+      startVocabAnalyticsConsumer(),
+      runLessonAiPregenConsumer(),
+    ]);
     console.log("\nTat ca Kafka Consumers da san sang tiep nhan su kien!\n");
   } catch (err) {
     console.error("Khong the khoi dong Kafka Worker:", safeErrorSummary(err));

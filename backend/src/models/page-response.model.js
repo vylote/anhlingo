@@ -5,7 +5,7 @@ class PageResponse {
     totalPages,
     totalElements,
     isLast,
-    data
+    data,
   }) {
     this.currentPage = currentPage;
     this.pageSize = pageSize;
@@ -14,12 +14,7 @@ class PageResponse {
     this.isLast = isLast;
     this.data = data;
   }
-  static of({
-    currentPage,
-    pageSize,
-    totalElements,
-    data
-  }) {
+  static of({ currentPage, pageSize, totalElements, data }) {
     const totalPages = pageSize > 0 ? Math.ceil(totalElements / pageSize) : 0;
     return new PageResponse({
       currentPage,
@@ -27,7 +22,7 @@ class PageResponse {
       totalPages,
       totalElements,
       isLast: currentPage >= totalPages,
-      data
+      data,
     });
   }
   toJSON() {
@@ -37,7 +32,7 @@ class PageResponse {
       totalPages: this.totalPages,
       totalElements: this.totalElements,
       isLast: this.isLast,
-      data: this.data
+      data: this.data,
     };
   }
 }

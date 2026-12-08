@@ -1,12 +1,15 @@
 const AppException = require("../exceptions/app.exception");
 const { ApplicationCode } = require("../common/application-code");
 
-function parseBoundedInteger(value, {
-  min = 1,
-  max = 2147483647,
-  defaultValue,
-  errorCode = ApplicationCode.INVALID_DATA
-} = {}) {
+function parseBoundedInteger(
+  value,
+  {
+    min = 1,
+    max = 2147483647,
+    defaultValue,
+    errorCode = ApplicationCode.INVALID_DATA,
+  } = {},
+) {
   if (value === undefined || value === null || value === "") {
     if (defaultValue !== undefined) return defaultValue;
     throw new AppException(errorCode);
@@ -24,7 +27,7 @@ function parseTimezoneOffset(value) {
   return parseBoundedInteger(value, {
     min: -720,
     max: 840,
-    errorCode: ApplicationCode.TIMEZONE_OFFSET_INVALID
+    errorCode: ApplicationCode.TIMEZONE_OFFSET_INVALID,
   });
 }
 

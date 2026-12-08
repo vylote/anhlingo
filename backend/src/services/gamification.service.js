@@ -6,11 +6,19 @@ class GamificationService {
     const leaderboardKey = "leaderboard:weekly";
     let rawEntries = [];
     try {
-      rawEntries = await redisClient.zRangeWithScores(leaderboardKey, 0, limit - 1, {
-        REV: true
-      });
+      rawEntries = await redisClient.zRangeWithScores(
+        leaderboardKey,
+        0,
+        limit - 1,
+        {
+          REV: true,
+        },
+      );
     } catch (err) {
-      console.warn("[Gamification] Lỗi lấy BXH từ Redis:", safeErrorSummary(err));
+      console.warn(
+        "[Gamification] Lỗi lấy BXH từ Redis:",
+        safeErrorSummary(err),
+      );
     }
     if (!rawEntries || rawEntries.length === 0) {
       return [];
@@ -36,7 +44,7 @@ class GamificationService {
         username,
         tier,
         exp,
-        level
+        level,
       });
     }
     return leaderboard;
@@ -52,10 +60,16 @@ class GamificationService {
       totalExp = expStr ? parseInt(expStr, 10) : 0;
       const score = await redisClient.zScore(leaderboardKey, String(userId));
       weeklyExp = score !== null ? Math.round(score) : 0;
-      const revRank = await redisClient.zRevRank(leaderboardKey, String(userId));
+      const revRank = await redisClient.zRevRank(
+        leaderboardKey,
+        String(userId),
+      );
       rank = revRank !== null ? revRank + 1 : null;
     } catch (err) {
-      console.warn("[Gamification] Lỗi đọc stats từ Redis:", safeErrorSummary(err));
+      console.warn(
+        "[Gamification] Lỗi đọc stats từ Redis:",
+        safeErrorSummary(err),
+      );
     }
     const level = Math.floor(totalExp / 100) + 1;
     const expInCurrentLevel = totalExp % 100;
@@ -67,7 +81,7 @@ class GamificationService {
       level,
       rank: rank || "Chưa xếp hạng",
       expInCurrentLevel,
-      expNeededForNextLevel
+      expNeededForNextLevel,
     };
   }
 }

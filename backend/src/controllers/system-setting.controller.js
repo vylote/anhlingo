@@ -12,9 +12,7 @@ class SystemSettingController {
   }
   async updateSettings(req, res, next) {
     try {
-      const {
-        settings
-      } = req.body || {};
+      const { settings } = req.body || {};
       const data = await systemSettingService.updateSettings(settings);
       return ApiResponse.send(res, ApplicationCode.SETTINGS_UPDATED, data);
     } catch (error) {

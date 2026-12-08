@@ -9,11 +9,15 @@ class GamificationController {
       const limit = parseBoundedInteger(req.query.limit, {
         min: 1,
         max: 100,
-        defaultValue: 10
+        defaultValue: 10,
       });
       const leaderboard = await gamificationService.getWeeklyLeaderboard(limit);
 
-      return ApiResponse.send(res, ApplicationCode.WEEKLY_LEADERBOARD_FETCHED, leaderboard);
+      return ApiResponse.send(
+        res,
+        ApplicationCode.WEEKLY_LEADERBOARD_FETCHED,
+        leaderboard,
+      );
     } catch (error) {
       next(error);
     }
@@ -24,7 +28,11 @@ class GamificationController {
       const userId = req.user.id;
       const stats = await gamificationService.getUserStats(userId);
 
-      return ApiResponse.send(res, ApplicationCode.LEARNING_STATS_FETCHED, stats);
+      return ApiResponse.send(
+        res,
+        ApplicationCode.LEARNING_STATS_FETCHED,
+        stats,
+      );
     } catch (error) {
       next(error);
     }
@@ -32,4 +40,3 @@ class GamificationController {
 }
 
 module.exports = new GamificationController();
-

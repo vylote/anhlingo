@@ -8,9 +8,7 @@ const activityProducer = require("../kafka/producers/activity.producer");
 const vocabProducer = require("../kafka/producers/vocab.producer");
 const redisClient = require("../config/redis");
 const AppException = require("../exceptions/app.exception");
-const {
-  ApplicationCode
-} = require("../common/application-code");
+const { ApplicationCode } = require("../common/application-code");
 function shuffleArray(array) {
   const arr = [...array];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -59,28 +57,36 @@ STRICT REQUIREMENTS:
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`
+        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
         model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
-        messages: [{
-          role: "user",
-          content: prompt
-        }],
+        messages: [
+          {
+            role: "user",
+            content: prompt,
+          },
+        ],
         response_format: {
-          type: "json_object"
+          type: "json_object",
         },
-        temperature: 0.6
+        temperature: 0.6,
       }),
-      signal: AbortSignal.timeout(15000)
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) {
-      throw new AppException(ApplicationCode.AI_REQUEST_FAILED, { status: res.status });
+      throw new AppException(ApplicationCode.AI_REQUEST_FAILED, {
+        status: res.status,
+      });
     }
     const data = await res.json();
     const content = data.choices?.[0]?.message?.content;
     const parsed = JSON.parse(content);
-    if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+    if (
+      !parsed ||
+      !Array.isArray(parsed.questions) ||
+      parsed.questions.length === 0
+    ) {
       throw new AppException(ApplicationCode.AI_RESPONSE_INVALID);
     }
     return words.map((targetWord, idx) => {
@@ -88,28 +94,41 @@ STRICT REQUIREMENTS:
       return {
         wordId: targetWord.id,
         word: targetWord.word,
-        questionText: aiQ.question_text || `Which English word means: "${cleanMeaning(targetWord.meaning_vi)}"?`,
+        questionText:
+          aiQ.question_text ||
+          `Which English word means: "${cleanMeaning(targetWord.meaning_vi)}"?`,
         optionA: aiQ.option_a,
         optionB: aiQ.option_b,
         optionC: aiQ.option_c,
         optionD: aiQ.option_d,
-        correctOption: ["A", "B", "C", "D"].includes(aiQ.correct_option) ? aiQ.correct_option : "A"
+        correctOption: ["A", "B", "C", "D"].includes(aiQ.correct_option)
+          ? aiQ.correct_option
+          : "A",
       };
     });
   }
   async _generateFallbackQuestions(words) {
-    const excludeIds = words.map(w => w.id);
-    const distractorWords = await wordRepository.findDistractorWords(excludeIds, 35);
+    const excludeIds = words.map((w) => w.id);
+    const distractorWords = await wordRepository.findDistractorWords(
+      excludeIds,
+      35,
+    );
     const OPTION_LETTERS = ["A", "B", "C", "D"];
-    return words.map(targetWord => {
+    return words.map((targetWord) => {
       const correctWord = targetWord.word.trim();
-      const otherLessonWords = words.filter(w => w.id !== targetWord.id).map(w => w.word.trim());
-      const allWrongOptions = Array.from(new Set([...otherLessonWords, ...distractorWords])).filter(w => w && w.toLowerCase() !== correctWord.toLowerCase());
+      const otherLessonWords = words
+        .filter((w) => w.id !== targetWord.id)
+        .map((w) => w.word.trim());
+      const allWrongOptions = Array.from(
+        new Set([...otherLessonWords, ...distractorWords]),
+      ).filter((w) => w && w.toLowerCase() !== correctWord.toLowerCase());
       const selectedWrong = shuffleArray(allWrongOptions).slice(0, 3);
       const fallbackOptions = ["example", "practice", "lesson"];
       let fbIdx = 0;
       while (selectedWrong.length < 3) {
-        selectedWrong.push(fallbackOptions[fbIdx++] || `word_${selectedWrong.length + 1}`);
+        selectedWrong.push(
+          fallbackOptions[fbIdx++] || `word_${selectedWrong.length + 1}`,
+        );
       }
       const options = shuffleArray([correctWord, ...selectedWrong]);
       const correctIndex = options.indexOf(correctWord);
@@ -122,42 +141,51 @@ STRICT REQUIREMENTS:
         optionB: options[1],
         optionC: options[2],
         optionD: options[3],
-        correctOption
+        correctOption,
       };
     });
   }
   async getLesson(topicId, userId = null) {
-    const wordsPerLesson = await systemSettingService.get("learning.words_per_lesson", 10);
-    const words = await wordRepository.findRandomByTopic(topicId, wordsPerLesson);
+    const wordsPerLesson = await systemSettingService.get(
+      "learning.words_per_lesson",
+      10,
+    );
+    const words = await wordRepository.findRandomByTopic(
+      topicId,
+      wordsPerLesson,
+    );
     if (words.length === 0) {
       throw new AppException(ApplicationCode.TOPIC_VOCABULARY_EMPTY);
     }
-    const wordIds = words.map(w => w.id);
+    const wordIds = words.map((w) => w.id);
     const existingRows = await wordQuestionRepository.findByWordIds(wordIds);
-    const existingMap = new Map(existingRows.map(q => [q.word_id, q]));
-    const missingWords = words.filter(w => !existingMap.has(w.id));
+    const existingMap = new Map(existingRows.map((q) => [q.word_id, q]));
+    const missingWords = words.filter((w) => !existingMap.has(w.id));
     if (missingWords.length > 0) {
       let newlyGenerated = null;
       try {
         newlyGenerated = await this._generateAiQuestions(missingWords);
       } catch (aiErr) {
-        console.warn("[TopicLesson AI Gen Warning - Using fallback]", aiErr.message);
+        console.warn(
+          "[TopicLesson AI Gen Warning - Using fallback]",
+          aiErr.message,
+        );
       }
       if (!newlyGenerated || newlyGenerated.length === 0) {
         newlyGenerated = await this._generateFallbackQuestions(missingWords);
       }
       try {
-        const toSave = newlyGenerated.map(q => ({
+        const toSave = newlyGenerated.map((q) => ({
           wordId: q.wordId,
           questionText: q.questionText,
           optionA: q.optionA,
           optionB: q.optionB,
           optionC: q.optionC,
           optionD: q.optionD,
-          correctOption: q.correctOption
+          correctOption: q.correctOption,
         }));
         const savedRows = await wordQuestionRepository.saveBatch(toSave);
-        savedRows.forEach(r => {
+        savedRows.forEach((r) => {
           existingMap.set(r.wordId, {
             id: r.id,
             word_id: r.wordId,
@@ -166,14 +194,14 @@ STRICT REQUIREMENTS:
             option_b: r.optionB,
             option_c: r.optionC,
             option_d: r.optionD,
-            correct_option: r.correctOption
+            correct_option: r.correctOption,
           });
         });
       } catch (saveErr) {
         console.warn("[WordQuestion DB Save Warning]", saveErr.message);
       }
     }
-    const finalQuestions = words.map(w => {
+    const finalQuestions = words.map((w) => {
       const q = existingMap.get(w.id);
       return {
         id: q.id,
@@ -184,52 +212,67 @@ STRICT REQUIREMENTS:
         optionB: q.option_b,
         optionC: q.option_c,
         optionD: q.option_d,
-        correctOption: q.correct_option
+        correctOption: q.correct_option,
       };
     });
     if (userId) {
       const sessionKey = `lesson:quiz:${userId}:${topicId}`;
-      await redisClient.set(sessionKey, JSON.stringify(finalQuestions), {
-        EX: 3600
-      }).catch(err => {
-        console.warn("[Redis Lesson Session Cache Warning]", safeErrorSummary(err));
-      });
+      await redisClient
+        .set(sessionKey, JSON.stringify(finalQuestions), {
+          EX: 3600,
+        })
+        .catch((err) => {
+          console.warn(
+            "[Redis Lesson Session Cache Warning]",
+            safeErrorSummary(err),
+          );
+        });
     }
     return {
-      vocabulary: words.map(w => ({
+      vocabulary: words.map((w) => ({
         wordId: w.id,
         word: w.word,
         pronunciation: w.pronunciation,
-        meaningVi: w.meaning_vi
+        meaningVi: w.meaning_vi,
       })),
-      questions: finalQuestions.map(q => ({
+      questions: finalQuestions.map((q) => ({
         id: q.id,
         questionText: q.questionText,
         optionA: q.optionA,
         optionB: q.optionB,
         optionC: q.optionC,
-        optionD: q.optionD
+        optionD: q.optionD,
       })),
-      pronunciationWords: words.map(w => ({
+      pronunciationWords: words.map((w) => ({
         word: w.word,
-        pronunciation: w.pronunciation
-      }))
+        pronunciation: w.pronunciation,
+      })),
     };
   }
   gradeQuiz(questionsWithAnswer, answers) {
-    const answerMap = new Map(answers.map(a => [Number(a.question_id), a.selected_option]));
+    const answerMap = new Map(
+      answers.map((a) => [Number(a.question_id), a.selected_option]),
+    );
     let correctCount = 0;
     for (const q of questionsWithAnswer) {
       const correct = q.correctOption || q.correct_option;
       if (answerMap.get(q.id) === correct) correctCount++;
     }
-    return questionsWithAnswer.length > 0 ? correctCount / questionsWithAnswer.length * 100 : 0;
+    return questionsWithAnswer.length > 0
+      ? (correctCount / questionsWithAnswer.length) * 100
+      : 0;
   }
   async _recordStreakSafely(userId, timezoneOffsetMinutes) {
     try {
-      await streakService.recordActivity(userId, Number.isInteger(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 0);
+      await streakService.recordActivity(
+        userId,
+        Number.isInteger(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 0,
+      );
     } catch (err) {
-      console.error("Lỗi ghi nhận streak sau khi hoàn thành bài học:", safeErrorSummary(err));
+      console.error(
+        "Lỗi ghi nhận streak sau khi hoàn thành bài học:",
+        safeErrorSummary(err),
+      );
     }
   }
   async completeLesson({
@@ -238,7 +281,7 @@ STRICT REQUIREMENTS:
     questionIds,
     quizAnswers,
     pronunciationResults,
-    timezoneOffsetMinutes
+    timezoneOffsetMinutes,
   }) {
     let questionsWithAnswer = null;
     const sessionKey = `lesson:quiz:${userId}:${topicId}`;
@@ -249,54 +292,75 @@ STRICT REQUIREMENTS:
         await redisClient.del(sessionKey);
       }
     } catch (cacheErr) {
-      console.warn("[Redis Lesson Cache Read Error]", safeErrorSummary(cacheErr));
+      console.warn(
+        "[Redis Lesson Cache Read Error]",
+        safeErrorSummary(cacheErr),
+      );
     }
     if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
-      questionsWithAnswer = await wordQuestionRepository.findByIdsAndTopic(questionIds, topicId);
+      questionsWithAnswer = await wordQuestionRepository.findByIdsAndTopic(
+        questionIds,
+        topicId,
+      );
     }
     if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
       throw new AppException(ApplicationCode.LESSON_QUESTIONS_INVALID);
     }
     const quizScore = this.gradeQuiz(questionsWithAnswer, quizAnswers);
     const totalPronounced = pronunciationResults.length;
-    const correctPronounced = pronunciationResults.filter(r => r.isCorrect).length;
-    const pronunciationScore = totalPronounced > 0 ? correctPronounced / totalPronounced * 100 : 0;
+    const correctPronounced = pronunciationResults.filter(
+      (r) => r.isCorrect,
+    ).length;
+    const pronunciationScore =
+      totalPronounced > 0 ? (correctPronounced / totalPronounced) * 100 : 0;
     const attempt = await lessonRepository.saveAttempt({
       userId,
       topicId,
       quizScore: Math.round(quizScore * 100) / 100,
-      pronunciationScore: Math.round(pronunciationScore * 100) / 100
+      pronunciationScore: Math.round(pronunciationScore * 100) / 100,
     });
-    const effectiveTimezoneOffsetMinutes = Number.isInteger(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 0;
+    const effectiveTimezoneOffsetMinutes = Number.isInteger(
+      timezoneOffsetMinutes,
+    )
+      ? timezoneOffsetMinutes
+      : 0;
     await this._recordStreakSafely(userId, effectiveTimezoneOffsetMinutes);
     const combinedScore = (quizScore + pronunciationScore) / 2;
-    activityProducer.publishActivityCompleted({
-      userId,
-      activityType: "LESSON_COMPLETED",
-      referenceId: Number(topicId),
-      score: Math.round((combinedScore + Number.EPSILON) * 100) / 100,
-      timezoneOffsetMinutes: effectiveTimezoneOffsetMinutes
-    }).catch(err => {
-      console.warn("[Kafka Activity Publish Error]", safeErrorSummary(err));
-    });
+    activityProducer
+      .publishActivityCompleted({
+        userId,
+        activityType: "LESSON_COMPLETED",
+        referenceId: Number(topicId),
+        score: Math.round((combinedScore + Number.EPSILON) * 100) / 100,
+        timezoneOffsetMinutes: effectiveTimezoneOffsetMinutes,
+      })
+      .catch((err) => {
+        console.warn("[Kafka Activity Publish Error]", safeErrorSummary(err));
+      });
     const failedItems = [];
     for (const q of questionsWithAnswer) {
-      const selected = quizAnswers.find(a => Number(a.question_id) === q.id)?.selected_option;
+      const selected = quizAnswers.find(
+        (a) => Number(a.question_id) === q.id,
+      )?.selected_option;
       const correct = q.correctOption || q.correct_option;
       if (selected && selected !== correct && q.word) {
         failedItems.push({
           word: q.word,
           wordId: q.wordId || q.id,
-          reason: "Chọn sai từ vựng trong bài trắc nghiệm"
+          reason: "Chọn sai từ vựng trong bài trắc nghiệm",
         });
       }
     }
-    for (const item of pronunciationResults.filter(r => !r.isCorrect)) {
-      if (!failedItems.some(f => f.word.toLowerCase() === item.word.toLowerCase())) {
+    for (const item of pronunciationResults.filter((r) => !r.isCorrect)) {
+      if (
+        !failedItems.some(
+          (f) => f.word.toLowerCase() === item.word.toLowerCase(),
+        )
+      ) {
         failedItems.push({
           word: item.word,
           wordId: null,
-          reason: "Phát âm chưa chuẩn trong bài học chủ đề"
+          reason: "Phát âm chưa chuẩn trong bài học chủ đề",
         });
       }
     }
@@ -314,7 +378,7 @@ STRICT REQUIREMENTS:
                 topicId: Number(topicId),
                 eventType: "VOCAB_FAILED",
                 mistakeDetail: item.reason,
-                timestamp: Date.now()
+                timestamp: Date.now(),
               });
             }
           }
@@ -328,9 +392,10 @@ STRICT REQUIREMENTS:
     }
     return {
       quizScore: Math.round((quizScore + Number.EPSILON) * 100) / 100,
-      pronunciationScore: Math.round((pronunciationScore + Number.EPSILON) * 100) / 100,
+      pronunciationScore:
+        Math.round((pronunciationScore + Number.EPSILON) * 100) / 100,
       combinedScore: Math.round((combinedScore + Number.EPSILON) * 100) / 100,
-      completedAt: attempt.completed_at
+      completedAt: attempt.completed_at,
     };
   }
 }

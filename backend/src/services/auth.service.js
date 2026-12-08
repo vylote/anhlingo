@@ -1,7 +1,7 @@
 const {
   USERNAME_REGEX,
   PASSWORD_REGEX,
-  BCRYPT_SALT_ROUNDS
+  BCRYPT_SALT_ROUNDS,
 } = require("../constants/auth.constants");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -12,27 +12,24 @@ const roleRepository = require("../repositories/role.repository");
 const redisClient = require("../config/redis");
 const {
   sessionKeyPrefix: SESSION_KEY_PREFIX,
-  accessTokenExpiresIn
+  accessTokenExpiresIn,
 } = require("../config/auth");
 const systemSettingService = require("./system-setting.service");
-const {
-  ApplicationCode
-} = require("../common/application-code");
+const { ApplicationCode } = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 const DEFAULT_ROLE_CODE = "STUDENT";
 class AuthService {
-  async registerUser({
-    username,
-    email,
-    password
-  }) {
+  async registerUser({ username, email, password }) {
     if (typeof username !== "string" || !USERNAME_REGEX.test(username)) {
       throw new AppException(ApplicationCode.USERNAME_INVALID);
     }
     if (typeof password !== "string" || !PASSWORD_REGEX.test(password)) {
       throw new AppException(ApplicationCode.PASSWORD_INVALID);
     }
-    const allowRegistration = await systemSettingService.get("system.allow_registration", true);
+    const allowRegistration = await systemSettingService.get(
+      "system.allow_registration",
+      true,
+    );
     if (!allowRegistration) {
       throw new AppException(ApplicationCode.REGISTRATION_DISABLED);
     }
@@ -54,14 +51,11 @@ class AuthService {
       username,
       email,
       password_hash: passwordHash,
-      role_id: studentRole.id
+      role_id: studentRole.id,
     });
     return newUser.toJSON();
   }
-  async loginUser({
-    username,
-    password
-  }) {
+  async loginUser({ username, password }) {
     let user = await userRepository.findByUsername(username);
     if (!user) {
       user = await userRepository.findByEmail(username);
@@ -73,7 +67,10 @@ class AuthService {
     if (!isMatch) {
       throw new AppException(ApplicationCode.INVALID_CREDENTIALS);
     }
-    const maintenanceMode = await systemSettingService.get("system.maintenance_mode", false);
+    const maintenanceMode = await systemSettingService.get(
+      "system.maintenance_mode",
+      false,
+    );
     if (maintenanceMode && user.role !== "ADMIN") {
       throw new AppException(ApplicationCode.MAINTENANCE_MODE);
     }
@@ -82,24 +79,30 @@ class AuthService {
       id: user.id,
       username: user.username,
       role: user.role,
-      sid: sessionId
+      sid: sessionId,
     };
     const expiresIn = accessTokenExpiresIn;
     const expiryMilliseconds = ms(expiresIn);
     if (!Number.isFinite(expiryMilliseconds) || expiryMilliseconds < 1000) {
-      throw new Error("JWT_ACCESS_EXPIRES_IN phải là thời lượng hợp lệ tối thiểu 1 giây.");
+      throw new Error(
+        "JWT_ACCESS_EXPIRES_IN phải là thời lượng hợp lệ tối thiểu 1 giây.",
+      );
     }
     const expirySeconds = Math.floor(expiryMilliseconds / 1000);
     const accessToken = jwt.sign(payload, process.env.JWT_SECRET, {
-      expiresIn
+      expiresIn,
     });
-    await redisClient.set(`${SESSION_KEY_PREFIX}${user.id}:${sessionId}`, accessToken, {
-      EX: expirySeconds
-    });
+    await redisClient.set(
+      `${SESSION_KEY_PREFIX}${user.id}:${sessionId}`,
+      accessToken,
+      {
+        EX: expirySeconds,
+      },
+    );
     return {
       user: user.toJSON(),
       accessToken,
-      expirySeconds
+      expirySeconds,
     };
   }
   async logoutUser(userId, sessionId) {

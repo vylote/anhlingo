@@ -1,15 +1,16 @@
 const flashcardRepository = require("../repositories/flashcard.repository");
 const topicRepository = require("../repositories/topic.repository");
 const systemSettingService = require("./system-setting.service");
-const {
-  ApplicationCode
-} = require("../common/application-code");
+const { ApplicationCode } = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 const DEFAULT_DAILY_TARGET = 10;
 const VALID_STATUSES = ["NEW", "LEARNING", "MASTERED"];
 class FlashcardService {
   async _getDailyTarget() {
-    return await systemSettingService.get("learning.flashcard_daily_target", DEFAULT_DAILY_TARGET);
+    return await systemSettingService.get(
+      "learning.flashcard_daily_target",
+      DEFAULT_DAILY_TARGET,
+    );
   }
   async getFlashcardsByUser(userId) {
     return flashcardRepository.findByUser(userId);
@@ -19,11 +20,13 @@ class FlashcardService {
     if (!anyTopicExists) {
       throw new AppException(ApplicationCode.TOPICS_NOT_CONFIGURED);
     }
-    const topicInProgress = await topicRepository.findRandomTopicInProgress(userId);
+    const topicInProgress =
+      await topicRepository.findRandomTopicInProgress(userId);
     if (topicInProgress) {
       return this._buildDailySetForTopic(userId, topicInProgress);
     }
-    const freshTopic = await topicRepository.findRandomTopicWithUnownedWords(userId);
+    const freshTopic =
+      await topicRepository.findRandomTopicWithUnownedWords(userId);
     if (!freshTopic) {
       return [];
     }
@@ -31,7 +34,11 @@ class FlashcardService {
   }
   async _buildDailySetForTopic(userId, topic) {
     const dailyTarget = await this._getDailyTarget();
-    const cards = await flashcardRepository.findOrCreateUnmasteredSet(userId, topic.id, dailyTarget);
+    const cards = await flashcardRepository.findOrCreateUnmasteredSet(
+      userId,
+      topic.id,
+      dailyTarget,
+    );
     return cards.slice(0, dailyTarget);
   }
   async getPracticeSet(userId, topicId) {
@@ -43,10 +50,16 @@ class FlashcardService {
   }
   async updateStatus(userId, flashcardId, newStatus) {
     if (!VALID_STATUSES.includes(newStatus)) {
-      throw new AppException(ApplicationCode.FLASHCARD_STATUS_INVALID, { status: newStatus });
+      throw new AppException(ApplicationCode.FLASHCARD_STATUS_INVALID, {
+        status: newStatus,
+      });
     }
     const quality = newStatus === "MASTERED" ? 4 : 2;
-    const updated = await flashcardRepository.reviewCard(flashcardId, userId, quality);
+    const updated = await flashcardRepository.reviewCard(
+      flashcardId,
+      userId,
+      quality,
+    );
     if (updated?.notDue) {
       throw new AppException(ApplicationCode.FLASHCARD_NOT_DUE);
     }
@@ -63,7 +76,10 @@ class FlashcardService {
   }
   async checkDailyCompletion(userId, timezoneOffsetMinutes) {
     const dailyTarget = await this._getDailyTarget();
-    const reviewedCount = await flashcardRepository.countTodayMastered(userId, timezoneOffsetMinutes);
+    const reviewedCount = await flashcardRepository.countTodayMastered(
+      userId,
+      timezoneOffsetMinutes,
+    );
     return reviewedCount >= dailyTarget;
   }
 }

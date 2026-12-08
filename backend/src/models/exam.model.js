@@ -1,12 +1,5 @@
 class Exam {
-  constructor({
-    id,
-    topic_id,
-    title,
-    duration,
-    question_count,
-    exam_type
-  }) {
+  constructor({ id, topic_id, title, duration, question_count, exam_type }) {
     this.id = id;
     this.topic_id = topic_id;
     this.title = title;
@@ -21,19 +14,12 @@ class Exam {
       title: this.title,
       duration: this.duration,
       question_count: this.question_count,
-      exam_type: this.exam_type
+      exam_type: this.exam_type,
     };
   }
 }
 class ExamQuestionSafe {
-  constructor({
-    id,
-    question_text,
-    option_a,
-    option_b,
-    option_c,
-    option_d
-  }) {
+  constructor({ id, question_text, option_a, option_b, option_c, option_d }) {
     this.id = id;
     this.question_text = question_text;
     this.option_a = option_a;
@@ -48,7 +34,7 @@ class ExamQuestionSafe {
       option_a: this.option_a,
       option_b: this.option_b,
       option_c: this.option_c,
-      option_d: this.option_d
+      option_d: this.option_d,
     };
   }
 }
@@ -61,7 +47,7 @@ class ExamReviewItem {
     option_c,
     option_d,
     correct_option,
-    selected_option
+    selected_option,
   }) {
     this.question_id = question_id;
     this.question_text = question_text;
@@ -83,7 +69,7 @@ class ExamReviewItem {
       option_d: this.option_d,
       correct_option: this.correct_option,
       selected_option: this.selected_option,
-      is_correct: this.is_correct
+      is_correct: this.is_correct,
     };
   }
 }
@@ -95,7 +81,7 @@ class ExamResultDetail {
     total_questions,
     time_spent,
     review,
-    tier_assigned
+    tier_assigned,
   }) {
     this.session_id = session_id;
     this.score = score;
@@ -112,8 +98,8 @@ class ExamResultDetail {
       correct_count: this.correct_count,
       total_questions: this.total_questions,
       time_spent: this.time_spent,
-      review: this.review.map(r => r.toJSON()),
-      tier_assigned: this.tier_assigned
+      review: this.review.map((r) => r.toJSON()),
+      tier_assigned: this.tier_assigned,
     };
   }
 }
@@ -121,5 +107,5 @@ module.exports = {
   Exam,
   ExamQuestionSafe,
   ExamReviewItem,
-  ExamResultDetail
+  ExamResultDetail,
 };

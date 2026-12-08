@@ -1,24 +1,22 @@
 const AppException = require("../exceptions/app.exception");
-const {
-  ApplicationCode
-} = require("../common/application-code");
+const { ApplicationCode } = require("../common/application-code");
 const PERMISSION_GROUPS = {
   DICTIONARY: {
     name: "Từ điển & Thành ngữ",
-    codes: ["VIEW_DICTIONARY", "MANAGE_WORDS", "VIEW_IDIOMS", "MANAGE_IDIOMS"]
+    codes: ["VIEW_DICTIONARY", "MANAGE_WORDS", "VIEW_IDIOMS", "MANAGE_IDIOMS"],
   },
   LEARNING: {
     name: "Học tập & Ghi nhớ",
-    codes: ["MANAGE_FLASHCARDS"]
+    codes: ["MANAGE_FLASHCARDS"],
   },
   TESTING: {
     name: "Thi cử & Đề thi",
-    codes: ["TAKE_EXAMS", "MANAGE_EXAMS", "VIEW_ALL_RESULTS"]
+    codes: ["TAKE_EXAMS", "MANAGE_EXAMS", "VIEW_ALL_RESULTS"],
   },
   SYSTEM: {
     name: "Hệ thống & Quản trị",
-    codes: ["MANAGE_USERS"]
-  }
+    codes: ["MANAGE_USERS"],
+  },
 };
 const roleRepository = require("../repositories/role.repository");
 const { parseBoundedInteger } = require("../utils/request-validation");
@@ -32,9 +30,10 @@ class PermissionService {
     if (cached) {
       return JSON.parse(cached);
     }
-    const permissions = await roleRepository.findPermissionCodesByRoleCode(roleCode);
+    const permissions =
+      await roleRepository.findPermissionCodesByRoleCode(roleCode);
     await redisClient.set(cacheKey, JSON.stringify(permissions), {
-      EX: ROLE_PERMISSIONS_TTL
+      EX: ROLE_PERMISSIONS_TTL,
     });
     return permissions;
   }
@@ -43,8 +42,12 @@ class PermissionService {
   }
 
   async getRolePermissionsData() {
-    const [roles, allPermissions, matrixRows] = await Promise.all([roleRepository.findAll(), roleRepository.getAllPermissions(), roleRepository.getRolePermissionsMatrix()]);
-    const permissionsWithGroup = allPermissions.map(perm => {
+    const [roles, allPermissions, matrixRows] = await Promise.all([
+      roleRepository.findAll(),
+      roleRepository.getAllPermissions(),
+      roleRepository.getRolePermissionsMatrix(),
+    ]);
+    const permissionsWithGroup = allPermissions.map((perm) => {
       let groupKey = "OTHER";
       let groupName = "Khác";
       for (const [key, grp] of Object.entries(PERMISSION_GROUPS)) {
@@ -57,7 +60,7 @@ class PermissionService {
       return {
         ...perm,
         groupKey,
-        groupName
+        groupName,
       };
     });
     const rolePermissionsMap = {};
@@ -75,26 +78,33 @@ class PermissionService {
       rolePermissions: rolePermissionsMap,
       groups: Object.entries(PERMISSION_GROUPS).map(([key, val]) => ({
         key,
-        name: val.name
-      }))
+        name: val.name,
+      })),
     };
   }
 
   async updateRolePermissions(roleId, permissionIds) {
-    const id = parseBoundedInteger(roleId, { errorCode: ApplicationCode.ROLE_ID_INVALID });
+    const id = parseBoundedInteger(roleId, {
+      errorCode: ApplicationCode.ROLE_ID_INVALID,
+    });
     const role = await roleRepository.findById(id);
     if (!role) {
       throw new AppException(ApplicationCode.ROLE_NOT_FOUND);
     }
-    if (!Array.isArray(permissionIds)) throw new AppException(ApplicationCode.INVALID_DATA);
-    const permIds = [...new Set(permissionIds.map(permissionId => parseBoundedInteger(permissionId)))];
+    if (!Array.isArray(permissionIds))
+      throw new AppException(ApplicationCode.INVALID_DATA);
+    const permIds = [
+      ...new Set(
+        permissionIds.map((permissionId) => parseBoundedInteger(permissionId)),
+      ),
+    ];
     await roleRepository.updateRolePermissions(id, permIds);
     await this.clearRolePermissionsCache(role.code);
     return {
       roleId: id,
       roleCode: role.code,
       roleName: role.name,
-      updatedPermissionIds: permIds
+      updatedPermissionIds: permIds,
     };
   }
 }

@@ -1,12 +1,12 @@
-const translate = require('google-translate-api-x');
+const translate = require("google-translate-api-x");
 const { safeErrorSummary } = require("../utils/safe-error");
 class TranslationService {
   async translateToVietnamese(text) {
     if (!text || !text.trim()) return text;
     try {
       const res = await translate(text, {
-        from: 'en',
-        to: 'vi'
+        from: "en",
+        to: "vi",
       });
       return res.text;
     } catch (error) {

@@ -8,7 +8,7 @@ class Word {
     topic_id,
     isExternal,
     rank,
-    senses
+    senses,
   }) {
     this.id = id ?? null;
     this.word = word;
@@ -27,7 +27,7 @@ class Word {
       pronunciation: this.pronunciation,
       part_of_speech: this.part_of_speech,
       meaning_vi: this.meaning_vi,
-      isExternal: this.isExternal
+      isExternal: this.isExternal,
     };
     if (this.topic_id !== null) json.topic_id = this.topic_id;
     if (this.rank !== undefined && this.rank !== null) {

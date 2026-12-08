@@ -1,6 +1,8 @@
 UPDATE topics
-SET difficulty = 'BEGINNER'
-WHERE title IN (
+SET
+  difficulty = 'BEGINNER'
+WHERE
+  title IN (
     'Food & Drink',
     'Travel & Transport',
     'Family & Relationships',
@@ -13,11 +15,13 @@ WHERE title IN (
     'Colors & Shapes',
     'Feelings & Senses',
     'Weather & Atmosphere'
-);
+  );
 
 UPDATE topics
-SET difficulty = 'INTERMEDIATE'
-WHERE title IN (
+SET
+  difficulty = 'INTERMEDIATE'
+WHERE
+  title IN (
     'Business & Finance',
     'Health & Medicine',
     'Education & Science',
@@ -30,11 +34,13 @@ WHERE title IN (
     'Work & Professions',
     'Materials & Substances',
     'Buildings & Infrastructure'
-);
+  );
 
 UPDATE topics
-SET difficulty = 'ADVANCED'
-WHERE title IN (
+SET
+  difficulty = 'ADVANCED'
+WHERE
+  title IN (
     'Technology & IT',
     'Law & Society',
     'Philosophy & Thinking',
@@ -47,23 +53,28 @@ WHERE title IN (
     'Religion & Spirituality',
     'Crime & Justice',
     'Disasters & Emergencies'
-);
+  );
 
-WITH ranked AS (
-  SELECT
-    id,
-    ROW_NUMBER() OVER (
-      ORDER BY
-        CASE difficulty
-          WHEN 'BEGINNER' THEN 1
-          WHEN 'INTERMEDIATE' THEN 2
-          WHEN 'ADVANCED' THEN 3
-        END,
-        id
-    ) AS rn
-  FROM topics
-)
+WITH
+  ranked AS (
+    SELECT
+      id,
+      ROW_NUMBER() OVER (
+        ORDER BY
+          CASE difficulty
+            WHEN 'BEGINNER' THEN 1
+            WHEN 'INTERMEDIATE' THEN 2
+            WHEN 'ADVANCED' THEN 3
+          END,
+          id
+      ) AS rn
+    FROM
+      topics
+  )
 UPDATE topics t
-SET order_index = r.rn
-FROM ranked r
-WHERE t.id = r.id;
+SET
+  order_index = r.rn
+FROM
+  ranked r
+WHERE
+  t.id = r.id;

@@ -5,7 +5,12 @@ const { safeErrorSummary } = require("../utils/safe-error");
 
 const globalExceptionHandler = (err, req, res, next) => {
   if (err instanceof AppException) {
-    return ApiResponse.send(res, err.getApplicationCode(), null, err.parameters);
+    return ApiResponse.send(
+      res,
+      err.getApplicationCode(),
+      null,
+      err.parameters,
+    );
   }
   if (err.name === "JsonWebTokenError" || err.name === "TokenExpiredError") {
     return ApiResponse.send(res, ApplicationCode.AUTH_SESSION_INVALID);

@@ -2,22 +2,16 @@ const db = require("../config/db");
 class TopicRepository {
   async findAll() {
     const sql = `SELECT id, title, description, difficulty, order_index FROM topics ORDER BY id ASC;`;
-    const {
-      rows
-    } = await db.query(sql);
+    const { rows } = await db.query(sql);
     return rows;
   }
   async findById(topicId) {
     const sql = `SELECT id, title, description FROM topics WHERE id = $1;`;
-    const {
-      rows
-    } = await db.query(sql, [topicId]);
+    const { rows } = await db.query(sql, [topicId]);
     return rows[0] || null;
   }
   async existsAny() {
-    const {
-      rows
-    } = await db.query(`SELECT 1 FROM topics LIMIT 1;`);
+    const { rows } = await db.query(`SELECT 1 FROM topics LIMIT 1;`);
     return rows.length > 0;
   }
   async findRandomTopicInProgress(userId) {
@@ -32,9 +26,7 @@ class TopicRepository {
       ORDER BY RANDOM()
       LIMIT 1;
     `;
-    const {
-      rows
-    } = await db.query(sql, [userId]);
+    const { rows } = await db.query(sql, [userId]);
     return rows[0] || null;
   }
   async findRandomTopicWithUnownedWords(userId) {
@@ -49,9 +41,7 @@ class TopicRepository {
       ORDER BY RANDOM()
       LIMIT 1;
     `;
-    const {
-      rows
-    } = await db.query(sql, [userId]);
+    const { rows } = await db.query(sql, [userId]);
     return rows[0] || null;
   }
   async getProgressForUser(userId) {
@@ -71,34 +61,35 @@ class TopicRepository {
     GROUP BY t.id
     ORDER BY t.id ASC;
   `;
-    const {
-      rows
-    } = await db.query(sql, [userId]);
-    return rows.map(r => ({
+    const { rows } = await db.query(sql, [userId]);
+    return rows.map((r) => ({
       id: r.id,
       title: r.title,
       orderIndex: r.order_index,
       difficulty: r.difficulty,
       totalWords: Number(r.total_words),
       masteredWords: Number(r.mastered_words),
-      bestExamScore: r.best_exam_score !== null ? Math.round((Number(r.best_exam_score) + Number.EPSILON) * 100) / 100 : null,
-      bestLessonScore: r.best_lesson_score !== null ? Math.round((Number(r.best_lesson_score) + Number.EPSILON) * 100) / 100 : null
+      bestExamScore:
+        r.best_exam_score !== null
+          ? Math.round((Number(r.best_exam_score) + Number.EPSILON) * 100) / 100
+          : null,
+      bestLessonScore:
+        r.best_lesson_score !== null
+          ? Math.round((Number(r.best_lesson_score) + Number.EPSILON) * 100) /
+            100
+          : null,
     }));
   }
   async findSampleByDifficulty(difficulty, limit = 5) {
     const sql = `SELECT id, title FROM topics WHERE difficulty = $1 ORDER BY RANDOM() LIMIT $2;`;
-    const {
-      rows
-    } = await db.query(sql, [difficulty, limit]);
+    const { rows } = await db.query(sql, [difficulty, limit]);
     return rows;
   }
   async findPriorityTopicIdsByGoal(goal) {
     if (!goal) return [];
     const sql = `SELECT topic_id FROM topic_goal_priority WHERE goal = $1;`;
-    const {
-      rows
-    } = await db.query(sql, [goal]);
-    return rows.map(r => r.topic_id);
+    const { rows } = await db.query(sql, [goal]);
+    return rows.map((r) => r.topic_id);
   }
 }
 module.exports = new TopicRepository();

@@ -3,15 +3,16 @@ const Word = require("../models/word.model");
 class WordRepository {
   async fetchSensesByWordIds(wordIds, perWord = 8) {
     if (!wordIds || wordIds.length === 0) return new Map();
-    const {
-      rows
-    } = await db.query(`
+    const { rows } = await db.query(
+      `
       SELECT ds.word_id, ds.pos, ds.meaning_vi, ds.topic_id, t.title AS topic_title
       FROM dict_senses ds
       LEFT JOIN topics t ON t.id = ds.topic_id
       WHERE ds.word_id = ANY($1)
       ORDER BY ds.word_id, ds.id
-      `, [wordIds]);
+      `,
+      [wordIds],
+    );
     const map = new Map();
     for (const r of rows) {
       if (!map.has(r.word_id)) map.set(r.word_id, []);
@@ -21,7 +22,7 @@ class WordRepository {
           pos: r.pos || "",
           meaning_vi: r.meaning_vi,
           topic_id: r.topic_id ?? null,
-          topic_title: r.topic_title || undefined
+          topic_title: r.topic_title || undefined,
         });
       }
     }
@@ -35,25 +36,25 @@ class WordRepository {
     WHERE LOWER(word) = LOWER($1)
     LIMIT 1;
   `;
-    const {
-      rows
-    } = await db.query(sql, [trimmed]);
+    const { rows } = await db.query(sql, [trimmed]);
     if (rows.length === 0) return [];
-    const senses = await this.fetchSensesByWordIds(rows.map(r => r.id));
-    return rows.map(row => new Word({
-      ...row,
-      isExternal: false,
-      senses: senses.get(row.id) || []
-    }));
+    const senses = await this.fetchSensesByWordIds(rows.map((r) => r.id));
+    return rows.map(
+      (row) =>
+        new Word({
+          ...row,
+          isExternal: false,
+          senses: senses.get(row.id) || [],
+        }),
+    );
   }
   async searchByMeaning(rawQuery, limit = 5) {
     const q = rawQuery.trim();
     if (!q) return [];
     const gloss = q.replace(/^(con|quả)\s+/iu, "");
     const escaped = q.replace(/[\\%_]/g, "\\$&");
-    const {
-      rows
-    } = await db.query(`
+    const { rows } = await db.query(
+      `
       SELECT w.id AS word_id, w.word, w.pronunciation, w.part_of_speech,
              w.meaning_vi AS word_meaning,
              ds.pos AS pos, ds.meaning_vi AS sense, ds.topic_id AS sense_topic_id,
@@ -71,7 +72,9 @@ class WordRepository {
          OR ds.meaning_vi ILIKE $5
       ORDER BY rank DESC, (ds.pos = 'verb'), length(w.word), ds.id ASC
       LIMIT $3
-      `, [q, `%${escaped}%`, limit * 4, gloss, gloss.replace(/[\\%_]/g, "\\$&")]);
+      `,
+      [q, `%${escaped}%`, limit * 4, gloss, gloss.replace(/[\\%_]/g, "\\$&")],
+    );
     const byId = new Map();
     for (const r of rows) {
       if (!byId.has(r.word_id)) {
@@ -82,7 +85,7 @@ class WordRepository {
           part_of_speech: r.part_of_speech,
           meaning_vi: r.word_meaning,
           rank: 0,
-          senses: []
+          senses: [],
         });
       }
       const entry = byId.get(r.word_id);
@@ -92,15 +95,20 @@ class WordRepository {
           pos: r.pos || "",
           meaning_vi: r.sense,
           topic_id: r.sense_topic_id ?? null,
-          topic_title: r.sense_topic_title || undefined
+          topic_title: r.sense_topic_title || undefined,
         });
       }
     }
-    const results = [...byId.values()].sort((a, b) => b.rank - a.rank).slice(0, limit);
-    return results.map(e => new Word({
-      ...e,
-      isExternal: false
-    }));
+    const results = [...byId.values()]
+      .sort((a, b) => b.rank - a.rank)
+      .slice(0, limit);
+    return results.map(
+      (e) =>
+        new Word({
+          ...e,
+          isExternal: false,
+        }),
+    );
   }
   async upsert(wordData, client = db) {
     const sql = `
@@ -113,9 +121,12 @@ class WordRepository {
         meaning_vi = EXCLUDED.meaning_vi
       RETURNING id;
     `;
-    const {
-      rows
-    } = await client.query(sql, [wordData.word.trim(), wordData.pronunciation || "", wordData.part_of_speech || "noun", wordData.meaning_vi || ""]);
+    const { rows } = await client.query(sql, [
+      wordData.word.trim(),
+      wordData.pronunciation || "",
+      wordData.part_of_speech || "noun",
+      wordData.meaning_vi || "",
+    ]);
     return rows[0].id;
   }
   async findRandomByTopicExcludingOwned(topicId, userId, limit, client = db) {
@@ -127,13 +138,14 @@ class WordRepository {
     ORDER BY RANDOM()
     LIMIT $3;
   `;
-    const {
-      rows
-    } = await client.query(sql, [topicId, userId, limit]);
-    return rows.map(row => new Word({
-      ...row,
-      isExternal: false
-    }));
+    const { rows } = await client.query(sql, [topicId, userId, limit]);
+    return rows.map(
+      (row) =>
+        new Word({
+          ...row,
+          isExternal: false,
+        }),
+    );
   }
   async findRandomByTopic(topicId, limit) {
     const sql = `
@@ -143,25 +155,29 @@ class WordRepository {
     ORDER BY RANDOM()
     LIMIT $2;
   `;
-    const {
-      rows
-    } = await db.query(sql, [topicId, limit]);
-    return rows.map(row => new Word({
-      ...row,
-      isExternal: false
-    }));
+    const { rows } = await db.query(sql, [topicId, limit]);
+    return rows.map(
+      (row) =>
+        new Word({
+          ...row,
+          isExternal: false,
+        }),
+    );
   }
   async findByExactWord(word) {
-    const {
-      rows
-    } = await db.query(`SELECT id, word, topic_id, pronunciation, part_of_speech, meaning_vi
+    const { rows } = await db.query(
+      `SELECT id, word, topic_id, pronunciation, part_of_speech, meaning_vi
        FROM words 
        WHERE LOWER(word) = LOWER($1) 
-       LIMIT 1;`, [word.trim()]);
-    return rows[0] ? new Word({
-      ...rows[0],
-      isExternal: false
-    }) : null;
+       LIMIT 1;`,
+      [word.trim()],
+    );
+    return rows[0]
+      ? new Word({
+          ...rows[0],
+          isExternal: false,
+        })
+      : null;
   }
   async findDistractorWords(excludeWordIds = [], limit = 15) {
     let sql = `SELECT id, word FROM words`;
@@ -172,10 +188,8 @@ class WordRepository {
     }
     sql += ` ORDER BY RANDOM() LIMIT $${params.length + 1};`;
     params.push(limit);
-    const {
-      rows
-    } = await db.query(sql, params);
-    return rows.map(r => r.word).filter(Boolean);
+    const { rows } = await db.query(sql, params);
+    return rows.map((r) => r.word).filter(Boolean);
   }
   async findDistractorMeanings(excludeWordIds = [], limit = 15) {
     let sql = `SELECT id, meaning_vi FROM words`;
@@ -186,19 +200,23 @@ class WordRepository {
     }
     sql += ` ORDER BY RANDOM() LIMIT $${params.length + 1};`;
     params.push(limit);
-    const {
-      rows
-    } = await db.query(sql, params);
-    return rows.map(r => r.meaning_vi).filter(Boolean);
+    const { rows } = await db.query(sql, params);
+    return rows.map((r) => r.meaning_vi).filter(Boolean);
   }
 
   async findExamVocabularyByTopic(topicId) {
-    const { rows } = await db.query("SELECT id, word, pronunciation, part_of_speech, meaning_vi FROM words WHERE topic_id = $1", [topicId]);
+    const { rows } = await db.query(
+      "SELECT id, word, pronunciation, part_of_speech, meaning_vi FROM words WHERE topic_id = $1",
+      [topicId],
+    );
     return rows;
   }
 
   async findExamDistractorsOutsideTopic(topicId, limit = 150) {
-    const { rows } = await db.query("SELECT id, word, meaning_vi, part_of_speech FROM words WHERE topic_id != $1 AND topic_id IS NOT NULL ORDER BY RANDOM() LIMIT $2", [topicId, limit]);
+    const { rows } = await db.query(
+      "SELECT id, word, meaning_vi, part_of_speech FROM words WHERE topic_id != $1 AND topic_id IS NOT NULL ORDER BY RANDOM() LIMIT $2",
+      [topicId, limit],
+    );
     return rows;
   }
 }

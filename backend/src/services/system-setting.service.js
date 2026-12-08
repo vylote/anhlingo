@@ -3,9 +3,7 @@ const { ApplicationCode } = require("../common/application-code");
 const systemSettingRepository = require("../repositories/system-setting.repository");
 const redisClient = require("../config/redis");
 const { safeErrorSummary } = require("../utils/safe-error");
-const {
-  DEFAULT_SETTINGS
-} = require("../scripts/init-settings");
+const { DEFAULT_SETTINGS } = require("../scripts/init-settings");
 const CACHE_KEY = "system:settings:all";
 const CACHE_TTL_SECONDS = 3600;
 class SystemSettingService {
@@ -35,7 +33,10 @@ class SystemSettingService {
         return JSON.parse(cached);
       }
     } catch (err) {
-      console.warn("Redis get settings error, fallback DB:", safeErrorSummary(err));
+      console.warn(
+        "Redis get settings error, fallback DB:",
+        safeErrorSummary(err),
+      );
     }
     const rows = await systemSettingRepository.findAll();
     const map = {};
@@ -44,7 +45,7 @@ class SystemSettingService {
     }
     try {
       await redisClient.set(CACHE_KEY, JSON.stringify(map), {
-        EX: CACHE_TTL_SECONDS
+        EX: CACHE_TTL_SECONDS,
       });
     } catch (err) {
       console.warn("Redis set settings error:", safeErrorSummary(err));
@@ -73,11 +74,11 @@ class SystemSettingService {
         groupName: r.group_name,
         label: r.label,
         description: r.description,
-        updatedAt: r.updated_at
+        updatedAt: r.updated_at,
       });
     }
     return {
-      settings: rows.map(r => ({
+      settings: rows.map((r) => ({
         key: r.key,
         value: this._castValue(r.value, r.data_type),
         rawValue: r.value,
@@ -85,17 +86,25 @@ class SystemSettingService {
         groupName: r.group_name,
         label: r.label,
         description: r.description,
-        updatedAt: r.updated_at
+        updatedAt: r.updated_at,
       })),
-      grouped
+      grouped,
     };
   }
   async updateSettings(settingsMap) {
-    if (!settingsMap || typeof settingsMap !== "object" || Array.isArray(settingsMap)) {
+    if (
+      !settingsMap ||
+      typeof settingsMap !== "object" ||
+      Array.isArray(settingsMap)
+    ) {
       throw new AppException(ApplicationCode.SETTINGS_INVALID);
     }
     const updates = Object.entries(settingsMap).map(([key, value]) => {
-      if (!key.trim() || !["string", "number", "boolean"].includes(typeof value) || (typeof value === "number" && !Number.isFinite(value))) {
+      if (
+        !key.trim() ||
+        !["string", "number", "boolean"].includes(typeof value) ||
+        (typeof value === "number" && !Number.isFinite(value))
+      ) {
         throw new AppException(ApplicationCode.SETTINGS_INVALID);
       }
       return { key, value: String(value) };

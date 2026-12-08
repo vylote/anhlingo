@@ -7,9 +7,11 @@ class StreakRepository {
       ON CONFLICT (user_id, activity_date) DO NOTHING
       RETURNING id;
     `;
-    const {
-      rows
-    } = await db.query(sql, [userId, localDateStr, timezoneOffset]);
+    const { rows } = await db.query(sql, [
+      userId,
+      localDateStr,
+      timezoneOffset,
+    ]);
     return rows.length > 0;
   }
   async findActivityDates(userId) {
@@ -19,10 +21,8 @@ class StreakRepository {
       WHERE user_id = $1
       ORDER BY id ASC;
     `;
-    const {
-      rows
-    } = await db.query(sql, [userId]);
-    return rows.map(r => r.date_str);
+    const { rows } = await db.query(sql, [userId]);
+    return rows.map((r) => r.date_str);
   }
 }
 module.exports = new StreakRepository();

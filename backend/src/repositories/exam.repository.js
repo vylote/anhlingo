@@ -2,25 +2,21 @@ const DEFAULT_LIST_ORDER = require("../../../shared/list-order.json");
 const withTransaction = require("./transaction");
 const { safeErrorSummary } = require("../utils/safe-error");
 const db = require("../config/db");
-const {
-  Exam,
-  ExamQuestionSafe
-} = require("../models/exam.model");
-db.query(`
+const { Exam, ExamQuestionSafe } = require("../models/exam.model");
+db.query(
+  `
   CREATE UNIQUE INDEX IF NOT EXISTS uq_active_exam_session
   ON exam_sessions (user_id, exam_id)
   WHERE status = 'IN_PROGRESS';
-`).catch(err => {
-  console.error("Lỗi khởi tạo index uq_active_exam_session:", safeErrorSummary(err));
+`,
+).catch((err) => {
+  console.error(
+    "Lỗi khởi tạo index uq_active_exam_session:",
+    safeErrorSummary(err),
+  );
 });
 class ExamRepository {
-  async search({
-    topicId,
-    title,
-    duration,
-    page,
-    pageSize
-  }) {
+  async search({ topicId, title, duration, page, pageSize }) {
     const conditions = [];
     const params = [];
     let paramIndex = 1;
@@ -36,7 +32,8 @@ class ExamRepository {
       conditions.push(`e.duration = $${paramIndex++}`);
       params.push(duration);
     }
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    const whereClause =
+      conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const countSql = `
     SELECT COUNT(*) AS total
     FROM exams e
@@ -55,12 +52,10 @@ class ExamRepository {
     LIMIT $${paramIndex++} OFFSET $${paramIndex++};
   `;
     const dataParams = [...params, pageSize, offset];
-    const {
-      rows
-    } = await db.query(dataSql, dataParams);
+    const { rows } = await db.query(dataSql, dataParams);
     return {
-      exams: rows.map(row => new Exam(row)),
-      totalElements
+      exams: rows.map((row) => new Exam(row)),
+      totalElements,
     };
   }
   async findById(examId) {
@@ -71,16 +66,12 @@ class ExamRepository {
     WHERE e.id = $1
     GROUP BY e.id;
   `;
-    const {
-      rows
-    } = await db.query(sql, [examId]);
+    const { rows } = await db.query(sql, [examId]);
     return rows[0] ? new Exam(rows[0]) : null;
   }
   async countQuestions(examId) {
     const sql = `SELECT COUNT(*) AS total FROM questions WHERE exam_id = $1;`;
-    const {
-      rows
-    } = await db.query(sql, [examId]);
+    const { rows } = await db.query(sql, [examId]);
     return Number(rows[0].total);
   }
   async findQuestionsSafePage(examId, page, pageSize) {
@@ -92,10 +83,8 @@ class ExamRepository {
     ORDER BY id ASC
     LIMIT $2 OFFSET $3;
   `;
-    const {
-      rows
-    } = await db.query(sql, [examId, pageSize, offset]);
-    return rows.map(row => new ExamQuestionSafe(row));
+    const { rows } = await db.query(sql, [examId, pageSize, offset]);
+    return rows.map((row) => new ExamQuestionSafe(row));
   }
   async findQuestionsWithAnswer(examId) {
     const sql = `
@@ -104,9 +93,7 @@ class ExamRepository {
       WHERE exam_id = $1
       ORDER BY id ASC;
     `;
-    const {
-      rows
-    } = await db.query(sql, [examId]);
+    const { rows } = await db.query(sql, [examId]);
     return rows;
   }
 
@@ -118,9 +105,7 @@ class ExamRepository {
       DO UPDATE SET exam_id = EXCLUDED.exam_id
       RETURNING id, exam_id, user_id, started_at, status;
     `;
-    const {
-      rows
-    } = await db.query(sql, [examId, userId]);
+    const { rows } = await db.query(sql, [examId, userId]);
     return rows[0];
   }
   async findSessionById(sessionId, userId) {
@@ -129,9 +114,7 @@ class ExamRepository {
       FROM exam_sessions
       WHERE id = $1 AND user_id = $2;
     `;
-    const {
-      rows
-    } = await db.query(sql, [sessionId, userId]);
+    const { rows } = await db.query(sql, [sessionId, userId]);
     return rows[0] || null;
   }
   async markSessionSubmitted(sessionId, client = db) {
@@ -141,36 +124,35 @@ class ExamRepository {
       WHERE id = $1
       RETURNING submitted_at;
     `;
-    const {
-      rows
-    } = await client.query(sql, [sessionId]);
+    const { rows } = await client.query(sql, [sessionId]);
     return rows[0].submitted_at;
   }
-  async insertAnswers({
-    sessionId,
-    answers
-  }, client = db) {
+  async insertAnswers({ sessionId, answers }, client = db) {
     for (const a of answers) {
-      await client.query(`INSERT INTO exam_answers (session_id, question_id, selected_option)
+      await client.query(
+        `INSERT INTO exam_answers (session_id, question_id, selected_option)
          VALUES ($1, $2, $3)
-         ON CONFLICT (session_id, question_id) DO UPDATE SET selected_option = EXCLUDED.selected_option;`, [sessionId, a.question_id, a.selected_option || null]);
+         ON CONFLICT (session_id, question_id) DO UPDATE SET selected_option = EXCLUDED.selected_option;`,
+        [sessionId, a.question_id, a.selected_option || null],
+      );
     }
   }
-  async insertResult({
-    userId,
-    examId,
-    sessionId,
-    score,
-    timeSpent
-  }, client = db) {
+  async insertResult(
+    { userId, examId, sessionId, score, timeSpent },
+    client = db,
+  ) {
     const sql = `
       INSERT INTO exam_results (user_id, exam_id, session_id, score, time_spent)
       VALUES ($1, $2, $3, $4, $5)
       RETURNING id;
     `;
-    const {
-      rows
-    } = await client.query(sql, [userId, examId, sessionId, score, timeSpent]);
+    const { rows } = await client.query(sql, [
+      userId,
+      examId,
+      sessionId,
+      score,
+      timeSpent,
+    ]);
     return rows[0].id;
   }
   async findHistoryByUser(userId) {
@@ -181,15 +163,12 @@ class ExamRepository {
       WHERE r.user_id = $1
       ORDER BY r.id ASC;
     `;
-    const {
-      rows
-    } = await db.query(sql, [userId]);
+    const { rows } = await db.query(sql, [userId]);
     return rows;
   }
   async findHistoryDetail(userId, resultId) {
-    const {
-      rows
-    } = await db.query(`
+    const { rows } = await db.query(
+      `
       SELECT r.id, r.exam_id, e.title AS exam_title, r.score, r.time_spent, r.submitted_at,
              s.id AS session_id,
              CASE WHEN s.id IS NULL THEN NULL ELSE COALESCE(details.review, '[]'::json) END AS review
@@ -208,7 +187,9 @@ class ExamRepository {
         WHERE s.id IS NOT NULL AND q.exam_id = r.exam_id
       ) details ON true
       WHERE r.id = $1 AND r.user_id = $2
-    `, [resultId, userId]);
+    `,
+      [resultId, userId],
+    );
     return rows[0] || null;
   }
   async findActiveSession(userId, examId) {
@@ -218,9 +199,7 @@ class ExamRepository {
     WHERE user_id = $1 AND exam_id = $2 AND status = 'IN_PROGRESS'
     LIMIT 1;
   `;
-    const {
-      rows
-    } = await db.query(sql, [userId, examId]);
+    const { rows } = await db.query(sql, [userId, examId]);
     return rows[0] || null;
   }
   async cancelSession(sessionId, userId) {
@@ -230,9 +209,7 @@ class ExamRepository {
     WHERE id = $1 AND user_id = $2 AND status = 'IN_PROGRESS'
     RETURNING id;
   `;
-    const {
-      rows
-    } = await db.query(sql, [sessionId, userId]);
+    const { rows } = await db.query(sql, [sessionId, userId]);
     return rows.length > 0;
   }
   async getClient() {
@@ -245,9 +222,7 @@ class ExamRepository {
     JOIN exams e ON e.id = er.exam_id
     WHERE er.user_id = $1 AND e.exam_type = $2;
   `;
-    const {
-      rows
-    } = await db.query(sql, [userId, examType]);
+    const { rows } = await db.query(sql, [userId, examType]);
     return rows[0]?.best_score !== null ? Number(rows[0].best_score) : null;
   }
   async findByType(examType) {
@@ -260,9 +235,7 @@ class ExamRepository {
     ORDER BY e.created_at DESC
     LIMIT 1;
   `;
-    const {
-      rows
-    } = await db.query(sql, [examType]);
+    const { rows } = await db.query(sql, [examType]);
     return rows[0] ? new Exam(rows[0]) : null;
   }
   async findQuestionsForTopicLesson(topicId, limit = 5) {
@@ -274,9 +247,7 @@ class ExamRepository {
     ORDER BY RANDOM()
     LIMIT $2;
   `;
-    const {
-      rows
-    } = await db.query(sql, [topicId, limit]);
+    const { rows } = await db.query(sql, [topicId, limit]);
     return rows;
   }
   async findQuestionsByIds(questionIds) {
@@ -286,9 +257,7 @@ class ExamRepository {
     FROM questions
     WHERE id = ANY($1::int[]);
   `;
-    const {
-      rows
-    } = await db.query(sql, [questionIds]);
+    const { rows } = await db.query(sql, [questionIds]);
     return rows;
   }
   async findQuestionsByIdsAndTopic(questionIds, topicId) {
@@ -299,9 +268,7 @@ class ExamRepository {
       JOIN exams e ON e.id = q.exam_id
       WHERE q.id = ANY($1::int[]) AND e.topic_id = $2 AND e.exam_type = 'TOPIC';
     `;
-    const {
-      rows
-    } = await db.query(sql, [questionIds, topicId]);
+    const { rows } = await db.query(sql, [questionIds, topicId]);
     return rows;
   }
 
@@ -312,15 +279,17 @@ class ExamRepository {
     topicId = "ALL",
     examType = "ALL",
     sortBy = DEFAULT_LIST_ORDER.sortBy,
-    order = DEFAULT_LIST_ORDER.order
+    order = DEFAULT_LIST_ORDER.order,
   }) {
     const columns = {
       id: "e.id",
       question_count: "question_count",
       duration: "e.duration",
-      created_at: "e.created_at"
+      created_at: "e.created_at",
     };
-    const sortColumn = Object.hasOwn(columns, sortBy) ? columns[sortBy] : columns.id;
+    const sortColumn = Object.hasOwn(columns, sortBy)
+      ? columns[sortBy]
+      : columns.id;
     const direction = order === "desc" ? "DESC" : "ASC";
     const idTieBreaker = sortColumn === columns.id ? "" : ", e.id ASC";
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
@@ -330,7 +299,9 @@ class ExamRepository {
     const params = [];
     let paramIndex = 1;
     if (search && search.trim()) {
-      conditions.push(`(e.title ILIKE $${paramIndex} OR t.title ILIKE $${paramIndex})`);
+      conditions.push(
+        `(e.title ILIKE $${paramIndex} OR t.title ILIKE $${paramIndex})`,
+      );
       params.push(`%${search.trim()}%`);
       paramIndex++;
     }
@@ -344,7 +315,8 @@ class ExamRepository {
       params.push(examType);
       paramIndex++;
     }
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    const whereClause =
+      conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const countSql = `
       SELECT COUNT(*) AS total
       FROM exams e
@@ -373,17 +345,15 @@ class ExamRepository {
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
     `;
     const dataParams = [...params, limitNum, offset];
-    const {
-      rows
-    } = await db.query(dataSql, dataParams);
+    const { rows } = await db.query(dataSql, dataParams);
     return {
       exams: rows,
       pagination: {
         total,
         page: pageNum,
         limit: limitNum,
-        totalPages: Math.ceil(total / limitNum) || 1
-      }
+        totalPages: Math.ceil(total / limitNum) || 1,
+      },
     };
   }
 
@@ -425,75 +395,114 @@ class ExamRepository {
     return {
       ...examRes.rows[0],
       questions: questionsRes.rows,
-      question_count: questionsRes.rows.length
+      question_count: questionsRes.rows.length,
     };
   }
 
   async deleteWithRelations(id) {
     return withTransaction(async (client) => {
-      const existing = await client.query("SELECT id, title FROM exams WHERE id = $1 FOR UPDATE", [id]);
+      const existing = await client.query(
+        "SELECT id, title FROM exams WHERE id = $1 FOR UPDATE",
+        [id],
+      );
       if (!existing.rows.length) return null;
-      await client.query("DELETE FROM exam_answers WHERE session_id IN (SELECT id FROM exam_sessions WHERE exam_id = $1)", [id]);
+      await client.query(
+        "DELETE FROM exam_answers WHERE session_id IN (SELECT id FROM exam_sessions WHERE exam_id = $1)",
+        [id],
+      );
       await client.query("DELETE FROM exam_results WHERE exam_id = $1", [id]);
       await client.query("DELETE FROM exam_sessions WHERE exam_id = $1", [id]);
       await client.query("DELETE FROM questions WHERE exam_id = $1", [id]);
-      const result = await client.query("DELETE FROM exams WHERE id = $1 RETURNING id, title", [id]);
+      const result = await client.query(
+        "DELETE FROM exams WHERE id = $1 RETURNING id, title",
+        [id],
+      );
       return result.rows[0] || null;
     });
   }
 
   async createWithQuestions({ topicId, title, duration, examType, questions }) {
     return withTransaction(async (client) => {
-      const result = await client.query("INSERT INTO exams (topic_id, title, duration, exam_type) VALUES ($1, $2, $3, $4) RETURNING id", [topicId, title, duration, examType]);
+      const result = await client.query(
+        "INSERT INTO exams (topic_id, title, duration, exam_type) VALUES ($1, $2, $3, $4) RETURNING id",
+        [topicId, title, duration, examType],
+      );
       const examId = result.rows[0].id;
       for (const question of questions) {
         await client.query(
           "INSERT INTO questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_option) VALUES ($1, $2, $3, $4, $5, $6, $7)",
-          [examId, question.question_text, question.option_a, question.option_b, question.option_c, question.option_d, question.correct_option],
+          [
+            examId,
+            question.question_text,
+            question.option_a,
+            question.option_b,
+            question.option_c,
+            question.option_d,
+            question.correct_option,
+          ],
         );
       }
       return examId;
     });
   }
 
-  async saveSubmission({ userId, examId, sessionId, answers, score, maxAllowedSeconds }) {
+  async saveSubmission({
+    userId,
+    examId,
+    sessionId,
+    answers,
+    score,
+    maxAllowedSeconds,
+  }) {
     return withTransaction(async (client) => {
-      const { rows } = await client.query(`
+      const { rows } = await client.query(
+        `
         SELECT id, started_at, status,
                FLOOR(EXTRACT(EPOCH FROM (clock_timestamp() - started_at)))::int AS elapsed_seconds
         FROM exam_sessions
         WHERE id = $1 AND user_id = $2 AND exam_id = $3
         FOR UPDATE;
-      `, [sessionId, userId, examId]);
+      `,
+        [sessionId, userId, examId],
+      );
       const session = rows[0];
       if (!session) return { status: "NOT_FOUND" };
       if (session.status !== "IN_PROGRESS") {
         return {
-          status: session.status === "SUBMITTED" ? "ALREADY_SUBMITTED" : session.status
+          status:
+            session.status === "SUBMITTED"
+              ? "ALREADY_SUBMITTED"
+              : session.status,
         };
       }
       if (session.elapsed_seconds > maxAllowedSeconds) {
-        await client.query(`
+        await client.query(
+          `
           UPDATE exam_sessions
           SET status = 'CANCELLED', submitted_at = CURRENT_TIMESTAMP
           WHERE id = $1 AND status = 'IN_PROGRESS';
-        `, [sessionId]);
+        `,
+          [sessionId],
+        );
         return { status: "EXPIRED" };
       }
       const submittedAt = await this.markSessionSubmitted(sessionId, client);
       await this.insertAnswers({ sessionId, answers }, client);
-      const resultId = await this.insertResult({
-        userId,
-        examId,
-        sessionId,
-        score,
-        timeSpent: session.elapsed_seconds
-      }, client);
+      const resultId = await this.insertResult(
+        {
+          userId,
+          examId,
+          sessionId,
+          score,
+          timeSpent: session.elapsed_seconds,
+        },
+        client,
+      );
       return {
         status: "SAVED",
         resultId,
         submittedAt,
-        timeSpent: session.elapsed_seconds
+        timeSpent: session.elapsed_seconds,
       };
     });
   }

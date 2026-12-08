@@ -5,8 +5,11 @@ const fs = require("fs");
 const db = require("../config/db");
 
 async function runSqlSeed() {
-  const targetFile = process.argv[2] || path.join(__dirname, "seed_learning_path_policy.sql");
-  const fullPath = path.isAbsolute(targetFile) ? targetFile : path.resolve(process.cwd(), targetFile);
+  const targetFile =
+    process.argv[2] || path.join(__dirname, "seed_learning_path_policy.sql");
+  const fullPath = path.isAbsolute(targetFile)
+    ? targetFile
+    : path.resolve(process.cwd(), targetFile);
 
   if (!fs.existsSync(fullPath)) {
     console.error(`Không tìm thấy tệp SQL: ${fullPath}`);

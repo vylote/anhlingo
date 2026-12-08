@@ -1,23 +1,19 @@
 class Topic {
-  constructor({
-    id,
-    title,
-    description
-  }) {
+  constructor({ id, title, description }) {
     this.id = id ?? null;
     this.title = title;
-    this.description = description
+    this.description = description;
   }
 
   toJSON() {
     const json = {
-        id: this.id,
-        title: this.title,
-        description: this.description
-    }
+      id: this.id,
+      title: this.title,
+      description: this.description,
+    };
 
     return json;
   }
 }
 
-module.exports = Topic
+module.exports = Topic;

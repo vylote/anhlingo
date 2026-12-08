@@ -38,12 +38,7 @@ class UserRepository {
     if (result.rows.length === 0) return null;
     return new User(result.rows[0]);
   }
-  async create({
-    username,
-    email,
-    password_hash,
-    role_id
-  }) {
+  async create({ username, email, password_hash, role_id }) {
     const query = `
       INSERT INTO users (username, email, password_hash, role_id)
       VALUES ($1, $2, $3, $4)
@@ -53,11 +48,7 @@ class UserRepository {
     const result = await db.query(query, values);
     return this.findById(result.rows[0].id);
   }
-  async updateOnboarding(userId, {
-    experience_level,
-    learning_purpose,
-    tier
-  }) {
+  async updateOnboarding(userId, { experience_level, learning_purpose, tier }) {
     const query = `
       UPDATE users 
       SET experience_level = $1,
@@ -86,14 +77,16 @@ class UserRepository {
     page = 1,
     limit = 10,
     sortBy = DEFAULT_LIST_ORDER.sortBy,
-    order = DEFAULT_LIST_ORDER.order
+    order = DEFAULT_LIST_ORDER.order,
   }) {
     const columns = {
       id: "u.id",
       tier: "CASE u.tier WHEN 'BEGINNER' THEN 1 WHEN 'INTERMEDIATE' THEN 2 WHEN 'ADVANCED' THEN 3 END",
-      created_at: "u.created_at"
+      created_at: "u.created_at",
     };
-    const sortColumn = Object.hasOwn(columns, sortBy) ? columns[sortBy] : columns.id;
+    const sortColumn = Object.hasOwn(columns, sortBy)
+      ? columns[sortBy]
+      : columns.id;
     const direction = order === "desc" ? "DESC" : "ASC";
     const idTieBreaker = sortColumn === columns.id ? "" : ", u.id ASC";
     const offset = (page - 1) * limit;
@@ -101,7 +94,9 @@ class UserRepository {
     const params = [];
     let paramIndex = 1;
     if (search && search.trim()) {
-      conditions.push(`(u.username ILIKE $${paramIndex} OR u.email ILIKE $${paramIndex})`);
+      conditions.push(
+        `(u.username ILIKE $${paramIndex} OR u.email ILIKE $${paramIndex})`,
+      );
       params.push(`%${search.trim()}%`);
       paramIndex++;
     }
@@ -115,7 +110,8 @@ class UserRepository {
       params.push(tier);
       paramIndex++;
     }
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    const whereClause =
+      conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const countQuery = `
       SELECT COUNT(*) AS total
       FROM users u
@@ -150,8 +146,8 @@ class UserRepository {
         total,
         page: Number(page),
         limit: Number(limit),
-        totalPages: Math.ceil(total / limit) || 1
-      }
+        totalPages: Math.ceil(total / limit) || 1,
+      },
     };
   }
   async updateUserRole(userId, roleId) {
@@ -181,7 +177,7 @@ class UserRepository {
       totalUsers: parseInt(row.total_users || 0, 10),
       totalStudents: parseInt(row.total_students || 0, 10),
       totalAdmins: parseInt(row.total_admins || 0, 10),
-      newUsersWeek: parseInt(row.new_users_week || 0, 10)
+      newUsersWeek: parseInt(row.new_users_week || 0, 10),
     };
   }
 }

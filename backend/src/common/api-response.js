@@ -1,7 +1,14 @@
-const { ApplicationCode, formatApplicationMessage } = require("./application-code");
+const {
+  ApplicationCode,
+  formatApplicationMessage,
+} = require("./application-code");
 
 class ApiResponse {
-  constructor({ code = ApplicationCode.SUCCESS.code, message = ApplicationCode.SUCCESS.message, result = null } = {}) {
+  constructor({
+    code = ApplicationCode.SUCCESS.code,
+    message = ApplicationCode.SUCCESS.message,
+    result = null,
+  } = {}) {
     this.code = String(code);
     this.message = message;
     this.result = result;
@@ -15,8 +22,16 @@ class ApiResponse {
     });
   }
 
-  static success(result = null, applicationCode = ApplicationCode.SUCCESS, parameters = {}) {
-    if (!applicationCode || applicationCode.statusCode < 200 || applicationCode.statusCode >= 300) {
+  static success(
+    result = null,
+    applicationCode = ApplicationCode.SUCCESS,
+    parameters = {},
+  ) {
+    if (
+      !applicationCode ||
+      applicationCode.statusCode < 200 ||
+      applicationCode.statusCode >= 300
+    ) {
       throw new TypeError("A successful application code is required.");
     }
     return ApiResponse.from(applicationCode, result, parameters);

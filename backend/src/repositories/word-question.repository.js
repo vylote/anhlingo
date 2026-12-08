@@ -63,4 +63,3 @@ class WordQuestionRepository {
 }
 
 module.exports = new WordQuestionRepository();
-

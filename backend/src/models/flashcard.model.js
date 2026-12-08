@@ -11,13 +11,13 @@ class Flashcard {
     ease_factor,
     next_review_at,
     created_at,
-    word
+    word,
   }) {
     this.id = id;
     this.user_id = user_id;
     this.word_id = word_id;
     this.topic_id = topic_id;
-    this.status = status || 'NEW';
+    this.status = status || "NEW";
     this.last_reviewed = last_reviewed || null;
     this.repetition = repetition ?? 0;
     this.interval_days = interval_days ?? 0;
@@ -38,10 +38,11 @@ class Flashcard {
       interval_days: this.interval_days,
       ease_factor: Number(this.ease_factor),
       next_review_at: this.next_review_at,
-      created_at: this.created_at
+      created_at: this.created_at,
     };
     if (this.word) {
-      json.word = typeof this.word.toJSON === 'function' ? this.word.toJSON() : this.word;
+      json.word =
+        typeof this.word.toJSON === "function" ? this.word.toJSON() : this.word;
     }
     return json;
   }

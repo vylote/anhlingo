@@ -1,9 +1,12 @@
-const fs = require('fs');
-const path = require('path');
-const targetDir = path.resolve(__dirname, '../../../frontend/public/assets/topics');
+const fs = require("fs");
+const path = require("path");
+const targetDir = path.resolve(
+  __dirname,
+  "../../../frontend/public/assets/topics",
+);
 if (!fs.existsSync(targetDir)) {
   fs.mkdirSync(targetDir, {
-    recursive: true
+    recursive: true,
   });
 }
 const TOPICS = {
@@ -42,10 +45,12 @@ const TOPICS = {
   "energy-resources": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="18" fill="#F59E0B" fill-opacity="0.2"/><polygon points="26,6 14,24 24,24 22,42 34,22 24,22" fill="#F59E0B"/></svg>`,
   "religion-spirituality": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M38 12C38 12 28 14 24 22C20 14 10 12 10 12C10 26 24 38 24 38C24 38 38 26 38 12Z" fill="#EC4899" fill-opacity="0.2" stroke="#DB2777" stroke-width="2.5"/><circle cx="24" cy="24" r="4" fill="#DB2777"/></svg>`,
   "crime-justice": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M24 6L38 12V22C38 31 24 40 24 40C24 40 10 31 10 22V12L24 6Z" fill="#1E293B"/><polygon points="24,14 26,20 32,20 27,24 29,30 24,26 19,30 21,24 16,20 22,20" fill="#FBBF24"/></svg>`,
-  "disasters-emergencies": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><polygon points="24,6 44,40 4,40" fill="#EF4444"/><rect x="22" y="18" width="4" height="12" rx="2" fill="#FFFFFF"/><circle cx="24" cy="34" r="2.5" fill="#FFFFFF"/></svg>`
+  "disasters-emergencies": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><polygon points="24,6 44,40 4,40" fill="#EF4444"/><rect x="22" y="18" width="4" height="12" rx="2" fill="#FFFFFF"/><circle cx="24" cy="34" r="2.5" fill="#FFFFFF"/></svg>`,
 };
 for (const [name, svgContent] of Object.entries(TOPICS)) {
   const filePath = path.join(targetDir, `${name}.svg`);
-  fs.writeFileSync(filePath, svgContent.trim(), 'utf8');
+  fs.writeFileSync(filePath, svgContent.trim(), "utf8");
 }
-console.log(`Đã tạo thành công ${Object.keys(TOPICS).length} icon chủ đề SVG tĩnh tại: ${targetDir}`);
+console.log(
+  `Đã tạo thành công ${Object.keys(TOPICS).length} icon chủ đề SVG tĩnh tại: ${targetDir}`,
+);

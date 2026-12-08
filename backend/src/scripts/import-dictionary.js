@@ -15,9 +15,22 @@ const POS_MAP = {
   "thán từ": "interjection",
   "đại từ": "pronoun",
   "mạo từ": "article",
-  "số từ": "numeral"
+  "số từ": "numeral",
 };
-const POS_NAMES = ["nội động từ", "ngoại động từ", "động từ", "danh từ", "tính từ", "phó từ", "giới từ", "liên từ", "thán từ", "đại từ", "mạo từ", "số từ"];
+const POS_NAMES = [
+  "nội động từ",
+  "ngoại động từ",
+  "động từ",
+  "danh từ",
+  "tính từ",
+  "phó từ",
+  "giới từ",
+  "liên từ",
+  "thán từ",
+  "đại từ",
+  "mạo từ",
+  "số từ",
+];
 const SORTED_POS_NAMES = [...POS_NAMES].sort((a, b) => b.length - a.length);
 function extractPosName(rawPosText) {
   const text = rawPosText.trim();
@@ -34,7 +47,8 @@ function normalizePos(posText) {
 function extractPronunciation(header, word) {
   if (!header?.startsWith("@")) return "";
   const entry = header.slice(1).trimStart();
-  if (entry.slice(0, word.length).toLowerCase() !== word.toLowerCase()) return "";
+  if (entry.slice(0, word.length).toLowerCase() !== word.toLowerCase())
+    return "";
   const match = entry.slice(word.length).match(/^\s+(\/[^/]+\/|\[[^\[\]]+\])/);
   return match?.[1] ?? "";
 }
@@ -45,7 +59,10 @@ function parseLine(rawLine) {
   const word = line.slice(0, tabIndex).trim();
   if (!word) return null;
   const rawDef = line.slice(tabIndex + 1);
-  const tokens = rawDef.split("\\n").map(t => t.trim()).filter(Boolean);
+  const tokens = rawDef
+    .split("\\n")
+    .map((t) => t.trim())
+    .filter(Boolean);
   const pronunciation = extractPronunciation(tokens[0], word);
   let partOfSpeech = "";
   let firstPosText = null;
@@ -76,7 +93,7 @@ function parseLine(rawLine) {
     word: truncate(word, 150),
     pronunciation: truncate(pronunciation, 150),
     part_of_speech: partOfSpeech,
-    meaning_vi: meanings.join(", ")
+    meaning_vi: meanings.join(", "),
   };
 }
 function truncate(str, maxLen) {
@@ -84,7 +101,8 @@ function truncate(str, maxLen) {
   return str.length > maxLen ? str.slice(0, maxLen) : str;
 }
 async function upsertBatch(db, batch) {
-  return db.query(`WITH entries AS (
+  return db.query(
+    `WITH entries AS (
        SELECT *, lower(word) AS word_key
        FROM unnest($1::text[], $2::text[], $3::text[], $4::text[])
          WITH ORDINALITY AS t(word, pronunciation, part_of_speech, meaning_vi, ord)
@@ -103,19 +121,24 @@ async function upsertBatch(db, batch) {
      ON CONFLICT (lower(word)) DO UPDATE SET
        pronunciation = coalesce(nullif(EXCLUDED.pronunciation, ''), words.pronunciation),
        part_of_speech = EXCLUDED.part_of_speech,
-       meaning_vi = EXCLUDED.meaning_vi`, [batch.map(entry => entry.word), batch.map(entry => entry.pronunciation), batch.map(entry => entry.part_of_speech), batch.map(entry => entry.meaning_vi)]);
+       meaning_vi = EXCLUDED.meaning_vi`,
+    [
+      batch.map((entry) => entry.word),
+      batch.map((entry) => entry.pronunciation),
+      batch.map((entry) => entry.part_of_speech),
+      batch.map((entry) => entry.meaning_vi),
+    ],
+  );
 }
 async function importDictionary(db, filePath) {
   console.log(`Bắt đầu import từ: ${filePath}`);
-  const {
-    rows
-  } = await db.query("SELECT to_regclass('words') AS words_table");
+  const { rows } = await db.query("SELECT to_regclass('words') AS words_table");
   if (!rows[0].words_table) {
     throw new Error("Chưa có bảng words. Hãy nạp src/docs/schema.sql trước.");
   }
   const rl = readline.createInterface({
     input: fs.createReadStream(filePath),
-    crlfDelay: Infinity
+    crlfDelay: Infinity,
   });
   let batch = [];
   let totalImported = 0;
@@ -139,15 +162,17 @@ async function importDictionary(db, filePath) {
     }
   }
   await flushBatch();
-  console.log(`\nHoàn tất. Đã xử lý: ${totalImported} mục từ. Bỏ qua (không parse được): ${totalSkipped} dòng.`);
+  console.log(
+    `\nHoàn tất. Đã xử lý: ${totalImported} mục từ. Bỏ qua (không parse được): ${totalSkipped} dòng.`,
+  );
 }
 async function main() {
   require("../config/env");
-  const {
-    pool
-  } = require("../config/db");
+  const { pool } = require("../config/db");
   const bundledPath = path.join(__dirname, "../data/stardict_en_vi.txt");
-  const filePath = process.argv[2] || (fs.existsSync(bundledPath) ? bundledPath : "./data/stardict_en_vi.txt");
+  const filePath =
+    process.argv[2] ||
+    (fs.existsSync(bundledPath) ? bundledPath : "./data/stardict_en_vi.txt");
   try {
     await importDictionary(pool, filePath);
   } finally {
@@ -155,12 +180,12 @@ async function main() {
   }
 }
 if (require.main === module) {
-  main().catch(error => {
+  main().catch((error) => {
     console.error("Lỗi import:", safeErrorSummary(error));
     process.exitCode = 1;
   });
 }
 module.exports = {
   importDictionary,
-  parseLine
+  parseLine,
 };

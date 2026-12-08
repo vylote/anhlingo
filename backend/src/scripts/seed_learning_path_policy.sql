@@ -1,4 +1,13 @@
-INSERT INTO system_settings (key, value, data_type, group_name, label, description, updated_at)
+INSERT INTO
+  system_settings (
+    key,
+    value,
+    data_type,
+    group_name,
+    label,
+    description,
+    updated_at
+  )
 VALUES
   (
     'learning.words_per_lesson',
@@ -53,11 +62,12 @@ VALUES
     'Trọng số Từ vựng (Mastery)',
     'Tỷ trọng của từ vựng trong công thức tính độ thành thạo chủ đề (0.0 - 1.0).',
     CURRENT_TIMESTAMP
-  )
-ON CONFLICT (key) DO UPDATE
-SET value = EXCLUDED.value,
-    label = EXCLUDED.label,
-    description = EXCLUDED.description,
-    group_name = EXCLUDED.group_name,
-    data_type = EXCLUDED.data_type,
-    updated_at = CURRENT_TIMESTAMP;
+  ) ON CONFLICT (key) DO
+UPDATE
+SET
+  value = EXCLUDED.value,
+  label = EXCLUDED.label,
+  description = EXCLUDED.description,
+  group_name = EXCLUDED.group_name,
+  data_type = EXCLUDED.data_type,
+  updated_at = CURRENT_TIMESTAMP;

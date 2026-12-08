@@ -20,22 +20,31 @@ function parsePositiveInteger(value, errorCode, defaultValue = null) {
 function parsePagination(query) {
   return {
     page: parsePositiveInteger(query.page, ApplicationCode.PAGE_INVALID, 1),
-    pageSize: parsePositiveInteger(query.pageSize, ApplicationCode.PAGE_SIZE_INVALID, 10)
+    pageSize: parsePositiveInteger(
+      query.pageSize,
+      ApplicationCode.PAGE_SIZE_INVALID,
+      10,
+    ),
   };
 }
 
 function validateAnswers(answers) {
   if (!Array.isArray(answers)) return false;
   const questionIds = new Set();
-  return answers.every(answer => {
-    if (!answer || typeof answer !== "object" || Array.isArray(answer)) return false;
+  return answers.every((answer) => {
+    if (!answer || typeof answer !== "object" || Array.isArray(answer))
+      return false;
     let questionId;
     try {
-      questionId = parsePositiveInteger(answer.question_id, ApplicationCode.EXAM_SUBMISSION_INVALID);
+      questionId = parsePositiveInteger(
+        answer.question_id,
+        ApplicationCode.EXAM_SUBMISSION_INVALID,
+      );
     } catch {
       return false;
     }
-    if (questionIds.has(questionId) || !/^[ABCD]$/.test(answer.selected_option)) return false;
+    if (questionIds.has(questionId) || !/^[ABCD]$/.test(answer.selected_option))
+      return false;
     questionIds.add(questionId);
     return true;
   });
@@ -45,7 +54,11 @@ class ExamController {
   async getPlacementExam(req, res, next) {
     try {
       const exam = await examService.getPlacementExam();
-      return ApiResponse.send(res, ApplicationCode.PLACEMENT_EXAM_FETCHED, exam.toJSON());
+      return ApiResponse.send(
+        res,
+        ApplicationCode.PLACEMENT_EXAM_FETCHED,
+        exam.toJSON(),
+      );
     } catch (error) {
       next(error);
     }
@@ -55,20 +68,31 @@ class ExamController {
     try {
       const { topic_id, title, duration, page, pageSize } = req.query;
 
-      const { page: parsedPage, pageSize: parsedPageSize } = parsePagination({ page, pageSize });
+      const { page: parsedPage, pageSize: parsedPageSize } = parsePagination({
+        page,
+        pageSize,
+      });
       if (parsedPageSize < 1 || parsedPageSize > 100) {
         throw new AppException(ApplicationCode.PAGE_SIZE_INVALID);
       }
 
       const result = await examService.searchExams({
-        topicId: topic_id ? parsePositiveInteger(topic_id, ApplicationCode.EXAM_ID_INVALID) : null,
+        topicId: topic_id
+          ? parsePositiveInteger(topic_id, ApplicationCode.EXAM_ID_INVALID)
+          : null,
         title: title,
-        duration: duration ? parsePositiveInteger(duration, ApplicationCode.INVALID_DATA) : null,
+        duration: duration
+          ? parsePositiveInteger(duration, ApplicationCode.INVALID_DATA)
+          : null,
         page: parsedPage,
         pageSize: parsedPageSize,
       });
 
-      return ApiResponse.send(res, ApplicationCode.EXAMS_FETCHED, result.toJSON());
+      return ApiResponse.send(
+        res,
+        ApplicationCode.EXAMS_FETCHED,
+        result.toJSON(),
+      );
     } catch (error) {
       next(error);
     }
@@ -76,11 +100,18 @@ class ExamController {
 
   async getDetailExam(req, res, next) {
     try {
-      const id = parsePositiveInteger(req.params.id, ApplicationCode.EXAM_ID_INVALID);
+      const id = parsePositiveInteger(
+        req.params.id,
+        ApplicationCode.EXAM_ID_INVALID,
+      );
 
       const data = await examService.getDetailExam(id);
 
-      return ApiResponse.send(res, ApplicationCode.EXAM_DETAIL_FETCHED, data.toJSON());
+      return ApiResponse.send(
+        res,
+        ApplicationCode.EXAM_DETAIL_FETCHED,
+        data.toJSON(),
+      );
     } catch (error) {
       next(error);
     }
@@ -90,7 +121,11 @@ class ExamController {
     try {
       const userId = req.user.id;
       const history = await examService.getHistory(userId);
-      return ApiResponse.send(res, ApplicationCode.EXAM_HISTORY_FETCHED, history);
+      return ApiResponse.send(
+        res,
+        ApplicationCode.EXAM_HISTORY_FETCHED,
+        history,
+      );
     } catch (error) {
       next(error);
     }
@@ -99,11 +134,19 @@ class ExamController {
   async getHistoryDetail(req, res, next) {
     try {
       const resultId = Number(req.params.resultId);
-      if (!/^\d+$/.test(req.params.resultId) || resultId < 1 || resultId > 2147483647) {
+      if (
+        !/^\d+$/.test(req.params.resultId) ||
+        resultId < 1 ||
+        resultId > 2147483647
+      ) {
         throw new AppException(ApplicationCode.EXAM_RESULT_ID_INVALID);
       }
       const result = await examService.getHistoryDetail(req.user.id, resultId);
-      return ApiResponse.send(res, ApplicationCode.EXAM_HISTORY_DETAIL_FETCHED, result);
+      return ApiResponse.send(
+        res,
+        ApplicationCode.EXAM_HISTORY_DETAIL_FETCHED,
+        result,
+      );
     } catch (error) {
       next(error);
     }
@@ -112,9 +155,13 @@ class ExamController {
   async start(req, res, next) {
     try {
       const userId = req.user.id;
-      const id = parsePositiveInteger(req.params.id, ApplicationCode.EXAM_ID_INVALID);
+      const id = parsePositiveInteger(
+        req.params.id,
+        ApplicationCode.EXAM_ID_INVALID,
+      );
       const { page, pageSize } = parsePagination(req.query);
-      if (pageSize > 100) throw new AppException(ApplicationCode.PAGE_SIZE_INVALID);
+      if (pageSize > 100)
+        throw new AppException(ApplicationCode.PAGE_SIZE_INVALID);
 
       const data = await examService.startExam({
         userId,
@@ -132,15 +179,22 @@ class ExamController {
   async getQuestionsPage(req, res, next) {
     try {
       const userId = req.user.id;
-      const id = parsePositiveInteger(req.params.id, ApplicationCode.EXAM_ID_INVALID);
+      const id = parsePositiveInteger(
+        req.params.id,
+        ApplicationCode.EXAM_ID_INVALID,
+      );
       const { session_id } = req.query;
       const { page, pageSize } = parsePagination(req.query);
-      if (pageSize > 100) throw new AppException(ApplicationCode.PAGE_SIZE_INVALID);
+      if (pageSize > 100)
+        throw new AppException(ApplicationCode.PAGE_SIZE_INVALID);
 
       if (!session_id) {
         throw new AppException(ApplicationCode.EXAM_SESSION_ID_REQUIRED);
       }
-      const sessionId = parsePositiveInteger(session_id, ApplicationCode.EXAM_SESSION_INVALID);
+      const sessionId = parsePositiveInteger(
+        session_id,
+        ApplicationCode.EXAM_SESSION_INVALID,
+      );
 
       const pageResult = await examService.getQuestionsPage({
         userId,
@@ -149,7 +203,11 @@ class ExamController {
         page,
         pageSize,
       });
-      return ApiResponse.send(res, ApplicationCode.EXAM_QUESTIONS_PAGE_FETCHED, pageResult.toJSON());
+      return ApiResponse.send(
+        res,
+        ApplicationCode.EXAM_QUESTIONS_PAGE_FETCHED,
+        pageResult.toJSON(),
+      );
     } catch (error) {
       next(error);
     }
@@ -158,13 +216,19 @@ class ExamController {
   async submit(req, res, next) {
     try {
       const userId = req.user.id;
-      const id = parsePositiveInteger(req.params.id, ApplicationCode.EXAM_ID_INVALID);
+      const id = parsePositiveInteger(
+        req.params.id,
+        ApplicationCode.EXAM_ID_INVALID,
+      );
       const { session_id, answers, timezone_offset } = req.body || {};
 
       if (session_id === undefined || !validateAnswers(answers)) {
         throw new AppException(ApplicationCode.EXAM_SUBMISSION_INVALID);
       }
-      const sessionId = parsePositiveInteger(session_id, ApplicationCode.EXAM_SUBMISSION_INVALID);
+      const sessionId = parsePositiveInteger(
+        session_id,
+        ApplicationCode.EXAM_SUBMISSION_INVALID,
+      );
 
       let timezoneOffsetMinutes;
       if (timezone_offset !== undefined && timezone_offset !== null) {
@@ -173,7 +237,11 @@ class ExamController {
           throw new AppException(ApplicationCode.TIMEZONE_OFFSET_INVALID);
         }
         timezoneOffsetMinutes = Number(timezoneText);
-        if (!Number.isSafeInteger(timezoneOffsetMinutes) || timezoneOffsetMinutes < -840 || timezoneOffsetMinutes > 840) {
+        if (
+          !Number.isSafeInteger(timezoneOffsetMinutes) ||
+          timezoneOffsetMinutes < -840 ||
+          timezoneOffsetMinutes > 840
+        ) {
           throw new AppException(ApplicationCode.TIMEZONE_OFFSET_INVALID);
         }
       }
@@ -186,7 +254,11 @@ class ExamController {
         timezoneOffsetMinutes,
       });
 
-      return ApiResponse.send(res, ApplicationCode.EXAM_SUBMITTED, result.toJSON());
+      return ApiResponse.send(
+        res,
+        ApplicationCode.EXAM_SUBMITTED,
+        result.toJSON(),
+      );
     } catch (error) {
       next(error);
     }
@@ -195,16 +267,28 @@ class ExamController {
   async cancel(req, res, next) {
     try {
       const userId = req.user.id;
-      const id = parsePositiveInteger(req.params.id, ApplicationCode.EXAM_ID_INVALID);
+      const id = parsePositiveInteger(
+        req.params.id,
+        ApplicationCode.EXAM_ID_INVALID,
+      );
       const { session_id } = req.body || {};
 
       if (!session_id) {
         throw new AppException(ApplicationCode.EXAM_SESSION_ID_REQUIRED);
       }
-      const sessionId = parsePositiveInteger(session_id, ApplicationCode.EXAM_SESSION_INVALID);
+      const sessionId = parsePositiveInteger(
+        session_id,
+        ApplicationCode.EXAM_SESSION_INVALID,
+      );
 
       const result = await examService.cancelExam(userId, id, sessionId);
-      return ApiResponse.send(res, result.cancelled ? ApplicationCode.EXAM_CANCELLATION_COMPLETED : ApplicationCode.EXAM_CANCELLATION_SKIPPED, result);
+      return ApiResponse.send(
+        res,
+        result.cancelled
+          ? ApplicationCode.EXAM_CANCELLATION_COMPLETED
+          : ApplicationCode.EXAM_CANCELLATION_SKIPPED,
+        result,
+      );
     } catch (error) {
       next(error);
     }
@@ -213,10 +297,17 @@ class ExamController {
   async getAiFeedback(req, res, next) {
     try {
       const userId = req.user.id;
-      const sessionId = parsePositiveInteger(req.params.sessionId, ApplicationCode.EXAM_SESSION_INVALID);
+      const sessionId = parsePositiveInteger(
+        req.params.sessionId,
+        ApplicationCode.EXAM_SESSION_INVALID,
+      );
       const feedback = await examService.getAiFeedback(userId, sessionId);
 
-      return ApiResponse.send(res, ApplicationCode.EXAM_AI_FEEDBACK_FETCHED, feedback);
+      return ApiResponse.send(
+        res,
+        ApplicationCode.EXAM_AI_FEEDBACK_FETCHED,
+        feedback,
+      );
     } catch (error) {
       next(error);
     }
@@ -224,7 +315,8 @@ class ExamController {
 
   async getManagedExams(req, res, next) {
     try {
-      const { page, limit, search, topicId, examType, sortBy, order } = req.query;
+      const { page, limit, search, topicId, examType, sortBy, order } =
+        req.query;
       const data = await examService.getManagedExams({
         page,
         limit,
@@ -243,9 +335,16 @@ class ExamController {
 
   async getManagedExamDetail(req, res, next) {
     try {
-      const examId = parsePositiveInteger(req.params.id, ApplicationCode.EXAM_ID_INVALID);
+      const examId = parsePositiveInteger(
+        req.params.id,
+        ApplicationCode.EXAM_ID_INVALID,
+      );
       const exam = await examService.getManagedExamDetail(examId);
-      return ApiResponse.send(res, ApplicationCode.EXAM_WITH_QUESTIONS_FETCHED, exam);
+      return ApiResponse.send(
+        res,
+        ApplicationCode.EXAM_WITH_QUESTIONS_FETCHED,
+        exam,
+      );
     } catch (error) {
       next(error);
     }
@@ -271,7 +370,10 @@ class ExamController {
 
   async deleteExam(req, res, next) {
     try {
-      const examId = parsePositiveInteger(req.params.id, ApplicationCode.EXAM_ID_INVALID);
+      const examId = parsePositiveInteger(
+        req.params.id,
+        ApplicationCode.EXAM_ID_INVALID,
+      );
       const deleted = await examService.deleteExam(examId);
       return ApiResponse.send(res, ApplicationCode.EXAM_DELETED, deleted);
     } catch (error) {

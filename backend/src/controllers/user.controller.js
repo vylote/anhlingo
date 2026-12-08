@@ -5,15 +5,7 @@ const { parseBoundedInteger } = require("../utils/request-validation");
 class UserController {
   async getUsers(req, res, next) {
     try {
-      const {
-        search,
-        role,
-        tier,
-        page,
-        limit,
-        sortBy,
-        order
-      } = req.query;
+      const { search, role, tier, page, limit, sortBy, order } = req.query;
       const data = await userService.getUsers({
         search,
         role,
@@ -23,14 +15,14 @@ class UserController {
         page: parseBoundedInteger(page, {
           min: 1,
           errorCode: ApplicationCode.PAGE_INVALID,
-          defaultValue: 1
+          defaultValue: 1,
         }),
         limit: parseBoundedInteger(limit, {
           min: 1,
           max: 100,
           errorCode: ApplicationCode.PAGE_SIZE_INVALID,
-          defaultValue: 10
-        })
+          defaultValue: 10,
+        }),
       });
       return ApiResponse.send(res, ApplicationCode.USERS_FETCHED, data);
     } catch (error) {
@@ -48,13 +40,21 @@ class UserController {
   async updateUserRole(req, res, next) {
     try {
       const targetUserId = parseBoundedInteger(req.params.id);
-      const {
-        role_id
-      } = req.body || {};
-      const roleId = parseBoundedInteger(role_id, { errorCode: ApplicationCode.ROLE_ID_INVALID });
+      const { role_id } = req.body || {};
+      const roleId = parseBoundedInteger(role_id, {
+        errorCode: ApplicationCode.ROLE_ID_INVALID,
+      });
       const currentAdminId = req.user.id;
-      const updatedUser = await userService.updateUserRole(currentAdminId, targetUserId, roleId);
-      return ApiResponse.send(res, ApplicationCode.USER_ROLE_UPDATED, updatedUser);
+      const updatedUser = await userService.updateUserRole(
+        currentAdminId,
+        targetUserId,
+        roleId,
+      );
+      return ApiResponse.send(
+        res,
+        ApplicationCode.USER_ROLE_UPDATED,
+        updatedUser,
+      );
     } catch (error) {
       next(error);
     }
