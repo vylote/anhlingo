@@ -60,7 +60,10 @@ class UserRepository {
   }) {
     const query = `
       UPDATE users 
-      SET experience_level = $1, learning_purpose = $2, tier = $3
+      SET experience_level = $1,
+          learning_purpose = $2,
+          learning_goal = $2,
+          tier = $3
       WHERE id = $4
     `;
     await db.query(query, [experience_level, learning_purpose, tier, userId]);

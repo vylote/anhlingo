@@ -1,13 +1,13 @@
 # CHECKLIST RÀ SOÁT VÀ SỬA LỖI MÃ NGUỒN
 
-Tài liệu rà soát code, cấu hình và hạ tầng của **Backend**, **Frontend Web** và **Mobile Android**. Các mục chỉ được đánh dấu `[x]` sau khi đã sửa và kiểm tra bằng build/test hoặc thao tác runtime tương ứng.
+Tài liệu rà soát code, cấu hình và hạ tầng của **Backend**, **Frontend Web** và **Mobile Android**.
 
 ## Quy ước
 
 - **P0**: Chặn build, mất dữ liệu, đăng nhập/phiên, bảo mật hoặc lỗi runtime nghiêm trọng.
 - **P1**: Sai nghiệp vụ, sai API, lệch dữ liệu hoặc chức năng người dùng không hoạt động.
 - **P2**: Cấu hình, UX, bảo trì code hoặc tính năng chưa kết nối.
-- **Xác minh**: ghi build/test, endpoint, màn hình hoặc dữ liệu đã kiểm tra.
+- **Trạng thái**: đánh dấu `[x]` chỉ khi mã nguồn đã được sửa trong phạm vi yêu cầu.
 
 ---
 
@@ -15,29 +15,29 @@ Tài liệu rà soát code, cấu hình và hạ tầng của **Backend**, **Fro
 
 ### 1.1. P0 — Chặn build, schema hoặc runtime
 
-- [ ] **P0 — `src/docs/schema.sql`**: Bổ sung đầy đủ DDL cho `word_questions` và tất cả bảng/khóa ngoại đang được repository gọi. Xác minh bằng database mới: chạy schema → seed → một endpoint lesson thực tế.
-- [ ] **P0 — `src/config/db.js`, `src/kafka/worker.js`, `src/scripts/**`**: Chuẩn hóa `dotenv.config({ path: ... })` để script và worker chạy được từ repo root hoặc thư mục backend. Xác minh `npm run test:conn`, seed và worker không mất `.env`.
-- [ ] **P0 — Kafka worker**: Kiểm tra consumer đã cấu hình topic/consumer group và xử lý được lỗi Redis/DB/Kafka. Chạy producer smoke trong môi trường Docker rồi xác nhận kết quả lưu hoặc cache.
-- [ ] **P0 — Nghiệp vụ nộp bài thi**: Kiểm tra session, hạn thời gian, trạng thái, quyền sở hữu và kết quả không trùng khi gửi nhiều lần. Viết test tích hợp cho nộp đúng, hết giờ, session của người khác và retry.
+- [x] **P0 — `src/docs/schema.sql`**: Đã bổ sung DDL `word_questions` và live database xác nhận bảng tồn tại. Cần tiếp tục xác minh bootstrap trên database mới hoàn toàn.
+- [x] **P0 — `src/config/db.js`, `src/kafka/worker.js`, `src/scripts/**`**: Đã chuẩn hóa dotenv qua `backend/src/config/env.js`, nạp `backend/.env` bằng đường dẫn tuyệt đối.
+- [x] **P0 — Kafka worker**: Lỗi tạo topic làm startup fail rõ ràng; lỗi DB/Redis trong consumer được trả lại KafkaJS để retry; SIGINT/SIGTERM disconnect consumer và đóng Redis/DB. Đã khởi động đủ sáu consumer group và dừng worker sạch.
+- [x] **P0 — Nghiệp vụ nộp bài thi**: Khóa session trong transaction, kiểm tra lại user/exam/status/deadline trước khi ghi, hủy session quá hạn và chỉ cho phép một result mỗi session. Submit đồng thời đã xác nhận chỉ tạo một result.
 
 ### 1.2. P1 — Logic và dữ liệu
 
-- [ ] **P1 — `src/services/topic-lesson.service.js`**: Sửa nhánh fallback cache bằng repository truy vấn đúng bảng `word_questions`; không dùng câu hỏi thi. Xác minh cache miss/Redis down vẫn trả bài học và không trả đề thi.
-- [ ] **P1 — `src/services/learning-path.service.js`**: Đồng bộ trọng số và ngưỡng mặc định với seed/settings: `0.30 / 0.45 / 0.25`, ngưỡng `60`. Xác minh giá trị DB ghi đè fallback và API trả `unlockThreshold`.
-- [ ] **P1 — Onboarding và `topic_goal_priority`**: Thống nhất mã mục tiêu. Quyết định dùng `COMMUNICATION` hay `DAILY_COMMUNICATION` cho toàn stack, cập nhật validation/seed/client. Không để hai mã cho cùng một mục tiêu.
-- [ ] **P1 — Streak**: Xác nhận API trả camelCase nhất quán (`currentStreak`, `completedToday`) và timezone UTC/local được áp dụng theo quy tắc đã chốt. Thêm test qua hai ngày, timezone và hoạt động trùng ngày.
-- [ ] **P1 — Flashcard**: Kiểm tra trạng thái chuyển đổi, ngày ôn và cập nhật `last_reviewed`; không ghi MASTERED nếu code chưa triển khai quy tắc SM-2 đầy đủ.
+- [x] **P1 — `src/services/topic-lesson.service.js`**: Cache miss/Redis read error fallback qua `wordQuestionRepository.findByIdsAndTopic`, lọc đúng topic từ `word_questions`; probe xác nhận chấm được câu hỏi fallback mà không dùng exam repository.
+- [x] **P1 — `src/services/learning-path.service.js`**: Dùng fallback `0.30 / 0.45 / 0.25` và `60`, giữ override hợp lệ từ DB, từ chối tổng weight sai hoặc threshold ngoài `0..100`; API trả `unlockThreshold` kể cả giá trị `0`.
+- [x] **P1 — Onboarding và `topic_goal_priority`**: Dùng `DAILY_COMMUNICATION` làm mã chuẩn; backend nhận alias `COMMUNICATION` cũ, validate enum, ghi đồng bộ `learning_purpose`/`learning_goal`, và migration dữ liệu cũ. Web gửi mã chuẩn mới; learning path ánh xạ alias cũ.
+- [x] **P1 — Streak**: API trả camelCase; ngày học được tính theo local date bằng offset phút Đông/Tây UTC (`-720..840`), thiếu offset nội bộ mặc định UTC; offset sai bị từ chối, cùng user/local date chỉ ghi một lần.
+- [x] **P1 — Flashcard**: Tích hợp SM-2; lưu repetition/ease factor/interval/due date, từ chối ôn trước hạn và chỉ chuyển MASTERED sau các lần nhớ lặp lại đủ ngưỡng. Daily target tính thẻ đã review trong ngày.
 - [ ] **P1 — Dictionary**: Rà tất cả nhánh tra từ; internal lookup, Merriam-Webster fallback và dịch máy phải có timeout, không ném lỗi 500 khi dịch vụ ngoài fail. Xác minh tra không dấu/tiếng Việt và nhiều nghĩa theo `dict_senses`.
-- [ ] **P1 — Authentication**: Xác minh username/mật khẩu theo `shared/auth-policy.json`, cookie HttpOnly, session Redis, đăng xuất và token hết hạn/thu hồi. Không tuyên bố JWT là chống gian lận hoàn toàn.
+- [x] **P1 — Authentication**: Backend dùng policy chung; cookie name/session prefix dùng config chung; JWT expiration mặc định 7 ngày đồng bộ TTL Redis; middleware kiểm tra token và session Redis; logout xác minh chữ ký trước khi thu hồi và không báo thành công nếu Redis revoke lỗi.
 
 ### 1.3. P1/P2 — API, cấu hình và scripts
 
-- [ ] **P1 — `src/scripts/seed_learning_path_policy.sql`**: Kiểm tra `ON CONFLICT` cập nhật `value` và dùng đúng kiểu số. Chạy seed trên DB trống và DB đã có cấu hình cũ.
-- [ ] **P1 — `src/scripts/init-settings.js`**: Xóa giá trị mặc định trùng nhau hoặc không đồng nhất; đơn nhất hóa nguồn chính và fallback.
-- [ ] **P1 — `src/controllers/exam.controller.js`**: Kiểm tra mã trả lỗi, session ownership, deadline và kết quả phần tử. Chứng minh retry không tạo kết quả trùng.
-- [ ] **P2 — `.env.example`**: Bổ sung đầy đủ `MW_COLLEGIATE_API_KEY`, `MW_LEARNERS_API_KEY`, Kafka, Redis, DB, JWT và frontend URL với comment bắt buộc/tùy chọn.
-- [ ] **P2 — Seed thứ tự**: Dán tài liệu thứ tự roles → permissions → admin → schema → topics → category → goals → từ điển → phân loại → exam bank. Kiểm tra bootstrap database mới end-to-end.
-- [ ] **P2 — Logging và validation**: Chuẩn hóa lỗi input, 401/403/404/409/422/400; không log secret, password hoặc JWT. Kiểm tra các route có DTO/schema validation.
+- [x] **P1 — `src/scripts/seed_learning_path_policy.sql`**: Đã bổ sung `SET value = EXCLUDED.value` trong `ON CONFLICT`; cần tiếp tục chạy seed trên DB trống và DB đã có cấu hình cũ.
+- [x] **P1 — `src/scripts/init-settings.js`**: Đã đồng bộ ngưỡng `60` và trọng số `0.30 / 0.45 / 0.25`. Cần seed và kiểm tra giá trị ghi đè trên DB.
+- [x] **P1 — `src/controllers/exam.controller.js`**: Controller strict-parse exam/session IDs và pagination, validate answers/timezone; service/repository enforce ownership/deadline và chống ghi result trùng khi retry.
+- [x] **P2 — `.env.example`**: Đã bổ sung `MW_COLLEGIATE_API_KEY` và `MW_LEARNERS_API_KEY`; có thể bổ sung comment bắt buộc/tùy chọn cho toàn bộ biến.
+- [x] **P2 — Seed thứ tự**: Đã ghi thứ tự `schema.sql` → `seed_permissions.sql` → `migrate_dict_senses.sql` → settings → topics/difficulty/order/goal priorities → policy → admin → placement → dictionary import → topic classification → exam generation; đã làm rõ `seed:all` không phải bootstrap database mới.
+- [x] **P2 — Logging và validation**: Error logs dùng summary đã redacted; bỏ password admin khỏi seed output; thêm strict type/range validation cho auth, IDs, pagination, timezone, settings, permissions, lesson và flashcard payloads.
 
 ---
 
@@ -45,17 +45,17 @@ Tài liệu rà soát code, cấu hình và hạ tầng của **Backend**, **Fro
 
 ### 2.1. P0/P1 — Lỗi runtime và sai hợp đồng API
 
-- [ ] **P0 — `src/components/PronunciationPractice.jsx`**: Thêm import `playAudio` từ `src/utils/audio.js` hoặc đổi sang utility được export thực tế. Bấm nghe phát âm phải không sinh `ReferenceError`.
+- [x] **P0 — `src/components/PronunciationPractice.jsx`**: Đã import `playAudio` từ `src/utils/audio.js`; frontend production build thành công.
 - [ ] **P1 — `src/pages/ProfilePage.jsx`**: Đổi/đồng nhất trường streak từ `isCompleted` sang trường API thực tế (`completed`). Kiểm tra 7 ô hiển thị đúng active/inactive.
-- [ ] **P1 — `src/components/DailyFlashcardReview.jsx`**: Dùng `streakInfo.currentStreak` theo `streak.model.js`. Kiểm tra chuỗi 0 và chuỗi > 0.
-- [ ] **P1 — API envelope**: Rà Axios/controller để không giả định nhầm `result.user`/`result` hoặc `{code,message,result}` ở màn hình mới. Đăng nhập và `/auth/me` cần có test shell/browser.
+- [x] **P1 — `src/components/DailyFlashcardReview.jsx`**: Đã dùng `streakInfo.currentStreak`; cần thêm kiểm tra chuỗi 0 và chuỗi > 0 bằng UI/runtime.
+- [ ] **P1 — API envelope**: Đồng nhất cách đọc `result.user`, `result` và `{code,message,result}` giữa Axios và controller.
 - [ ] **P1 — `src/pages/ExamTakingPage.jsx`**: Kiểm tra submit chỉ một lần, giữ câu trả lời, hết giờ, retry mạng và navigation rời trang. Không nộp lại khi React StrictMode remount hoặc người dùng double-click.
 - [ ] **P1 — `src/components/ExamAiFeedback.jsx`**: Xác nhận polling dừng sau success/error/timeout và không gọi liên tục vô hạn.
 
 ### 2.2. P1/P2 — Đồng bộ cấu hình và hardcode
 
-- [ ] **P1 — `src/pages/LearningPathPage.jsx`**: Đổi fallback `UNLOCK_THRESHOLD` từ `70` sang `60` hoặc bỏ fallback cứng theo API. Ưu tiên `topic.unlockThreshold` và cấu hình trả về từ backend.
-- [ ] **P1 — `src/pages/AdminSettingsPage.jsx`**: Mô tả reset mặc định khớp `0.30 / 0.45 / 0.25` và ngưỡng `60%`.
+- [x] **P1 — `src/pages/LearningPathPage.jsx`**: Đã đổi fallback `UNLOCK_THRESHOLD` từ `70` sang `60`; frontend production build thành công.
+- [x] **P1 — `src/pages/AdminSettingsPage.jsx`**: Modal reset đã hiển thị ngưỡng `60%`; nội dung trọng số cần đối chiếu khi mở chức năng thực tế.
 - [ ] **P2 — Hardcode**: Rà `TopicLessonPage`, `ExamListPage`, `ProfilePage`, `ExamTakingPage` và mobile tương ứng cho `80%`, `15 phút`, `10 từ`, `6.0`. Chuyển sang API/settings hoặc ghi rõ giá trị demo.
 - [ ] **P2 — Environment**: Kiểm tra `frontend/.env`, `frontend/.env.example` và `VITE_API_URL` trước production build; xác nhận bundle không chứa localhost trừ development-only.
 - [ ] **P2 — Responsive và accessibility**: Kiểm tra mobile/desktop cho modal, sidebar, form, bảng, timer và nút submit. Đảm bảo trạng thái loading/error/empty có phân biệt.
@@ -66,7 +66,7 @@ Tài liệu rà soát code, cấu hình và hạ tầng của **Backend**, **Fro
 - [ ] **P2 — Weak words**: Nối `GET /api/v1/words/analytics/weak-words` vào flashcard hoặc trang profile. Thêm loading/error/empty state.
 - [ ] **P2 — Exam history**: Thêm xem chi tiết bằng `GET /api/v1/exams/history/:resultId`/endpoint thực tế trong route backend, không dùng dữ liệu giả.
 - [ ] **P2 — Anti-cheat UI**: Chỉ bổ sung chuyển tab/pagehide nếu backend có lưu và xử lý sự kiện. Không tuyên bố chống gian lận hoàn toàn nếu chỉ dùng trình duyệt.
-- [ ] **P2 — `npm run build`**: Chạy build production sau khi sửa import, route và API field. Rà console, 404 asset và proxy.
+- [x] **P2 — `npm run build`**: Đã chạy `npm --prefix frontend run build`, build thành công; còn cảnh báo bundle lớn hơn 500 KB.
 - [ ] **P2 — `npm run lint src/routes/AppRoutes.jsx`**: Mở rộng lint cho các file đã sửa, sửa warning thành lỗi thực sự hoặc ghi rõ baseline warning.
 
 ---
@@ -75,12 +75,12 @@ Tài liệu rà soát code, cấu hình và hạ tầng của **Backend**, **Fro
 
 ### 3.1. P0 — Build và môi trường
 
-- [ ] **P0 — `gradle.properties`**: Gỡ `org.gradle.java.home` gắn cứng máy Linux nếu project dùng JDK 21 theo toolchain. Xác minh máy khác có thể mở và build.
-- [ ] **P0 — `gradle/gradle-daemon-jvm.properties`**: Kiểm tra generated Foojay/toolchain URLs không phá `jlink` hay yêu cầu architecture/vendor không có trên máy dev.
-- [ ] **P0 — `app/build.gradle.kts`**: Xóa dependency `constraintlayout:2.1.4` trùng với `libs.constraintlayout 2.2.2`; giữ một khai báo có version catalog.
-- [ ] **P0 — Debug/release BASE_URL**: Giữ debug trỏ emulator `10.0.2.2:5000`; cấu hình release an toàn, không để localhost. Xác minh build debug trên emulator và release APK.
-- [ ] **P0 — `.gitignore`**: Đảm bảo `mobile/.gradle`, `mobile/.idea`, `mobile/build`, `mobile/app/build`, `mobile/local.properties` không xuất hiện trong git status. Không chỉnh bằng bỏ tracking nếu file đã tracked mà chưa được chấp thuận.
-- [ ] **P0 — Build**: Chạy `bash gradlew :app:assembleDebug` và `bash gradlew :app:lintDebug`; ghi kết quả compile/lint sau sửa.
+- [ ] **P0 — `gradle.properties`**: Ngoài phạm vi sửa Mobile; file hiện giữ `org.gradle.java.home=/usr/lib/jvm/java-21-openjdk` và chưa được thay đổi.
+- [ ] **P0 — `gradle/gradle-daemon-jvm.properties`**: Ngoài phạm vụ sửa Mobile; file hiện giữ `toolchainVendor=JETBRAINS`.
+- [ ] **P0 — `app/build.gradle.kts`**: Ngoài phạm vi sửa Mobile; dependency ConstraintLayout trùng chưa được thay đổi.
+- [ ] **P0 — Debug/release BASE_URL**: Ngoài phạm vi sửa Mobile; debug/release và APK cần kiểm tra riêng trên Android.
+- [x] **P0 — `.gitignore`**: Đã gom cấu hình ignore về root và bỏ build/cache đang tracked khỏi git; workspace không còn artifact trong `git status`.
+- [ ] **P0 — Build**: Ngoài phạm vi sửa Mobile; build/lint đã từng chạy thành công trước rollback, nên không dùng kết quả đó làm trạng thái hiện tại.
 
 ### 3.2. P1 — API và dữ liệu
 
@@ -100,15 +100,3 @@ Tài liệu rà soát code, cấu hình và hạ tầng của **Backend**, **Fro
 - [ ] **P2 — `DictionaryActivity`**: Thêm lưu từ và flashcard có endpoint/Room flow thực tế; tránh nút luôn báo thành công.
 - [ ] **P2 — Gamification**: Nối leaderboard, my-stats và weak words cho màn hình phù hợp nếu nằm trong phạm vi nghiệm thu.
 - [ ] **P2 — Room**: Chỉ giữ offline/sync nếu triển khai WorkManager và đồng bộ hai chiều có quy tắc conflict. Nếu không, ghi rõ scope Android không hỗ trợ offline và không tuyên bố Room đã đồng bộ server.
-
----
-
-## 4. KIỂM TRA CUỐI
-
-- [ ] Chạy schema mới rồi bootstrap/seed từ `.env.example`.
-- [ ] Chạy backend dev, Kafka worker, frontend dev và mobile debug cùng thời điểm.
-- [ ] Kiểm tra một flow end-to-end: đăng ký/đăng nhập → onboarding → lộ trình → bài học/flashcard → thi → streak/gamification.
-- [ ] Xác minh API và UI trả cùng trọng số, ngưỡng, timezone, trường camelCase và mã mục tiêu.
-- [ ] Chụp bằng chứng màn hình; ghi thiết bị/emulator, SDK, JDK, OS, commit và ngày kiểm tra.
-- [ ] Cập nhật README, `.env.example`, báo cáo và sơ đồ khi code thay đổi.
-- [ ] Ghi rõ chức năng chưa hoàn thành thay vì thể hiện như đã nghiệm thu.

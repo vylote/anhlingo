@@ -3,6 +3,7 @@ const {
 } = require("kafkajs");
 const kafka = require("../client");
 const topics = require("../topics");
+const { safeErrorSummary } = require("../../utils/safe-error");
 let producer = null;
 async function getProducer() {
   if (!producer) {
@@ -34,7 +35,7 @@ async function publishVocabEvent(payload) {
     console.log(`[Kafka Producer] Đã bắn event [${topics.VOCAB_EVENTS}] - User ID: ${payload.userId}, Từ: '${payload.word || payload.wordId}', Loại: ${payload.eventType}`);
     return true;
   } catch (err) {
-    console.warn(`[Kafka Producer Warning] Không thể gửi message vào topic '${topics.VOCAB_EVENTS}':`, err.message);
+    console.warn(`[Kafka Producer Warning] Không thể gửi message vào topic '${topics.VOCAB_EVENTS}':`, safeErrorSummary(err));
     return false;
   }
 }
@@ -58,7 +59,7 @@ async function publishBatchVocabEvents(events) {
     console.log(`[Kafka Producer] Đã bắn ${messages.length} event [${topics.VOCAB_EVENTS}] vào Kafka Cluster`);
     return true;
   } catch (err) {
-    console.warn("[Kafka Producer Warning] Lỗi gửi batch vocab events:", err.message);
+    console.warn("[Kafka Producer Warning] Lỗi gửi batch vocab events:", safeErrorSummary(err));
     return false;
   }
 }

@@ -73,7 +73,7 @@ function TopicModal({
   onClose
 }) {
   const locked = !topic.isUnlocked;
-  const threshold = topic.unlockThreshold || UNLOCK_THRESHOLD;
+  const threshold = topic.unlockThreshold ?? UNLOCK_THRESHOLD;
   return <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn md:pl-[76px] lg:pl-[240px] xl:pl-0" onClick={onClose}>
       <div className="relative max-w-[390px] w-full" onClick={e => e.stopPropagation()}>
         {locked ? <div className="relative w-full rounded-3xl border-2 border-dashed border-gray-300 dark:border-gray-700 bg-study-surface dark:bg-gray-800 p-6 text-center shadow-2xl animate-fadeIn">

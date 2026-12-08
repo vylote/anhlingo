@@ -10,13 +10,16 @@ const crypto = require("crypto");
 const userRepository = require("../repositories/user.repository");
 const roleRepository = require("../repositories/role.repository");
 const redisClient = require("../config/redis");
+const {
+  sessionKeyPrefix: SESSION_KEY_PREFIX,
+  accessTokenExpiresIn
+} = require("../config/auth");
 const systemSettingService = require("./system-setting.service");
 const {
   ApplicationCode
 } = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 const DEFAULT_ROLE_CODE = "STUDENT";
-const SESSION_KEY_PREFIX = process.env.SESSION_KEY_PREFIX;
 class AuthService {
   async registerUser({
     username,
@@ -81,8 +84,12 @@ class AuthService {
       role: user.role,
       sid: sessionId
     };
-    const expiresIn = process.env.JWT_ACCESS_EXPIRES_IN;
-    const expirySeconds = Math.floor(ms(expiresIn) / 1000);
+    const expiresIn = accessTokenExpiresIn;
+    const expiryMilliseconds = ms(expiresIn);
+    if (!Number.isFinite(expiryMilliseconds) || expiryMilliseconds < 1000) {
+      throw new Error("JWT_ACCESS_EXPIRES_IN phải là thời lượng hợp lệ tối thiểu 1 giây.");
+    }
+    const expirySeconds = Math.floor(expiryMilliseconds / 1000);
     const accessToken = jwt.sign(payload, process.env.JWT_SECRET, {
       expiresIn
     });

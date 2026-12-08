@@ -1,4 +1,5 @@
-require("dotenv").config();
+require("../config/env");
+const { safeErrorSummary } = require("../utils/safe-error");
 const db = require("../config/db");
 const PLACEMENT_QUESTIONS = [{
   question_text: "She ______ to school every morning by bus.",
@@ -240,7 +241,7 @@ async function seedPlacementExam() {
     console.log("\n SEED PLACEMENT EXAM THÀNH CÔNG VÀ SẴN SÀNG SỬ DỤNG!");
   } catch (err) {
     await client.query("ROLLBACK");
-    console.error("Lỗi khi seed bài Placement Test:", err);
+    console.error("Lỗi khi seed bài Placement Test:", safeErrorSummary(err));
     process.exit(1);
   } finally {
     client.release();

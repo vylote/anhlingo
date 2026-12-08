@@ -1,4 +1,5 @@
-require("dotenv").config();
+require("../config/env");
+const { safeErrorSummary } = require("../utils/safe-error");
 const wordRepository = require("../repositories/word.repository");
 const topicRepository = require("../repositories/topic.repository");
 const examRepository = require("../repositories/exam.repository");
@@ -170,7 +171,10 @@ class ExamService {
     if (timeSpentSeconds > maxAllowedSeconds) {
       throw new AppException(ApplicationCode.EXAM_EXPIRED, { duration: exam.duration });
     }
-    return timeSpentSeconds;
+    return {
+      timeSpentSeconds,
+      maxAllowedSeconds
+    };
   }
   _gradeExam(questionsWithAnswer, answers) {
     const answerMap = new Map(answers.map(a => [Number(a.question_id), a.selected_option]));
@@ -200,11 +204,10 @@ class ExamService {
     };
   }
   async _recordStreakSafely(userId, timezoneOffsetMinutes) {
-    if (!Number.isInteger(timezoneOffsetMinutes)) return;
     try {
-      await streakService.recordActivity(userId, timezoneOffsetMinutes);
+      await streakService.recordActivity(userId, Number.isInteger(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 0);
     } catch (err) {
-      console.error("Lỗi ghi nhận streak sau khi nộp bài thi:", err);
+      console.error("Lỗi ghi nhận streak sau khi nộp bài thi:", safeErrorSummary(err));
     }
   }
   async submitExam(params) {
@@ -220,7 +223,7 @@ class ExamService {
       throw new AppException(ApplicationCode.EXAM_NOT_FOUND);
     }
     const session = await examRepository.findSessionById(sessionId, userId);
-    const timeSpentSeconds = await this._validateAntiCheat(session, exam, examId);
+    const { maxAllowedSeconds } = await this._validateAntiCheat(session, exam, examId);
     const questionsWithAnswer = await examRepository.findQuestionsWithAnswer(examId);
     const {
       correctCount,
@@ -228,10 +231,32 @@ class ExamService {
       score,
       review
     } = this._gradeExam(questionsWithAnswer, answers);
-    await examRepository.saveSubmission({
-      userId, examId, sessionId, answers, score, timeSpent: timeSpentSeconds,
+    const effectiveTimezoneOffsetMinutes = Number.isInteger(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 0;
+    const submission = await examRepository.saveSubmission({
+      userId,
+      examId,
+      sessionId,
+      answers,
+      score,
+      maxAllowedSeconds
     });
-    await this._recordStreakSafely(userId, timezoneOffsetMinutes);
+    if (submission.status === "NOT_FOUND") {
+      throw new AppException(ApplicationCode.EXAM_SESSION_NOT_FOUND);
+    }
+    if (submission.status === "ALREADY_SUBMITTED") {
+      throw new AppException(ApplicationCode.EXAM_ALREADY_SUBMITTED);
+    }
+    if (submission.status === "CANCELLED") {
+      throw new AppException(ApplicationCode.EXAM_SESSION_CANCELLED);
+    }
+    if (submission.status === "EXPIRED") {
+      throw new AppException(ApplicationCode.EXAM_EXPIRED, { duration: exam.duration });
+    }
+    if (submission.status !== "SAVED") {
+      throw new AppException(ApplicationCode.EXAM_SESSION_INVALID);
+    }
+    const finalTimeSpentSeconds = submission.timeSpent;
+    await this._recordStreakSafely(userId, effectiveTimezoneOffsetMinutes);
     let assignedTier = null;
     if (exam.exam_type === "PLACEMENT") {
       const [beginnerMax, intermediateMax] = await Promise.all([systemSettingService.get("placement.beginner_max", 5.0), systemSettingService.get("placement.intermediate_max", 8.0)]);
@@ -262,27 +287,27 @@ class ExamService {
       score,
       correctCount,
       totalQuestions,
-      timeSpentSeconds,
+      timeSpentSeconds: finalTimeSpentSeconds,
       wrongQuestions,
       submittedAt: new Date().toISOString()
     }).catch(err => {
-      console.warn("[Kafka Publish Error]", err.message);
+      console.warn("[Kafka Publish Error]", safeErrorSummary(err));
     });
     activityProducer.publishActivityCompleted({
       userId,
       activityType: "EXAM_SUBMITTED",
       referenceId: Number(examId),
       score,
-      timezoneOffsetMinutes
+      timezoneOffsetMinutes: effectiveTimezoneOffsetMinutes
     }).catch(err => {
-      console.warn("[Kafka Activity Publish Error]", err.message);
+      console.warn("[Kafka Activity Publish Error]", safeErrorSummary(err));
     });
     const result = new ExamResultDetail({
       session_id: Number(sessionId),
       score,
       correct_count: correctCount,
       total_questions: totalQuestions,
-      time_spent: timeSpentSeconds,
+      time_spent: finalTimeSpentSeconds,
       review,
       tier_assigned: assignedTier
     });

@@ -27,6 +27,7 @@ class TopicRepository {
       WHERE EXISTS (
         SELECT 1 FROM flashcards f
         WHERE f.topic_id = t.id AND f.user_id = $1 AND f.status != 'MASTERED'
+          AND (f.next_review_at IS NULL OR f.next_review_at <= CURRENT_TIMESTAMP)
       )
       ORDER BY RANDOM()
       LIMIT 1;

@@ -1,3 +1,4 @@
+const { safeErrorSummary } = require("../utils/safe-error");
 const {
   Kafka,
   logLevel
@@ -38,7 +39,7 @@ async function sendEvent(topic, message) {
     });
     return true;
   } catch (err) {
-    console.error(`[Kafka Producer Error] Gửi event vào topic "${topic}" thất bại:`, err.message);
+    console.error(`[Kafka Producer Error] Gửi event vào topic "${topic}" thất bại:`, safeErrorSummary(err));
     return false;
   }
 }

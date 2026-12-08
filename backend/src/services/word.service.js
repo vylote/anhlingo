@@ -6,6 +6,7 @@ const {
 } = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 const redisClient = require("../config/redis");
+const { safeErrorSummary } = require("../utils/safe-error");
 const MW_COLLEGIATE_KEY = process.env.MW_COLLEGIATE_API_KEY;
 const MW_LEARNERS_KEY = process.env.MW_LEARNERS_API_KEY;
 const MW_TIMEOUT_MS = 5000;
@@ -49,7 +50,7 @@ class WordService {
       if (error.name === "AbortError") {
         console.error(`Merriam-Webster (${dictType}) timeout sau ${MW_TIMEOUT_MS}ms:`, word);
       } else {
-        console.error(`Lỗi gọi Merriam-Webster (${dictType}):`, error.message);
+        console.error(`Lỗi gọi Merriam-Webster (${dictType}):`, safeErrorSummary(error));
       }
       return null;
     }
@@ -107,7 +108,7 @@ class WordService {
       const cached = await redisClient.get(cacheKey);
       return cached ? JSON.parse(cached) : null;
     } catch (error) {
-      console.error("Lỗi đọc Redis cache (bỏ qua, tra trực tiếp):", error.message);
+      console.error("Lỗi đọc Redis cache (bỏ qua, tra trực tiếp):", safeErrorSummary(error));
       return null;
     }
   }
@@ -117,7 +118,7 @@ class WordService {
         EX: CACHE_TTL_SECONDS
       });
     } catch (error) {
-      console.error("Lỗi ghi Redis cache:", error.message);
+      console.error("Lỗi ghi Redis cache:", safeErrorSummary(error));
     }
   }
   isStrictSingleWord(queryStr) {
@@ -153,7 +154,7 @@ class WordService {
         return response;
       }
     } catch (error) {
-      console.error("Lỗi tra cứu theo nghĩa (bỏ qua, dùng fallback phía dưới):", error.message);
+      console.error("Lỗi tra cứu theo nghĩa (bỏ qua, dùng fallback phía dưới):", safeErrorSummary(error));
     }
     if (this.isStrictSingleWord(queryStr)) {
       const externalWord = await this.fetchFromExternalApi(queryStr);

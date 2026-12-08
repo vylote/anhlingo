@@ -4,7 +4,10 @@ const ApiResponse = require("../common/api-response");
 const {
   ApplicationCode
 } = require("../common/application-code");
-const COOKIE_NAME = process.env.COOKIE_NAME;
+const jwt = require("jsonwebtoken");
+const {
+  cookieName: COOKIE_NAME
+} = require("../config/auth");
 class AuthController {
   async register(req, res, next) {
     try {
@@ -12,9 +15,12 @@ class AuthController {
         username,
         email,
         password
-      } = req.body;
-      if (!username || !email || !password) {
+      } = req.body || {};
+      if (typeof username !== "string" || typeof email !== "string" || typeof password !== "string" || !username || !email || !password) {
         throw new AppException(ApplicationCode.REGISTRATION_FIELDS_REQUIRED);
+      }
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new AppException(ApplicationCode.INVALID_DATA);
       }
       const newUser = await authService.registerUser({
         username,
@@ -31,8 +37,8 @@ class AuthController {
       const {
         username,
         password
-      } = req.body;
-      if (!username || !password) {
+      } = req.body || {};
+      if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
         throw new AppException(ApplicationCode.LOGIN_FIELDS_REQUIRED);
       }
       const {
@@ -65,26 +71,30 @@ class AuthController {
     }
   }
   async logout(req, res, next) {
+    const cookieOptions = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax"
+    };
     try {
       const token = req.cookies?.[COOKIE_NAME] || req.cookies?.access_token;
+      let decoded = null;
       if (token) {
         try {
-          const jwt = require("jsonwebtoken");
-          const decoded = jwt.decode(token);
-          if (decoded?.id && decoded?.sid) {
-            await authService.logoutUser(decoded.id, decoded.sid);
-          }
-        } catch (e) {
-          console.warn("Lỗi thu hồi session redis khi logout:", e.message);
+          decoded = jwt.verify(token, process.env.JWT_SECRET, {
+            ignoreExpiration: true
+          });
+        } catch {
+          decoded = null;
         }
       }
-      res.clearCookie(COOKIE_NAME || "access_token", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax"
-      });
+      if (decoded?.id && decoded?.sid) {
+        await authService.logoutUser(decoded.id, decoded.sid);
+      }
+      res.clearCookie(COOKIE_NAME, cookieOptions);
       return ApiResponse.send(res, ApplicationCode.LOGOUT_COMPLETED, null);
     } catch (error) {
+      res.clearCookie(COOKIE_NAME, cookieOptions);
       next(error);
     }
   }

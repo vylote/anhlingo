@@ -3,6 +3,7 @@ const {
   LEARNING_ACTIVITY_COMPLETED
 } = require("../topics");
 const wordQuestionRepository = require("../../repositories/word-question.repository");
+const { safeErrorSummary } = require("../../utils/safe-error");
 const wordRepository = require("../../repositories/word.repository");
 function cleanMeaning(rawMeaning) {
   if (!rawMeaning) return "";
@@ -116,11 +117,13 @@ async function runLessonAiPregenConsumer() {
           console.log(`[Kafka AI Pregen] Da sinh ngam thanh cong ${generated.length} cau hoi AI cho chu de tiep theo ${nextTopicId}!`);
         }
       } catch (err) {
-        console.warn("[Kafka AI Pregen Warning]", err.message);
+        console.warn("[Kafka AI Pregen Warning]", safeErrorSummary(err));
+        if (!(err instanceof SyntaxError)) throw err;
       }
     }
   });
 }
 module.exports = {
+  consumer,
   runLessonAiPregenConsumer
 };

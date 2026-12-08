@@ -17,11 +17,17 @@ npm --prefix backend ci
 npm --prefix frontend ci
 docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < backend/src/docs/schema.sql
 docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < backend/src/docs/seed_permissions.sql
+docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < backend/src/docs/migrate_dict_senses.sql
 npm --prefix backend run test:conn             # PostgreSQL and Redis connectivity
-npm --prefix backend run seed:all              # settings, topics, placement exam, admin, exam bank
+npm --prefix backend run init:settings
+npm --prefix backend run seed:topics            # topics, difficulty, order, and goal priorities
+npm --prefix backend run seed:policy
+npm --prefix backend run seed:admin
+npm --prefix backend run seed:placement
+npm --prefix backend run import:dict
 ```
 
-Align `DATABASE_URL`, `REDIS_URL`, `KAFKA_BROKERS`, `JWT_SECRET`, and `FRONTEND_URL` with the local stack. `seed:all` assumes an initialized schema and runs exam generation, which can replace topic exams; use it on disposable development data. `npm --prefix backend run import:dict` loads the bundled StarDict English–Vietnamese export. Without `GROQ_API_KEY`, topic exam generation requires at least four words assigned to each target topic; dictionary import alone does not assign topics (`backend/src/scripts/classify_topics.py` handles assignment). The checked-in schema does not create `word_questions`, which lesson loading and Kafka lesson pre-generation expect, so those flows are not ready after a schema-only bootstrap. `README.md` has Windows setup equivalents and seeded admin login details.
+Align `DATABASE_URL`, `REDIS_URL`, `KAFKA_BROKERS`, `JWT_SECRET`, and `FRONTEND_URL` with the local stack. `import:dict` loads the bundled StarDict English–Vietnamese export but does not assign topics. Run `backend/src/scripts/classify_topics.py` with the Python environment described in `README.md`, then run `npm --prefix backend run gen:exams`. Without `GROQ_API_KEY`, exam generation requires enough classified words per topic. `seed:all` is not a fresh-database bootstrap: it does not apply schema/permissions, import the dictionary, or classify words, and may generate exams before prerequisites are ready. The checked-in schema does not create `word_questions`, which lesson loading and Kafka lesson pre-generation expect. `README.md` has Windows setup equivalents and seeded admin login details.
 
 Run these in separate terminals from the repository root:
 

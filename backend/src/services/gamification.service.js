@@ -1,5 +1,6 @@
 const redisClient = require("../config/redis");
 const userRepository = require("../repositories/user.repository");
+const { safeErrorSummary } = require("../utils/safe-error");
 class GamificationService {
   async getWeeklyLeaderboard(limit = 10) {
     const leaderboardKey = "leaderboard:weekly";
@@ -9,7 +10,7 @@ class GamificationService {
         REV: true
       });
     } catch (err) {
-      console.warn("[Gamification] Lỗi lấy BXH từ Redis:", err.message);
+      console.warn("[Gamification] Lỗi lấy BXH từ Redis:", safeErrorSummary(err));
     }
     if (!rawEntries || rawEntries.length === 0) {
       return [];
@@ -54,7 +55,7 @@ class GamificationService {
       const revRank = await redisClient.zRevRank(leaderboardKey, String(userId));
       rank = revRank !== null ? revRank + 1 : null;
     } catch (err) {
-      console.warn("[Gamification] Lỗi đọc stats từ Redis:", err.message);
+      console.warn("[Gamification] Lỗi đọc stats từ Redis:", safeErrorSummary(err));
     }
     const level = Math.floor(totalExp / 100) + 1;
     const expInCurrentLevel = totalExp % 100;

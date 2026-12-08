@@ -83,10 +83,20 @@ CREATE TABLE IF NOT EXISTS flashcards (
     topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
     status VARCHAR(20) DEFAULT 'NEW' CHECK (status IN ('NEW', 'LEARNING', 'MASTERED')),
     last_reviewed TIMESTAMPTZ,
+    repetition INTEGER NOT NULL DEFAULT 0 CHECK (repetition >= 0),
+    interval_days INTEGER NOT NULL DEFAULT 0 CHECK (interval_days >= 0),
+    ease_factor NUMERIC(4,2) NOT NULL DEFAULT 2.50 CHECK (ease_factor >= 1.30),
+    next_review_at TIMESTAMPTZ,
     CONSTRAINT uq_user_word UNIQUE(user_id, word_id)
 );
 
 CREATE INDEX IF NOT EXISTS uq_flashcards_user_topic ON flashcards (user_id, topic_id);
+ALTER TABLE flashcards ADD COLUMN IF NOT EXISTS repetition INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE flashcards ADD COLUMN IF NOT EXISTS interval_days INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE flashcards ADD COLUMN IF NOT EXISTS ease_factor NUMERIC(4,2) NOT NULL DEFAULT 2.50;
+ALTER TABLE flashcards ADD COLUMN IF NOT EXISTS next_review_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS idx_flashcards_user_due ON flashcards (user_id, next_review_at)
+  WHERE status <> 'MASTERED';
 
 
 CREATE TABLE IF NOT EXISTS streak_logs (
@@ -163,6 +173,9 @@ CREATE INDEX IF NOT EXISTS idx_exam_answers_session_id ON exam_answers (session_
 
 
 ALTER TABLE exam_results ADD COLUMN IF NOT EXISTS session_id INTEGER REFERENCES exam_sessions(id) ON DELETE SET NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_exam_results_session_id
+  ON exam_results (session_id)
+  WHERE session_id IS NOT NULL;
 
 ALTER TABLE exam_sessions DROP CONSTRAINT IF EXISTS exam_sessions_status_check;
 ALTER TABLE exam_sessions ADD CONSTRAINT exam_sessions_status_check
@@ -216,6 +229,24 @@ CREATE TABLE IF NOT EXISTS topic_goal_priority (
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS learning_goal VARCHAR(30)
   CHECK (learning_goal IN ('DAILY_COMMUNICATION', 'CAREER', 'TRAVEL', 'HOBBY'));
+
+UPDATE users
+SET learning_purpose = CASE
+      WHEN learning_purpose = 'COMMUNICATION' THEN 'DAILY_COMMUNICATION'
+      ELSE learning_purpose
+    END,
+    learning_goal = CASE
+      WHEN learning_purpose = 'COMMUNICATION' THEN 'DAILY_COMMUNICATION'
+      ELSE learning_purpose
+    END
+WHERE learning_purpose IN ('COMMUNICATION', 'DAILY_COMMUNICATION', 'CAREER', 'TRAVEL', 'HOBBY')
+  AND (
+    learning_purpose = 'COMMUNICATION'
+    OR learning_goal IS DISTINCT FROM CASE
+      WHEN learning_purpose = 'COMMUNICATION' THEN 'DAILY_COMMUNICATION'
+      ELSE learning_purpose
+    END
+  );
 
 CREATE TABLE IF NOT EXISTS system_settings (
     key VARCHAR(100) PRIMARY KEY,

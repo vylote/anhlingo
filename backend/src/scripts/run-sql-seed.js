@@ -1,5 +1,6 @@
 const path = require("path");
-require("dotenv").config({ path: path.join(__dirname, "../../../backend/.env") });
+require("../config/env");
+const { safeErrorSummary } = require("../utils/safe-error");
 const fs = require("fs");
 const db = require("../config/db");
 
@@ -20,7 +21,7 @@ async function runSqlSeed() {
     console.log("Thực thi script SQL thành công!");
     process.exit(0);
   } catch (err) {
-    console.error("Lỗi khi thực thi script SQL:", err);
+    console.error("Lỗi khi thực thi script SQL:", safeErrorSummary(err));
     process.exit(1);
   }
 }

@@ -3,6 +3,7 @@ const {
 } = require("kafkajs");
 const kafka = require("../client");
 const topics = require("../topics");
+const { safeErrorSummary } = require("../../utils/safe-error");
 let producer = null;
 async function getProducer() {
   if (!producer) {
@@ -34,7 +35,7 @@ async function publishActivityCompleted(payload) {
     console.log(`[Kafka Producer] Đã bắn event [${topics.LEARNING_ACTIVITY_COMPLETED}] cho User ID: ${payload.userId}, Loại: ${payload.activityType}`);
     return true;
   } catch (err) {
-    console.warn(`[Kafka Producer Warning] Không thể gửi message vào topic '${topics.LEARNING_ACTIVITY_COMPLETED}':`, err.message);
+    console.warn(`[Kafka Producer Warning] Không thể gửi message vào topic '${topics.LEARNING_ACTIVITY_COMPLETED}':`, safeErrorSummary(err));
     return false;
   }
 }

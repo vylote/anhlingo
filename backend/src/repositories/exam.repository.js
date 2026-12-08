@@ -1,5 +1,6 @@
 const DEFAULT_LIST_ORDER = require("../../../shared/list-order.json");
 const withTransaction = require("./transaction");
+const { safeErrorSummary } = require("../utils/safe-error");
 const db = require("../config/db");
 const {
   Exam,
@@ -10,7 +11,7 @@ db.query(`
   ON exam_sessions (user_id, exam_id)
   WHERE status = 'IN_PROGRESS';
 `).catch(err => {
-  console.error("Lỗi khởi tạo index uq_active_exam_session:", err.message);
+  console.error("Lỗi khởi tạo index uq_active_exam_session:", safeErrorSummary(err));
 });
 class ExamRepository {
   async search({
@@ -455,11 +456,45 @@ class ExamRepository {
     });
   }
 
-  async saveSubmission({ userId, examId, sessionId, answers, score, timeSpent }) {
+  async saveSubmission({ userId, examId, sessionId, answers, score, maxAllowedSeconds }) {
     return withTransaction(async (client) => {
-      await this.markSessionSubmitted(sessionId, client);
+      const { rows } = await client.query(`
+        SELECT id, started_at, status,
+               FLOOR(EXTRACT(EPOCH FROM (clock_timestamp() - started_at)))::int AS elapsed_seconds
+        FROM exam_sessions
+        WHERE id = $1 AND user_id = $2 AND exam_id = $3
+        FOR UPDATE;
+      `, [sessionId, userId, examId]);
+      const session = rows[0];
+      if (!session) return { status: "NOT_FOUND" };
+      if (session.status !== "IN_PROGRESS") {
+        return {
+          status: session.status === "SUBMITTED" ? "ALREADY_SUBMITTED" : session.status
+        };
+      }
+      if (session.elapsed_seconds > maxAllowedSeconds) {
+        await client.query(`
+          UPDATE exam_sessions
+          SET status = 'CANCELLED', submitted_at = CURRENT_TIMESTAMP
+          WHERE id = $1 AND status = 'IN_PROGRESS';
+        `, [sessionId]);
+        return { status: "EXPIRED" };
+      }
+      const submittedAt = await this.markSessionSubmitted(sessionId, client);
       await this.insertAnswers({ sessionId, answers }, client);
-      return this.insertResult({ userId, examId, sessionId, score, timeSpent }, client);
+      const resultId = await this.insertResult({
+        userId,
+        examId,
+        sessionId,
+        score,
+        timeSpent: session.elapsed_seconds
+      }, client);
+      return {
+        status: "SAVED",
+        resultId,
+        submittedAt,
+        timeSpent: session.elapsed_seconds
+      };
     });
   }
 }

@@ -1,5 +1,6 @@
 const kafka = require("../client");
 const topics = require("../topics");
+const { safeErrorSummary } = require("../../utils/safe-error");
 const redisClient = require("../../config/redis");
 const OpenAI = require("openai");
 const consumer = kafka.consumer({
@@ -128,11 +129,13 @@ async function startExamGradingConsumer() {
         });
         console.log(`[Kafka Consumer Xong Việc] Đã lưu AI Feedback vào Redis:'${cacheKey}'`);
       } catch (err) {
-        console.error("[Kafka Consumer Error] Xử lý message thất bại:", err.message);
+        console.error("[Kafka Consumer Error] Xử lý message thất bại:", safeErrorSummary(err));
+        if (!(err instanceof SyntaxError)) throw err;
       }
     }
   });
 }
 module.exports = {
+  consumer,
   startExamGradingConsumer
 };

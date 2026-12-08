@@ -45,7 +45,11 @@ class FlashcardService {
     if (!VALID_STATUSES.includes(newStatus)) {
       throw new AppException(ApplicationCode.FLASHCARD_STATUS_INVALID, { status: newStatus });
     }
-    const updated = await flashcardRepository.updateStatus(flashcardId, userId, newStatus);
+    const quality = newStatus === "MASTERED" ? 4 : 2;
+    const updated = await flashcardRepository.reviewCard(flashcardId, userId, quality);
+    if (updated?.notDue) {
+      throw new AppException(ApplicationCode.FLASHCARD_NOT_DUE);
+    }
     if (!updated) {
       throw new AppException(ApplicationCode.FLASHCARD_NOT_ACCESSIBLE);
     }
@@ -59,8 +63,8 @@ class FlashcardService {
   }
   async checkDailyCompletion(userId, timezoneOffsetMinutes) {
     const dailyTarget = await this._getDailyTarget();
-    const masteredCount = await flashcardRepository.countTodayMastered(userId, timezoneOffsetMinutes);
-    return masteredCount >= dailyTarget;
+    const reviewedCount = await flashcardRepository.countTodayMastered(userId, timezoneOffsetMinutes);
+    return reviewedCount >= dailyTarget;
   }
 }
 module.exports = new FlashcardService();

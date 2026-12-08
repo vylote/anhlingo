@@ -2,6 +2,7 @@ const streakService = require("../services/streak.service");
 const flashcardService = require("../services/flashcard.service");
 const ApiResponse = require("../common/api-response");
 const { ApplicationCode } = require("../common/application-code");
+const { parseBoundedInteger, parseTimezoneOffset } = require("../utils/request-validation");
 
 class FlashcardController {
   async getMyFlashcards(req, res, next) {
@@ -27,23 +28,26 @@ class FlashcardController {
   async updateFlashcard(req, res, next) {
     try {
       const userId = req.user.id;
-      const { id } = req.params;
-      const { status, timezone_offset } = req.body;
+      const id = parseBoundedInteger(req.params.id);
+      const { status, timezone_offset } = req.body || {};
+      const timezoneOffset = timezone_offset === undefined || timezone_offset === null
+        ? null
+        : parseTimezoneOffset(timezone_offset);
 
       const flashcard = await flashcardService.updateStatus(userId, id, status);
 
       let streakData = null;
 
-      if (timezone_offset !== undefined && timezone_offset !== null) {
+      if (timezoneOffset !== null) {
         const isCompleted = await flashcardService.checkDailyCompletion(
           userId,
-          Number(timezone_offset),
+          timezoneOffset,
         );
 
         if (isCompleted) {
           streakData = await streakService.recordActivity(
             userId,
-            Number(timezone_offset),
+            timezoneOffset,
           );
         }
       }
@@ -60,7 +64,7 @@ class FlashcardController {
   async deleteFlashcard(req, res, next) {
     try {
       const userId = req.user.id;
-      const { id } = req.params;
+      const id = parseBoundedInteger(req.params.id);
 
       await flashcardService.deleteFlashcard(userId, id);
       return ApiResponse.send(res, ApplicationCode.FLASHCARD_DELETED, null);
@@ -72,7 +76,7 @@ class FlashcardController {
   async getPracticeSet(req, res, next) {
     try {
       const userId = req.user.id;
-      const { topicId } = req.params;
+      const topicId = parseBoundedInteger(req.params.topicId);
 
       const items = await flashcardService.getPracticeSet(userId, topicId);
       return ApiResponse.send(res, ApplicationCode.PRACTICE_FLASHCARDS_FETCHED, items.map((f) => f.toJSON()));

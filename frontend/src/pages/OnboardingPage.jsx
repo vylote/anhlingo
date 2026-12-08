@@ -60,7 +60,7 @@ export default function OnboardingPage() {
       </h1>
       <div className="space-y-3 mb-6">
         {[{
-        id: "COMMUNICATION",
+        id: "DAILY_COMMUNICATION",
         label: "Giao tiếp hàng ngày"
       }, {
         id: "CAREER",

@@ -6,6 +6,10 @@ class Flashcard {
     topic_id,
     status,
     last_reviewed,
+    repetition,
+    interval_days,
+    ease_factor,
+    next_review_at,
     created_at,
     word
   }) {
@@ -15,6 +19,10 @@ class Flashcard {
     this.topic_id = topic_id;
     this.status = status || 'NEW';
     this.last_reviewed = last_reviewed || null;
+    this.repetition = repetition ?? 0;
+    this.interval_days = interval_days ?? 0;
+    this.ease_factor = ease_factor ?? 2.5;
+    this.next_review_at = next_review_at || null;
     this.created_at = created_at || null;
     this.word = word || null;
   }
@@ -26,6 +34,10 @@ class Flashcard {
       topic_id: this.topic_id,
       status: this.status,
       last_reviewed: this.last_reviewed,
+      repetition: this.repetition,
+      interval_days: this.interval_days,
+      ease_factor: Number(this.ease_factor),
+      next_review_at: this.next_review_at,
       created_at: this.created_at
     };
     if (this.word) {

@@ -10,7 +10,7 @@ class OnboardingController {
       const {
         experience_level,
         learning_purpose
-      } = req.body;
+      } = req.body || {};
       const updatedUser = await userService.completeOnboarding(userId, {
         experience_level,
         learning_purpose

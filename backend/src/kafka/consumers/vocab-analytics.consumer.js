@@ -1,5 +1,6 @@
 const kafka = require("../client");
 const topics = require("../topics");
+const { safeErrorSummary } = require("../../utils/safe-error");
 const redisClient = require("../../config/redis");
 const consumer = kafka.consumer({
   groupId: "vocab-analytics-group",
@@ -41,11 +42,13 @@ async function startVocabAnalyticsConsumer() {
         }
         console.log(`[Kafka Consumer: Analytics Xong] Từ '${word || wordId}' | Loại lỗi: ${eventType} | Lần sai cá nhân: ${userFailCount} | Toàn hệ thống: ${globalFailCount}`);
       } catch (err) {
-        console.error("[Kafka Consumer: Analytics Error] Lỗi khi xử lý thống kê từ vựng:", err.message);
+        console.error("[Kafka Consumer: Analytics Error] Lỗi khi xử lý thống kê từ vựng:", safeErrorSummary(err));
+        if (!(err instanceof SyntaxError)) throw err;
       }
     }
   });
 }
 module.exports = {
+  consumer,
   startVocabAnalyticsConsumer
 };

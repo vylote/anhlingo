@@ -21,6 +21,7 @@ const PERMISSION_GROUPS = {
   }
 };
 const roleRepository = require("../repositories/role.repository");
+const { parseBoundedInteger } = require("../utils/request-validation");
 const redisClient = require("../config/redis");
 const ROLE_PERMISSIONS_KEY_PREFIX = "role_permissions:";
 const ROLE_PERMISSIONS_TTL = 3600;
@@ -80,15 +81,13 @@ class PermissionService {
   }
 
   async updateRolePermissions(roleId, permissionIds) {
-    const id = parseInt(roleId, 10);
-    if (isNaN(id)) {
-      throw new AppException(ApplicationCode.ROLE_ID_INVALID);
-    }
+    const id = parseBoundedInteger(roleId, { errorCode: ApplicationCode.ROLE_ID_INVALID });
     const role = await roleRepository.findById(id);
     if (!role) {
       throw new AppException(ApplicationCode.ROLE_NOT_FOUND);
     }
-    const permIds = Array.isArray(permissionIds) ? permissionIds.map(p => parseInt(p, 10)).filter(p => !isNaN(p)) : [];
+    if (!Array.isArray(permissionIds)) throw new AppException(ApplicationCode.INVALID_DATA);
+    const permIds = [...new Set(permissionIds.map(permissionId => parseBoundedInteger(permissionId)))];
     await roleRepository.updateRolePermissions(id, permIds);
     await this.clearRolePermissionsCache(role.code);
     return {

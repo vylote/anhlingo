@@ -1,5 +1,6 @@
 const kafka = require("../client");
 const topics = require("../topics");
+const { safeErrorSummary } = require("../../utils/safe-error");
 const redisClient = require("../../config/redis");
 const consumer = kafka.consumer({
   groupId: "gamification-exp-group",
@@ -55,11 +56,13 @@ async function startGamificationExpConsumer() {
         const level = Math.floor(newTotalExp / 100) + 1;
         console.log(`[Kafka Consumer: Gamification Xong] User ID: ${userId} được cộng +${expGained} EXP | Tổng EXP: ${newTotalExp} (Cấp độ: ${level}) | Đã đồng bộ Bảng xếp hạng tuần`);
       } catch (err) {
-        console.error("[Kafka Consumer: Gamification Error] Lỗi khi xử lý tích lũy EXP:", err.message);
+        console.error("[Kafka Consumer: Gamification Error] Lỗi khi xử lý tích lũy EXP:", safeErrorSummary(err));
+        if (!(err instanceof SyntaxError)) throw err;
       }
     }
   });
 }
 module.exports = {
+  consumer,
   startGamificationExpConsumer
 };

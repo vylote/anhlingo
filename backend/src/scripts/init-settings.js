@@ -1,4 +1,5 @@
 const db = require("../config/db");
+const { safeErrorSummary } = require("../utils/safe-error");
 const DEFAULT_SETTINGS = [{
   key: "learning.unlock_threshold",
   value: "60",
@@ -124,7 +125,7 @@ if (require.main === module) {
     console.log("Khởi tạo cấu hình hoàn tất!");
     process.exit(0);
   }).catch(err => {
-    console.error("Lỗi khi khởi tạo cấu hình:", err);
+    console.error("Lỗi khi khởi tạo cấu hình:", safeErrorSummary(err));
     process.exit(1);
   });
 }

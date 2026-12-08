@@ -38,6 +38,4 @@ for (let i = 0; i < scripts.length; i++) {
 console.log("=======================================================");
 console.log("TẤT CẢ DỮ LIỆU ĐÃ ĐƯỢC SEED THÀNH CÔNG VÀO DATABASE!");
 console.log("Đăng nhập Admin: http://localhost:5173/admin/login");
-console.log("   - Username: admin");
-console.log("   - Password: admin123");
 console.log("=======================================================");
