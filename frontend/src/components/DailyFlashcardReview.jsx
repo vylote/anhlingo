@@ -141,7 +141,7 @@ export default function DailyFlashcardReview({
 
           {streakInfo && <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-orange-500/10 border-2 border-orange-500/20 text-orange-500 font-black text-sm mb-6">
               <img src="/assets/icons/streak-fire.svg" alt="Streak" className="w-5 h-5 object-contain" />
-              <span>Chuỗi học tập: {streakInfo.current_streak} ngày liên tiếp!</span>
+              <span>Chuỗi học tập: {streakInfo.currentStreak} ngày liên tiếp!</span>
             </div>}
 
           <div className="flex gap-3 mt-4">

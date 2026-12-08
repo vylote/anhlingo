@@ -183,7 +183,7 @@ export default function ProfilePage() {
 
             <div className="grid grid-cols-7 gap-2 sm:gap-3">
               {week.map(day => {
-            const isDone = day.isCompleted;
+            const isDone = day.completed;
             const isToday = new Date().toISOString().split("T")[0] === day.date;
             return <div key={day.date} className={`flex flex-col items-center justify-center py-3 px-2 rounded-2xl border-2 transition-all ${isDone ? "bg-[#58cc02]/10 border-[#58cc02]/40 text-[#58cc02]" : isToday ? "bg-orange-500/10 border-orange-400/50" : "bg-gray-100/80 dark:bg-gray-800/80 border-gray-200 dark:border-gray-700"}`}>
                     <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 mb-1.5">

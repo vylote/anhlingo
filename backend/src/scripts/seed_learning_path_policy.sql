@@ -55,7 +55,8 @@ VALUES
     CURRENT_TIMESTAMP
   )
 ON CONFLICT (key) DO UPDATE
-SET label = EXCLUDED.label,
+SET value = EXCLUDED.value,
+    label = EXCLUDED.label,
     description = EXCLUDED.description,
     group_name = EXCLUDED.group_name,
     data_type = EXCLUDED.data_type,

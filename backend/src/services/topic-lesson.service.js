@@ -1,6 +1,5 @@
 const wordRepository = require("../repositories/word.repository");
 const wordQuestionRepository = require("../repositories/word-question.repository");
-const examRepository = require("../repositories/exam.repository");
 const lessonRepository = require("../repositories/lesson.repository");
 const streakService = require("./streak.service");
 const systemSettingService = require("./system-setting.service");
@@ -253,7 +252,7 @@ STRICT REQUIREMENTS:
       console.warn("[Redis Lesson Cache Read Error]", cacheErr.message);
     }
     if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
-      questionsWithAnswer = await examRepository.findQuestionsByIdsAndTopic(questionIds, topicId);
+      questionsWithAnswer = await wordQuestionRepository.findByIdsAndTopic(questionIds, topicId);
     }
     if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
       throw new AppException(ApplicationCode.LESSON_QUESTIONS_INVALID);

@@ -183,6 +183,20 @@ ALTER TABLE topics ADD COLUMN IF NOT EXISTS difficulty VARCHAR(20) NOT NULL DEFA
 CREATE UNIQUE INDEX IF NOT EXISTS uq_single_placement_exam
   ON exams ((exam_type)) WHERE exam_type = 'PLACEMENT';
 
+CREATE TABLE IF NOT EXISTS word_questions (
+    id SERIAL PRIMARY KEY,
+    word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+    question_text TEXT NOT NULL,
+    option_a TEXT NOT NULL,
+    option_b TEXT NOT NULL,
+    option_c TEXT NOT NULL,
+    option_d TEXT NOT NULL,
+    correct_option CHAR(1) NOT NULL CHECK (correct_option IN ('A', 'B', 'C', 'D')),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_word_question UNIQUE (word_id)
+);
+CREATE INDEX IF NOT EXISTS idx_word_questions_word_id ON word_questions(word_id);
+
 CREATE TABLE IF NOT EXISTS lesson_attempts (
     id SERIAL PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
