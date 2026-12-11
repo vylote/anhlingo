@@ -35,6 +35,14 @@ POS_NAMES = sorted(
 )
 
 
+def resolve_data_file(value, root):
+    directory = os.path.realpath(root)
+    candidate = os.path.realpath(value)
+    if os.path.commonpath([directory, candidate]) != directory or not os.path.isfile(candidate):
+        raise ValueError("Input file must be an existing file inside the script data directory")
+    return candidate
+
+
 def normalize_pos(pos_text):
     text = pos_text.strip()
     for name in POS_NAMES:
@@ -49,11 +57,45 @@ def truncate(value, max_len):
     return value if len(value) <= max_len else value[:max_len]
 
 
+def sense_subject(head, word):
+    if not head.startswith("@"):
+        return ""
+    text = head[1:].lstrip()
+    key = word.lower().rstrip()
+    boundary = text[len(key):len(key) + 1]
+    if text.startswith(key) and (not boundary or not boundary.isalpha()):
+        return ""
+    return text.strip()
+
+
+def append_sense(senses, seen, word, pos, subject, token):
+    meaning = token[1:].strip()
+    key = (pos, meaning)
+    if not meaning or key in seen:
+        return
+    seen.add(key)
+    senses.append({"word": truncate(word, 150), "pos": truncate(pos, 100),
+                   "subject": truncate(subject, 255), "meaning_vi": meaning})
+
+
+def parse_sense_tokens(word, tokens):
+    pos = ""
+    subject = sense_subject(tokens[0], word)
+    seen = set()
+    senses = []
+    for token in tokens[1:]:
+        if token.startswith("!"):
+            break
+        if token.startswith("*"):
+            pos = normalize_pos(token[1:])
+        elif token.startswith("@"):
+            subject = token[1:].strip()
+        elif token.startswith("-"):
+            append_sense(senses, seen, word, pos, subject, token)
+    return senses
+
+
 def extract_senses(line):
-
-
-
-
     line = line.rstrip("\r").rstrip("\n")
     tab = line.find("\t")
     if tab == -1:
@@ -61,61 +103,14 @@ def extract_senses(line):
     word = line[:tab].strip()
     if not word:
         return []
-    tokens = [t.strip() for t in line[tab + 1:].split("\\n") if t.strip()]
-    if not tokens:
-        return []
-
-    pos = ""
-    subject = ""
-    body = tokens[1:]
-
-
-
-
-    head = tokens[0]
-    if head.startswith("@"):
-        m = head[1:].lstrip()
-        key = word.lower().rstrip()
-
-
-        boundary = m[len(key):len(key) + 1]
-        if m.startswith(key) and (not boundary or not boundary.isalpha()):
-            head = None
-        else:
-            subject = m.strip()
-
-    seen = set()
-    senses = []
-    for token in body:
-        if token.startswith("!"):
-            break
-        if token.startswith("*"):
-            pos = normalize_pos(token[1:])
-        elif token.startswith("@"):
-            subject = token[1:].strip()
-        elif token.startswith("="):
-            continue
-        elif token.startswith("-"):
-            meaning = token[1:].strip()
-            if not meaning:
-                continue
-            key = (pos, meaning)
-            if key in seen:
-                continue
-            seen.add(key)
-            senses.append({
-                "word": truncate(word, 150),
-                "pos": truncate(pos, 100),
-                "subject": truncate(subject, 255),
-                "meaning_vi": meaning,
-            })
-    return senses
+    tokens = [token.strip() for token in line[tab + 1:].split("\\n") if token.strip()]
+    return parse_sense_tokens(word, tokens) if tokens else []
 
 
 def iter_senses(path, limit=None):
 
     count = 0
-    with open(path, "r", encoding="utf-8", errors="replace") as fh:
+    with open(resolve_data_file(path, os.path.join(script_dir, "..", "data")), "r", encoding="utf-8", errors="replace") as fh:
         for raw in fh:
             for sense in extract_senses(raw):
                 yield (sense["word"], sense["pos"], sense["subject"], sense["meaning_vi"])

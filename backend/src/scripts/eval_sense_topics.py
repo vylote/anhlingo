@@ -14,6 +14,21 @@ from build_sense_embeddings import (
 )
 
 
+def report_threshold(threshold, expected, predictions, titles):
+    counts = Counter()
+    for gold, (score, index) in zip(expected.values(), predictions, strict=True):
+        if score < threshold:
+            counts["abstained"] += 1
+        elif titles[index] == gold:
+            counts["correct"] += 1
+        else:
+            counts["incorrect"] += 1
+    suggested = counts["correct"] + counts["incorrect"]
+    precision = f"{counts['correct'] / suggested:.1%}" if suggested else "n/a"
+    print(f"threshold={threshold:.2f} correct={counts['correct']} incorrect={counts['incorrect']} "
+          f"abstained={counts['abstained']} precision={precision} coverage={suggested / len(expected):.1%}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Evaluate topic suggestions against StarDict senses without writing to the database.")
     parser.add_argument("--threshold", type=float, nargs="+", default=[0.45, 0.55, 0.65, 0.75])
@@ -36,22 +51,11 @@ def main():
         raise SystemExit(f"Unknown topic labels: {sorted(unknown)}")
     model = SentenceTransformer(MODEL_NAME)
     topic_vectors, groups = encode_topic_examples(model, seeds)
-    _, scores, indices = score_senses(model, [meaning for _, meaning in expected], topic_vectors, groups)
+    _, scores, indices = score_senses(model, [meaning for (_, meaning), _topic in expected.items()], topic_vectors, groups)
     predictions = list(zip(scores.tolist(), indices.tolist(), strict=True))
 
     for threshold in args.threshold:
-        counts = Counter()
-        for gold, (score, index) in zip(expected.values(), predictions, strict=True):
-            if score < threshold:
-                counts["abstained"] += 1
-            elif titles[index] == gold:
-                counts["correct"] += 1
-            else:
-                counts["incorrect"] += 1
-        suggested = counts["correct"] + counts["incorrect"]
-        precision = f"{counts['correct'] / suggested:.1%}" if suggested else "n/a"
-        print(f"threshold={threshold:.2f} correct={counts['correct']} incorrect={counts['incorrect']} "
-              f"abstained={counts['abstained']} precision={precision} coverage={suggested / len(expected):.1%}")
+        report_threshold(threshold, expected, predictions, titles)
 
     threshold = args.threshold[0]
     for ((word, meaning), gold), (score, index) in zip(expected.items(), predictions, strict=True):

@@ -93,7 +93,7 @@ class UserRepository {
     const conditions = [];
     const params = [];
     let paramIndex = 1;
-    if (search && search.trim()) {
+    if (search?.trim()) {
       conditions.push(
         `(u.username ILIKE $${paramIndex} OR u.email ILIKE $${paramIndex})`,
       );
@@ -119,7 +119,7 @@ class UserRepository {
       ${whereClause}
     `;
     const countResult = await db.query(countQuery, params);
-    const total = parseInt(countResult.rows[0]?.total || 0, 10);
+    const total = Number.parseInt(countResult.rows[0]?.total || 0, 10);
     const dataQuery = `
       SELECT 
         u.id, 
@@ -174,10 +174,10 @@ class UserRepository {
     const result = await db.query(query);
     const row = result.rows[0] || {};
     return {
-      totalUsers: parseInt(row.total_users || 0, 10),
-      totalStudents: parseInt(row.total_students || 0, 10),
-      totalAdmins: parseInt(row.total_admins || 0, 10),
-      newUsersWeek: parseInt(row.new_users_week || 0, 10),
+      totalUsers: Number.parseInt(row.total_users || 0, 10),
+      totalStudents: Number.parseInt(row.total_students || 0, 10),
+      totalAdmins: Number.parseInt(row.total_admins || 0, 10),
+      newUsersWeek: Number.parseInt(row.new_users_week || 0, 10),
     };
   }
 }

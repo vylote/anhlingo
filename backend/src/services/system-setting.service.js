@@ -12,9 +12,10 @@ class SystemSettingService {
     switch (dataType) {
       case "boolean":
         return String(value).toLowerCase() === "true";
-      case "number":
-        const num = parseFloat(value);
-        return isNaN(num) ? 0 : num;
+      case "number": {
+        const num = Number.parseFloat(value);
+        return Number.isNaN(num) ? 0 : num;
+      }
       case "json":
         try {
           return JSON.parse(value);

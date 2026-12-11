@@ -8,7 +8,7 @@ function normalizeMistakes(commonMistakes) {
   }
   if (typeof commonMistakes === "string") {
     const cleaned = commonMistakes.replace(/\bQ(\d+):/gi, "Câu $1:");
-    const parts = cleaned.split(/(?:^|\s+)(?:\d+[.)]\s+)/).map(s => s.trim()).filter(Boolean);
+    const parts = cleaned.split(/\b\d+[.)]\s+/).map(s => s.trim()).filter(Boolean);
     if (parts.length > 0) return parts;
     return [cleaned.trim()];
   }
@@ -63,13 +63,13 @@ function FeedbackSession({ sessionId, className }) {
         } else if (count >= MAX_REQUESTS || Date.now() >= deadline) {
           timeout();
         } else {
-          timer = setTimeout(() => poll(count + 1), POLL_INTERVAL_MS);
+          timer = setTimeout(() => { poll(count + 1).catch(() => finish({ status: "error", error: "Không thể tải phản hồi AI." })); }, POLL_INTERVAL_MS);
         }
       } catch (err) {
         if (!stopped) finish({ status: "error", error: err.response?.data?.message || "Không thể kết nối đến máy chủ AI. Bạn có thể thử lại." });
       }
     };
-    poll();
+    poll().catch(() => finish({ status: "error", error: "Không thể tải phản hồi AI." }));
     return () => {
       stopped = true;
       clearTimeout(timer);
@@ -80,10 +80,10 @@ function FeedbackSession({ sessionId, className }) {
   const handleRetry = () => setRevision(value => value + 1);
   if (!sessionId) return null;
   if (loading) {
-    return <div role="status" className={`flex items-center gap-2 rounded-2xl border border-data-divider p-4 text-sm ${className}`}>
+    return <output  className={`flex items-center gap-2 rounded-2xl border border-data-divider p-4 text-sm ${className}`}>
       <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
       Đang chuẩn bị giải thích đáp án…
-    </div>;
+    </output>;
   }
   if (error || feedback?.status === "TIMEOUT") {
     return <div className={`p-6 rounded-3xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 text-left ${className}`}>
@@ -111,8 +111,8 @@ function FeedbackSession({ sessionId, className }) {
   return <section aria-label="Giải thích đáp án" className={`rounded-2xl border border-data-divider bg-study-surface p-4 text-left dark:bg-gray-800 sm:p-5 ${className}`}>
     <h3 className="mb-3 font-semibold text-gray-900 dark:text-white">Giải thích đáp án</h3>
     {mistakesList.length > 0 ? <ul className="divide-y divide-data-divider">
-      {mistakesList.map((mistake, index) => <li key={index} className="space-y-1 py-3 text-sm leading-relaxed text-gray-700 first:pt-0 last:pb-0 dark:text-gray-200">
-        {mistake.split(/\n+/).map((line, lineIndex) => <p key={lineIndex} className={lineIndex === 0 ? "font-semibold" : "wrap-break-word"}>{line}</p>)}
+      {mistakesList.map(mistake => <li key={mistake} className="space-y-1 py-3 text-sm leading-relaxed text-gray-700 first:pt-0 last:pb-0 dark:text-gray-200">
+        {mistake.split(/\n+/).map((line, lineIndex) => <p key={line} className={lineIndex === 0 ? "font-semibold" : "wrap-break-word"}>{line}</p>)}
       </li>)}
     </ul> : <p className="text-sm text-gray-700 dark:text-gray-200">{feedback.summary}</p>}
   </section>;

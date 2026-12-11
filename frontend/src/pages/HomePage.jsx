@@ -50,7 +50,7 @@ export default function HomePage() {
 
           <Link to="/" className="flex items-center gap-2.5 group cursor-pointer">
             <div className="w-9 h-9 rounded-2xl bg-gradient-to-b from-[#58cc02] to-[#46a302] p-1 flex items-center justify-center shadow-md shadow-[#58cc02]/25 border-b-3 border-[#3b8702] group-hover:scale-105 transition-transform shrink-0">
-              <svg viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-xs">
+              <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-xs">
                 <rect x="3" y="4" width="30" height="28" rx="14" fill="#58cc02" />
                 <ellipse cx="18" cy="24" rx="9" ry="7" fill="#6fe318" />
                 <circle cx="12" cy="14" r="5.5" fill="white" />
@@ -82,7 +82,7 @@ export default function HomePage() {
 
           <div className="absolute inset-0 bg-gradient-to-tr from-[#58cc02]/20 via-[#1cb0f6]/15 to-[#ff9600]/15 rounded-full blur-3xl -z-10" />
 
-          <svg viewBox="0 0 500 480" className="w-full h-auto drop-shadow-xl select-none" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg aria-hidden="true" viewBox="0 0 500 480" className="w-full h-auto drop-shadow-xl select-none" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
 
               <linearGradient id="owlBody" x1="0" y1="0" x2="0" y2="1">
@@ -264,7 +264,7 @@ export default function HomePage() {
           scrollbarWidth: "none",
           msOverflowStyle: "none"
         }}>
-            {features.map((item, idx) => <div key={idx} className="group flex items-center gap-2.5 shrink-0 cursor-pointer text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors">
+            {features.map(item => <div key={item.label} className="group flex items-center gap-2.5 shrink-0 cursor-pointer text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors">
                 <img src={item.icon} alt={item.label} className="w-5 h-5 object-contain group-hover:scale-125 transition-transform" />
                 <span className="font-extrabold text-[13px] uppercase tracking-wider whitespace-nowrap">
                   {item.label}

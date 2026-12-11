@@ -1,3 +1,4 @@
+import ModalDialog from "../components/ModalDialog";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ClipboardList, Layers, Target, X } from "lucide-react";
@@ -35,6 +36,15 @@ function TopicNode({
   const done = topic.masteryPercent >= 100;
   const accent = done ? GOLD : tierColor;
   const pct = Math.min(topic.masteryPercent, 100);
+  function _resolveValue() {
+    if (locked) {
+      return <img src="/assets/icons/lock.svg" alt="Locked" className="w-5 h-5 sm:w-6 sm:h-6 object-contain opacity-75" />;
+    }
+    if (done) {
+      return <img src="/assets/icons/check.svg" alt="Completed" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow-sm" />;
+    }
+    return <TopicIcon topicName={topic.title} className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow-sm" />;
+  }
   return <div className={`relative flex flex-col items-center ${isCurrent ? "pt-7 sm:pt-8" : ""}`}>
       {isCurrent && <span className="absolute top-0 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider
                      bg-study-surface dark:bg-gray-800 border-2 border-study-border dark:border-gray-700 shadow-md animate-bounce z-10 whitespace-nowrap" style={{
@@ -45,7 +55,7 @@ function TopicNode({
 
       <button type="button" onClick={onClick} aria-label={topic.title} className={`relative w-[68px] h-[68px] sm:w-[84px] sm:h-[84px] rounded-full flex items-center justify-center
                    transition-transform hover:scale-105 active:scale-95 cursor-pointer ${isSelected ? "ring-4 ring-offset-2 ring-[#58cc02]" : ""}`}>
-        <svg className="absolute inset-0 -rotate-90 w-full h-full" viewBox="0 0 84 84">
+        <svg aria-hidden="true" className="absolute inset-0 -rotate-90 w-full h-full" viewBox="0 0 84 84">
           <circle cx="42" cy="42" r={RING_R} fill="none" strokeWidth="6" stroke="currentColor" className="text-gray-200 dark:text-gray-700" />
           {!locked && pct > 0 && <circle cx="42" cy="42" r={RING_R} fill="none" strokeWidth="6" strokeLinecap="round" stroke={accent} strokeDasharray={RING_C} strokeDashoffset={RING_C * (1 - pct / 100)} />}
         </svg>
@@ -54,7 +64,7 @@ function TopicNode({
                       ${locked ? "bg-gray-200 dark:bg-gray-700 !text-gray-400" : ""}`} style={locked ? undefined : {
         backgroundColor: accent
       }}>
-          {locked ? <img src="/assets/icons/lock.svg" alt="Locked" className="w-5 h-5 sm:w-6 sm:h-6 object-contain opacity-75" /> : done ? <img src="/assets/icons/check.svg" alt="Completed" className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow-sm" /> : <TopicIcon topicName={topic.title} className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow-sm" />}
+          {_resolveValue()}
         </span>
       </button>
 
@@ -74,8 +84,8 @@ function TopicModal({
 }) {
   const locked = !topic.isUnlocked;
   const threshold = topic.unlockThreshold ?? UNLOCK_THRESHOLD;
-  return <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn md:pl-[76px] lg:pl-[240px] xl:pl-0" onClick={onClose}>
-      <div className="relative max-w-[390px] w-full" onClick={e => e.stopPropagation()}>
+  return <ModalDialog aria-label={topic.title} onClose={onClose} className="max-w-[390px] p-0">
+      <div className="relative max-w-[390px] w-full">
         {locked ? <div className="relative w-full rounded-3xl border-2 border-dashed border-gray-300 dark:border-gray-700 bg-study-surface dark:bg-gray-800 p-6 text-center shadow-2xl animate-fadeIn">
             <button type="button" onClick={onClose} className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center text-gray-500 dark:text-gray-300 font-black text-sm cursor-pointer transition-colors" aria-label="Đóng">
               <X aria-hidden="true" size={16} />
@@ -189,7 +199,7 @@ function TopicModal({
             </div>
           </div>}
       </div>
-    </div>;
+    </ModalDialog>;
 }
 function buildSnakeRows(topics) {
   const rows = [];
@@ -351,10 +361,10 @@ export default function LearningPathPage() {
                 <div className="flex flex-col gap-12 sm:gap-14">
                   {section.rows.map((row, rIdx) => {
                 const isLastRow = rIdx === section.rows.length - 1;
-                return <div key={rIdx} className="relative grid grid-cols-3 gap-2 sm:gap-4 items-start">
+                return <div key={row.chunk.map(topic => topic.id).join("-")} className="relative grid grid-cols-3 gap-2 sm:gap-4 items-start">
 
                         <div className="absolute top-[34px] sm:top-[42px] -translate-y-1/2 left-[21%] sm:left-[23%] w-[24%] sm:w-[20%] flex items-center justify-center pointer-events-none z-0">
-                          <svg viewBox="0 0 80 16" className="w-full h-4 text-study-border dark:text-gray-700" fill="none">
+                          <svg aria-hidden="true" viewBox="0 0 80 16" className="w-full h-4 text-study-border dark:text-gray-700" fill="none">
                             {row.isLTR ? <>
                                 <line x1="8" y1="8" x2="68" y2="8" stroke="currentColor" strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" />
                                 <polygon points="72,8 64,4 64,12" fill="currentColor" />
@@ -367,7 +377,7 @@ export default function LearningPathPage() {
 
 
                         <div className="absolute top-[34px] sm:top-[42px] -translate-y-1/2 left-[55%] sm:left-[57%] w-[24%] sm:w-[20%] flex items-center justify-center pointer-events-none z-0">
-                          <svg viewBox="0 0 80 16" className="w-full h-4 text-study-border dark:text-gray-700" fill="none">
+                          <svg aria-hidden="true" viewBox="0 0 80 16" className="w-full h-4 text-study-border dark:text-gray-700" fill="none">
                             {row.isLTR ? <>
                                 <line x1="8" y1="8" x2="68" y2="8" stroke="currentColor" strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" />
                                 <polygon points="72,8 64,4 64,12" fill="currentColor" />
@@ -379,20 +389,20 @@ export default function LearningPathPage() {
                         </div>
 
 
-                        {!isLastRow && (row.isLTR ? (<div className="absolute -bottom-11 right-2 sm:right-6 w-10 sm:w-14 h-12 pointer-events-none z-0">
-                              <svg viewBox="0 0 40 48" className="w-full h-full text-study-border dark:text-gray-700" fill="none">
+                        {!isLastRow && (row.isLTR ? <div className="absolute -bottom-11 right-2 sm:right-6 w-10 sm:w-14 h-12 pointer-events-none z-0">
+                              <svg aria-hidden="true" viewBox="0 0 40 48" className="w-full h-full text-study-border dark:text-gray-700" fill="none">
                                 <path d="M 8 0 C 36 6, 36 42, 8 48" stroke="currentColor" strokeWidth="3.5" strokeDasharray="5 4" strokeLinecap="round" />
                                 <polygon points="8,48 15,44 15,52" fill="currentColor" />
                               </svg>
-                            </div>) : (<div className="absolute -bottom-11 left-2 sm:left-6 w-10 sm:w-14 h-12 pointer-events-none z-0">
-                              <svg viewBox="0 0 40 48" className="w-full h-full text-study-border dark:text-gray-700" fill="none">
+                            </div> : <div className="absolute -bottom-11 left-2 sm:left-6 w-10 sm:w-14 h-12 pointer-events-none z-0">
+                              <svg aria-hidden="true" viewBox="0 0 40 48" className="w-full h-full text-study-border dark:text-gray-700" fill="none">
                                 <path d="M 32 0 C 4 6, 4 42, 32 48" stroke="currentColor" strokeWidth="3.5" strokeDasharray="5 4" strokeLinecap="round" />
                                 <polygon points="32,48 25,44 25,52" fill="currentColor" />
                               </svg>
-                            </div>))}
+                            </div>)}
 
 
-                        {row.cells.map((topic, colIdx) => <div key={colIdx} className="relative flex flex-col items-center justify-start z-10">
+                        {row.cells.map((topic, colIdx) => <div key={topic?.id || ["left", "middle", "right"][colIdx]} className="relative flex flex-col items-center justify-start z-10">
                             {topic ? <div id={`topic-node-${topic.id}`} className="scroll-mt-28 flex flex-col items-center w-full">
                                 <TopicNode topic={topic} tierColor={section.meta.color} isCurrent={topic.id === currentId} isSelected={selectedTopic?.id === topic.id} onClick={() => setSelectedTopic(topic)} />
                               </div> : <div className="w-[68px] h-[68px] sm:w-[84px] sm:h-[84px]" />}

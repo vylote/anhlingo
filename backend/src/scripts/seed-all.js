@@ -1,5 +1,5 @@
-const { spawnSync } = require("child_process");
-const path = require("path");
+const { spawnSync } = require("node:child_process");
+const path = require("node:path");
 
 const scripts = [
   { name: "Cấu hình hệ thống (Settings)", file: "init-settings.js" },

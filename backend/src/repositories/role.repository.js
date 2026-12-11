@@ -1,3 +1,6 @@
+const {
+  mapSeries
+} = require("../utils/async-series");
 const db = require("../config/db");
 const Role = require("../models/role.model");
 class RoleRepository {
@@ -23,12 +26,12 @@ class RoleRepository {
       ORDER BY p.id ASC
     `;
     const result = await db.query(query, [roleCode]);
-    return result.rows.map((row) => row.code);
+    return result.rows.map(row => row.code);
   }
   async findAll() {
     const query = `SELECT id, code, name, description FROM roles ORDER BY id ASC`;
     const result = await db.query(query);
-    return result.rows.map((row) => new Role(row));
+    return result.rows.map(row => new Role(row));
   }
   async getAllPermissions() {
     const query = `SELECT id, code, name, description FROM permissions ORDER BY id ASC`;
@@ -50,16 +53,11 @@ class RoleRepository {
     const client = await db.pool.connect();
     try {
       await client.query("BEGIN");
-      await client.query("DELETE FROM role_permissions WHERE role_id = $1", [
-        roleId,
-      ]);
+      await client.query("DELETE FROM role_permissions WHERE role_id = $1", [roleId]);
       if (Array.isArray(permissionIds) && permissionIds.length > 0) {
-        for (const permId of permissionIds) {
-          await client.query(
-            "INSERT INTO role_permissions (role_id, permission_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
-            [roleId, parseInt(permId, 10)],
-          );
-        }
+        await mapSeries(permissionIds, async permId => {
+          await client.query("INSERT INTO role_permissions (role_id, permission_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [roleId, Number.parseInt(permId, 10)]);
+        });
       }
       await client.query("COMMIT");
       return true;

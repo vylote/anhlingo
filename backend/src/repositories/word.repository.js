@@ -51,10 +51,10 @@ class WordRepository {
     );
   }
   async searchByMeaning(rawQuery, limit = 5) {
-    const q = rawQuery.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+    const q = rawQuery.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replaceAll("đ", "d").replaceAll("Đ", "D").toLowerCase();
     if (!q) return [];
     const gloss = q.replace(/^(con|qua)\s+/iu, "");
-    const escaped = q.replace(/[\\%_]/g, "\\$&");
+    const escaped = q.replace(/[\\%_]/g, String.raw`\$&`);
     const { rows } = await db.query({
       query_timeout: LOOKUP_TIMEOUT_MS,
       text: `
@@ -76,7 +76,7 @@ class WordRepository {
       ORDER BY rank DESC, (ds.pos = 'verb'), length(w.word), ds.id ASC
       LIMIT $3
       `,
-      values: [q, `%${escaped}%`, limit * 4, gloss, gloss.replace(/[\\%_]/g, "\\$&"), VIETNAMESE_ACCENTS, VIETNAMESE_ASCII],
+      values: [q, `%${escaped}%`, limit * 4, gloss, gloss.replace(/[\\%_]/g, String.raw`\$&`), VIETNAMESE_ACCENTS, VIETNAMESE_ASCII],
     });
     const byId = new Map();
     for (const r of rows) {

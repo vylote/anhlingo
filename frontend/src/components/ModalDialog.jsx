@@ -15,6 +15,9 @@ export default function ModalDialog({ children, onClose, className = "", variant
     {...props}
     ref={ref}
     onCancel={event => { event.preventDefault(); onClose(); }}
+    onKeyDown={event => {
+      if (event.key === "Escape") { event.preventDefault(); onClose(); }
+    }}
     onClick={event => {
       if (event.target !== event.currentTarget) return;
       const rect = event.currentTarget.getBoundingClientRect();

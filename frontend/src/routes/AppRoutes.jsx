@@ -53,15 +53,75 @@ export const AppRoutes = () => {
     user
   } = useSelector(state => state.auth);
   const needsOnboarding = user && user.role !== "ADMIN" && !user.tier;
+  function _resolveValue() {
+    if (!user) {
+      return <HomePage />;
+    }
+    if (user.role === "ADMIN") {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+    return <Navigate to="/learn" replace />;
+  }
+  function _resolveValue2() {
+    if (!user) {
+      return <LoginPage />;
+    }
+    if (user.role === "ADMIN") {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+    return <Navigate to="/learn" replace />;
+  }
+  function _resolveValue3() {
+    if (!user) {
+      return <RegisterPage />;
+    }
+    if (user.role === "ADMIN") {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+    return <Navigate to="/learn" replace />;
+  }
+  function _resolveValue4() {
+    if (!user) {
+      return <Navigate to="/login" replace />;
+    }
+    if (user.role === "ADMIN") {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+    if (!needsOnboarding) {
+      return <Navigate to="/learn" replace />;
+    }
+    return <OnboardingPage />;
+  }
+  function _resolveValue5() {
+    if (!user) {
+      return <Navigate to="/login" replace />;
+    }
+    if (user.role === "ADMIN") {
+      return <Navigate to="/learn" replace />;
+    }
+    if (!needsOnboarding) {
+      return <Navigate to="/learn" replace />;
+    }
+    return <PlacementTestPage />;
+  }
+  function _resolveValue6() {
+    if (!user) {
+      return <AdminLoginPage />;
+    }
+    if (user.role === "ADMIN") {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+    return <Navigate to="/learn" replace />;
+  }
   return <Routes>
 
-      <Route path="/" element={!user ? <HomePage /> : user.role === "ADMIN" ? <Navigate to="/admin/dashboard" replace /> : <Navigate to="/learn" replace />} />
+      <Route path="/" element={_resolveValue()} />
 
-      <Route path="/login" element={!user ? <LoginPage /> : user.role === "ADMIN" ? <Navigate to="/admin/dashboard" replace /> : <Navigate to="/learn" replace />} />
-      <Route path="/register" element={!user ? <RegisterPage /> : user.role === "ADMIN" ? <Navigate to="/admin/dashboard" replace /> : <Navigate to="/learn" replace />} />
+      <Route path="/login" element={_resolveValue2()} />
+      <Route path="/register" element={_resolveValue3()} />
 
-      <Route path="/onboarding" element={!user ? <Navigate to="/login" replace /> : user.role === "ADMIN" ? <Navigate to="/admin/dashboard" replace /> : !needsOnboarding ? <Navigate to="/learn" replace /> : <OnboardingPage />} />
-      <Route path="/placement-test" element={!user ? <Navigate to="/login" replace /> : user.role === "ADMIN" ? <Navigate to="/learn" replace /> : !needsOnboarding ? <Navigate to="/learn" replace /> : <PlacementTestPage />} />
+      <Route path="/onboarding" element={_resolveValue4()} />
+      <Route path="/placement-test" element={_resolveValue5()} />
 
 
       <Route path="/learn" element={<ProtectedRoute>
@@ -102,7 +162,7 @@ export const AppRoutes = () => {
           </ProtectedRoute>} />
 
 
-      <Route path="/admin/login" element={!user ? <AdminLoginPage /> : user.role === "ADMIN" ? <Navigate to="/admin/dashboard" replace /> : <Navigate to="/learn" replace />} />
+      <Route path="/admin/login" element={_resolveValue6()} />
       <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
       <Route path="/admin/dashboard" element={<AdminRoute>
             <AdminDashboardPage />

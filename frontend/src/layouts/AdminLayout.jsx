@@ -67,7 +67,7 @@ export default function AdminLayout({
 
           <Link to="/admin/dashboard" aria-label="Tổng quan quản trị" className="group flex items-center justify-center lg:justify-start gap-3 px-1.5 py-3 mb-5 rounded-2xl hover:bg-study-muted dark:hover:bg-gray-800/80 transition-all cursor-pointer">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-b from-admin-accent-700 dark:from-[#7e22ce] to-admin-accent-800 dark:to-[#6b21a8] p-1.5 flex items-center justify-center shadow-md shadow-admin-accent-600/25 border-b-3 border-admin-accent-900 group-hover:scale-105 transition-transform shrink-0">
-              <svg viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-xs">
+              <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-xs">
                 <rect x="3" y="4" width="30" height="28" rx="14" fill={isDark ? "#9333ea" : "var(--color-admin-accent-600)"} />
                 <ellipse cx="18" cy="24" rx="9" ry="7" fill={isDark ? "#c084fc" : "var(--color-admin-accent-300)"} />
                 <circle cx="12" cy="14" r="5.5" fill="white" />

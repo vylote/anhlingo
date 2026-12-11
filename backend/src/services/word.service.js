@@ -1,13 +1,27 @@
+const {
+  mapSeries
+} = require("../utils/async-series");
 const wordRepository = require("../repositories/word.repository");
 const Word = require("../models/word.model");
 const translationService = require("./translation.service");
-const { ApplicationCode } = require("../common/application-code");
+const {
+  ApplicationCode
+} = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 const redisClient = require("../config/redis");
-const { safeErrorSummary } = require("../utils/safe-error");
+const {
+  safeErrorSummary
+} = require("../utils/safe-error");
 const MW_COLLEGIATE_KEY = process.env.MW_COLLEGIATE_API_KEY;
 const MW_LEARNERS_KEY = process.env.MW_LEARNERS_API_KEY;
-const { EXTERNAL_TIMEOUT_MS: MW_TIMEOUT_MS, MAX_QUERY_WORDS, MAX_QUERY_LENGTH, CACHE_TIMEOUT_MS, CACHE_KEY_PREFIX, CACHE_TTL_SECONDS } = require("../constants/dictionary.constants");
+const {
+  EXTERNAL_TIMEOUT_MS: MW_TIMEOUT_MS,
+  MAX_QUERY_WORDS,
+  MAX_QUERY_LENGTH,
+  CACHE_TIMEOUT_MS,
+  CACHE_KEY_PREFIX,
+  CACHE_TTL_SECONDS
+} = require("../constants/dictionary.constants");
 class WordService {
   async fetchFromMerriamWebster(word, dictType) {
     const isCollegiate = dictType === "collegiate";
@@ -16,58 +30,33 @@ class WordService {
       console.error(`Thiếu API key Merriam-Webster (${dictType})`);
       return null;
     }
-    const baseUrl = isCollegiate
-      ? "https://www.dictionaryapi.com/api/v3/references/collegiate/json"
-      : "https://www.dictionaryapi.com/api/v3/references/learners/json";
+    const baseUrl = isCollegiate ? "https://www.dictionaryapi.com/api/v3/references/collegiate/json" : "https://www.dictionaryapi.com/api/v3/references/learners/json";
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), MW_TIMEOUT_MS);
     try {
-      const response = await fetch(
-        `${baseUrl}/${encodeURIComponent(word)}?key=${apiKey}`,
-        {
-          signal: controller.signal,
-        },
-      );
+      const response = await fetch(`${baseUrl}/${encodeURIComponent(word)}?key=${apiKey}`, {
+        signal: controller.signal
+      });
       if (!response.ok) {
-        console.error(
-          `Merriam-Webster (${dictType}) HTTP lỗi:`,
-          response.status,
-        );
+        console.error(`Merriam-Webster (${dictType}) HTTP lỗi:`, response.status);
         return null;
       }
       const data = await response.json();
       if (!Array.isArray(data) || data.length === 0) return null;
       if (typeof data[0] === "string") return null;
-      const validEntries = data.filter(
-        (e) => e && Array.isArray(e.shortdef) && e.shortdef.length > 0,
-      );
+      const validEntries = data.filter(e => e && Array.isArray(e.shortdef) && e.shortdef.length > 0);
       if (validEntries.length === 0) return null;
-      const entry =
-        validEntries.find(
-          (e) => e.meta?.id?.split(":")[0].toLowerCase() === word.toLowerCase(),
-        ) ||
-        validEntries.find(
-          (e) =>
-            Array.isArray(e.meta?.stems) &&
-            e.meta.stems.some((s) => s.toLowerCase() === word.toLowerCase()),
-        ) ||
-        validEntries[0];
+      const entry = validEntries.find(e => e.meta?.id?.split(":")[0].toLowerCase() === word.toLowerCase()) || validEntries.find(e => Array.isArray(e.meta?.stems) && e.meta.stems.some(s => s.toLowerCase() === word.toLowerCase())) || validEntries[0];
       return {
         headword: word,
         pronunciation: this.extractMwPronunciation(entry),
-        partOfSpeech: entry.fl || "",
+        partOfSpeech: entry.fl || ""
       };
     } catch (error) {
       if (error.name === "AbortError") {
-        console.error(
-          `Merriam-Webster (${dictType}) timeout sau ${MW_TIMEOUT_MS}ms:`,
-          word,
-        );
+        console.error(`Merriam-Webster (${dictType}) timeout sau ${MW_TIMEOUT_MS}ms:`, word);
       } else {
-        console.error(
-          `Lỗi gọi Merriam-Webster (${dictType}):`,
-          safeErrorSummary(error),
-        );
+        console.error(`Lỗi gọi Merriam-Webster (${dictType}):`, safeErrorSummary(error));
       }
       return null;
     } finally {
@@ -75,21 +64,11 @@ class WordService {
     }
   }
   extractMwPronunciation(entry) {
-    const hwiPrs = entry.hwi?.prs;
-    if (hwiPrs && hwiPrs.length > 0) {
-      const first = hwiPrs[0];
-      if (first.ipa) return `/${first.ipa}/`;
-      if (first.mw) return `/${first.mw}/`;
-    }
-    if (Array.isArray(entry.vrs)) {
-      for (const variant of entry.vrs) {
-        const vPrs = variant.prs;
-        if (vPrs && vPrs.length > 0) {
-          const first = vPrs[0];
-          if (first.ipa) return `/${first.ipa}/`;
-          if (first.mw) return `/${first.mw}/`;
-        }
-      }
+    const candidates = [entry.hwi, ...(entry.vrs || [])];
+    for (const candidate of candidates) {
+      const pronunciation = candidate?.prs?.[0];
+      const value = pronunciation?.ipa || pronunciation?.mw;
+      if (value) return `/${value}/`;
     }
     return "";
   }
@@ -99,9 +78,7 @@ class WordService {
       mwResult = await this.fetchFromMerriamWebster(word, "learners");
     }
     if (!mwResult) return null;
-    const definitionVi = await translationService.translateWordConcise(
-      mwResult.headword,
-    );
+    const definitionVi = await translationService.translateWordConcise(mwResult.headword);
     if (!definitionVi) return null;
     return new Word({
       id: null,
@@ -109,7 +86,7 @@ class WordService {
       pronunciation: mwResult.pronunciation,
       part_of_speech: mwResult.partOfSpeech,
       meaning_vi: definitionVi,
-      isExternal: true,
+      isExternal: true
     });
   }
   validateQuery(queryStr) {
@@ -129,27 +106,21 @@ class WordService {
       const cached = await redisClient.withAbortSignal(AbortSignal.timeout(CACHE_TIMEOUT_MS)).get(cacheKey);
       return cached ? JSON.parse(cached) : null;
     } catch (error) {
-      console.error(
-        "Lỗi đọc Redis cache (bỏ qua, tra trực tiếp):",
-        safeErrorSummary(error),
-      );
+      console.error("Lỗi đọc Redis cache (bỏ qua, tra trực tiếp):", safeErrorSummary(error));
       return null;
     }
   }
   async setCachedResult(cacheKey, response) {
     try {
       await redisClient.withAbortSignal(AbortSignal.timeout(CACHE_TIMEOUT_MS)).set(cacheKey, JSON.stringify(response), {
-        EX: CACHE_TTL_SECONDS,
+        EX: CACHE_TTL_SECONDS
       });
     } catch (error) {
       console.error("Lỗi ghi Redis cache:", safeErrorSummary(error));
     }
   }
   isStrictSingleWord(queryStr) {
-    return (
-      queryStr.length <= MAX_QUERY_LENGTH &&
-      queryStr.split(/\s+/).filter(Boolean).length <= MAX_QUERY_WORDS
-    );
+    return queryStr.length <= MAX_QUERY_LENGTH && queryStr.split(/\s+/).filter(Boolean).length <= MAX_QUERY_WORDS;
   }
   async searchWords(rawQuery) {
     this.validateQuery(rawQuery);
@@ -164,7 +135,7 @@ class WordService {
     if (localResults.length > 0) {
       const response = {
         source: "local",
-        results: localResults,
+        results: localResults
       };
       await this.setCachedResult(cacheKey, response);
       return response;
@@ -174,16 +145,13 @@ class WordService {
       if (meaningResults.length > 0) {
         const response = {
           source: "local-meaning",
-          results: meaningResults,
+          results: meaningResults
         };
         await this.setCachedResult(cacheKey, response);
         return response;
       }
     } catch (error) {
-      console.error(
-        "Lỗi tra cứu theo nghĩa (bỏ qua, dùng fallback phía dưới):",
-        safeErrorSummary(error),
-      );
+      console.error("Lỗi tra cứu theo nghĩa (bỏ qua, dùng fallback phía dưới):", safeErrorSummary(error));
     }
     if (this.isStrictSingleWord(queryStr)) {
       const externalWord = await this.fetchFromExternalApi(queryStr);
@@ -192,7 +160,7 @@ class WordService {
         externalWord.id = cachedId;
         const response = {
           source: "external",
-          results: [externalWord],
+          results: [externalWord]
         };
         await this.setCachedResult(cacheKey, response);
         return response;
@@ -204,42 +172,36 @@ class WordService {
     return wordRepository.upsert(wordData, client);
   }
   async getWeakWordsAnalytics(userId, limit = 5) {
-    const parseWeakEntries = async (key) => {
+    const parseWeakEntries = async key => {
       let raw = [];
       try {
         raw = await redisClient.zRangeWithScores(key, 0, limit - 1, {
-          REV: true,
+          REV: true
         });
       } catch (_) {}
       if (!raw || raw.length === 0) return [];
       const list = [];
-      for (const item of raw) {
-        const wordId = parseInt(item.value, 10);
+      await mapSeries(raw, async item => {
+        const wordId = Number.parseInt(item.value, 10);
         const failCount = Math.round(item.score);
         let wordText = `Từ #${wordId}`;
-        const cachedMeta = await redisClient
-          .hGetAll(`word:meta:${wordId}`)
-          .catch(() => ({}));
-        if (cachedMeta && cachedMeta.word) {
+        const cachedMeta = await redisClient.hGetAll(`word:meta:${wordId}`).catch(() => ({}));
+        if (cachedMeta?.word) {
           wordText = cachedMeta.word;
         }
         list.push({
           wordId,
           word: wordText,
-          failCount,
+          failCount
         });
-      }
+      });
       return list;
     };
-    const userWeakWords = userId
-      ? await parseWeakEntries(`analytics:weak_words:user:${userId}`)
-      : [];
-    const globalWeakWords = await parseWeakEntries(
-      "analytics:weak_words:global",
-    );
+    const userWeakWords = userId ? await parseWeakEntries(`analytics:weak_words:user:${userId}`) : [];
+    const globalWeakWords = await parseWeakEntries("analytics:weak_words:global");
     return {
       userWeakWords,
-      globalWeakWords,
+      globalWeakWords
     };
   }
 }

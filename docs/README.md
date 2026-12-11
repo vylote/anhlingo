@@ -7,6 +7,7 @@
 - [Setup, nạp dữ liệu và chạy dự án](shared/SETUP.md)
 - [Chức năng chính](shared/CHUC_NANG_CHINH.md)
 - [Lộ trình nâng cấp](shared/ROADMAP.md)
+- [Phạm vi quét SonarCloud](shared/SONARCLOUD.md)
 
 ## Backend — backend
 
@@ -49,6 +50,8 @@
 
 - [Checklist code](review/CHECKLIST_CODE.md)
 - [Tổng hợp xác minh](review/XAC_MINH_CODE.md)
+- [Kết quả SonarCloud main 11/12/2026](review/SONARCLOUD_MAIN_20261211.md)
+- [Thay đổi sửa lỗi SonarCloud](review/SUA_LOI_SONARCLOUD_20261211.md)
 
 ## Báo cáo — reports
 

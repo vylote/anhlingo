@@ -9,7 +9,15 @@ function safeErrorSummary(error) {
       "[REDACTED_TOKEN]",
     )
     .replace(
-      /(password|passwd|token|secret|api[_-]?key|authorization|cookie)\s*[:=]\s*(?:"[^"]*"|'[^']*'|[^\s,;&]+)/gi,
+      /(password|passwd|token|secret|api[_-]?key|authorization|cookie)\s*[:=]\s*"[^"]*"/gi,
+      "$1=[REDACTED]",
+    )
+    .replace(
+      /(password|passwd|token|secret|api[_-]?key|authorization|cookie)\s*[:=]\s*'[^']*'/gi,
+      "$1=[REDACTED]",
+    )
+    .replace(
+      /(password|passwd|token|secret|api[_-]?key|authorization|cookie)\s*[:=]\s*[^\s,;&]+/gi,
       "$1=[REDACTED]",
     )
     .replace(

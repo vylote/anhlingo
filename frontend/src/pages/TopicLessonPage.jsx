@@ -39,7 +39,16 @@ function StepIndicator({
       {PHASES.map((p, i) => {
       const isActive = i === currentIdx;
       const isDone = i < currentIdx;
-      return <div key={p.key} className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition-all ${isActive ? "bg-[#58cc02] text-white shadow-xs shadow-[#58cc02]/30 scale-105" : isDone ? "bg-[#58cc02]/15 text-[#58cc02] border border-[#58cc02]/30" : "bg-gray-100 dark:bg-gray-800 text-gray-400 border border-gray-200/60 dark:border-gray-700/60"}`}>
+      function _resolveValue() {
+        if (isActive) {
+          return "bg-[#58cc02] text-white shadow-xs shadow-[#58cc02]/30 scale-105";
+        }
+        if (isDone) {
+          return "bg-[#58cc02]/15 text-[#58cc02] border border-[#58cc02]/30";
+        }
+        return "bg-gray-100 dark:bg-gray-800 text-gray-400 border border-gray-200/60 dark:border-gray-700/60";
+      }
+      return <div key={p.key} className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition-all ${_resolveValue()}`}>
             {isDone ? <Check aria-hidden="true" size={14} /> : <span>{i + 1}.</span>}
             <span>{p.label}</span>
           </div>;
@@ -69,7 +78,6 @@ export default function TopicLessonPage() {
   const saveQueue = useRef(Promise.resolve());
   const conflictRef = useRef(false);
   const [syncStatus, setSyncStatus] = useState("");
-
   const [attempt, setAttempt] = useState(0);
   const [lesson, setLesson] = useState(null);
   const [loadError, setLoadError] = useState("");
@@ -85,8 +93,12 @@ export default function TopicLessonPage() {
     const task = saveQueue.current.catch(() => {}).then(async () => {
       if (conflictRef.current) throw new Error("CONFLICT");
       setSyncStatus("Đang lưu tiến độ…");
-      const { data } = await api.put(`/lessons/topics/${topicId}/progress`, {
-        sessionId, revision: revisionRef.current, progress: snapshot
+      const {
+        data
+      } = await api.put(`/lessons/topics/${topicId}/progress`, {
+        sessionId,
+        revision: revisionRef.current,
+        progress: snapshot
       });
       if (data.result.conflict) {
         conflictRef.current = true;
@@ -104,7 +116,13 @@ export default function TopicLessonPage() {
   useEffect(() => {
     if (!lesson || result || submitting) return;
     const timer = setTimeout(() => {
-      syncProgress({ phase, quizIndex, quizAnswers, pronIndex, pronResults }, lesson.sessionId).catch(() => {});
+      syncProgress({
+        phase,
+        quizIndex,
+        quizAnswers,
+        pronIndex,
+        pronResults
+      }, lesson.sessionId).catch(() => {});
     }, 400);
     return () => clearTimeout(timer);
   }, [lesson, result, submitting, phase, quizIndex, quizAnswers, pronIndex, pronResults, syncProgress]);
@@ -134,7 +152,13 @@ export default function TopicLessonPage() {
     setSubmitting(true);
     setSubmitError("");
     try {
-      await syncProgress({ phase, quizIndex, quizAnswers, pronIndex, pronResults: finalPronResults }, lesson.sessionId);
+      await syncProgress({
+        phase,
+        quizIndex,
+        quizAnswers,
+        pronIndex,
+        pronResults: finalPronResults
+      }, lesson.sessionId);
       const res = await api.post(`/lessons/topics/${topicId}/complete`, {
         session_id: lesson.sessionId,
         question_ids: lesson.questions.map(q => q.id),
@@ -187,8 +211,17 @@ export default function TopicLessonPage() {
       if (choice !== "leave") return;
     }
     if (lesson && !result) {
-      try { await syncProgress({ phase, quizIndex, quizAnswers, pronIndex, pronResults }, lesson.sessionId); }
-      catch { return; }
+      try {
+        await syncProgress({
+          phase,
+          quizIndex,
+          quizAnswers,
+          pronIndex,
+          pronResults
+        }, lesson.sessionId);
+      } catch {
+        return;
+      }
     }
     navigate("/learn");
   };
@@ -298,8 +331,14 @@ export default function TopicLessonPage() {
 
 
         {syncStatus && <div className="mb-4 text-sm text-gray-600 dark:text-gray-300">
-          <p role="status">{syncStatus}</p>
-          {conflictRef.current ? <button type="button" className="mt-2 underline" onClick={() => window.location.reload()}>Tải lại tiến độ</button> : syncStatus.startsWith("Chưa lưu") && <button type="button" className="mt-2 underline" onClick={() => syncProgress({ phase, quizIndex, quizAnswers, pronIndex, pronResults }, lesson.sessionId).catch(() => {})}>Thử lưu lại</button>}
+          <output>{syncStatus}</output>
+          {conflictRef.current ? <button type="button" className="mt-2 underline" onClick={() => window.location.reload()}>Tải lại tiến độ</button> : syncStatus.startsWith("Chưa lưu") && <button type="button" className="mt-2 underline" onClick={() => syncProgress({
+          phase,
+          quizIndex,
+          quizAnswers,
+          pronIndex,
+          pronResults
+        }, lesson.sessionId).catch(() => {})}>Thử lưu lại</button>}
         </div>}
         {phase === "learn" && <div>
             <div className="mb-6 text-center">
@@ -366,7 +405,7 @@ export default function TopicLessonPage() {
                 <div className="space-y-3 mb-8">
                   {OPTION_KEYS.map(key => {
               const isSelected = selected === key;
-              return <div key={key} onClick={() => setQuizAnswers(prev => ({
+              return <button type="button" aria-pressed={isSelected} key={key} onClick={() => setQuizAnswers(prev => ({
                 ...prev,
                 [q.id]: key
               }))} className={`p-4 sm:p-5 rounded-2xl border-2 cursor-pointer flex items-center gap-4 transition-all active:scale-[0.99] ${isSelected ? "border-[#58cc02] bg-[#58cc02]/10 dark:bg-[#58cc02]/15 shadow-sm" : "bg-study-surface dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"}`}>
@@ -376,7 +415,7 @@ export default function TopicLessonPage() {
                         <span className={`text-sm sm:text-base font-medium flex-1 ${isSelected ? "text-gray-900 dark:text-white font-bold" : "text-gray-700 dark:text-gray-300"}`}>
                           {q[`option${key}`]}
                         </span>
-                      </div>;
+                      </button>;
             })}
                 </div>
 
@@ -397,6 +436,15 @@ export default function TopicLessonPage() {
         } = lesson.pronunciationWords[pronIndex];
         const hasResult = word in pronResults;
         const isLast = pronIndex + 1 >= lesson.pronunciationWords.length;
+        function _resolveValue2() {
+          if (hasResult) {
+            if (isLast) {
+              return "Hoàn thành bài học";
+            }
+            return "Từ kế tiếp";
+          }
+          return "Bỏ qua từ này";
+        }
         return <div>
                 <div className="flex justify-between items-center text-xs font-bold text-gray-500 dark:text-gray-400 mb-2">
                   <span className="uppercase tracking-wider">
@@ -415,7 +463,7 @@ export default function TopicLessonPage() {
 
                 <button onClick={handleNextPronunciation} className={`w-full mt-6 py-4 rounded-2xl font-black text-base uppercase transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2 ${hasResult ? "text-white bg-[#58cc02] hover:bg-[#4cb001] shadow-[#58cc02]/25" : "border-2 border-gray-200 dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:border-[#58cc02] hover:text-[#58cc02]"}`}>
                   <span>
-                    {hasResult ? isLast ? "Hoàn thành bài học" : "Từ kế tiếp" : "Bỏ qua từ này"}
+                    {_resolveValue2()}
                   </span>
                   <ArrowRight aria-hidden="true" size={16} />
                 </button>

@@ -3,7 +3,7 @@ const { safeErrorSummary } = require("../utils/safe-error");
 const { EXTERNAL_TIMEOUT_MS } = require("../constants/dictionary.constants");
 class TranslationService {
   async translateToVietnamese(text) {
-    if (!text || !text.trim()) return text;
+    if (!text?.trim()) return text;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), EXTERNAL_TIMEOUT_MS);
     try {
@@ -21,7 +21,7 @@ class TranslationService {
     }
   }
   async translateWordConcise(word) {
-    if (!word || !word.trim()) return null;
+    if (!word?.trim()) return null;
     const translated = await this.translateToVietnamese(word.trim());
     if (!translated || translated.toLowerCase() === word.trim().toLowerCase()) {
       return null;

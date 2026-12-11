@@ -12,7 +12,7 @@ const {
   ApplicationCode
 } = require("../common/application-code");
 const requireAdmin = (req, res, next) => {
-  if (!req.user || req.user.role !== "ADMIN") {
+  if (req.user?.role !== "ADMIN") {
     return next(new AppException(ApplicationCode.ADMIN_REQUIRED));
   }
   next();
@@ -20,11 +20,11 @@ const requireAdmin = (req, res, next) => {
 router.use(authMiddleware, requireAdmin);
 router.get("/users", userController.getUsers);
 router.get("/users/stats", userController.getUserStats);
-router.get("/roles", roleController.getRoles);
+router.get("/roles", roleController.getAllRoles);
 router.put("/users/:id/role", userController.updateUserRole);
 router.get("/role-permissions", permissionController.getRolePermissionsData);
 router.put("/role-permissions/:roleId", permissionController.updateRolePermissions);
-router.get("/topics", topicController.getTopics);
+router.get("/topics", topicController.getAll);
 router.get("/exams", examController.getManagedExams);
 router.get("/exams/:id", examController.getManagedExamDetail);
 router.post("/exams/generate", examController.generateExam);

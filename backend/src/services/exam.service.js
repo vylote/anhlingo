@@ -1,3 +1,4 @@
+const { requestAiJson } = require("../utils/ai-json-request");
 const { generatePlannedQuestions } = require("../utils/generate-exam-questions");
 const { policy: examPolicy, getExamPlan } = require("../constants/exam-question.constants");
 require("../config/env");
@@ -18,15 +19,6 @@ const examProducer = require("../kafka/producers/exam.producer");
 const activityProducer = require("../kafka/producers/activity.producer");
 const { CACHE_PREFIX, RECOVERY_PREFIX, RECOVERY_TTL_SECONDS } = require("../constants/exam-feedback.constants");
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-const isXai = GROQ_API_KEY && GROQ_API_KEY.startsWith("xai-");
-const GROQ_URL = isXai
-  ? "https://api.x.ai/v1/chat/completions"
-  : "https://api.groq.com/openai/v1/chat/completions";
-const ACTIVE_MODEL = isXai
-  ? process.env.GROQ_MODEL || "grok-4-fast"
-  : GROQ_MODEL;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DEFAULT_NETWORK_BUFFER_SECONDS = 15;
 const DEFAULT_PAGE_SIZE = 10;
 class ExamService {
@@ -127,7 +119,7 @@ class ExamService {
     pageSize = DEFAULT_PAGE_SIZE,
   }) {
     const session = await examRepository.findSessionById(sessionId, userId);
-    if (!session || session.exam_id !== Number(examId)) {
+    if (session?.exam_id !== Number(examId)) {
       throw new AppException(ApplicationCode.EXAM_SESSION_NOT_FOUND);
     }
     if (session.status !== "IN_PROGRESS") {
@@ -146,7 +138,7 @@ class ExamService {
   }
   async cancelExam(userId, examId, sessionId) {
     const session = await examRepository.findSessionById(sessionId, userId);
-    if (!session || session.exam_id !== Number(examId)) {
+    if (session?.exam_id !== Number(examId)) {
       throw new AppException(ApplicationCode.EXAM_SESSION_INVALID);
     }
     if (session.status !== "IN_PROGRESS") {
@@ -162,7 +154,7 @@ class ExamService {
     };
   }
   async _validateAntiCheat(session, exam, examId) {
-    if (!session || session.exam_id !== Number(examId)) {
+    if (session?.exam_id !== Number(examId)) {
       throw new AppException(ApplicationCode.EXAM_SESSION_NOT_FOUND);
     }
     if (session.status === "SUBMITTED") {
@@ -394,7 +386,7 @@ class ExamService {
     if (typeof feedback.commonMistakes === "string") {
       const cleaned = feedback.commonMistakes.replace(/\bQ(\d+):/gi, "Câu $1:");
       feedback.commonMistakes = cleaned
-        .split(/(?:^|\s+)(?:\d+[\.\)]\s+)/)
+        .split(/\b\d+[.)]\s+/)
         .map((s) => s.trim())
         .filter(Boolean);
     }
@@ -448,16 +440,16 @@ class ExamService {
   }
 
   async getManagedExamDetail(examId) {
-    const id = parseInt(examId, 10);
-    if (isNaN(id)) throw new AppException(ApplicationCode.EXAM_ID_INVALID);
+    const id = Number.parseInt(examId, 10);
+    if (Number.isNaN(id)) throw new AppException(ApplicationCode.EXAM_ID_INVALID);
     const exam = await examRepository.findManagedDetail(id);
     if (!exam) throw new AppException(ApplicationCode.EXAM_NOT_FOUND);
     return exam;
   }
 
   async deleteExam(examId) {
-    const id = parseInt(examId, 10);
-    if (isNaN(id)) throw new AppException(ApplicationCode.EXAM_ID_INVALID);
+    const id = Number.parseInt(examId, 10);
+    if (Number.isNaN(id)) throw new AppException(ApplicationCode.EXAM_ID_INVALID);
     const deleted = await examRepository.deleteWithRelations(id);
     if (!deleted) throw new AppException(ApplicationCode.EXAM_NOT_FOUND);
     return deleted;
@@ -472,78 +464,9 @@ class ExamService {
     examType = "TOPIC",
   }) {
     const questionCount = Number(count);
-    let plan;
-    try { plan = getExamPlan(questionCount); } catch {
-      throw new AppException(ApplicationCode.EXAM_GENERATION_COUNT_INVALID, { min: examPolicy.minQuestions, max: examPolicy.maxQuestions });
-    }
-    const examDuration = duration == null ? plan.minimumDurationMinutes : Number(duration);
-    if (!Number.isInteger(examDuration) || examDuration < plan.minimumDurationMinutes || examDuration > examPolicy.maxDurationMinutes) {
-      throw new AppException(ApplicationCode.EXAM_GENERATION_DURATION_INVALID, { count: questionCount, min: plan.minimumDurationMinutes, max: examPolicy.maxDurationMinutes });
-    }
-    let targetTopic = null;
-    let finalTitle = title ? title.trim() : "";
-    if (examType === "TOPIC") {
-      const tId = parseInt(topicId, 10);
-      if (isNaN(tId)) {
-        throw new AppException(ApplicationCode.TOPIC_ID_INVALID);
-      }
-      targetTopic = await topicRepository.findById(tId);
-      if (!targetTopic) {
-        throw new AppException(ApplicationCode.TOPIC_NOT_FOUND);
-      }
-      if (!finalTitle) {
-        finalTitle = `Đề thi: ${targetTopic.title}`;
-      }
-    } else {
-      if (!finalTitle) {
-        finalTitle = "Bài kiểm tra đầu vào (Placement Test)";
-      }
-    }
-    let questions = [];
-    let generationSource = "DATABASE";
-    let generationError = null;
-    const aiEnabled = await systemSettingService.get(
-      "ai.enable_generation",
-      true,
-    );
-    if (method === "AI" && !GROQ_API_KEY) {
-      throw new AppException(ApplicationCode.AI_CONFIGURATION_REQUIRED);
-    }
-    if (method === "AI" && !aiEnabled) {
-      throw new AppException(ApplicationCode.EXAM_GENERATION_DISABLED);
-    }
-    if ((method === "AI" || method === "AUTO") && GROQ_API_KEY && aiEnabled) {
-      try {
-        const context = examType === "PLACEMENT" ? "Placement test covering everyday English, grammar and vocabulary from A1 to C2" : `${targetTopic.title}. ${targetTopic.description || ""}`;
-        questions = await generatePlannedQuestions(context, questionCount, prompt => this._callGroq(prompt));
-        questions = this._validateQuestions({ questions }, questionCount);
-        generationSource = "AI (Groq/LLM)";
-      } catch (aiError) {
-        generationError = aiError;
-        console.warn("AI generation thất bại:", safeErrorSummary(aiError));
-        if (method === "AI") {
-          throw aiError;
-        }
-      }
-    }
-    if (questions.length === 0) {
-      if (examType === "TOPIC") {
-        try {
-          questions = await this._generateQuestionsFromDb(targetTopic, questionCount);
-        } catch (error) {
-          if (generationError) throw generationError;
-          if (!GROQ_API_KEY && method !== "DATABASE") throw new AppException(ApplicationCode.AI_CONFIGURATION_REQUIRED);
-          if (!aiEnabled && method !== "DATABASE") throw new AppException(ApplicationCode.EXAM_GENERATION_DISABLED);
-          throw error;
-        }
-        generationSource = "Ngân hàng câu hỏi (Database)";
-      } else {
-        throw new AppException(ApplicationCode.PLACEMENT_AI_REQUIRED);
-      }
-    }
-    if (questions.length === 0) {
-      throw new AppException(ApplicationCode.EXAM_QUESTIONS_NOT_GENERATED);
-    }
+    const { plan, examDuration } = this._generationPlan(questionCount, duration);
+    const { targetTopic, finalTitle } = await this._generationContext(topicId, title, examType);
+    const { questions, generationSource } = await this._generationQuestions({ method, examType, targetTopic, questionCount });
     const examId = await examRepository.createWithQuestions({
       topicId: targetTopic ? targetTopic.id : null,
       title: finalTitle,
@@ -566,48 +489,71 @@ class ExamService {
     };
   }
 
-  async _callGroq(prompt, { retries = 3 } = {}) {
-    for (let attempt = 1; attempt <= retries; attempt++) {
-      const res = await fetch(GROQ_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${GROQ_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: ACTIVE_MODEL,
-          messages: [
-            {
-              role: "user",
-              content: prompt,
-            },
-          ],
-          temperature: 0.7,
-          response_format: {
-            type: "json_object",
-          },
-        }),
-      });
-      if (res.status === 429) {
-        const wait = 2500 * attempt;
-        await sleep(wait);
-        continue;
-      }
-      if (!res.ok) {
-        throw new AppException(ApplicationCode.AI_REQUEST_FAILED, {
-          status: res.status,
-        });
-      }
-      const data = await res.json();
-      const content = data.choices?.[0]?.message?.content;
-      if (!content) throw new AppException(ApplicationCode.AI_RESPONSE_EMPTY);
-      try {
-        return JSON.parse(content);
-      } catch (e) {
-        throw new AppException(ApplicationCode.AI_RESPONSE_INVALID);
-      }
+  _generationPlan(questionCount, duration) {
+    let plan;
+    try { plan = getExamPlan(questionCount); } catch {
+      throw new AppException(ApplicationCode.EXAM_GENERATION_COUNT_INVALID, { min: examPolicy.minQuestions, max: examPolicy.maxQuestions });
     }
-    throw new AppException(ApplicationCode.AI_RATE_LIMITED);
+    const examDuration = duration == null ? plan.minimumDurationMinutes : Number(duration);
+    if (!Number.isInteger(examDuration) || examDuration < plan.minimumDurationMinutes || examDuration > examPolicy.maxDurationMinutes) {
+      throw new AppException(ApplicationCode.EXAM_GENERATION_DURATION_INVALID, { count: questionCount, min: plan.minimumDurationMinutes, max: examPolicy.maxDurationMinutes });
+    }
+    return { plan, examDuration };
+  }
+  async _generationContext(topicId, title, examType) {
+    let targetTopic = null;
+    let finalTitle = title ? title.trim() : "";
+    if (examType === "TOPIC") {
+      const tId = Number.parseInt(topicId, 10);
+      if (Number.isNaN(tId)) {
+        throw new AppException(ApplicationCode.TOPIC_ID_INVALID);
+      }
+      targetTopic = await topicRepository.findById(tId);
+      if (!targetTopic) {
+        throw new AppException(ApplicationCode.TOPIC_NOT_FOUND);
+      }
+      if (!finalTitle) {
+        finalTitle = `Đề thi: ${targetTopic.title}`;
+      }
+    } else if (!finalTitle) {
+      finalTitle = "Bài kiểm tra đầu vào (Placement Test)";
+    }
+    return { targetTopic, finalTitle };
+  }
+  async _tryAiGeneration({ method, examType, targetTopic, questionCount, aiEnabled }) {
+    if (method === "AI" && !GROQ_API_KEY) throw new AppException(ApplicationCode.AI_CONFIGURATION_REQUIRED);
+    if (method === "AI" && !aiEnabled) throw new AppException(ApplicationCode.EXAM_GENERATION_DISABLED);
+    const shouldGenerate = ["AI", "AUTO"].includes(method) && GROQ_API_KEY && aiEnabled;
+    if (!shouldGenerate) return {};
+    try {
+      const context = examType === "PLACEMENT" ? "Placement test covering everyday English, grammar and vocabulary from A1 to C2" : `${targetTopic.title}. ${targetTopic.description || ""}`;
+      const generated = await generatePlannedQuestions(context, questionCount, requestAiJson);
+      return { questions: this._validateQuestions({ questions: generated }, questionCount) };
+    } catch (error) {
+      console.warn("AI generation thất bại:", safeErrorSummary(error));
+      if (method === "AI") throw error;
+      return { error };
+    }
+  }
+  async _generationQuestions(options) {
+    const { method, examType, targetTopic, questionCount } = options;
+    const aiEnabled = await systemSettingService.get("ai.enable_generation", true);
+    const generated = await this._tryAiGeneration({ ...options, aiEnabled });
+    if (generated.questions?.length) return { questions: generated.questions, generationSource: "AI (Groq/LLM)" };
+    if (examType !== "TOPIC") throw new AppException(ApplicationCode.PLACEMENT_AI_REQUIRED);
+    try {
+      const questions = await this._generateQuestionsFromDb(targetTopic, questionCount);
+      return { questions, generationSource: "Ngân hàng câu hỏi (Database)" };
+    } catch (error) {
+      if (generated.error) throw generated.error;
+      if (!GROQ_API_KEY && method !== "DATABASE") throw new AppException(ApplicationCode.AI_CONFIGURATION_REQUIRED);
+      if (!aiEnabled && method !== "DATABASE") throw new AppException(ApplicationCode.EXAM_GENERATION_DISABLED);
+      throw error;
+    }
+  }
+
+  _callGroq(prompt, options) {
+    return requestAiJson(prompt, options);
   }
 
   _validateQuestions(parsed, expectedCount) {

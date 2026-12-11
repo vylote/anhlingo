@@ -15,6 +15,19 @@ export default function AuthLayout({
   } = useTheme();
   const user = useSelector(state => state.auth?.user);
   const showAuthAction = mode !== "onboarding" && !user;
+  function _resolveValue() {
+    if (onBack) {
+      return <button type="button" onClick={onBack} aria-label="Quay lại" className="auth-header-control auth-header-icon text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+                <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
+              </button>;
+    }
+    if (onClose) {
+      return <button type="button" onClick={onClose} aria-label="Đóng" className="auth-header-control auth-header-icon text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+                <X className="w-4 h-4 stroke-[2.5]" />
+              </button>;
+    }
+    return null;
+  }
   return <div className="auth-layout min-h-dvh w-full bg-study-background dark:bg-[#16171d] text-gray-900 dark:text-gray-100 flex flex-col justify-between transition-colors duration-200 select-none">
 
       <header className="w-full border-b-2 border-study-border dark:border-gray-800 bg-study-sidebar/80 dark:bg-[#16171d]/80 backdrop-blur-md sticky top-0 z-40 transition-colors">
@@ -22,7 +35,7 @@ export default function AuthLayout({
 
           <Link to="/" className="flex items-center gap-2.5 group cursor-pointer">
             <div className="w-9 h-9 rounded-2xl bg-gradient-to-b from-auth-brand to-[#46a302] p-1 flex items-center justify-center shadow-md shadow-[#58cc02]/25 border-b-3 border-[#3b8702] group-hover:scale-105 transition-transform shrink-0">
-              <svg viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-xs">
+              <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-xs">
                 <rect x="3" y="4" width="30" height="28" rx="14" fill="var(--color-auth-brand)" />
                 <ellipse cx="18" cy="24" rx="9" ry="7" fill="#6fe318" />
                 <circle cx="12" cy="14" r="5.5" fill="white" />
@@ -63,11 +76,7 @@ export default function AuthLayout({
             </button>
 
 
-            {onBack ? <button type="button" onClick={onBack} aria-label="Quay lại" className="auth-header-control auth-header-icon text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
-                <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
-              </button> : onClose ? <button type="button" onClick={onClose} aria-label="Đóng" className="auth-header-control auth-header-icon text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
-                <X className="w-4 h-4 stroke-[2.5]" />
-              </button> : null}
+            {_resolveValue()}
           </div>
         </div>
       </header>

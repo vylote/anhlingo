@@ -6,7 +6,7 @@ const {
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const ms = require("ms");
-const crypto = require("crypto");
+const crypto = require("node:crypto");
 const userRepository = require("../repositories/user.repository");
 const roleRepository = require("../repositories/role.repository");
 const redisClient = require("../config/redis");

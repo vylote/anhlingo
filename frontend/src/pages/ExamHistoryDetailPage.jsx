@@ -49,7 +49,7 @@ function HistoryDetail({ resultId }) {
   return (
     <ExamLayout title={result?.exam_title || "Lịch sử làm đề"} onExit={() => navigate("/profile")} exitLabel="Đóng">
       <div className="mx-auto max-w-[840px] space-y-5">
-        {!current && <p role="status">Đang tải lần làm bài…</p>}
+        {!current && <output >Đang tải lần làm bài…</output>}
         {current?.error && <div><p role="alert">{current.error}</p><button type="button" className="mt-2 rounded-lg border px-3 py-2" onClick={() => setRevision(value => value + 1)}>Thử lại</button></div>}
         {current && !current.error && !result && <p>Không có dữ liệu cho lần làm bài này.</p>}
         {result && (

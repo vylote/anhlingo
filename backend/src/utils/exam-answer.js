@@ -1,6 +1,6 @@
 const { types, maxAnswerLength } = require("../../../shared/exam-question-policy.json");
 const normalizeText = value => String(value ?? "").normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
-const normalizeOptions = value => String(value || "").split(",").map(v => v.trim()).filter(Boolean).sort().join(",");
+const normalizeOptions = value => String(value || "").split(",").map(v => v.trim()).filter(Boolean).sort((a, b) => a.localeCompare(b)).join(",");
 function isValidAnswer(question, value) {
   if (typeof value !== "string" || value.length > maxAnswerLength) return false;
   const type = question.question_type || types[0];

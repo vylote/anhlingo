@@ -33,7 +33,9 @@ export default function AdminUsersPage() {
   const [{
     sortBy,
     order
-  }, setSort] = useState({ ...DEFAULT_LIST_ORDER });
+  }, setSort] = useState({
+    ...DEFAULT_LIST_ORDER
+  });
   const [loading, setLoading] = useState(true);
   const usersRequest = useRef(null);
   const [search, setSearch] = useState("");
@@ -102,7 +104,7 @@ export default function AdminUsersPage() {
     setUpdatingRole(true);
     try {
       await api.put(`/admin/users/${selectedUserForRole.id}/role`, {
-        role_id: parseInt(newRoleId, 10)
+        role_id: Number.parseInt(newRoleId, 10)
       });
       toast.success(`Đã cập nhật vai trò cho người dùng ${selectedUserForRole.username}!`);
       handleCloseRoleModal();
@@ -112,6 +114,87 @@ export default function AdminUsersPage() {
       setUpdatingRole(false);
     }
   };
+  function _resolveValue() {
+    if (loading) {
+      return <tr>
+                    <td colSpan="6" className="py-12 text-center text-gray-400 font-semibold">
+                      <div className="w-8 h-8 border-3 border-admin-accent-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                      <output>Đang tải dữ liệu người dùng...</output>
+                    </td>
+                  </tr>;
+    }
+    if (listError) {
+      return <tr><td colSpan={6} className="p-4 text-center"><p role="alert">{listError}</p><button type="button" className="mt-2 rounded-lg border px-3 py-2" onClick={() => fetchUsers(pagination.page)}>Thử lại</button></td></tr>;
+    }
+    if (users.length === 0) {
+      return <tr>
+                    <td colSpan="6" className="py-12 text-center text-gray-400 font-semibold">
+                      Không tìm thấy người dùng nào phù hợp với bộ lọc.
+                    </td>
+                  </tr>;
+    }
+    return users.map(u => {
+      const isSelf = Number(u.id) === Number(currentAdmin?.id);
+      const isAdmin = u.role_code === "ADMIN";
+      const tierMeta = u.tier ? TIER_META[u.tier] : null;
+      return <tr key={u.id} className="hover:bg-admin-accent-500/5 dark:hover:bg-admin-accent-500/10 transition-colors">
+
+                        <td className="py-2 px-3 sm:px-4 text-gray-600 dark:text-gray-300 font-mono text-xs">
+                          {u.id}
+                        </td>
+
+
+                        <td className="py-2 px-3 sm:px-4">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white font-black text-sm shrink-0 shadow-xs ${isAdmin ? "bg-gradient-to-br from-admin-accent-600 to-admin-accent-800" : "bg-gradient-to-br from-[#58cc02] to-[#46a302]"}`}>
+                              {u.username?.[0]?.toUpperCase() || "U"}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-black text-gray-950 dark:text-white truncate">
+                                  {u.username}
+                                </span>
+                                {isSelf && <span className="text-xs font-normal text-gray-600 dark:text-gray-400">
+                                    (Bạn)
+                                  </span>}
+                              </div>
+                              <span className="text-xs text-gray-500 dark:text-gray-400 block truncate">
+                                {u.email}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+
+
+                        <td className="py-3.5 px-4 text-gray-800 dark:text-gray-200 font-medium">
+                          {u.role_name || u.role_code}
+                        </td>
+
+
+                        <td className="py-3.5 px-4 text-gray-800 dark:text-gray-200 font-medium">
+                          {tierMeta?.label || "Chưa đánh giá"}
+                        </td>
+
+
+                        <td className="py-3.5 px-4 text-xs text-gray-500 dark:text-gray-400 font-medium whitespace-nowrap">
+                          {u.created_at ? new Date(u.created_at).toLocaleDateString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric"
+          }) : "–"}
+                        </td>
+
+
+                        <td className="py-2 px-3 sm:px-4 whitespace-nowrap">
+                          <div className="flex items-center gap-1.5">
+                            <button type="button" onClick={() => handleOpenRoleModal(u)} title="Đổi vai trò" aria-label={`Đổi vai trò của ${u.username}`} className="inline-flex h-8 w-8 items-center justify-center rounded text-gray-600 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors cursor-pointer">
+                              <UserCog className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>;
+    });
+  }
   return <AdminLayout>
       <div className="flex flex-col gap-3 text-left">
         <h1 className="sr-only">Người dùng</h1>
@@ -155,7 +238,7 @@ export default function AdminUsersPage() {
 
 
         <div className="rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] shadow-sm overflow-hidden">
-          <div role="region" aria-label="Danh sách người dùng" tabIndex={0} aria-busy={loading} className="overflow-x-auto">
+          <section aria-label="Danh sách người dùng" tabIndex={0} aria-busy={loading} className="overflow-x-auto">
             <table aria-label="Danh sách người dùng" className="data-table w-full text-left border-collapse">
               <thead className="text-center">
                 <tr className="bg-gray-50/75 dark:bg-gray-800/60 text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -178,86 +261,17 @@ export default function AdminUsersPage() {
               </thead>
 
               <tbody className="text-xs sm:text-sm font-bold text-left">
-                {loading ? <tr>
-                    <td colSpan="6" className="py-12 text-center text-gray-400 font-semibold">
-                      <div className="w-8 h-8 border-3 border-admin-accent-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                      <span role="status">Đang tải dữ liệu người dùng...</span>
-                    </td>
-                  </tr> : listError ? <tr><td colSpan={6} className="p-4 text-center"><p role="alert">{listError}</p><button type="button" className="mt-2 rounded-lg border px-3 py-2" onClick={() => fetchUsers(pagination.page)}>Thử lại</button></td></tr> : users.length === 0 ? <tr>
-                    <td colSpan="6" className="py-12 text-center text-gray-400 font-semibold">
-                      Không tìm thấy người dùng nào phù hợp với bộ lọc.
-                    </td>
-                  </tr> : users.map(u => {
-                const isSelf = Number(u.id) === Number(currentAdmin?.id);
-                const isAdmin = u.role_code === "ADMIN";
-                const tierMeta = u.tier ? TIER_META[u.tier] : null;
-                return <tr key={u.id} className="hover:bg-admin-accent-500/5 dark:hover:bg-admin-accent-500/10 transition-colors">
-
-                        <td className="py-2 px-3 sm:px-4 text-gray-600 dark:text-gray-300 font-mono text-xs">
-                          {u.id}
-                        </td>
-
-
-                        <td className="py-2 px-3 sm:px-4">
-                          <div className="flex items-center gap-3">
-                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white font-black text-sm shrink-0 shadow-xs ${isAdmin ? "bg-gradient-to-br from-admin-accent-600 to-admin-accent-800" : "bg-gradient-to-br from-[#58cc02] to-[#46a302]"}`}>
-                              {u.username?.[0]?.toUpperCase() || "U"}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-black text-gray-950 dark:text-white truncate">
-                                  {u.username}
-                                </span>
-                                {isSelf && <span className="text-xs font-normal text-gray-600 dark:text-gray-400">
-                                    (Bạn)
-                                  </span>}
-                              </div>
-                              <span className="text-xs text-gray-500 dark:text-gray-400 block truncate">
-                                {u.email}
-                              </span>
-                            </div>
-                          </div>
-                        </td>
-
-
-                        <td className="py-3.5 px-4 text-gray-800 dark:text-gray-200 font-medium">
-                          {u.role_name || u.role_code}
-                        </td>
-
-
-                        <td className="py-3.5 px-4 text-gray-800 dark:text-gray-200 font-medium">
-                          {tierMeta?.label || "Chưa đánh giá"}
-                        </td>
-
-
-                        <td className="py-3.5 px-4 text-xs text-gray-500 dark:text-gray-400 font-medium whitespace-nowrap">
-                          {u.created_at ? new Date(u.created_at).toLocaleDateString("vi-VN", {
-                      day: "2-digit",
-                      month: "2-digit",
-                      year: "numeric"
-                    }) : "–"}
-                        </td>
-
-
-                        <td className="py-2 px-3 sm:px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-1.5">
-                            <button type="button" onClick={() => handleOpenRoleModal(u)} title="Đổi vai trò" aria-label={`Đổi vai trò của ${u.username}`} className="inline-flex h-8 w-8 items-center justify-center rounded text-gray-600 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors cursor-pointer">
-                              <UserCog className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>;
-              })}
+                {_resolveValue()}
               </tbody>
             </table>
-          </div>
+          </section>
 
           <Pagination page={pagination.page} totalPages={pagination.totalPages} onChange={fetchUsers} disabled={loading} maxButtons={3} summary={`${pagination.total} người dùng`} className="border-t border-study-border px-4 py-2 dark:border-gray-700" />
         </div>
 
 
         {selectedUserForRole && <ModalDialog aria-labelledby="role-dialog-title" onClose={handleCloseRoleModal} className="max-w-sm p-0">
-            <div className="relative max-w-sm w-full max-h-[90dvh] overflow-y-auto rounded-2xl border border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] p-4 shadow-2xl text-left [overflow-wrap:anywhere]" onClick={e => e.stopPropagation()}>
+            <div className="relative max-w-sm w-full max-h-[90dvh] overflow-y-auto rounded-2xl border border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] p-4 shadow-2xl text-left [overflow-wrap:anywhere]">
 
               <button type="button" onClick={handleCloseRoleModal} aria-label="Đóng phân quyền vai trò" className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center text-gray-500 dark:text-gray-300 font-black text-sm cursor-pointer transition-colors">
                 <X className="w-4 h-4" />

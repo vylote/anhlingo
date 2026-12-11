@@ -14,6 +14,14 @@ MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 DEFAULT_SET = os.path.join(script_dir, "data", "polysemy_test_set.json")
 
 
+def resolve_data_file(value, root):
+    directory = os.path.realpath(root)
+    candidate = os.path.realpath(value)
+    if os.path.commonpath([directory, candidate]) != directory or not os.path.isfile(candidate):
+        raise ValueError("Input file must be an existing file inside the script data directory")
+    return candidate
+
+
 def load_corpus(conn):
     cur = conn.cursor()
     cur.execute("SELECT id, title FROM topics")
@@ -39,12 +47,21 @@ def load_corpus(conn):
     return word_info, per_word
 
 
+def evaluate_topic(case, seen, expected):
+    if not case.get("expected_topic"):
+        return 0, 0, ""
+    topic = next((value[2] for value in seen.values() if value[0] == expected), None)
+    ok = topic == case["expected_topic"]
+    suffix = "OK" if ok else "XX"
+    return 1, int(ok), f"{topic or '(none)'} {suffix}"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--set", default=DEFAULT_SET)
     args = parser.parse_args()
 
-    with open(args.set, "r", encoding="utf-8") as fh:
+    with open(resolve_data_file(args.set, os.path.join(script_dir, "data")), "r", encoding="utf-8") as fh:
         cases = json.load(fh)["cases"]
 
     model = SentenceTransformer(MODEL_NAME)
@@ -62,7 +79,7 @@ def main():
         raise SystemExit("Chưa có embedding để đánh giá.")
     all_vecs = np.asarray([o[1] for o in order], dtype=np.float32)
     all_vecs /= np.linalg.norm(all_vecs, axis=1, keepdims=True).clip(min=1e-9)
-    all_meta = [o for o in order]
+    all_meta = list(order)
 
     query_vecs = model.encode([c["query"] for c in cases], convert_to_numpy=True)
     top1 = top5 = 0
@@ -87,14 +104,9 @@ def main():
         top1 += int(in_top1)
         top5 += int(in_top5)
 
-        topic_cell = ""
-        if case.get("expected_topic"):
-            topic_total += 1
-
-            topic = next((v[2] for v in seen.values() if v[0] == expected), None)
-            ok = topic == case["expected_topic"]
-            topic_hit += int(ok)
-            topic_cell = f"{topic or '(none)'} {'OK' if ok else 'XX'}"
+        counted, hit, topic_cell = evaluate_topic(case, seen, expected)
+        topic_total += counted
+        topic_hit += hit
 
         print(f"{case['query'][:60]:60}  {expected:12}  {top1_word:12}  {str(in_top5):8}  {topic_cell}")
 

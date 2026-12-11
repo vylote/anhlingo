@@ -4,7 +4,7 @@ const systemSettingService = require("./system-setting.service");
 const { ApplicationCode } = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 const DEFAULT_DAILY_TARGET = 10;
-const VALID_STATUSES = ["NEW", "LEARNING", "MASTERED"];
+const VALID_STATUSES = new Set(["NEW", "LEARNING", "MASTERED"]);
 class FlashcardService {
   async _getDailyTarget() {
     return await systemSettingService.get(
@@ -49,7 +49,7 @@ class FlashcardService {
     return this._buildDailySetForTopic(userId, topic);
   }
   async updateStatus(userId, flashcardId, newStatus) {
-    if (!VALID_STATUSES.includes(newStatus)) {
+    if (!VALID_STATUSES.has(newStatus)) {
       throw new AppException(ApplicationCode.FLASHCARD_STATUS_INVALID, {
         status: newStatus,
       });

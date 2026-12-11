@@ -144,9 +144,9 @@ export default function AdminSettingsPage() {
     return groups;
   }, [filteredSettings]);
   const masteryWeights = useMemo(() => {
-    const v = parseFloat(formValues["learning.vocab_weight"]) || 0;
-    const e = parseFloat(formValues["learning.exam_weight"]) || 0;
-    const l = parseFloat(formValues["learning.lesson_weight"]) || 0;
+    const v = Number.parseFloat(formValues["learning.vocab_weight"]) || 0;
+    const e = Number.parseFloat(formValues["learning.exam_weight"]) || 0;
+    const l = Number.parseFloat(formValues["learning.lesson_weight"]) || 0;
     const sum = v + e + l;
     return {
       vocab: v,
@@ -156,6 +156,160 @@ export default function AdminSettingsPage() {
       isValid: Math.abs(sum - 1.0) < 0.01
     };
   }, [formValues]);
+  function _resolveValue() {
+    if (loading) {
+      return <div className="py-20 flex flex-col items-center justify-center gap-3">
+                <div className="w-10 h-10 border-4 border-admin-accent-600 border-t-transparent rounded-full animate-spin" />
+                <p className="text-xs font-black uppercase tracking-wider text-gray-500">
+                  Đang tải danh sách cấu hình hệ thống...
+                </p>
+              </div>;
+    }
+    if (Object.keys(groupedList).length === 0) {
+      return <div className="py-16 text-center text-gray-500 font-bold">
+                Không tìm thấy thông số nào trong nhóm này.
+              </div>;
+    }
+    return <div className="flex flex-col gap-8">
+                {Object.entries(groupedList).map(([grpKey, items]) => {
+        const meta = GROUP_META[grpKey] || {
+          title: grpKey,
+          desc: "",
+          icon: SlidersHorizontal,
+          badgeColor: "bg-gray-500/15 text-gray-700 border-gray-500/30"
+        };
+        const GroupIcon = meta.icon;
+        return <div key={grpKey} className="p-5 sm:p-6 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-5 transition-all">
+
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-study-muted dark:border-gray-700/60">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-2xl bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 flex items-center justify-center font-black shrink-0">
+                            <GroupIcon className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <h2 className="text-lg font-black text-gray-950 dark:text-white tracking-tight">
+                              {meta.title}
+                            </h2>
+                            <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 font-medium">
+                              {meta.desc}
+                            </p>
+                          </div>
+                        </div>
+
+                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border self-start sm:self-auto ${meta.badgeColor}`}>
+                          <span>{items.length} THÔNG SỐ</span>
+                        </span>
+                      </div>
+
+
+                      {grpKey === "LEARNING" && <div className="p-4 rounded-2xl bg-study-sidebar dark:bg-gray-800/60 border border-study-border dark:border-gray-700 flex flex-col gap-2.5">
+                          <div className="flex items-center justify-between text-xs font-black">
+                            <span className="text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
+                              <Info className="w-4 h-4 text-admin-accent-600 dark:text-admin-accent-400" />
+                              <span>Tổng phân bổ Trọng số Độ thành thạo (Mastery)</span>
+                            </span>
+                            <span className={`px-2 py-0.5 rounded-lg text-xs font-black ${masteryWeights.isValid ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400" : "bg-rose-500/20 text-rose-800 dark:text-rose-400"}`}>
+                              Tổng: {Math.round(masteryWeights.sum * 100)}%{" "}
+                              {masteryWeights.isValid ? "✓ Chuẩn (100%)" : "⚠️ Cần bằng 100%"}
+                            </span>
+                          </div>
+
+
+                          <div className="w-full h-3.5 rounded-full bg-study-border dark:bg-gray-700 overflow-hidden flex">
+                            <div style={{
+                width: `${Math.max(0, Math.min(100, masteryWeights.vocab / (masteryWeights.sum || 1) * 100))}%`
+              }} className="h-full bg-blue-500 transition-all duration-300" title={`Từ vựng: ${Math.round(masteryWeights.vocab * 100)}%`} />
+                            <div style={{
+                width: `${Math.max(0, Math.min(100, masteryWeights.exam / (masteryWeights.sum || 1) * 100))}%`
+              }} className="h-full bg-admin-accent-500 transition-all duration-300" title={`Bài thi: ${Math.round(masteryWeights.exam * 100)}%`} />
+                            <div style={{
+                width: `${Math.max(0, Math.min(100, masteryWeights.lesson / (masteryWeights.sum || 1) * 100))}%`
+              }} className="h-full bg-emerald-500 transition-all duration-300" title={`Bài học: ${Math.round(masteryWeights.lesson * 100)}%`} />
+                          </div>
+
+                          <div className="flex items-center gap-4 text-[11px] font-bold text-gray-600 dark:text-gray-400 flex-wrap">
+                            <span className="flex items-center gap-1.5">
+                              <span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block" />
+                              Từ vựng ({Math.round(masteryWeights.vocab * 100)}%)
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <span className="w-2.5 h-2.5 rounded-full bg-admin-accent-500 inline-block" />
+                              Bài thi ({Math.round(masteryWeights.exam * 100)}%)
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
+                              Bài thực hành ({Math.round(masteryWeights.lesson * 100)}%)
+                            </span>
+                          </div>
+                        </div>}
+
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {items.map(item => {
+              const currentValue = formValues[item.key] ?? item.value;
+              const isModified = String(currentValue) !== String(originalSettings[item.key]);
+              function _resolveValue2() {
+                if (item.dataType === "boolean") {
+                  return <div className="flex items-center gap-2.5 shrink-0">
+                                    <span className={`text-xs font-black ${currentValue ? "text-emerald-700 dark:text-emerald-400" : "text-gray-600 dark:text-gray-400"}`}>
+                                      {currentValue ? "Đang bật" : "Đang tắt"}
+                                    </span>
+                                    <button type="button" onClick={() => handleChange(item.key, !currentValue)} className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${currentValue ? "bg-emerald-600" : "bg-gray-300 dark:bg-gray-700"}`}>
+                                      <span className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-study-surface shadow-md ring-0 transition duration-200 ease-in-out ${currentValue ? "translate-x-6" : "translate-x-0"}`} />
+                                    </button>
+                                  </div>;
+                }
+                if (item.dataType === "number") {
+                  return <div className="flex items-center gap-1.5 shrink-0">
+                                    <input type="number" step={item.key.includes("weight") || item.key.includes("max") ? "0.05" : "1"} value={currentValue} onChange={e => handleChange(item.key, Number.parseFloat(e.target.value) || 0)} className="w-24 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-black text-right text-sm focus:outline-hidden focus:border-admin-accent-600 transition-all" />
+                                    {item.key.includes("threshold") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
+                                        %
+                                      </span>}
+                                    {item.key.includes("seconds") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
+                                        giây
+                                      </span>}
+                                    {item.key.includes("lesson") && !item.key.includes("weight") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
+                                        mục
+                                      </span>}
+                                    {item.key.includes("target") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
+                                        từ
+                                      </span>}
+                                  </div>;
+                }
+                return <input type="text" value={currentValue} onChange={e => handleChange(item.key, e.target.value)} className="w-48 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-medium text-xs focus:outline-hidden focus:border-admin-accent-600 transition-all" />;
+              }
+              return <div key={item.key} className={`p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${isModified ? "bg-admin-accent-50/50 dark:bg-admin-accent-950/20 border-admin-accent-400 dark:border-admin-accent-600/70 shadow-xs" : "bg-study-surface dark:bg-gray-800/40 border-data-divider hover:border-study-border dark:hover:border-gray-600"}`}>
+
+                              <div>
+                                <div className="flex items-center justify-between gap-2 mb-1">
+                                  <h3 className="text-sm font-black text-gray-950 dark:text-white leading-snug">
+                                    {item.label}
+                                  </h3>
+                                  {isModified && <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-admin-accent-600 text-white shrink-0 animate-pulse">
+                                      Đã sửa
+                                    </span>}
+                                </div>
+                                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium leading-relaxed">
+                                  {item.description}
+                                </p>
+                              </div>
+
+
+                              <div className="pt-2 border-t border-study-muted dark:border-gray-700/60 flex items-center justify-between gap-3">
+                                <span className="text-[11px] font-mono text-gray-600 dark:text-gray-400 select-all truncate">
+                                  {item.key}
+                                </span>
+
+
+                                {_resolveValue2()}
+                              </div>
+                            </div>;
+            })}
+                      </div>
+                    </div>;
+      })}
+              </div>;
+  }
   return <AdminLayout>
       <div className="flex flex-col gap-6 pb-16 w-full max-w-7xl mx-auto">
 
@@ -164,7 +318,10 @@ export default function AdminSettingsPage() {
 
 
           <div className="flex items-center gap-2.5 flex-wrap">
-            <button type="button" onClick={() => { setLoading(true); fetchSettings(); }} disabled={loading || saving} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50" title="Tải lại từ máy chủ">
+            <button type="button" onClick={() => {
+            setLoading(true);
+            fetchSettings();
+          }} disabled={loading || saving} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50" title="Tải lại từ máy chủ">
               <RotateCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">Làm mới</span>
             </button>
@@ -293,143 +450,7 @@ export default function AdminSettingsPage() {
 
 
           <main className="flex-1 w-full min-w-0 flex flex-col gap-6">
-            {loading ? <div className="py-20 flex flex-col items-center justify-center gap-3">
-                <div className="w-10 h-10 border-4 border-admin-accent-600 border-t-transparent rounded-full animate-spin" />
-                <p className="text-xs font-black uppercase tracking-wider text-gray-500">
-                  Đang tải danh sách cấu hình hệ thống...
-                </p>
-              </div> : Object.keys(groupedList).length === 0 ? <div className="py-16 text-center text-gray-500 font-bold">
-                Không tìm thấy thông số nào trong nhóm này.
-              </div> : <div className="flex flex-col gap-8">
-                {Object.entries(groupedList).map(([grpKey, items]) => {
-              const meta = GROUP_META[grpKey] || {
-                title: grpKey,
-                desc: "",
-                icon: SlidersHorizontal,
-                badgeColor: "bg-gray-500/15 text-gray-700 border-gray-500/30"
-              };
-              const GroupIcon = meta.icon;
-              return <div key={grpKey} className="p-5 sm:p-6 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-5 transition-all">
-
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-study-muted dark:border-gray-700/60">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-2xl bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 flex items-center justify-center font-black shrink-0">
-                            <GroupIcon className="w-5 h-5" />
-                          </div>
-                          <div>
-                            <h2 className="text-lg font-black text-gray-950 dark:text-white tracking-tight">
-                              {meta.title}
-                            </h2>
-                            <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 font-medium">
-                              {meta.desc}
-                            </p>
-                          </div>
-                        </div>
-
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border self-start sm:self-auto ${meta.badgeColor}`}>
-                          <span>{items.length} THÔNG SỐ</span>
-                        </span>
-                      </div>
-
-
-                      {grpKey === "LEARNING" && <div className="p-4 rounded-2xl bg-study-sidebar dark:bg-gray-800/60 border border-study-border dark:border-gray-700 flex flex-col gap-2.5">
-                          <div className="flex items-center justify-between text-xs font-black">
-                            <span className="text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
-                              <Info className="w-4 h-4 text-admin-accent-600 dark:text-admin-accent-400" />
-                              <span>Tổng phân bổ Trọng số Độ thành thạo (Mastery)</span>
-                            </span>
-                            <span className={`px-2 py-0.5 rounded-lg text-xs font-black ${masteryWeights.isValid ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400" : "bg-rose-500/20 text-rose-800 dark:text-rose-400"}`}>
-                              Tổng: {Math.round(masteryWeights.sum * 100)}%{" "}
-                              {masteryWeights.isValid ? "✓ Chuẩn (100%)" : "⚠️ Cần bằng 100%"}
-                            </span>
-                          </div>
-
-
-                          <div className="w-full h-3.5 rounded-full bg-study-border dark:bg-gray-700 overflow-hidden flex">
-                            <div style={{
-                      width: `${Math.max(0, Math.min(100, masteryWeights.vocab / (masteryWeights.sum || 1) * 100))}%`
-                    }} className="h-full bg-blue-500 transition-all duration-300" title={`Từ vựng: ${Math.round(masteryWeights.vocab * 100)}%`} />
-                            <div style={{
-                      width: `${Math.max(0, Math.min(100, masteryWeights.exam / (masteryWeights.sum || 1) * 100))}%`
-                    }} className="h-full bg-admin-accent-500 transition-all duration-300" title={`Bài thi: ${Math.round(masteryWeights.exam * 100)}%`} />
-                            <div style={{
-                      width: `${Math.max(0, Math.min(100, masteryWeights.lesson / (masteryWeights.sum || 1) * 100))}%`
-                    }} className="h-full bg-emerald-500 transition-all duration-300" title={`Bài học: ${Math.round(masteryWeights.lesson * 100)}%`} />
-                          </div>
-
-                          <div className="flex items-center gap-4 text-[11px] font-bold text-gray-600 dark:text-gray-400 flex-wrap">
-                            <span className="flex items-center gap-1.5">
-                              <span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block" />
-                              Từ vựng ({Math.round(masteryWeights.vocab * 100)}%)
-                            </span>
-                            <span className="flex items-center gap-1.5">
-                              <span className="w-2.5 h-2.5 rounded-full bg-admin-accent-500 inline-block" />
-                              Bài thi ({Math.round(masteryWeights.exam * 100)}%)
-                            </span>
-                            <span className="flex items-center gap-1.5">
-                              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
-                              Bài thực hành ({Math.round(masteryWeights.lesson * 100)}%)
-                            </span>
-                          </div>
-                        </div>}
-
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {items.map(item => {
-                    const currentValue = formValues[item.key] ?? item.value;
-                    const isModified = String(currentValue) !== String(originalSettings[item.key]);
-                    return <div key={item.key} className={`p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${isModified ? "bg-admin-accent-50/50 dark:bg-admin-accent-950/20 border-admin-accent-400 dark:border-admin-accent-600/70 shadow-xs" : "bg-study-surface dark:bg-gray-800/40 border-data-divider hover:border-study-border dark:hover:border-gray-600"}`}>
-
-                              <div>
-                                <div className="flex items-center justify-between gap-2 mb-1">
-                                  <h3 className="text-sm font-black text-gray-950 dark:text-white leading-snug">
-                                    {item.label}
-                                  </h3>
-                                  {isModified && <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-admin-accent-600 text-white shrink-0 animate-pulse">
-                                      Đã sửa
-                                    </span>}
-                                </div>
-                                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium leading-relaxed">
-                                  {item.description}
-                                </p>
-                              </div>
-
-
-                              <div className="pt-2 border-t border-study-muted dark:border-gray-700/60 flex items-center justify-between gap-3">
-                                <span className="text-[11px] font-mono text-gray-600 dark:text-gray-400 select-all truncate">
-                                  {item.key}
-                                </span>
-
-
-                                {item.dataType === "boolean" ? <div className="flex items-center gap-2.5 shrink-0">
-                                    <span className={`text-xs font-black ${currentValue ? "text-emerald-700 dark:text-emerald-400" : "text-gray-600 dark:text-gray-400"}`}>
-                                      {currentValue ? "Đang bật" : "Đang tắt"}
-                                    </span>
-                                    <button type="button" onClick={() => handleChange(item.key, !currentValue)} className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${currentValue ? "bg-emerald-600" : "bg-gray-300 dark:bg-gray-700"}`}>
-                                      <span className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-study-surface shadow-md ring-0 transition duration-200 ease-in-out ${currentValue ? "translate-x-6" : "translate-x-0"}`} />
-                                    </button>
-                                  </div> : item.dataType === "number" ? (<div className="flex items-center gap-1.5 shrink-0">
-                                    <input type="number" step={item.key.includes("weight") || item.key.includes("max") ? "0.05" : "1"} value={currentValue} onChange={e => handleChange(item.key, parseFloat(e.target.value) || 0)} className="w-24 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-black text-right text-sm focus:outline-hidden focus:border-admin-accent-600 transition-all" />
-                                    {item.key.includes("threshold") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
-                                        %
-                                      </span>}
-                                    {item.key.includes("seconds") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
-                                        giây
-                                      </span>}
-                                    {item.key.includes("lesson") && !item.key.includes("weight") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
-                                        mục
-                                      </span>}
-                                    {item.key.includes("target") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
-                                        từ
-                                      </span>}
-                                  </div>) : (<input type="text" value={currentValue} onChange={e => handleChange(item.key, e.target.value)} className="w-48 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-medium text-xs focus:outline-hidden focus:border-admin-accent-600 transition-all" />)}
-                              </div>
-                            </div>;
-                  })}
-                      </div>
-                    </div>;
-            })}
-              </div>}
+            {_resolveValue()}
           </main>
         </div>
 
