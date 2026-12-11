@@ -4,6 +4,10 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.TextView;
+import android.text.TextWatcher;
+import android.text.Editable;
+import com.els.app.util.ExamPolicy;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.Toast;
@@ -68,6 +72,23 @@ public class AdminExamGenerateActivity extends AppCompatActivity {
         progress = findViewById(R.id.progressGenerating);
         hint = findViewById(R.id.tvGenerateHint);
         tvTopicLabel = findViewById(R.id.tvTopicLabel);
+        TextView planText = findViewById(R.id.tvExamPlan);
+        edtCount.setText(String.valueOf(ExamPolicy.minCount()));
+        edtDuration.setText(String.valueOf(ExamPolicy.minimumMinutes(ExamPolicy.minCount())));
+        planText.setText(ExamPolicy.summary(ExamPolicy.minCount()));
+        edtCount.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence value, int start, int count, int after) { }
+            public void onTextChanged(CharSequence value, int start, int before, int count) { }
+            public void afterTextChanged(Editable value) {
+                try {
+                    int count = Integer.parseInt(value.toString());
+                    planText.setText(ExamPolicy.summary(count));
+                    edtDuration.setText(String.valueOf(ExamPolicy.minimumMinutes(count)));
+                } catch (IllegalArgumentException error) {
+                    planText.setText("Số câu phải từ " + ExamPolicy.minCount() + " đến " + ExamPolicy.maxCount());
+                }
+            }
+        });
 
         spinnerMethod.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, METHOD_LABEL));
@@ -121,13 +142,22 @@ public class AdminExamGenerateActivity extends AppCompatActivity {
             topicId = topics.get(pos).getId();
         }
 
+        int count = parse(edtCount, 0);
+        int duration = parse(edtDuration, 0);
+        try {
+            int minimum = ExamPolicy.minimumMinutes(count);
+            if (duration < minimum || duration > ExamPolicy.maxDuration()) throw new IllegalArgumentException("Đề này cần từ " + minimum + " đến " + ExamPolicy.maxDuration() + " phút");
+        } catch (IllegalArgumentException error) {
+            Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
+            return;
+        }
         String title = edtTitle.getText().toString().trim();
         ApiModels.GenerateExamRequest body = new ApiModels.GenerateExamRequest(
                 topicMode ? "TOPIC" : "PLACEMENT",
                 topicId,
                 title.isEmpty() ? null : title,
-                parse(edtCount, 10),
-                parse(edtDuration, 15),
+                count,
+                duration,
                 METHOD_VALUE[spinnerMethod.getSelectedItemPosition()]);
 
         setBusy(true);

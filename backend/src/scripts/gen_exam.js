@@ -1,6 +1,10 @@
+const { generatePlannedQuestions } = require("../utils/generate-exam-questions");
+const { policy: examPolicy, getExamPlan } = require("../constants/exam-question.constants");
 require("../config/env");
 const { safeErrorSummary } = require("../utils/safe-error");
 const db = require("../config/db");
+const { isEnglishExamQuestion, hasMixedQuestionTypes, selectGeneratedQuestions } = require("../utils/exam-question-validation");
+const examRepository = require("../repositories/exam.repository");
 const topicRepository = require("../repositories/topic.repository");
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
@@ -19,7 +23,7 @@ if (GROQ_API_KEY) {
   }
 } else {
   console.log(
-    "Không phát hiện GROQ_API_KEY. Tự động chuyển sang chế độ sinh đề thi trắc nghiệm từ kho từ vựng chuẩn (8,403 từ) trong Database.",
+    "Không phát hiện GROQ_API_KEY. Dùng ngân hàng câu hỏi tiếng Anh có sẵn; không tạo câu hỏi từ nghĩa tiếng Việt.",
   );
 }
 function parseArgs() {
@@ -56,61 +60,13 @@ function parseArgs() {
   return {
     isPlacement,
     topicIds,
-    count: Number(args.count) || (isPlacement ? 30 : 10),
-    duration: Number(args.duration) || 15,
+    count: Number(args.count) || (isPlacement ? 30 : examPolicy.minQuestions),
+    duration: args.duration ? Number(args.duration) : null,
     force: !!args.force,
     sets: Math.max(1, Number(args.sets || args["exams-per-topic"]) || 1),
   };
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-function buildTopicPrompt(topic, count) {
-  return `You are an expert Cambridge/IELTS/TOEIC English test creator.
-Generate exactly ${count} multiple-choice English questions (4 options A/B/C/D, strictly 1 correct answer) for the topic: "${topic.title}"${topic.description ? ` (${topic.description})` : ""}.
-
-STRICT REQUIREMENTS:
-1. 100% ENGLISH ONLY: Both the question text and all 4 options (A, B, C, D) MUST BE 100% IN ENGLISH. Absolutely DO NOT include any Vietnamese words, sentences, or translations anywhere.
-2. Question Styles (mix of the following):
-   - Fill-in-the-blank / Contextual sentence (Cloze): e.g. "The manager asked the team to prepare a preliminary ______ before the meeting."
-   - Vocabulary definition & usage: e.g. "Which of the following words describes a person/thing that ...?"
-   - Synonyms / Contextual meaning: e.g. "Which word is closest in meaning to '...' in the sentence: '...'?"
-3. Options:
-   - Each option (A, B, C, D) must be a single English word or short English phrase of the same grammatical category.
-   - All 4 options must be distinct, valid, plausible English words.
-4. Output format: Return ONLY a valid JSON object without markdown code blocks, without extra comments.
-
-Format:
-{
-  "questions": [
-    { "question_text": "...", "option_a": "...", "option_b": "...", "option_c": "...", "option_d": "...", "correct_option": "A" }
-  ]
-}`;
-}
-function buildPlacementPrompt(topicsByTier, count) {
-  const perTier = Math.floor(count / 3);
-  const lastTierCount = count - perTier * 2;
-  const listTitles = (tier) =>
-    (topicsByTier[tier] || []).map((t) => t.title).join(", ") ||
-    "(general English)";
-  return `You are an expert English language examiner designing a formal Placement Test to accurately assess and classify learners into BEGINNER, INTERMEDIATE, and ADVANCED levels.
-
-Generate exactly ${count} multiple-choice English questions (4 options A/B/C/D, strictly 1 correct answer), arranged from EASIEST to HARDEST:
-- ${perTier} BEGINNER questions (A1-A2 level): basic grammar, common everyday vocabulary (topics: ${listTitles("BEGINNER")})
-- ${perTier} INTERMEDIATE questions (B1-B2 level): prepositions, phrasal verbs, tenses, collocations (topics: ${listTitles("INTERMEDIATE")})
-- ${lastTierCount} ADVANCED questions (C1-C2 level): complex grammar, subtle vocabulary nuances, idioms (topics: ${listTitles("ADVANCED")})
-
-STRICT REQUIREMENTS:
-1. 100% ENGLISH ONLY: Both question text and all 4 options (A, B, C, D) MUST BE IN ENGLISH. Never use Vietnamese.
-2. Order questions strictly from easiest (question 1) to hardest (question ${count}).
-3. All 4 options must be distinct, plausible English words or phrases.
-4. Output format: Return ONLY valid JSON, no markdown code blocks.
-
-Format:
-{
-  "questions": [
-    { "question_text": "...", "option_a": "...", "option_b": "...", "option_c": "...", "option_d": "...", "correct_option": "A" }
-  ]
-}`;
-}
 async function callGroq(prompt, { retries = 3 } = {}) {
   for (let attempt = 1; attempt <= retries; attempt++) {
     const res = await fetch(GROQ_URL, {
@@ -158,24 +114,16 @@ async function callGroq(prompt, { retries = 3 } = {}) {
   }
   throw new Error("Hết số lần thử do bị rate limit liên tục");
 }
-function validateQuestions(parsed) {
-  if (!parsed || !Array.isArray(parsed.questions)) {
-    throw new Error("JSON trả về không có mảng 'questions'");
+function validateQuestions(parsed, expectedCount) {
+    const selected = selectGeneratedQuestions(parsed, expectedCount);
+    parsed = { questions: selected };
+  if (!Array.isArray(parsed?.questions) || !parsed.questions.length
+      || !parsed.questions.every(isEnglishExamQuestion)
+      || (expectedCount && parsed.questions.length !== expectedCount)
+        || (expectedCount >= 3 && !hasMixedQuestionTypes(parsed.questions))) {
+    throw new Error("Đề phải đủ số câu, các câu hỏi và lựa chọn bằng tiếng Anh, không dùng mẫu thiếu ngữ cảnh.");
   }
-  const valid = [];
-  for (const q of parsed.questions) {
-    const opts = [q.option_a, q.option_b, q.option_c, q.option_d];
-    const ok =
-      typeof q.question_text === "string" &&
-      q.question_text.trim().length > 0 &&
-      opts.every((o) => typeof o === "string" && o.trim().length > 0) &&
-      ["A", "B", "C", "D"].includes(q.correct_option) &&
-      new Set(opts.map((o) => o.trim().toLowerCase())).size === 4;
-    if (ok) valid.push(q);
-  }
-  if (valid.length === 0)
-    throw new Error("Không có câu hỏi hợp lệ nào trong JSON trả về");
-  return valid;
+  return parsed.questions;
 }
 async function examExistsForTopic(topicId) {
   const { rows } = await db.query(
@@ -201,15 +149,17 @@ async function saveExam({ topicId, title, duration, examType, questions }) {
     const examId = examRes.rows[0].id;
     for (const q of questions) {
       await client.query(
-        `INSERT INTO questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_option)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        `INSERT INTO questions (exam_id, question_text, option_a, option_b, option_c, option_d, question_type, accepted_answers, correct_option)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
         [
           examId,
           q.question_text,
-          q.option_a,
-          q.option_b,
-          q.option_c,
-          q.option_d,
+          q.option_a ?? "",
+          q.option_b ?? "",
+          q.option_c ?? "",
+          q.option_d ?? "",
+          q.question_type || "SINGLE_CHOICE",
+          JSON.stringify(q.accepted_answers || []),
           q.correct_option,
         ],
       );
@@ -259,9 +209,7 @@ async function runPlacementGeneration({ count, duration, force }) {
     `Đang sinh ${count} câu hỏi Placement qua Groq (${ACTIVE_MODEL})...`,
   );
   try {
-    const prompt = buildPlacementPrompt(topicsByTier, count);
-    const parsed = await callGroq(prompt);
-    const questions = validateQuestions(parsed);
+    const questions = validateQuestions({ questions: await generatePlannedQuestions(`Placement test covering A1 to C2. Topics: ${JSON.stringify(topicsByTier)}`, count, callGroq) }, count);
     const examId = await saveExam({
       topicId: null,
       title: "Bài kiểm tra đầu vào (Placement Test)",
@@ -277,81 +225,10 @@ async function runPlacementGeneration({ count, duration, force }) {
   }
 }
 async function generateQuestionsFromDb(topic, count) {
-  const { rows: topicWords } = await db.query(
-    "SELECT id, word, pronunciation, part_of_speech, meaning_vi FROM words WHERE topic_id = $1",
-    [topic.id],
-  );
-  if (topicWords.length < 4) {
-    throw new Error(
-      `Chủ đề "${topic.title}" không đủ từ vựng để tạo 4 lựa chọn (cần ít nhất 4 từ).`,
-    );
-  }
-  const { rows: otherWords } = await db.query(
-    "SELECT id, word, meaning_vi, part_of_speech FROM words WHERE topic_id != $1 AND topic_id IS NOT NULL ORDER BY RANDOM() LIMIT 150",
-    [topic.id],
-  );
-  const cleanMeaning = (str) => {
-    if (!str) return "";
-    const parts = str
-      .split(/[;,]/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    return parts.slice(0, 2).join(", ");
-  };
-  const TEMPLATES = [
-    (w, t, m) => `Which English word means "${m}" in the topic of "${t}"?`,
-    (w, t, m) =>
-      `Choose the correct word to complete: "The specialist explained the importance of ______ in our ${t.toLowerCase()} study."`,
-    (w, t, m) =>
-      `Select the English term that matches the following description: "${m}".`,
-    (w, t, m) =>
-      `Fill in the blank with the appropriate word: "During our discussion about ${t.toLowerCase()}, they focused on '______'."`,
-    (w, t, m) => `Which of the following English words corresponds to "${m}"?`,
-    (w, t, m) =>
-      `Choose the word that correctly fits the context: "We need to understand the concept of ______ before proceeding with the ${t.toLowerCase()} task."`,
-  ];
-  const shuffledTopicWords = [...topicWords].sort(() => 0.5 - Math.random());
-  const selectedWords = shuffledTopicWords.slice(
-    0,
-    Math.min(count, topicWords.length),
-  );
-  const rawQuestions = [];
-  for (let i = 0; i < selectedWords.length; i++) {
-    const target = selectedWords[i];
-    const meaning = cleanMeaning(target.meaning_vi);
-    const templateFn = TEMPLATES[i % TEMPLATES.length];
-    const question_text = templateFn(target.word, topic.title, meaning);
-    const correctText = target.word;
-    const otherEnglishWords = shuffledTopicWords
-      .filter((w) => w.id !== target.id)
-      .map((w) => w.word)
-      .filter((w) => w.toLowerCase() !== correctText.toLowerCase());
-    const fallbackWords = otherWords
-      .map((w) => w.word)
-      .filter((w) => w.toLowerCase() !== correctText.toLowerCase());
-    const distractorPool = [
-      ...new Set([...otherEnglishWords, ...fallbackWords]),
-    ];
-    distractorPool.sort(() => 0.5 - Math.random());
-    const distractors = distractorPool.slice(0, 3);
-    if (distractors.length < 3) continue;
-    const allOptions = [correctText, ...distractors].sort(
-      () => 0.5 - Math.random(),
-    );
-    const optLetters = ["A", "B", "C", "D"];
-    const correctIndex = allOptions.indexOf(correctText);
-    rawQuestions.push({
-      question_text,
-      option_a: allOptions[0],
-      option_b: allOptions[1],
-      option_c: allOptions[2],
-      option_d: allOptions[3],
-      correct_option: optLetters[correctIndex],
-    });
-  }
-  return validateQuestions({
-    questions: rawQuestions,
-  });
+  const candidates = await examRepository.findReusableQuestionsByTopic(topic.id);
+  const questions = selectGeneratedQuestions({ questions: candidates.sort(() => Math.random() - 0.5) }, count);
+  if (questions.length !== count) throw new Error("Ngân hàng chưa đủ câu hỏi tiếng Anh hợp lệ. Cấu hình AI để sinh đề mới.");
+  return questions;
 }
 async function runTopicGeneration({
   topicIds,
@@ -408,12 +285,10 @@ async function runTopicGeneration({
           console.log(
             `[Topic ${topicId}] "${topic.title}" (Bộ đề ${setIdx}/${sets}): đang gọi Groq...`,
           );
-          const prompt = buildTopicPrompt(topic, count);
-          const parsed = await callGroq(prompt);
-          questions = validateQuestions(parsed);
+          questions = validateQuestions({ questions: await generatePlannedQuestions(`${topic.title}. ${topic.description || ""}`, count, callGroq) }, count);
         } else {
           console.log(
-            `[Topic ${topicId}] "${topic.title}" (Bộ đề ${setIdx}/${sets}): đang sinh câu hỏi chuẩn tiếng Anh từ kho DB...`,
+            `[Topic ${topicId}] "${topic.title}" (Bộ đề ${setIdx}/${sets}): đang lấy câu hỏi tiếng Anh có sẵn từ DB...`,
           );
           questions = await generateQuestionsFromDb(topic, count);
         }
@@ -445,10 +320,13 @@ async function runTopicGeneration({
 }
 async function main() {
   const { isPlacement, topicIds, count, duration, force, sets } = parseArgs();
+  const plan = getExamPlan(count);
+  const effectiveDuration = duration ?? plan.minimumDurationMinutes;
+  if (!Number.isInteger(effectiveDuration) || effectiveDuration < plan.minimumDurationMinutes || effectiveDuration > examPolicy.maxDurationMinutes) throw new Error(`Đề ${count} câu cần từ ${plan.minimumDurationMinutes} đến ${examPolicy.maxDurationMinutes} phút.`);
   if (isPlacement) {
     await runPlacementGeneration({
       count,
-      duration,
+      duration: effectiveDuration,
       force,
     });
   } else {
@@ -458,7 +336,7 @@ async function main() {
     await runTopicGeneration({
       topicIds,
       count,
-      duration,
+      duration: effectiveDuration,
       force,
       sets,
     });

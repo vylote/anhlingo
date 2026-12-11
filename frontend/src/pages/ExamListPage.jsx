@@ -96,7 +96,7 @@ export default function ExamListPage() {
                   {topicTitle}
                 </h1>
                 <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 max-w-2xl leading-relaxed">
-                  {topic?.description || "Luyện tập các đề trắc nghiệm để củng cố ngữ pháp và từ vựng."}
+                  {topic?.description || "Luyện đề để củng cố ngữ pháp và từ vựng."}
                 </p>
               </div>
             </div>
@@ -163,7 +163,7 @@ export default function ExamListPage() {
                     <div className="p-3.5 rounded-2xl bg-gray-100/80 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700">
                       <div className="text-xs text-gray-400 dark:text-gray-500 font-medium">Hình thức</div>
                       <div className="text-base font-extrabold text-gray-900 dark:text-white flex items-center gap-1.5 mt-0.5">
-                        <Target aria-hidden="true" className="h-4 w-4 shrink-0 text-rose-500" /> Trắc nghiệm
+                        <Target aria-hidden="true" className="h-4 w-4 shrink-0 text-rose-500" /> Đề luyện
                       </div>
                     </div>
 

@@ -294,7 +294,7 @@ const ApplicationGroups = Object.freeze({
       HttpStatus.BAD_REQUEST,
     ],
     EXAM_QUESTIONS_NOT_GENERATED: [
-      "Không thể tạo được câu hỏi trắc nghiệm nào.",
+      "Không đủ câu hỏi tiếng Anh hợp lệ. Vui lòng dùng AI để sinh đề mới.",
       HttpStatus.INTERNAL_SERVER_ERROR,
     ],
     TOPIC_WORDS_INSUFFICIENT: [
@@ -311,6 +311,14 @@ const ApplicationGroups = Object.freeze({
     ],
     EXAM_SUBMISSION_INVALID: [
       "Yêu cầu cung cấp session_id và danh sách answers.",
+      HttpStatus.BAD_REQUEST,
+    ],
+    EXAM_GENERATION_COUNT_INVALID: [
+      "Số câu của một đề phải từ {min} đến {max} câu.",
+      HttpStatus.BAD_REQUEST,
+    ],
+    EXAM_GENERATION_DURATION_INVALID: [
+      "Đề {count} câu cần ít nhất {min} phút và tối đa {max} phút.",
       HttpStatus.BAD_REQUEST,
     ],
   }),
@@ -396,12 +404,16 @@ const ApplicationGroups = Object.freeze({
       HttpStatus.INTERNAL_SERVER_ERROR,
     ],
     AI_QUESTIONS_INVALID: [
-      "Dữ liệu câu hỏi AI không đúng định dạng mảng.",
+      "AI chưa tạo đủ câu hỏi hợp lệ hoặc chưa đủ các dạng câu hỏi. Vui lòng thử lại.",
       HttpStatus.INTERNAL_SERVER_ERROR,
     ],
     AI_QUESTIONS_EMPTY: [
       "Không có câu hỏi trắc nghiệm hợp lệ nào được tạo ra.",
       HttpStatus.INTERNAL_SERVER_ERROR,
+    ],
+    AI_CONFIGURATION_REQUIRED: [
+      "Chưa cấu hình API key để sinh đề bằng AI.",
+      HttpStatus.BAD_REQUEST,
     ],
   }),
   SYSTEM: defineGroup("SYSTEM", {

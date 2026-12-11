@@ -298,7 +298,7 @@ export default function AdminExamsPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
                     {[{
                 key: "A",
-                text: q.option_a
+                text: q.question_type === "FILL_BLANK" ? `Điền từ: ${q.correct_option}` : q.option_a
               }, {
                 key: "B",
                 text: q.option_b
@@ -308,8 +308,8 @@ export default function AdminExamsPage() {
               }, {
                 key: "D",
                 text: q.option_d
-              }].map(opt => {
-                const isCorrect = q.correct_option === opt.key;
+              }].filter(opt => (q.question_type !== "FILL_BLANK" || opt.key === "A") && (q.question_type !== "TRUE_FALSE" || ["A", "B"].includes(opt.key))).map(opt => {
+                const isCorrect = q.question_type !== "FILL_BLANK" && q.correct_option.split(",").includes(opt.key);
                 return <div key={opt.key} className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-between ${isCorrect ? "bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-300 font-black" : "border-study-border/60 dark:border-gray-800 text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/40"}`}>
                           <div className="flex items-center gap-2">
                             <span className="font-mono">{opt.key}.</span>

@@ -1,3 +1,4 @@
+import ExamQuestionInput from "../components/ExamQuestionInput";
 import ExamTimingNotice from "../components/ExamTimingNotice";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -105,10 +106,12 @@ export default function PlacementTestPage() {
     };
   }, [applyPageData]);
   const handleSelect = (questionId, option) => {
-    setAnswers(prev => ({
-      ...prev,
-      [questionId]: option
-    }));
+    setAnswers(prev => {
+      const next = { ...prev };
+      if (option.trim()) next[questionId] = option;
+      else delete next[questionId];
+      return next;
+    });
   };
   const handleExit = async () => {
     if (!sessionInfo || !examId) return navigate("/onboarding");
@@ -329,7 +332,7 @@ export default function PlacementTestPage() {
   const answeredCountThisPage = pageQuestions.filter(q => answers[q.id]).length;
   const totalAnsweredCount = Object.keys(answers).length;
   const progressPercent = totalElements > 0 ? Math.round(totalAnsweredCount / totalElements * 100) : 0;
-  return <ExamLayout title="Bài kiểm tra đầu vào" onExit={handleExit}>
+  return <ExamLayout focusSessionId={submitting ? null : sessionInfo?.session_id} title="Bài kiểm tra đầu vào" onExit={handleExit}>
       <div className="mx-auto mb-4 max-w-4xl"><ExamTimingNotice /></div>
       <div className="max-w-[1200px] mx-auto text-left">
 
@@ -361,12 +364,12 @@ export default function PlacementTestPage() {
             return <div key={q.id} id={`question-${questionNumber}`} className={`p-6 rounded-2xl border transition-all duration-300 bg-white dark:bg-gray-800/90 ${isHighlighted ? "ring-4 ring-[#58cc02] shadow-xl border-[#58cc02] dark:ring-[#58cc02]" : isAnswered ? "border-emerald-200 dark:border-emerald-900/60 shadow-xs" : "border-gray-200/80 dark:border-gray-700/80 hover:border-gray-300 dark:hover:border-gray-600"}`}>
                   <div className="flex items-center justify-between mb-4">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
-                      Câu {questionNumber}
+                      Question {questionNumber}
                     </span>
                     {isAnswered ? <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                        ✓ Đã chọn
+                        ✓ Answered
                       </span> : <span className="text-xs text-gray-400 dark:text-gray-500">
-                        Chưa trả lời
+                        Not answered
                       </span>}
                   </div>
 
@@ -374,20 +377,7 @@ export default function PlacementTestPage() {
                     {q.question_text}
                   </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {["A", "B", "C", "D"].map(opt => {
-                  const text = q[`option_${opt.toLowerCase()}`];
-                  const isSelected = answers[q.id] === opt;
-                  return <button key={opt} type="button" onClick={() => handleSelect(q.id, opt)} className={`p-3.5 rounded-2xl border text-left flex items-center gap-3 transition-all cursor-pointer ${isSelected ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500/30 shadow-sm" : "border-data-divider bg-gray-50/50 dark:bg-gray-800/40 text-gray-800 dark:text-gray-200 hover:bg-gray-100/60 dark:hover:bg-gray-700/60 hover:border-gray-300 dark:hover:border-gray-600"}`}>
-                          <span className={`w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center shrink-0 transition-colors ${isSelected ? "bg-emerald-500 text-white" : "bg-gray-200/80 dark:bg-gray-700 text-gray-700 dark:text-gray-300"}`}>
-                            {opt}
-                          </span>
-                          <span className="font-medium text-sm leading-snug flex-1">
-                            {text}
-                          </span>
-                        </button>;
-                })}
-                  </div>
+                  <ExamQuestionInput question={q} value={answers[q.id] || ""} disabled={submitting} onChange={value => handleSelect(q.id, value)} />
                 </div>;
           })}
 

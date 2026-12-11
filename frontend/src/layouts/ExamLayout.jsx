@@ -1,3 +1,4 @@
+import ExamFocusWarning from "../components/ExamFocusWarning";
 import ModalDialog from "../components/ModalDialog";
 import { useState, useEffect } from "react";
 import { Sun, Moon } from "lucide-react";
@@ -9,6 +10,7 @@ export default function ExamLayout({
   headerCenter,
   headerRight,
   rightSidebar,
+  focusSessionId,
   children
 }) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -62,6 +64,7 @@ export default function ExamLayout({
 
         <main id="exam-main-scroll" tabIndex={-1} className="flex-1 h-full overflow-y-auto p-3 sm:p-4 lg:px-6 lg:py-5 scrollbar-thin">
           <div className={`mx-auto animate-fadeIn ${rightSidebar ? "max-w-[1040px]" : "max-w-[1200px]"}`}>
+            {focusSessionId && <ExamFocusWarning key={focusSessionId} sessionId={focusSessionId} />}
             {children}
           </div>
         </main>

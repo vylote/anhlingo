@@ -1,6 +1,7 @@
+const { generatePlannedQuestions } = require("../utils/generate-exam-questions");
+const { policy: examPolicy, getExamPlan } = require("../constants/exam-question.constants");
 require("../config/env");
 const { safeErrorSummary } = require("../utils/safe-error");
-const wordRepository = require("../repositories/word.repository");
 const topicRepository = require("../repositories/topic.repository");
 const examRepository = require("../repositories/exam.repository");
 const userRepository = require("../repositories/user.repository");
@@ -11,6 +12,8 @@ const { ApplicationCode } = require("../common/application-code");
 const AppException = require("../exceptions/app.exception");
 const PageResponse = require("../models/page-response.model");
 const { classifyTier } = require("../utils/tier-classifier");
+const { isEnglishExamQuestion, hasMixedQuestionTypes, selectGeneratedQuestions } = require("../utils/exam-question-validation");
+const { isValidAnswer, answerText } = require("../utils/exam-answer");
 const examProducer = require("../kafka/producers/exam.producer");
 const activityProducer = require("../kafka/producers/activity.producer");
 const { CACHE_PREFIX, RECOVERY_PREFIX, RECOVERY_TTL_SECONDS } = require("../constants/exam-feedback.constants");
@@ -192,10 +195,16 @@ class ExamService {
     const answerMap = new Map(
       answers.map((a) => [Number(a.question_id), a.selected_option]),
     );
+    const byId = new Map(questionsWithAnswer.map(question => [Number(question.id), question]));
+    if (answers.some(answer => !byId.has(Number(answer.question_id)) || !isValidAnswer(byId.get(Number(answer.question_id)), answer.selected_option))) {
+      throw new AppException(ApplicationCode.EXAM_SUBMISSION_INVALID);
+    }
     let correctCount = 0;
     const review = questionsWithAnswer.map((q) => {
       const selected = answerMap.get(q.id) || null;
       const item = new ExamReviewItem({
+        question_type: q.question_type,
+        accepted_answers: q.accepted_answers,
         question_id: q.id,
         question_text: q.question_text,
         option_a: q.option_a,
@@ -298,20 +307,15 @@ class ExamService {
     }
     const wrongQuestions = review
       .map((r, index) => {
-        const selectedKey = r.selected_option
-          ? `option_${r.selected_option.toLowerCase()}`
-          : null;
-        const correctKey = r.correct_option
-          ? `option_${r.correct_option.toLowerCase()}`
-          : null;
         return {
+          question_type: r.question_type,
           question_number: index + 1,
           question_id: r.question_id,
           question_text: r.question_text,
           selected_option: r.selected_option,
-          selected_text: selectedKey ? r[selectedKey] : "Không trả lời",
+          selected_text: answerText(r, r.selected_option),
           correct_option: r.correct_option,
-          correct_text: correctKey ? r[correctKey] : "",
+          correct_text: answerText(r, r.correct_option),
           is_correct: r.is_correct,
         };
       })
@@ -353,13 +357,24 @@ class ExamService {
     });
     return result;
   }
-  async getAiFeedback(userId, sessionId) {
+  async getAiFeedback(userId, sessionId, { retry = false } = {}) {
     const session = await examRepository.findSessionById(sessionId, userId);
     if (!session) {
       throw new AppException(ApplicationCode.EXAM_SESSION_NOT_FOUND);
     }
     const redisClient = require("../config/redis");
-    const raw = await redisClient.get(`${CACHE_PREFIX}${sessionId}`);
+    const cacheKey = `${CACHE_PREFIX}${sessionId}`;
+    let raw = await redisClient.get(cacheKey);
+    if (raw) {
+      const cached = JSON.parse(raw);
+      const legacyFallback = cached.provider === "Offline Rule Engine" || (Array.isArray(cached.commonMistakes) && cached.commonMistakes.some(item => typeof item === "string" && item.includes("Chưa có giải thích AI")));
+      if (legacyFallback || (retry && cached.status === "FAILED")) {
+        await redisClient.eval("if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1], KEYS[2]) else return 0 end", {
+          keys: [cacheKey, `${RECOVERY_PREFIX}${sessionId}`], arguments: [raw],
+        });
+        raw = await redisClient.get(cacheKey);
+      }
+    }
     if (!raw) {
       if (session.status === "SUBMITTED") {
         const lockKey = `${RECOVERY_PREFIX}${sessionId}`;
@@ -395,13 +410,14 @@ class ExamService {
       }
       const review = result.review.map(item => new ExamReviewItem(item));
       const wrongQuestions = review.map((item, index) => ({
+        question_type: item.question_type,
         question_number: index + 1,
         question_id: item.question_id,
         question_text: item.question_text,
         selected_option: item.selected_option,
-        selected_text: item.selected_option ? item[`option_${item.selected_option.toLowerCase()}`] : "Không trả lời",
+        selected_text: answerText(item, item.selected_option),
         correct_option: item.correct_option,
-        correct_text: item[`option_${item.correct_option.toLowerCase()}`] || "",
+        correct_text: answerText(item, item.correct_option),
         is_correct: item.is_correct,
       })).filter(item => !item.is_correct);
       const sent = await examProducer.publishExamSubmitted({
@@ -449,17 +465,21 @@ class ExamService {
 
   async generateExam({
     topicId,
-    count = 10,
-    duration = 15,
+    count = examPolicy.minQuestions,
+    duration,
     title,
     method = "AUTO",
     examType = "TOPIC",
   }) {
-    const questionCount = Math.min(50, Math.max(4, parseInt(count, 10) || 10));
-    const examDuration = Math.min(
-      180,
-      Math.max(5, parseInt(duration, 10) || 15),
-    );
+    const questionCount = Number(count);
+    let plan;
+    try { plan = getExamPlan(questionCount); } catch {
+      throw new AppException(ApplicationCode.EXAM_GENERATION_COUNT_INVALID, { min: examPolicy.minQuestions, max: examPolicy.maxQuestions });
+    }
+    const examDuration = duration == null ? plan.minimumDurationMinutes : Number(duration);
+    if (!Number.isInteger(examDuration) || examDuration < plan.minimumDurationMinutes || examDuration > examPolicy.maxDurationMinutes) {
+      throw new AppException(ApplicationCode.EXAM_GENERATION_DURATION_INVALID, { count: questionCount, min: plan.minimumDurationMinutes, max: examPolicy.maxDurationMinutes });
+    }
     let targetTopic = null;
     let finalTitle = title ? title.trim() : "";
     if (examType === "TOPIC") {
@@ -481,49 +501,42 @@ class ExamService {
     }
     let questions = [];
     let generationSource = "DATABASE";
+    let generationError = null;
     const aiEnabled = await systemSettingService.get(
       "ai.enable_generation",
       true,
     );
+    if (method === "AI" && !GROQ_API_KEY) {
+      throw new AppException(ApplicationCode.AI_CONFIGURATION_REQUIRED);
+    }
     if (method === "AI" && !aiEnabled) {
       throw new AppException(ApplicationCode.EXAM_GENERATION_DISABLED);
     }
     if ((method === "AI" || method === "AUTO") && GROQ_API_KEY && aiEnabled) {
       try {
-        let prompt;
-        if (examType === "PLACEMENT") {
-          const [beginnerTopics, intermediateTopics, advancedTopics] =
-            await Promise.all([
-              topicRepository.findSampleByDifficulty("BEGINNER", 5),
-              topicRepository.findSampleByDifficulty("INTERMEDIATE", 5),
-              topicRepository.findSampleByDifficulty("ADVANCED", 5),
-            ]);
-          const topicsByTier = {
-            BEGINNER: beginnerTopics,
-            INTERMEDIATE: intermediateTopics,
-            ADVANCED: advancedTopics,
-          };
-          prompt = this._buildPlacementPrompt(topicsByTier, questionCount);
-        } else {
-          prompt = this._buildTopicPrompt(targetTopic, questionCount);
-        }
-        const parsed = await this._callGroq(prompt);
-        questions = this._validateQuestions(parsed);
+        const context = examType === "PLACEMENT" ? "Placement test covering everyday English, grammar and vocabulary from A1 to C2" : `${targetTopic.title}. ${targetTopic.description || ""}`;
+        questions = await generatePlannedQuestions(context, questionCount, prompt => this._callGroq(prompt));
+        questions = this._validateQuestions({ questions }, questionCount);
         generationSource = "AI (Groq/LLM)";
       } catch (aiError) {
-        console.warn("AI generation thất bại:", aiError.message);
+        generationError = aiError;
+        console.warn("AI generation thất bại:", safeErrorSummary(aiError));
         if (method === "AI") {
-          throw new AppException(ApplicationCode.EXAM_GENERATION_FAILED);
+          throw aiError;
         }
       }
     }
     if (questions.length === 0) {
       if (examType === "TOPIC") {
-        questions = await this._generateQuestionsFromDb(
-          targetTopic,
-          questionCount,
-        );
-        generationSource = "Kho từ vựng chuẩn (Database)";
+        try {
+          questions = await this._generateQuestionsFromDb(targetTopic, questionCount);
+        } catch (error) {
+          if (generationError) throw generationError;
+          if (!GROQ_API_KEY && method !== "DATABASE") throw new AppException(ApplicationCode.AI_CONFIGURATION_REQUIRED);
+          if (!aiEnabled && method !== "DATABASE") throw new AppException(ApplicationCode.EXAM_GENERATION_DISABLED);
+          throw error;
+        }
+        generationSource = "Ngân hàng câu hỏi (Database)";
       } else {
         throw new AppException(ApplicationCode.PLACEMENT_AI_REQUIRED);
       }
@@ -546,59 +559,11 @@ class ExamService {
       duration: examDuration,
       examType,
       questionCount: questions.length,
+      distribution: plan.distribution,
+      minimumDuration: plan.minimumDurationMinutes,
       generationSource,
       questions,
     };
-  }
-
-  _buildTopicPrompt(topic, count) {
-    return `You are an expert Cambridge/IELTS/TOEIC English test creator.
-Generate exactly ${count} multiple-choice English questions (4 options A/B/C/D, strictly 1 correct answer) for the topic: "${topic.title}"${topic.description ? ` (${topic.description})` : ""}.
-
-STRICT REQUIREMENTS:
-1. 100% ENGLISH ONLY: Both the question text and all 4 options (A, B, C, D) MUST BE 100% IN ENGLISH. Absolutely DO NOT include any Vietnamese words, sentences, or translations anywhere.
-2. Question Styles (mix of the following):
-   - Fill-in-the-blank / Contextual sentence (Cloze): e.g. "The manager asked the team to prepare a preliminary ______ before the meeting."
-   - Vocabulary definition & usage: e.g. "Which of the following words describes a person/thing that ...?"
-   - Synonyms / Contextual meaning: e.g. "Which word is closest in meaning to '...' in the sentence: '...'?"
-3. Options:
-   - Each option (A, B, C, D) must be a single English word or short English phrase of the same grammatical category.
-   - All 4 options must be distinct, valid, plausible English words.
-4. Output format: Return ONLY a valid JSON object without markdown code blocks, without extra comments.
-
-Format:
-{
-  "questions": [
-    { "question_text": "...", "option_a": "...", "option_b": "...", "option_c": "...", "option_d": "...", "correct_option": "A" }
-  ]
-}`;
-  }
-
-  _buildPlacementPrompt(topicsByTier, count) {
-    const perTier = Math.floor(count / 3);
-    const lastTierCount = count - perTier * 2;
-    const listTitles = (tier) =>
-      (topicsByTier[tier] || []).map((t) => t.title).join(", ") ||
-      "(general English)";
-    return `You are an expert English language examiner designing a formal Placement Test to accurately assess and classify learners into BEGINNER, INTERMEDIATE, and ADVANCED levels.
-
-Generate exactly ${count} multiple-choice English questions (4 options A/B/C/D, strictly 1 correct answer), arranged from EASIEST to HARDEST:
-- ${perTier} BEGINNER questions (A1-A2 level): basic grammar, common everyday vocabulary (topics: ${listTitles("BEGINNER")})
-- ${perTier} INTERMEDIATE questions (B1-B2 level): prepositions, phrasal verbs, tenses, collocations (topics: ${listTitles("INTERMEDIATE")})
-- ${lastTierCount} ADVANCED questions (C1-C2 level): complex grammar, subtle vocabulary nuances, idioms (topics: ${listTitles("ADVANCED")})
-
-STRICT REQUIREMENTS:
-1. 100% ENGLISH ONLY: Both question text and all 4 options (A, B, C, D) MUST BE IN ENGLISH. Never use Vietnamese.
-2. Order questions strictly from easiest (question 1) to hardest (question ${count}).
-3. All 4 options must be distinct, plausible English words or phrases.
-4. Output format: Return ONLY valid JSON, no markdown code blocks.
-
-Format:
-{
-  "questions": [
-    { "question_text": "...", "option_a": "...", "option_b": "...", "option_c": "...", "option_d": "...", "correct_option": "A" }
-  ]
-}`;
   }
 
   async _callGroq(prompt, { retries = 3 } = {}) {
@@ -645,100 +610,26 @@ Format:
     throw new AppException(ApplicationCode.AI_RATE_LIMITED);
   }
 
-  _validateQuestions(parsed) {
-    if (!parsed || !Array.isArray(parsed.questions)) {
+  _validateQuestions(parsed, expectedCount) {
+    const selected = selectGeneratedQuestions(parsed, expectedCount);
+    parsed = { questions: selected };
+    if (!Array.isArray(parsed?.questions) || !parsed.questions.length
+        || !parsed.questions.every(isEnglishExamQuestion)
+        || (expectedCount && parsed.questions.length !== expectedCount)
+        || (expectedCount >= 3 && !hasMixedQuestionTypes(parsed.questions))) {
       throw new AppException(ApplicationCode.AI_QUESTIONS_INVALID);
     }
-    const valid = [];
-    for (const q of parsed.questions) {
-      const opts = [q.option_a, q.option_b, q.option_c, q.option_d];
-      const ok =
-        typeof q.question_text === "string" &&
-        q.question_text.trim().length > 0 &&
-        opts.every((o) => typeof o === "string" && o.trim().length > 0) &&
-        ["A", "B", "C", "D"].includes(q.correct_option) &&
-        new Set(opts.map((o) => o.trim().toLowerCase())).size === 4;
-      if (ok) valid.push(q);
-    }
-    if (valid.length === 0) {
-      throw new AppException(ApplicationCode.AI_QUESTIONS_EMPTY);
-    }
-    return valid;
+    return parsed.questions;
   }
 
   async _generateQuestionsFromDb(topic, count) {
-    const topicWords = await wordRepository.findExamVocabularyByTopic(topic.id);
-    if (topicWords.length < 4) {
-      throw new AppException(ApplicationCode.TOPIC_WORDS_INSUFFICIENT, {
-        topicTitle: topic.title,
-      });
+    const candidates = await examRepository.findReusableQuestionsByTopic(topic.id);
+    const questions = selectGeneratedQuestions({ questions: candidates.sort(() => Math.random() - 0.5) }, count);
+    if (questions.length !== count) {
+      throw new AppException(ApplicationCode.EXAM_QUESTIONS_NOT_GENERATED);
     }
-    const otherWords = await wordRepository.findExamDistractorsOutsideTopic(
-      topic.id,
-    );
-    const cleanMeaning = (str) => {
-      if (!str) return "";
-      const parts = str
-        .split(/[;,]/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-      return parts.slice(0, 2).join(", ");
-    };
-    const TEMPLATES = [
-      (w, t, m) => `Which English word means "${m}" in the context of "${t}"?`,
-      (w, t, m) =>
-        `Choose the correct word to complete: "The team explored the importance of ______ in our ${t.toLowerCase()} study."`,
-      (w, t, m) =>
-        `Select the English term that matches the following description: "${m}".`,
-      (w, t, m) =>
-        `Fill in the blank with the appropriate word: "During our session about ${t.toLowerCase()}, we focused on '______'."`,
-      (w, t, m) =>
-        `Which of the following English words corresponds to "${m}"?`,
-      (w, t, m) =>
-        `Choose the word that correctly fits the context: "We need to understand the concept of ______ before continuing the ${t.toLowerCase()} exercise."`,
-    ];
-    const shuffledTopicWords = [...topicWords].sort(() => 0.5 - Math.random());
-    const selectedWords = shuffledTopicWords.slice(
-      0,
-      Math.min(count, topicWords.length),
-    );
-    const rawQuestions = [];
-    for (let i = 0; i < selectedWords.length; i++) {
-      const target = selectedWords[i];
-      const meaning = cleanMeaning(target.meaning_vi);
-      const templateFn = TEMPLATES[i % TEMPLATES.length];
-      const question_text = templateFn(target.word, topic.title, meaning);
-      const correctText = target.word;
-      const otherEnglishWords = shuffledTopicWords
-        .filter((w) => w.id !== target.id)
-        .map((w) => w.word)
-        .filter((w) => w.toLowerCase() !== correctText.toLowerCase());
-      const fallbackWords = otherWords
-        .map((w) => w.word)
-        .filter((w) => w.toLowerCase() !== correctText.toLowerCase());
-      const distractorPool = [
-        ...new Set([...otherEnglishWords, ...fallbackWords]),
-      ];
-      distractorPool.sort(() => 0.5 - Math.random());
-      const distractors = distractorPool.slice(0, 3);
-      if (distractors.length < 3) continue;
-      const allOptions = [correctText, ...distractors].sort(
-        () => 0.5 - Math.random(),
-      );
-      const optLetters = ["A", "B", "C", "D"];
-      const correctIndex = allOptions.indexOf(correctText);
-      rawQuestions.push({
-        question_text,
-        option_a: allOptions[0],
-        option_b: allOptions[1],
-        option_c: allOptions[2],
-        option_d: allOptions[3],
-        correct_option: optLetters[correctIndex],
-      });
-    }
-    return this._validateQuestions({
-      questions: rawQuestions,
-    });
+    return questions;
   }
+
 }
 module.exports = new ExamService();

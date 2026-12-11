@@ -156,6 +156,8 @@ public class ApiModels {
 
     @Data
     public static class QuestionDto {
+        @SerializedName("question_type") private String questionType;
+        @SerializedName("selection_count") private int selectionCount;
         private long id;
         @SerializedName("question_text") private String questionText;
         @SerializedName("option_a") private String optionA;

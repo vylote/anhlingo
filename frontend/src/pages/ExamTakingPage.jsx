@@ -1,3 +1,4 @@
+import ExamQuestionInput from "../components/ExamQuestionInput";
 import ExamTimingNotice from "../components/ExamTimingNotice";
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
@@ -507,7 +508,7 @@ function ExamAttemptPage({ id, attemptKey }) {
         </button>
       </div>
     </div>;
-  return <ExamLayout title={examDetails?.id === id ? examDetails.title : `Đề thi #${id}`} onExit={handleExit} rightSidebar={examRightSidebar} headerCenter={<div className="flex w-full items-center gap-2 sm:gap-3">
+  return <ExamLayout focusSessionId={submitting ? null : sessionInfo?.session_id} title={examDetails?.id === id ? examDetails.title : `Đề thi #${id}`} onExit={handleExit} rightSidebar={examRightSidebar} headerCenter={<div className="flex w-full items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700 dark:text-gray-300 shrink-0">
             <span>Tiến độ:</span>
             <span className="text-[#58cc02] font-black">{totalAnsweredCount}/{totalElements}</span>
@@ -541,10 +542,10 @@ function ExamAttemptPage({ id, attemptKey }) {
 
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="text-xs text-gray-600 dark:text-gray-400">
-                    Câu {questionNumber}
+                    Question {questionNumber}
                   </span>
                   {isAnswered && <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <span>✓</span> Đã chọn đáp án
+                      <span>✓</span> Answered
                     </span>}
                 </div>
 
@@ -553,27 +554,14 @@ function ExamAttemptPage({ id, attemptKey }) {
                 </p>
 
 
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {["A", "B", "C", "D"].map(opt => {
-                const isSelected = answers[q.id] === opt;
-                const optionText = q[`option_${opt.toLowerCase()}`];
-                return <button key={opt} type="button" aria-pressed={isSelected} disabled={submitting || Boolean(attempt.payload) || timeLeft === 0} onClick={() => handleSelect(q.id, opt, globalIndex)} className={`group flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left cursor-pointer transition-all duration-150 ${isSelected ? "border-[#58cc02] bg-[#58cc02]/10 dark:bg-[#58cc02]/15 shadow-xs ring-2 ring-[#58cc02]/20" : "border-data-divider bg-study-surface dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 hover:bg-gray-100/70 dark:hover:bg-gray-700"}`}>
-                        <div className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${isSelected ? "bg-[#58cc02] text-white shadow-xs" : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 group-hover:bg-gray-200 dark:group-hover:bg-gray-600"}`}>
-                          {opt}
-                        </div>
-                        <span className={`min-w-0 wrap-break-word text-sm font-medium flex-1 ${isSelected ? "text-gray-900 dark:text-white font-semibold" : "text-gray-700 dark:text-gray-300"}`}>
-                          {optionText}
-                        </span>
-                      </button>;
-              })}
-                </div>
+                <ExamQuestionInput question={q} value={answers[q.id] || ""} disabled={submitting || Boolean(attempt.payload) || timeLeft === 0} onChange={value => handleSelect(q.id, value, globalIndex)} />
               </div>;
         })}
 
 
           <div className="flex items-center justify-between p-4 bg-study-surface dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
             <span className="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">
-              Đã trả lời {answeredCountThisPage}/{pageQuestions.length} câu ở trang này
+              Answered {answeredCountThisPage}/{pageQuestions.length} questions on this page
             </span>
 
             {currentPage && currentPage.currentPage < currentPage.totalPages && <button onClick={() => goToPage(currentPage.currentPage + 1)} disabled={pageLoading} className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gray-100 dark:bg-gray-700 hover:bg-[#58cc02] hover:text-white text-gray-800 dark:text-gray-200 transition-all disabled:opacity-50 cursor-pointer shadow-2xs">

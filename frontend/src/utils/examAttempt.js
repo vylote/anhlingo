@@ -27,7 +27,9 @@ export function selectAttemptAnswer(key, questionId, option) {
   const attempt = getAttempt(key);
   const session = attempt.session;
   if (attempt.payload || attempt.result || (session && Date.now() >= new Date(session.started_at).getTime() + session.duration * 60000)) return null;
-  attempt.answers = { ...attempt.answers, [questionId]: option };
+  attempt.answers = { ...attempt.answers };
+  if (option.trim()) attempt.answers[questionId] = option;
+  else delete attempt.answers[questionId];
   saveAttempt(key);
   return attempt.answers;
 }

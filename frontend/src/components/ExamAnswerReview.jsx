@@ -49,10 +49,13 @@ export default function ExamAnswerReview({ review }) {
             Câu {item.number} · {FILTERS.find(([value]) => value === item.status)[1]}
           </p>
           <h3 className="mb-3 text-sm font-semibold sm:text-base">{item.question_text}</h3>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {OPTIONS.map((option) => {
-              const correct = item.correct_option === option;
-              const selected = item.selected_option === option;
+          {item.question_type === "FILL_BLANK" ? <div className="space-y-1 text-sm">
+            <p>Đáp án đúng: {item.correct_option}</p>
+            <p>Đáp án của bạn: {item.selected_option || "Bỏ trống"}</p>
+          </div> : <ul className="grid gap-2 sm:grid-cols-2">
+            {(item.question_type === "TRUE_FALSE" ? OPTIONS.slice(0, 2) : OPTIONS).map((option) => {
+              const correct = item.correct_option.split(",").includes(option);
+              const selected = (item.selected_option || "").split(",").includes(option);
               const style = correct
                 ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
                 : selected
@@ -70,7 +73,7 @@ export default function ExamAnswerReview({ review }) {
                 </li>
               );
             })}
-          </ul>
+          </ul>}
         </article>
       ))}
     </section>

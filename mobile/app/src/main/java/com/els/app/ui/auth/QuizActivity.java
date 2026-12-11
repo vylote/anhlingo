@@ -5,6 +5,13 @@ import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.EditText;
+import android.widget.CheckBox;
+import android.view.ViewGroup;
+import android.text.TextWatcher;
+import android.text.Editable;
+import android.text.InputFilter;
+import com.els.app.BuildConfig;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -67,6 +74,9 @@ public class QuizActivity extends AppCompatActivity {
     private android.widget.ProgressBar progressBarQuiz;
     private NestedScrollView scrollContent, scrollResult;
     private MaterialButton btnNextQuestion;
+    private final CheckBox[] optionChecks = new CheckBox[4];
+    private EditText fillAnswer;
+    private boolean bindingAnswer;
     private final CardView[] optionCards = new CardView[4];
     private final TextView[] optionTexts = new TextView[4];
 
@@ -113,6 +123,20 @@ public class QuizActivity extends AppCompatActivity {
         progressBarQuiz = findViewById(R.id.progressBarQuiz);
         tvQuestionType = findViewById(R.id.tvQuestionType);
         tvQuestionText = findViewById(R.id.tvQuestionText);
+        fillAnswer = findViewById(R.id.etFillAnswer);
+        fillAnswer.setFilters(new InputFilter[]{new InputFilter.LengthFilter(BuildConfig.MAX_EXAM_ANSWER_LENGTH)});
+        fillAnswer.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence value, int start, int count, int after) { }
+            public void onTextChanged(CharSequence value, int start, int before, int count) { }
+            public void afterTextChanged(Editable value) {
+                if (bindingAnswer || submitting || questions.isEmpty()) return;
+                ApiModels.QuestionDto question = questions.get(current);
+                if (!"FILL_BLANK".equals(question.getQuestionType())) return;
+                if (value.toString().trim().isEmpty()) answers.remove(question.getId());
+                else answers.put(question.getId(), value.toString());
+                btnNextQuestion.setEnabled(answers.containsKey(question.getId()));
+            }
+        });
         scrollContent = findViewById(R.id.scrollContent);
         scrollResult = findViewById(R.id.scrollResult);
         btnNextQuestion = findViewById(R.id.btnNextQuestion);
@@ -123,6 +147,10 @@ public class QuizActivity extends AppCompatActivity {
             final int index = i;
             optionCards[i] = findViewById(cardIds[i]);
             optionTexts[i] = findViewById(textIds[i]);
+            optionChecks[i] = new CheckBox(this);
+            optionChecks[i].setContentDescription("Chọn " + LETTERS[i]);
+            optionChecks[i].setOnClickListener(v -> selectOption(index));
+            ((ViewGroup) optionCards[i].getChildAt(0)).addView(optionChecks[i], 0);
             optionCards[i].setOnClickListener(v -> selectOption(index));
         }
 
@@ -234,6 +262,16 @@ public class QuizActivity extends AppCompatActivity {
         progressBarQuiz.setProgress(((index + 1) * 100) / questions.size());
         tvQuestionText.setText(q.getQuestionText());
 
+        boolean fill = "FILL_BLANK".equals(q.getQuestionType());
+        tvQuestionType.setText(fill ? "Điền từ" : "MULTIPLE_CHOICE".equals(q.getQuestionType()) ? "Chọn " + q.getSelectionCount() + " đáp án đúng" : "TRUE_FALSE".equals(q.getQuestionType()) ? "Đúng / Sai" : "Chọn một đáp án");
+        fillAnswer.setVisibility(fill ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < optionCards.length; i++) {
+            optionCards[i].setVisibility(fill || ("TRUE_FALSE".equals(q.getQuestionType()) && i >= 2) ? View.GONE : View.VISIBLE);
+            optionChecks[i].setVisibility("MULTIPLE_CHOICE".equals(q.getQuestionType()) ? View.VISIBLE : View.GONE);
+        }
+        bindingAnswer = true;
+        fillAnswer.setText(fill ? answers.getOrDefault(q.getId(), "") : "");
+        bindingAnswer = false;
         String[] opts = {q.getOptionA(), q.getOptionB(), q.getOptionC(), q.getOptionD()};
         for (int i = 0; i < 4; i++) optionTexts[i].setText(opts[i]);
 
@@ -243,13 +281,24 @@ public class QuizActivity extends AppCompatActivity {
 
     private void selectOption(int index) {
         if (submitting || questions.isEmpty()) return;
-        answers.put(questions.get(current).getId(), LETTERS[index]);
-        highlight(LETTERS[index]);
+        ApiModels.QuestionDto question = questions.get(current);
+        String value = LETTERS[index];
+        if ("MULTIPLE_CHOICE".equals(question.getQuestionType())) {
+            java.util.TreeSet<String> selected = new java.util.TreeSet<>();
+            String existing = answers.get(question.getId());
+            if (existing != null) java.util.Collections.addAll(selected, existing.split(","));
+            if (!selected.add(value)) selected.remove(value);
+            value = String.join(",", selected);
+        }
+        if (value.isEmpty()) answers.remove(question.getId());
+        else answers.put(question.getId(), value);
+        highlight(value.isEmpty() ? null : value);
     }
 
     private void highlight(String selectedLetter) {
         for (int i = 0; i < 4; i++) {
-            boolean selected = LETTERS[i].equals(selectedLetter);
+            boolean selected = selectedLetter != null && java.util.Arrays.asList(selectedLetter.split(",")).contains(LETTERS[i]);
+            optionChecks[i].setChecked(selected);
             optionCards[i].setCardBackgroundColor(selected ? 0xFFE0E7FF : 0xFFFFFFFF);
         }
         btnNextQuestion.setEnabled(selectedLetter != null);

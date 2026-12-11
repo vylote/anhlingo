@@ -77,7 +77,8 @@ class ExamRepository {
   async findQuestionsSafePage(examId, page, pageSize) {
     const offset = (page - 1) * pageSize;
     const sql = `
-    SELECT id, question_text, option_a, option_b, option_c, option_d
+    SELECT id, question_type, question_text, option_a, option_b, option_c, option_d,
+           CASE WHEN question_type = 'MULTIPLE_CHOICE' THEN cardinality(string_to_array(correct_option, ',')) ELSE NULL END AS selection_count
     FROM questions
     WHERE exam_id = $1
     ORDER BY id ASC
@@ -88,7 +89,7 @@ class ExamRepository {
   }
   async findQuestionsWithAnswer(examId) {
     const sql = `
-      SELECT id, question_text, option_a, option_b, option_c, option_d, correct_option
+      SELECT id, question_text, option_a, option_b, option_c, option_d, question_type, accepted_answers, correct_option
       FROM questions
       WHERE exam_id = $1
       ORDER BY id ASC;
@@ -166,6 +167,15 @@ class ExamRepository {
     const { rows } = await db.query(sql, [userId]);
     return rows;
   }
+  async findReusableQuestionsByTopic(topicId) {
+    const { rows } = await db.query(
+      `SELECT DISTINCT q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.question_type, q.accepted_answers, q.correct_option
+       FROM questions q JOIN exams e ON e.id = q.exam_id
+       WHERE e.topic_id = $1 AND e.exam_type = 'TOPIC'`,
+      [topicId],
+    );
+    return rows;
+  }
   async findResultBySessionId(userId, sessionId) {
     const { rows } = await db.query(
       "SELECT id FROM exam_results WHERE user_id = $1 AND session_id = $2 LIMIT 1",
@@ -187,7 +197,7 @@ class ExamRepository {
         SELECT json_agg(json_build_object(
           'question_id', q.id, 'question_text', q.question_text, 'option_a', q.option_a,
           'option_b', q.option_b, 'option_c', q.option_c, 'option_d', q.option_d,
-          'correct_option', q.correct_option, 'selected_option', a.selected_option
+          'question_type', q.question_type, 'accepted_answers', q.accepted_answers, 'correct_option', q.correct_option, 'selected_option', a.selected_option
         ) ORDER BY q.id) AS review
         FROM questions q
         LEFT JOIN exam_answers a ON a.question_id = q.id AND a.session_id = s.id
@@ -247,7 +257,7 @@ class ExamRepository {
   }
   async findQuestionsForTopicLesson(topicId, limit = 5) {
     const sql = `
-    SELECT q.id, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option
+    SELECT q.id, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.question_type, q.accepted_answers, q.correct_option
     FROM questions q
     JOIN exams e ON e.id = q.exam_id
     WHERE e.topic_id = $1 AND e.exam_type = 'TOPIC'
@@ -260,7 +270,7 @@ class ExamRepository {
   async findQuestionsByIds(questionIds) {
     if (questionIds.length === 0) return [];
     const sql = `
-    SELECT id, question_text, option_a, option_b, option_c, option_d, correct_option
+    SELECT id, question_text, option_a, option_b, option_c, option_d, question_type, accepted_answers, correct_option
     FROM questions
     WHERE id = ANY($1::int[]);
   `;
@@ -270,7 +280,7 @@ class ExamRepository {
   async findQuestionsByIdsAndTopic(questionIds, topicId) {
     if (!questionIds || questionIds.length === 0) return [];
     const sql = `
-      SELECT q.id, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option
+      SELECT q.id, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.question_type, q.accepted_answers, q.correct_option
       FROM questions q
       JOIN exams e ON e.id = q.exam_id
       WHERE q.id = ANY($1::int[]) AND e.topic_id = $2 AND e.exam_type = 'TOPIC';
@@ -393,7 +403,7 @@ class ExamRepository {
         option_b,
         option_c,
         option_d,
-        correct_option
+        question_type, accepted_answers, correct_option
       FROM questions
       WHERE exam_id = $1
       ORDER BY id ASC
@@ -437,14 +447,16 @@ class ExamRepository {
       const examId = result.rows[0].id;
       for (const question of questions) {
         await client.query(
-          "INSERT INTO questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_option) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "INSERT INTO questions (exam_id, question_text, option_a, option_b, option_c, option_d, question_type, accepted_answers, correct_option) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
           [
             examId,
             question.question_text,
-            question.option_a,
-            question.option_b,
-            question.option_c,
-            question.option_d,
+            question.option_a ?? "",
+            question.option_b ?? "",
+            question.option_c ?? "",
+            question.option_d ?? "",
+            question.question_type || "SINGLE_CHOICE",
+            JSON.stringify(question.accepted_answers || []),
             question.correct_option,
           ],
         );

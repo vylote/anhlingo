@@ -1,0 +1,42 @@
+{
+  "types": [
+    "SINGLE_CHOICE",
+    "MULTIPLE_CHOICE",
+    "FILL_BLANK",
+    "TRUE_FALSE"
+  ],
+  "maxAnswerLength": 200,
+  "minQuestions": 10,
+  "maxQuestions": 50,
+  "maxDurationMinutes": 180,
+  "questionCountOptions": [
+    10,
+    15,
+    20,
+    30,
+    40,
+    50
+  ],
+  "ratios": {
+    "SINGLE_CHOICE": 40,
+    "MULTIPLE_CHOICE": 20,
+    "FILL_BLANK": 20,
+    "TRUE_FALSE": 20
+  },
+  "secondsPerQuestion": {
+    "SINGLE_CHOICE": 60,
+    "MULTIPLE_CHOICE": 90,
+    "FILL_BLANK": 90,
+    "TRUE_FALSE": 45
+  },
+  "multipleAnswerCounts": [
+    2,
+    3
+  ],
+  "labels": {
+    "SINGLE_CHOICE": "Chọn một",
+    "MULTIPLE_CHOICE": "Chọn nhiều",
+    "FILL_BLANK": "Điền từ",
+    "TRUE_FALSE": "Đúng / Sai"
+  }
+}

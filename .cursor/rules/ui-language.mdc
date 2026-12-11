@@ -1,0 +1,13 @@
+---
+description: Đề thi hoàn toàn bằng tiếng Anh, không trộn Anh–Việt trong nội dung đề
+alwaysApply: true
+---
+
+# Ngôn ngữ web và đề thi
+
+- Mọi đề thi phải được viết bằng tiếng Anh: câu hỏi, đoạn đọc, lựa chọn, nhãn dạng câu, hướng dẫn trả lời và trạng thái trong khối câu hỏi.
+- Dùng “True”, “False”, “Select 2 correct answers”, “Enter your answer”; không dịch thành “Đúng”, “Sai” trong đề và không ghép nhãn song ngữ trong ngoặc.
+- Không chèn nghĩa tiếng Việt vào câu hỏi tiếng Anh, kể cả nhánh sinh dự phòng hoặc đề lấy từ ngân hàng câu hỏi.
+- Điều hướng, quản trị, thiết lập và thông báo ứng dụng ngoài nội dung đề dùng tiếng Việt nhất quán.
+- Giải thích đáp án sau khi nộp bài dùng tiếng Việt theo yêu cầu trước đó; giữ nguyên các từ/cụm từ tiếng Anh cần dẫn lại.
+- Không dịch tên riêng, mã nguồn, định danh API hoặc thay giá trị lưu trữ chỉ để đổi nhãn hiển thị.

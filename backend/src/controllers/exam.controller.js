@@ -1,3 +1,4 @@
+const { maxAnswerLength } = require("../../../shared/exam-question-policy.json");
 const examService = require("../services/exam.service");
 const ApiResponse = require("../common/api-response");
 const { ApplicationCode } = require("../common/application-code");
@@ -43,7 +44,7 @@ function validateAnswers(answers) {
     } catch {
       return false;
     }
-    if (questionIds.has(questionId) || !/^[ABCD]$/.test(answer.selected_option))
+    if (questionIds.has(questionId) || (typeof answer.selected_option !== "string" || !answer.selected_option.trim() || answer.selected_option.length > maxAnswerLength))
       return false;
     questionIds.add(questionId);
     return true;
@@ -301,7 +302,7 @@ class ExamController {
         req.params.sessionId,
         ApplicationCode.EXAM_SESSION_INVALID,
       );
-      const feedback = await examService.getAiFeedback(userId, sessionId);
+      const feedback = await examService.getAiFeedback(userId, sessionId, { retry: req.query.retry === "true" });
 
       return ApiResponse.send(
         res,

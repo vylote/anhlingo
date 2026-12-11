@@ -112,7 +112,7 @@
                     style="@style/TextAppearance.MaterialComponents.Caption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Số câu (4 - 50)" />
+                    android:text="Số câu" />
 
                 <EditText
                     android:id="@+id/edtCount"
@@ -143,6 +143,12 @@
                     android:text="15" />
             </LinearLayout>
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvExamPlan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" />
 
         <TextView
             style="@style/TextAppearance.MaterialComponents.Caption"

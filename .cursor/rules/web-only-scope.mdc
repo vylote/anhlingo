@@ -1,0 +1,12 @@
+---
+description: Chỉ làm web và backend phục vụ web; không tự mở rộng sang Android
+alwaysApply: true
+---
+
+# Phạm vi công việc
+
+- Người dùng chỉ phụ trách web.
+- Mặc định chỉ sửa frontend web và backend, database, shared hoặc cấu hình cần thiết phục vụ web.
+- Không tự sửa, build, kiểm thử hoặc triển khai Android/mobile.
+- Chỉ làm Android/mobile khi người dùng yêu cầu rõ ràng trong tác vụ đó.
+- Không lấy yêu cầu tương thích Android làm lý do mở rộng phạm vi hoặc chặn công việc web.

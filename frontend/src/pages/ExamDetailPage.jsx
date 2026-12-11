@@ -101,7 +101,7 @@ export default function ExamDetailPage() {
               <Target aria-hidden="true" className="mx-auto mb-1 h-6 w-6 fill-rose-500/15 text-rose-600 dark:text-rose-400" />
               <div className="text-xs text-gray-500 dark:text-gray-400 font-medium mb-0.5">Hình thức</div>
               <div className="text-base sm:text-lg font-extrabold text-gray-900 dark:text-white">
-                Trắc nghiệm
+                Trực tuyến
               </div>
             </div>
 

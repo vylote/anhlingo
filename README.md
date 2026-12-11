@@ -128,6 +128,8 @@ Mở kết nối `els_db` trong client PostgreSQL. Sao chép toàn bộ nội du
 1. `backend/src/docs/schema.sql` — bảng dữ liệu.
 2. `backend/src/docs/seed_permissions.sql` — vai trò và quyền.
 3. `backend/src/docs/migrate_dict_senses.sql` — nghĩa từ điển và chỉ mục tra cứu.
+4. `backend/src/docs/migrate_exam_question_types.sql` — câu chọn một/nhiều đáp án và điền từ.
+5. `backend/src/docs/migrate_exam_true_false.sql` — câu đúng/sai.
 
 Database cũ: chạy lại `migrate_dict_senses.sql` để bổ sung chỉ mục tra không dấu.
 
@@ -172,7 +174,7 @@ Lần đầu cần mạng để tải model. Không dùng chung `.venv` giữa c
 
 #### Sinh đề theo chủ đề
 
-Tại `backend`, sau khi phân loại từ:
+Tại `backend`, cấu hình `GROQ_API_KEY` để sinh đề tiếng Anh mới. Không có key: chỉ dùng câu hỏi tiếng Anh hợp lệ đã có trong database.
 
 ```shell
 npm run gen:exams

@@ -10,6 +10,13 @@ android {
         }
     }
 
+    val examPolicyJson = rootProject.file("../shared/exam-question-policy.json").readText()
+    val answerLimit = Regex("""maxAnswerLength"\s*:\s*(\d+)""").find(rootProject.file("../shared/exam-question-policy.json").readText())!!.groupValues[1]
+    defaultConfig {
+        buildConfigField("int", "MAX_EXAM_ANSWER_LENGTH", answerLimit)
+        buildConfigField("String", "EXAM_QUESTION_POLICY", "\"${examPolicyJson.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "")}\"")
+    }
+
     buildFeatures {
         buildConfig = true
     }
