@@ -35,14 +35,6 @@ POS_NAMES = sorted(
 )
 
 
-def resolve_data_file(value, root):
-    directory = os.path.realpath(root)
-    candidate = os.path.realpath(value)
-    if os.path.commonpath([directory, candidate]) != directory or not os.path.isfile(candidate):
-        raise ValueError("Input file must be an existing file inside the script data directory")
-    return candidate
-
-
 def normalize_pos(pos_text):
     text = pos_text.strip()
     for name in POS_NAMES:
@@ -107,10 +99,11 @@ def extract_senses(line):
     return parse_sense_tokens(word, tokens) if tokens else []
 
 
-def iter_senses(path, limit=None):
-
+def iter_senses(path=DEFAULT_FILE, limit=None):
+    if path not in ("default", "stardict_en_vi.txt", DEFAULT_FILE):
+        raise ValueError("Only the approved StarDict dataset is supported")
     count = 0
-    with open(resolve_data_file(path, os.path.join(script_dir, "..", "data")), "r", encoding="utf-8", errors="replace") as fh:
+    with open(DEFAULT_FILE, "r", encoding="utf-8", errors="replace") as fh:
         for raw in fh:
             for sense in extract_senses(raw):
                 yield (sense["word"], sense["pos"], sense["subject"], sense["meaning_vi"])
@@ -151,14 +144,14 @@ def upsert_batch(cur, rows):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--file", default=DEFAULT_FILE)
+    parser.add_argument("--file", choices=("default", "stardict_en_vi.txt", DEFAULT_FILE), default="default", help="approved StarDict dataset")
     parser.add_argument("--limit", type=int, default=None, help="max senses to emit")
     parser.add_argument("--batch", type=int, default=1000)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
-    if not os.path.exists(args.file):
-        print(f"Lỗi: không tìm thấy từ điển tại {args.file}")
+    if not os.path.isfile(DEFAULT_FILE):
+        print(f"Lỗi: không tìm thấy từ điển tại {DEFAULT_FILE}")
         return
 
     if args.dry_run:

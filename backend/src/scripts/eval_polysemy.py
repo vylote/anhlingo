@@ -14,14 +14,6 @@ MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 DEFAULT_SET = os.path.join(script_dir, "data", "polysemy_test_set.json")
 
 
-def resolve_data_file(value, root):
-    directory = os.path.realpath(root)
-    candidate = os.path.realpath(value)
-    if os.path.commonpath([directory, candidate]) != directory or not os.path.isfile(candidate):
-        raise ValueError("Input file must be an existing file inside the script data directory")
-    return candidate
-
-
 def load_corpus(conn):
     cur = conn.cursor()
     cur.execute("SELECT id, title FROM topics")
@@ -58,10 +50,10 @@ def evaluate_topic(case, seen, expected):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--set", default=DEFAULT_SET)
-    args = parser.parse_args()
+    parser.add_argument("--set", choices=("default", "polysemy_test_set.json", DEFAULT_SET), default="default", help="approved polysemy dataset")
+    parser.parse_args()
 
-    with open(resolve_data_file(args.set, os.path.join(script_dir, "data")), "r", encoding="utf-8") as fh:
+    with open(DEFAULT_SET, "r", encoding="utf-8") as fh:
         cases = json.load(fh)["cases"]
 
     model = SentenceTransformer(MODEL_NAME)

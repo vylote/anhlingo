@@ -28,3 +28,11 @@ Chưa chạy test/build frontend/backend, chưa chạy script seed hoặc ghi d�
 - 6 issue trong docs/SQL chờ cấu hình exclusion được remote đọc; SQL không bị chỉnh chỉ để né duplication.
 - Sonar và jscpd dùng thuật toán/phạm vi khác nhau, không dùng 0,49% local để khẳng định new-code duplication remote đã đạt.
 - Kiểm tra runtime các luồng đăng nhập, lựa chọn câu hỏi, sinh đề/worker và retry AI sau khi cập nhật. Các script có đường dẫn tùy chọn nay bị giới hạn chủ đích theo allowlist/thư mục dữ liệu.
+
+## Sau lượt quét main 16:33 UTC ngày 11/12/2026
+
+SonarCloud tại commit c35a94a4da441a31a474d66d2a4f0c1ac5cf6c42 trả 0 bug, 2 vulnerability, 32 code smell. Hai vulnerability còn lại là pythonsecurity:S8707 ở eval_polysemy.py và split_senses.py; scanner vẫn theo dấu đường dẫn CLI qua resolve_data_file.
+
+Đã bỏ đường dẫn tùy ý khỏi thao tác đọc: open chỉ nhận DEFAULT_SET hoặc DEFAULT_FILE. CLI --set/--file chỉ chấp nhận default, tên dataset đã biết hoặc đường dẫn mặc định đúng như hằng số. Muốn bổ sung dataset khác phải thêm lựa chọn/path tin cậy trong code; không dùng đường dẫn tùy ý từ CLI. Lệnh setup hiện tại không cần đổi vì mặc định vẫn dùng cùng dataset.
+
+Kiểm tra local: parse hai script đạt; argparse nhận default, từ chối đường dẫn ../, đường dẫn tuyệt đối ngoài allowlist và đường dẫn traversal Windows. Kiểm tra AST xác nhận open chỉ đọc hằng số dataset. Không chạy model/seed hoặc ghi database; chưa có kết quả SonarCloud cho bản sửa bổ sung này.
