@@ -73,4 +73,7 @@ async function testConnections() {
   }
   console.log('==============================================');
 }
-testConnections();
+testConnections().catch(error => {
+  console.error("Tác vụ thất bại:", error?.name || "Error");
+  process.exitCode = 1;
+});

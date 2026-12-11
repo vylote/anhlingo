@@ -31,7 +31,7 @@ export default function DailyFlashcardReview({
     });
     return () => controller.abort();
   }, [endpoint]);
-  const currentCard = cards && cards[currentIndex];
+  const currentCard = cards?.[currentIndex];
   const isSessionDone = cards !== null && currentIndex >= cards.length;
   const playAudio = useCallback(text => {
     playAudioHelper(text);
@@ -162,6 +162,24 @@ export default function DailyFlashcardReview({
     word
   } = currentCard;
   const progressPercent = (currentIndex + 1) / cards.length * 100;
+  function _resolveValue() {
+    if (currentCard.status === "MASTERED") {
+      return "bg-[#58cc02]/10 text-[#58cc02] border-[#58cc02]/30";
+    }
+    if (currentCard.status === "LEARNING") {
+      return "bg-amber-500/10 text-amber-500 border-amber-500/30";
+    }
+    return "bg-blue-500/10 text-blue-500 border-blue-500/30";
+  }
+  function _resolveValue2() {
+    if (currentCard.status === "MASTERED") {
+      return "🏆 Đã thuộc";
+    }
+    if (currentCard.status === "LEARNING") {
+      return "⚡ Đang học";
+    }
+    return "✨ Từ mới";
+  }
   return <div className="w-full max-w-[560px] mx-auto text-left">
 
       <div className="flex items-center justify-between gap-3 mb-4">
@@ -183,8 +201,8 @@ export default function DailyFlashcardReview({
             Thẻ {currentIndex + 1} / {cards.length}
           </span>
 
-          <span className={`text-xs font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider border ${currentCard.status === "MASTERED" ? "bg-[#58cc02]/10 text-[#58cc02] border-[#58cc02]/30" : currentCard.status === "LEARNING" ? "bg-amber-500/10 text-amber-500 border-amber-500/30" : "bg-blue-500/10 text-blue-500 border-blue-500/30"}`}>
-            {currentCard.status === "MASTERED" ? "🏆 Đã thuộc" : currentCard.status === "LEARNING" ? "⚡ Đang học" : "✨ Từ mới"}
+          <span className={`text-xs font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider border ${_resolveValue()}`}>
+            {_resolveValue2()}
           </span>
         </div>
 
@@ -196,7 +214,13 @@ export default function DailyFlashcardReview({
       </div>
 
 
-      <div className="w-full cursor-pointer select-none group" onClick={handleFlip} role="button" tabIndex={0}>
+      <div className="w-full cursor-pointer select-none group" onClick={handleFlip} onKeyDown={event => {
+      if (event.target !== event.currentTarget) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        handleFlip();
+      }
+    }} role="button" tabIndex={0}>
         <div className="w-full min-h-[340px] sm:min-h-[380px] rounded-3xl border-2 border-gray-200 dark:border-gray-700 hover:border-[#58cc02] dark:hover:border-[#58cc02] bg-study-surface dark:bg-gray-800 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between p-7 sm:p-9 relative active:scale-[0.99]">
 
           <div className="flex items-center justify-between w-full">

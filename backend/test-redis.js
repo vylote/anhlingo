@@ -29,4 +29,7 @@ async function testRedisConnection() {
     console.log('\n Đã đóng kết nối Redis!');
   }
 }
-testRedisConnection();
+testRedisConnection().catch(error => {
+  console.error("Tác vụ thất bại:", error?.name || "Error");
+  process.exitCode = 1;
+});

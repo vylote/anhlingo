@@ -38,4 +38,7 @@ async function seedAdmin() {
     await db.pool.end();
   }
 }
-seedAdmin();
+seedAdmin().catch(error => {
+  console.error("Tác vụ thất bại:", error?.name || "Error");
+  process.exitCode = 1;
+});

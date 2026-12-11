@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const targetDir = path.resolve(
   __dirname,
   "../../../frontend/public/assets/topics",

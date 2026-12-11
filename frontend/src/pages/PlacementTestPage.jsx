@@ -81,7 +81,8 @@ export default function PlacementTestPage() {
       try {
         const examRes = await api.get(`/exams/placement-exam`);
         if (cancelled) return;
-        const fetchedExamId = examRes.data?.result?.id;
+        const fetchedExamId = Number(examRes.data?.result?.id);
+        if (!Number.isSafeInteger(fetchedExamId) || fetchedExamId <= 0) throw new Error("Mã đề đầu vào không hợp lệ.");
         setExamId(fetchedExamId);
         const startRes = await api.post(`/exams/${fetchedExamId}/start`, null, {
           params: {
@@ -100,16 +101,19 @@ export default function PlacementTestPage() {
         if (!cancelled) setLoadError(error.response?.data?.message || "Không thể bắt đầu bài kiểm tra đầu vào.");
       }
     };
-    startPlacementTest();
+    startPlacementTest().catch(() => {
+      if (!cancelled) setLoadError("Không thể bắt đầu bài kiểm tra đầu vào.");
+    });
     return () => {
       cancelled = true;
     };
   }, [applyPageData]);
   const handleSelect = (questionId, option) => {
     setAnswers(prev => {
-      const next = { ...prev };
-      if (option.trim()) next[questionId] = option;
-      else delete next[questionId];
+      const next = {
+        ...prev
+      };
+      if (option.trim()) next[questionId] = option;else delete next[questionId];
       return next;
     });
   };
@@ -361,7 +365,16 @@ export default function PlacementTestPage() {
             const questionNumber = globalIndex + 1;
             const isAnswered = !!answers[q.id];
             const isHighlighted = highlightedQuestionNum === questionNumber;
-            return <div key={q.id} id={`question-${questionNumber}`} className={`p-6 rounded-2xl border transition-all duration-300 bg-white dark:bg-gray-800/90 ${isHighlighted ? "ring-4 ring-[#58cc02] shadow-xl border-[#58cc02] dark:ring-[#58cc02]" : isAnswered ? "border-emerald-200 dark:border-emerald-900/60 shadow-xs" : "border-gray-200/80 dark:border-gray-700/80 hover:border-gray-300 dark:hover:border-gray-600"}`}>
+            function _resolveValue() {
+              if (isHighlighted) {
+                return "ring-4 ring-[#58cc02] shadow-xl border-[#58cc02] dark:ring-[#58cc02]";
+              }
+              if (isAnswered) {
+                return "border-emerald-200 dark:border-emerald-900/60 shadow-xs";
+              }
+              return "border-gray-200/80 dark:border-gray-700/80 hover:border-gray-300 dark:hover:border-gray-600";
+            }
+            return <div key={q.id} id={`question-${questionNumber}`} className={`p-6 rounded-2xl border transition-all duration-300 bg-white dark:bg-gray-800/90 ${_resolveValue()}`}>
                   <div className="flex items-center justify-between mb-4">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
                       Question {questionNumber}
@@ -422,7 +435,16 @@ export default function PlacementTestPage() {
                 const questionId = visitedQuestionIds[pageOfIndex]?.[indexWithinPage];
                 const isAnswered = questionId != null && !!answers[questionId];
                 const isCurrentPageOfSquare = pageOfIndex === currentPage?.currentPage;
-                return <button key={index} type="button" onClick={() => jumpToQuestion(index)} disabled={pageLoading} title={`Nhảy tới câu ${index + 1}`} className={`h-9 flex items-center justify-center rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer ${isAnswered ? "bg-emerald-500 text-white shadow-xs" : isCurrentPageOfSquare ? "border-2 border-[#1cb0f6] text-[#1cb0f6] bg-sky-50 dark:bg-sky-950/30" : "border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"}`}>
+                function _resolveValue2() {
+                  if (isAnswered) {
+                    return "bg-emerald-500 text-white shadow-xs";
+                  }
+                  if (isCurrentPageOfSquare) {
+                    return "border-2 border-[#1cb0f6] text-[#1cb0f6] bg-sky-50 dark:bg-sky-950/30";
+                  }
+                  return "border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700";
+                }
+                return <button key={index} type="button" onClick={() => jumpToQuestion(index)} disabled={pageLoading} title={`Nhảy tới câu ${index + 1}`} className={`h-9 flex items-center justify-center rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer ${_resolveValue2()}`}>
                       {index + 1}
                     </button>;
               })}

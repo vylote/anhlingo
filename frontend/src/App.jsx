@@ -26,7 +26,7 @@ function App() {
         dispatch(setInitialized());
       }
     };
-    initAuth();
+    initAuth().catch(() => { setLoading(false); dispatch(setInitialized()); });
   }, [dispatch]);
   if (loading || !isInitialized) {
     return <div className="h-screen w-full flex flex-col items-center justify-center bg-[#f9f9f9]">

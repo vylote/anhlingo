@@ -52,4 +52,7 @@ async function testProduce() {
   }
   process.exit(0);
 }
-testProduce();
+testProduce().catch(error => {
+  console.error("Tác vụ thất bại:", error?.name || "Error");
+  process.exitCode = 1;
+});

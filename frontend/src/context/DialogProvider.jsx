@@ -38,7 +38,7 @@ function ActionDialog({ title, message, actions, settle }) {
           <button
             key={value}
             type="button"
-            autoFocus={index === 0}
+
             onClick={() => settle(value)}
             className={`rounded-xl px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${actionStyles[variant]}`}
           >

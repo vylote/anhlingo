@@ -18,7 +18,8 @@ class AuthController {
       ) {
         throw new AppException(ApplicationCode.REGISTRATION_FIELDS_REQUIRED);
       }
-      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      const { isValidEmail } = await import("../../../shared/email-validation.mjs");
+      if (!isValidEmail(email)) {
         throw new AppException(ApplicationCode.INVALID_DATA);
       }
       const newUser = await authService.registerUser({

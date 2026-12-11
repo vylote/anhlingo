@@ -12,14 +12,17 @@ import { getBackendTimezoneOffset } from "../utils/timezone";
 import { getReturnTo } from "../utils/navigation";
 import { useSelector } from "react-redux";
 import { EXAM_PAGE_SIZE as PAGE_SIZE, getAttempt, saveAttempt, selectAttemptAnswer, clearAttempt, startAttempt, recoverAttemptResult, submitAttempt } from "../utils/examAttempt";
-
 export default function ExamTakingPage() {
-  const { id } = useParams();
+  const {
+    id
+  } = useParams();
   const userId = useSelector(state => state.auth.user?.id);
   return <ExamAttemptPage key={`${userId}:${id}`} id={id} attemptKey={`exam_attempt:${userId}:${id}`} />;
 }
-
-function ExamAttemptPage({ id, attemptKey }) {
+function ExamAttemptPage({
+  id,
+  attemptKey
+}) {
   const attempt = getAttempt(attemptKey);
   const clearCachedResult = () => clearAttempt(attemptKey);
   const navigate = useNavigate();
@@ -47,7 +50,9 @@ function ExamAttemptPage({ id, attemptKey }) {
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
-    return () => { mountedRef.current = false; };
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
   const autoSubmitRef = useRef(false);
   const [submitError, setSubmitError] = useState(false);
@@ -94,11 +99,15 @@ function ExamAttemptPage({ id, attemptKey }) {
     let cancelled = false;
     (async () => {
       if (attempt.submitPromise) {
-        return { recovered: await attempt.submitPromise };
+        return {
+          recovered: await attempt.submitPromise
+        };
       }
       if (attempt.payload) {
         const recovered = await recoverAttemptResult(attemptKey);
-        if (recovered) return { recovered };
+        if (recovered) return {
+          recovered
+        };
       }
       return startAttempt(attemptKey, id);
     })().then(data => {
@@ -258,7 +267,7 @@ function ExamAttemptPage({ id, attemptKey }) {
     }
   }, [currentPage, highlightQuestion]);
   const handleSubmit = useCallback(async (auto = false) => {
-    if (!sessionInfo || sessionActionRef.current || resultRef.current || (!auto && confirmRef.current)) return;
+    if (!sessionInfo || sessionActionRef.current || resultRef.current || !auto && confirmRef.current) return;
     if (auto) dismissDialog();
     const totalElements = currentPage?.totalElements ?? 0;
     const answeredCount = Object.keys(answers).length;
@@ -327,9 +336,9 @@ function ExamAttemptPage({ id, attemptKey }) {
   }
   if (!sessionInfo && !result) {
     return <ExamLayout title="Đang chuẩn bị...">
-        <p role="status" className="text-sm text-gray-400 dark:text-gray-500 py-10 text-center">
+        <output className="text-sm text-gray-400 dark:text-gray-500 py-10 text-center">
           Đang tải câu hỏi...
-        </p>
+        </output>
       </ExamLayout>;
   }
   if (result) {
@@ -340,10 +349,10 @@ function ExamAttemptPage({ id, attemptKey }) {
     const grade = {
       title: "Đã ghi nhận kết quả",
       desc: "Xem điểm và đáp án bên dưới. Tiến độ chủ đề được cập nhật trên lộ trình học.",
-      badge: "bg-sky-700 text-white",
+      badge: "bg-sky-700 text-white"
     };
     return <ExamLayout title="Báo cáo kết quả bài thi" onExit={() => {
-      clearCachedResult(id);
+      clearCachedResult();
       navigate(returnTo || `/exams/${id}`);
     }}>
         <div className="max-w-[840px] mx-auto py-6 sm:py-10 text-left">
@@ -417,14 +426,14 @@ function ExamAttemptPage({ id, attemptKey }) {
 
           <div className="flex flex-wrap gap-3.5 mb-10">
             <button onClick={() => {
-            clearCachedResult(id);
+            clearCachedResult();
             navigate(returnTo || `/exams/${id}`);
           }} className="flex-1 min-w-[200px] py-3.5 px-6 rounded-2xl font-extrabold text-sm sm:text-base text-white bg-[#58cc02] hover:bg-[#4cb001] shadow-md shadow-[#58cc02]/20 hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer">
               <span>{returnTo ? "Về lộ trình học" : "Danh sách đề thi"}</span>
               <span>→</span>
             </button>
             <button onClick={() => {
-            clearCachedResult(id);
+            clearCachedResult();
             window.location.reload();
           }} className="py-3.5 px-6 rounded-2xl font-bold text-sm bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs">
               <span>Làm lại đề này</span>
@@ -440,11 +449,29 @@ function ExamAttemptPage({ id, attemptKey }) {
   const answeredCountThisPage = pageQuestions.filter(q => answers[q.id]).length;
   const totalAnsweredCount = Object.keys(answers).length;
   const progressPercent = totalElements > 0 ? Math.round(totalAnsweredCount / totalElements * 100) : 0;
+  function _resolveValue() {
+    if (timeLeft !== null && timeLeft <= 60) {
+      return "bg-rose-50/90 dark:bg-rose-950/50 border-rose-400 dark:border-rose-600 shadow-rose-500/10";
+    }
+    if (timeLeft !== null && timeLeft <= 300) {
+      return "bg-amber-50/90 dark:bg-amber-950/50 border-amber-300 dark:border-amber-600 shadow-amber-500/10";
+    }
+    return "bg-gray-50/90 dark:bg-gray-800/90 border-gray-200 dark:border-gray-700";
+  }
+  function _resolveValue2() {
+    if (timeLeft !== null && timeLeft <= 60) {
+      return "text-rose-600 dark:text-rose-400 animate-pulse";
+    }
+    if (timeLeft !== null && timeLeft <= 300) {
+      return "text-amber-600 dark:text-amber-400";
+    }
+    return "text-gray-900 dark:text-white";
+  }
   const examRightSidebar = <div className="h-full flex flex-col justify-between p-4 sm:p-5 space-y-4">
 
       <div className="flex-1 flex flex-col min-h-0 overflow-y-auto scrollbar-thin space-y-4 pr-0.5">
 
-        <div className={`px-4 py-3 rounded-2xl border-2 transition-all shadow-sm ${timeLeft !== null && timeLeft <= 60 ? "bg-rose-50/90 dark:bg-rose-950/50 border-rose-400 dark:border-rose-600 shadow-rose-500/10" : timeLeft !== null && timeLeft <= 300 ? "bg-amber-50/90 dark:bg-amber-950/50 border-amber-300 dark:border-amber-600 shadow-amber-500/10" : "bg-gray-50/90 dark:bg-gray-800/90 border-gray-200 dark:border-gray-700"}`}>
+        <div className={`px-4 py-3 rounded-2xl border-2 transition-all shadow-sm ${_resolveValue()}`}>
           <div className="flex items-center justify-between gap-1.5 mb-1">
             <div className="flex items-center gap-2">
               <span className="text-lg">⏱</span>
@@ -457,7 +484,7 @@ function ExamAttemptPage({ id, attemptKey }) {
               </span>}
           </div>
           <div className="text-center py-1">
-            <span role="timer" aria-live="off" aria-label="Thời gian còn lại" className={`text-3xl sm:text-4xl font-black tabular-nums tracking-wider ${timeLeft !== null && timeLeft <= 60 ? "text-rose-600 dark:text-rose-400 animate-pulse" : timeLeft !== null && timeLeft <= 300 ? "text-amber-600 dark:text-amber-400" : "text-gray-900 dark:text-white"}`}>
+            <span role="timer" aria-live="off" aria-label="Thời gian còn lại" className={`text-3xl sm:text-4xl font-black tabular-nums tracking-wider ${_resolveValue2()}`}>
               {formatTime(timeLeft)}
             </span>
           </div>
@@ -475,7 +502,19 @@ function ExamAttemptPage({ id, attemptKey }) {
             const questionId = visitedQuestionIds[pageOfIndex]?.[indexWithinPage];
             const isAnswered = questionId != null && !!answers[questionId];
             const isCurrent = activeQuestionIndex === index;
-            return <button key={index} type="button" onClick={() => jumpToQuestion(index)} disabled={pageLoading} title={`Nhảy tới câu ${index + 1}: ${isAnswered ? "Đã trả lời" : "Chưa làm"}`} className={`h-10 sm:h-11 flex items-center justify-center rounded-xl text-sm sm:text-base font-black transition-all disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-600 ${isCurrent && isAnswered ? "bg-[#58cc02] text-white inset-ring-2 inset-ring-[#1cb0f6]" : isCurrent ? "border-2 border-[#1cb0f6] text-[#0284c7] dark:text-[#38bdf8] bg-[#1cb0f6]/20 inset-ring-2 inset-ring-[#1cb0f6]/30" : isAnswered ? "bg-[#58cc02] hover:bg-[#4cb001] text-white shadow-sm border-b-2 border-[#3b8702]" : "border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-gray-400 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-750"}`}>
+            function _resolveValue3() {
+              if (isCurrent && isAnswered) {
+                return "bg-[#58cc02] text-white inset-ring-2 inset-ring-[#1cb0f6]";
+              }
+              if (isCurrent) {
+                return "border-2 border-[#1cb0f6] text-[#0284c7] dark:text-[#38bdf8] bg-[#1cb0f6]/20 inset-ring-2 inset-ring-[#1cb0f6]/30";
+              }
+              if (isAnswered) {
+                return "bg-[#58cc02] hover:bg-[#4cb001] text-white shadow-sm border-b-2 border-[#3b8702]";
+              }
+              return "border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-gray-400 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-750";
+            }
+            return <button key={index} type="button" onClick={() => jumpToQuestion(index)} disabled={pageLoading} title={`Nhảy tới câu ${index + 1}: ${isAnswered ? "Đã trả lời" : "Chưa làm"}`} className={`h-10 sm:h-11 flex items-center justify-center rounded-xl text-sm sm:text-base font-black transition-all disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-600 ${_resolveValue3()}`}>
                   <span>{index + 1}</span>
                   {isAnswered}
                 </button>;
@@ -508,6 +547,15 @@ function ExamAttemptPage({ id, attemptKey }) {
         </button>
       </div>
     </div>;
+  function _resolveValue4() {
+    if (timeLeft !== null && timeLeft <= 60) {
+      return "text-rose-500 animate-pulse";
+    }
+    if (timeLeft !== null && timeLeft <= 300) {
+      return "text-amber-500";
+    }
+    return "text-gray-900 dark:text-white";
+  }
   return <ExamLayout focusSessionId={submitting ? null : sessionInfo?.session_id} title={examDetails?.id === id ? examDetails.title : `Đề thi #${id}`} onExit={handleExit} rightSidebar={examRightSidebar} headerCenter={<div className="flex w-full items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700 dark:text-gray-300 shrink-0">
             <span>Tiến độ:</span>
@@ -526,7 +574,7 @@ function ExamAttemptPage({ id, attemptKey }) {
           </span>
         </div>} headerRight={<div className="lg:hidden flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-black tabular-nums shadow-2xs">
           <span className="text-xs">⏱</span>
-          <span className={timeLeft !== null && timeLeft <= 60 ? "text-rose-500 animate-pulse" : timeLeft !== null && timeLeft <= 300 ? "text-amber-500" : "text-gray-900 dark:text-white"}>
+          <span className={_resolveValue4()}>
             {formatTime(timeLeft)}
           </span>
         </div>}>
@@ -538,7 +586,16 @@ function ExamAttemptPage({ id, attemptKey }) {
           const questionNumber = globalIndex + 1;
           const isAnswered = !!answers[q.id];
           const isHighlighted = highlightedQuestionNum === questionNumber;
-          return <div key={q.id} id={`question-${questionNumber}`} className={`scroll-mt-4 bg-study-surface dark:bg-gray-800/95 border rounded-2xl p-3.5 sm:px-5 sm:py-4 transition-all duration-300 ${isHighlighted ? "ring-4 ring-[#58cc02] shadow-xl border-[#58cc02] dark:ring-[#58cc02]" : isAnswered ? "border-emerald-200/90 dark:border-emerald-900/60 shadow-xs" : "border-gray-200/90 dark:border-gray-700/80 shadow-xs hover:border-gray-300 dark:hover:border-gray-600"}`}>
+          function _resolveValue5() {
+            if (isHighlighted) {
+              return "ring-4 ring-[#58cc02] shadow-xl border-[#58cc02] dark:ring-[#58cc02]";
+            }
+            if (isAnswered) {
+              return "border-emerald-200/90 dark:border-emerald-900/60 shadow-xs";
+            }
+            return "border-gray-200/90 dark:border-gray-700/80 shadow-xs hover:border-gray-300 dark:hover:border-gray-600";
+          }
+          return <div key={q.id} id={`question-${questionNumber}`} className={`scroll-mt-4 bg-study-surface dark:bg-gray-800/95 border rounded-2xl p-3.5 sm:px-5 sm:py-4 transition-all duration-300 ${_resolveValue5()}`}>
 
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="text-xs text-gray-600 dark:text-gray-400">

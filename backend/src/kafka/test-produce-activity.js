@@ -33,4 +33,7 @@ async function testProduceActivity() {
   process.exit(ok ? 0 : 1);
 }
 
-testProduceActivity();
+testProduceActivity().catch(error => {
+  console.error("Tác vụ thất bại:", error?.name || "Error");
+  process.exitCode = 1;
+});

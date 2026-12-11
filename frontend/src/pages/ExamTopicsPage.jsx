@@ -45,7 +45,7 @@ export default function ExamTopicsPage() {
   const filteredTopics = useMemo(() => {
     if (!topics) return [];
     return topics.filter(topic => {
-      const matchSearch = topic.title.toLowerCase().includes(searchQuery.toLowerCase()) || topic.description && topic.description.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchSearch = topic.title.toLowerCase().includes(searchQuery.toLowerCase()) || topic.description?.toLowerCase().includes(searchQuery.toLowerCase());
       const matchDifficulty = selectedDifficulty === "ALL" || topic.difficulty === selectedDifficulty;
       return matchSearch && matchDifficulty;
     });
@@ -114,7 +114,7 @@ export default function ExamTopicsPage() {
         {filteredTopics.length > 0 ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredTopics.map(topic => {
           const diffConfig = DIFFICULTY_CONFIG[topic.difficulty] || DIFFICULTY_CONFIG.BEGINNER;
-          return <div key={topic.id} onClick={() => navigate(`/exams/topics/${topic.id}`)} className="group relative bg-study-surface dark:bg-[#18232c] border border-data-divider hover:border-[#58cc02] dark:hover:border-[#58cc02] rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-2xs hover:shadow-lg hover:-translate-y-1 transition-all duration-200 cursor-pointer overflow-hidden text-left">
+          return <div key={topic.id}  className="group relative bg-study-surface dark:bg-[#18232c] border border-data-divider hover:border-[#58cc02] dark:hover:border-[#58cc02] rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-2xs hover:shadow-lg hover:-translate-y-1 transition-all duration-200 cursor-pointer overflow-hidden text-left">
                   <div>
 
                     <div className="flex items-start justify-between gap-3 mb-4">

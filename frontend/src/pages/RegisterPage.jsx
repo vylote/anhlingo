@@ -1,3 +1,4 @@
+import { isValidEmail } from "../../../shared/email-validation.mjs";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -7,8 +8,8 @@ import SocialButtons from "../components/SocialButtons";
 import AuthLayout from "../layouts/AuthLayout";
 import api from "../api/api";
 import { usernameMinLength, usernameRequiredPattern, usernameRequirementText, passwordMinLength, passwordRequiredPattern, passwordRequirementText } from "../../../shared/auth-policy.json";
-const passwordRegex = new RegExp(`${passwordRequiredPattern}[\\s\\S]{${passwordMinLength},}$`, "u");
-const usernameRegex = new RegExp(`^(?=[\\s\\S]{${usernameMinLength},}$)${usernameRequiredPattern}(?![\\s\\S])`, "u");
+const passwordRegex = new RegExp(String.raw`${passwordRequiredPattern}[\s\S]{${passwordMinLength},}$`, "u");
+const usernameRegex = new RegExp(String.raw`^(?=[\s\S]{${usernameMinLength},}$)${usernameRequiredPattern}(?![\s\S])`, "u");
 const usernameHint = `Tối thiểu ${usernameMinLength} ký tự, ${usernameRequirementText}.`;
 const passwordHint = `Tối thiểu ${passwordMinLength} ký tự, có ${passwordRequirementText}.`;
 function validateRegistration(values) {
@@ -21,7 +22,7 @@ function validateRegistration(values) {
   if (!values.email.trim()) return {
     email: "Vui lòng nhập email."
   };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+  if (!isValidEmail(values.email.trim())) {
     return {
       email: "Email không hợp lệ."
     };
@@ -114,7 +115,7 @@ export default function RegisterPage() {
 
           <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 cursor-pointer w-fit">
             <input type="checkbox" checked={showPassword} onChange={event => setShowPassword(event.target.checked)} className="h-4 w-4 accent-[#58cc02] cursor-pointer" />
-            Hiện mật khẩu
+            <span>Hiện mật khẩu</span>
           </label>
 
 

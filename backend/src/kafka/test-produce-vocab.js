@@ -35,4 +35,7 @@ async function testProduceVocab() {
   }
   process.exit(ok ? 0 : 1);
 }
-testProduceVocab();
+testProduceVocab().catch(error => {
+  console.error("Tác vụ thất bại:", error?.name || "Error");
+  process.exitCode = 1;
+});

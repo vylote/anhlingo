@@ -77,8 +77,10 @@ export default function DictionaryPage() {
     });
     return () => controller.abort();
   }, [debouncedQuery]);
-  const handleCopy = word => {
-    navigator.clipboard?.writeText(word);
+  const handleCopy = async word => {
+    if (!navigator.clipboard) return;
+    try { await navigator.clipboard.writeText(word); }
+    catch { return; }
     setCopiedWord(word);
     setTimeout(() => setCopiedWord(null), 1800);
   };
@@ -98,7 +100,7 @@ export default function DictionaryPage() {
                          bg-study-surface dark:bg-gray-800 text-base sm:text-lg font-bold text-gray-900 dark:text-white
                          placeholder:text-slate-600 dark:placeholder:text-gray-500 placeholder:font-normal
                          focus:outline-none focus:border-slate-500 dark:focus:border-[#58cc02]
-                         shadow-xs transition-all" autoFocus />
+                         shadow-xs transition-all"  />
 
             {query && <button type="button" onClick={() => {
             setQuery("");
@@ -206,7 +208,7 @@ export default function DictionaryPage() {
                           Các nghĩa theo ngữ cảnh
                         </p>
                         <ul className="data-list">
-                          {item.senses.map((s, si) => <li key={si} className="flex items-start gap-2 py-1.5 text-sm">
+                          {item.senses.map(s => <li key={`${s.pos || ""}:${s.meaning_vi}:${s.topic_title || ""}`} className="flex items-start gap-2 py-1.5 text-sm">
                               {s.pos && <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-700 text-[11px] font-bold text-gray-500 dark:text-gray-300">
                                   {s.pos}
                                 </span>}

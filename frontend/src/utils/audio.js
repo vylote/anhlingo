@@ -8,7 +8,7 @@ export function playAudio(text) {
       currentAudio.pause();
       currentAudio.src = "";
     } catch (error) {
-      void error;
+      console.warn("Không thể dừng âm thanh:", error?.name || "Error");
     }
     currentAudio = null;
   }

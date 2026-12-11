@@ -1,48 +1,11 @@
-import { AUTH_MESSAGES } from "../constants/auth-messages";
-import { useState } from "react";
+import { useLoginForm } from "../hooks/useLoginForm";
 import { Link, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import toast from "react-hot-toast";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
 import SocialButtons from "../components/SocialButtons";
 import AuthLayout from "../layouts/AuthLayout";
-import api from "../api/api";
-import { loginSuccess } from "../store/slice/authSlice";
 export default function LoginPage() {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const [form, setForm] = useState({
-    username: "",
-    password: ""
-  });
-  const [errorMsg, setErrorMsg] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const handleChange = e => {
-    setForm(prev => ({
-      ...prev,
-      [e.target.name]: e.target.value
-    }));
-  };
-  const handleSubmit = async e => {
-    e.preventDefault();
-    if (!form.username || !form.password) return;
-    setErrorMsg("");
-    setSubmitting(true);
-    try {
-      const res = await api.post("/auth/login", form);
-      dispatch(loginSuccess({
-        user: res.data.result.user
-      }));
-      toast.success("Đăng nhập thành công!");
-      navigate("/");
-    } catch (err) {
-      const message = err.response?.data?.message || (err.response ? AUTH_MESSAGES.LOGIN_FAILED : AUTH_MESSAGES.CONNECTION_FAILED);
-      setErrorMsg(message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  const { form, errorMsg, submitting, showPassword, setShowPassword, handleChange, handleSubmit } = useLoginForm({ admin: false });
   return <AuthLayout onClose={() => navigate("/")} mode="login">
       <h1 className="text-2xl sm:text-3xl font-black text-center mb-4 text-gray-900 dark:text-white tracking-tight">
         Đăng nhập

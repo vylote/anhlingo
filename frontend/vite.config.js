@@ -15,7 +15,7 @@ export default defineConfig(({ mode, command }) => {
       try {
         const url = new URL(apiUrl)
         const host = url.hostname.toLowerCase().replace(/\.$/, '')
-        const local = host === 'localhost' || host.endsWith('.localhost') || host === '0.0.0.0' || /^127\./.test(host) || host === '[::1]' || host === '[::]'
+        const local = host === 'localhost' || host.endsWith('.localhost') || host === '0.0.0.0' || host.startsWith('127.') || host === '[::1]' || host === '[::]'
         valid = ['http:', 'https:'].includes(url.protocol) && !local && !url.username && !url.password && !url.search && !url.hash && apiUrl === apiUrl.trim() && !apiUrl.includes('\\')
       } catch {
         valid = false

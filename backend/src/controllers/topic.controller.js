@@ -12,14 +12,7 @@ class TopicController {
     }
   }
 
-  async getTopics(req, res, next) {
-    try {
-      const topics = await topicService.getAllTopics();
-      return ApiResponse.send(res, ApplicationCode.TOPICS_FETCHED, topics);
-    } catch (error) {
-      next(error);
-    }
-  }
+
 }
 
 module.exports = new TopicController();

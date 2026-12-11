@@ -1,7 +1,11 @@
 import { useId } from "react";
 import policy from "../../../shared/exam-question-policy.json";
-
-export default function ExamQuestionInput({ question, value = "", onChange, disabled = false }) {
+export default function ExamQuestionInput({
+  question,
+  value = "",
+  onChange,
+  disabled = false
+}) {
   const inputGroup = useId();
   const type = question.question_type || policy.types[0];
   if (type === "FILL_BLANK") return <label className="block space-y-2 text-sm">
@@ -12,16 +16,38 @@ export default function ExamQuestionInput({ question, value = "", onChange, disa
   const selected = value.split(",").filter(Boolean);
   const requiredCount = question.selection_count || (question.correct_option ? question.correct_option.split(",").length : null);
   const options = type === "TRUE_FALSE" ? ["A", "B"] : ["A", "B", "C", "D"];
+  function getInstruction() {
+    if (multiple) {
+      const progress = requiredCount ? ` (${selected.length}/${requiredCount})` : "";
+      return `Select ${requiredCount || "all"} correct answers${progress}`;
+    }
+    if (type === "TRUE_FALSE") {
+      return "Choose True or False";
+    }
+    return "Select one correct answer";
+  }
+  function getOptionLabel(option) {
+    if (type === "TRUE_FALSE") {
+      if (option === "A") {
+        return "True";
+      }
+      return "False";
+    }
+    const key = `option_${option.toLowerCase()}`;
+    return `${option}. ${question[key]}`;
+  }
   return <fieldset disabled={disabled}>
-    <legend className="mb-2 text-xs text-gray-600 dark:text-gray-300">{multiple ? `Select ${requiredCount || "all"} correct answers${requiredCount ? ` (${selected.length}/${requiredCount})` : ""}` : type === "TRUE_FALSE" ? "Choose True or False" : "Select one correct answer"}</legend>
+    <legend className="mb-2 text-xs text-gray-600 dark:text-gray-300">{getInstruction()}</legend>
     <div className="grid gap-2 sm:grid-cols-2">
-      {options.map(option => <label key={option} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border p-3 text-left text-sm ${selected.includes(option) ? "border-emerald-500 bg-emerald-500/15" : "border-data-divider"}`}>
+      {options.map(option => {
+        return <label key={option} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border p-3 text-left text-sm ${selected.includes(option) ? "border-emerald-500 bg-emerald-500/15" : "border-data-divider"}`}>
         <input type={multiple ? "checkbox" : "radio"} name={inputGroup} value={option} checked={selected.includes(option)} onChange={() => {
-          const next = multiple ? (selected.includes(option) ? selected.filter(item => item !== option) : [...selected, option]).sort().join(",") : option;
-          onChange(next);
-        }} className="h-4 w-4 shrink-0 accent-emerald-600" />
-        <span>{type === "TRUE_FALSE" ? (option === "A" ? "True" : "False") : `${option}. ${question[`option_${option.toLowerCase()}`]}`}</span>
-      </label>)}
+            const next = multiple ? (selected.includes(option) ? selected.filter(item => item !== option) : [...selected, option]).sort((a, b) => a.localeCompare(b)).join(",") : option;
+            onChange(next);
+          }} className="h-4 w-4 shrink-0 accent-emerald-600" />
+        <span>{getOptionLabel(option)}</span>
+      </label>;
+      })}
     </div>
   </fieldset>;
 }

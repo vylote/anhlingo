@@ -13,14 +13,7 @@ class RoleController {
     }
   }
 
-  async getRoles(req, res, next) {
-    try {
-      const roles = await roleRepository.findAll();
-      return ApiResponse.send(res, ApplicationCode.ROLES_FETCHED, roles);
-    } catch (error) {
-      next(error);
-    }
-  }
+
 }
 
 module.exports = new RoleController();

@@ -1,7 +1,7 @@
-const fs = require("fs");
+const fs = require("node:fs");
 const { safeErrorSummary } = require("../utils/safe-error");
 const readline = require("readline");
-const path = require("path");
+const path = require("node:path");
 const BATCH_SIZE = 500;
 const POS_MAP = {
   "danh từ": "noun",
@@ -49,21 +49,10 @@ function extractPronunciation(header, word) {
   const entry = header.slice(1).trimStart();
   if (entry.slice(0, word.length).toLowerCase() !== word.toLowerCase())
     return "";
-  const match = entry.slice(word.length).match(/^\s+(\/[^/]+\/|\[[^\[\]]+\])/);
+  const match = entry.slice(word.length).match(/^\s+(\/[^/]+\/|\[[^[\]]+\])/);
   return match?.[1] ?? "";
 }
-function parseLine(rawLine) {
-  const line = rawLine.replace(/\r$/, "");
-  const tabIndex = line.indexOf("\t");
-  if (tabIndex === -1) return null;
-  const word = line.slice(0, tabIndex).trim();
-  if (!word) return null;
-  const rawDef = line.slice(tabIndex + 1);
-  const tokens = rawDef
-    .split("\\n")
-    .map((t) => t.trim())
-    .filter(Boolean);
-  const pronunciation = extractPronunciation(tokens[0], word);
+function parseMeanings(tokens) {
   let partOfSpeech = "";
   let firstPosText = null;
   const meanings = [];
@@ -88,6 +77,21 @@ function parseLine(rawLine) {
       if (meanings.length >= 5) break;
     }
   }
+  return { partOfSpeech, meanings };
+}
+function parseLine(rawLine) {
+  const line = rawLine.replace(/\r$/, "");
+  const tabIndex = line.indexOf("\t");
+  if (tabIndex === -1) return null;
+  const word = line.slice(0, tabIndex).trim();
+  if (!word) return null;
+  const rawDef = line.slice(tabIndex + 1);
+  const tokens = rawDef
+    .split(String.raw`\n`)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const pronunciation = extractPronunciation(tokens[0], word);
+  const { partOfSpeech, meanings } = parseMeanings(tokens);
   if (meanings.length === 0) return null;
   return {
     word: truncate(word, 150),

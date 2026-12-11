@@ -1,6 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Compass, Trophy, Layers, BookOpen, User, ChevronRight, LayoutDashboard, Settings } from "lucide-react";
+function NavigationIcon({ item, active }) {
+  const Icon = item.icon;
+  return <div className={item.iconClass(active)}><Icon aria-hidden="true" className="h-5 w-5 stroke-[2.5]" /></div>;
+}
 export default function LeftSidebar() {
   const location = useLocation();
   const {
@@ -13,9 +17,8 @@ export default function LeftSidebar() {
     activeBg: "bg-[#58cc02]/20 dark:bg-[#58cc02]/20",
     activeBorder: "border-[#58cc02]",
     activeText: "text-[#1c7400] dark:text-[#58cc02]",
-    icon: isActive => <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-[#58cc02] text-white shadow-sm shadow-[#58cc02]/40" : "text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 group-hover:scale-110"}`}>
-          <Compass className="w-5 h-5 stroke-[2.5]" />
-        </div>
+    icon: Compass,
+    iconClass: isActive => `w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-[#58cc02] text-white shadow-sm shadow-[#58cc02]/40" : "text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 group-hover:scale-110"}`
   }, {
     name: "Luyện đề",
     path: "/exams",
@@ -23,9 +26,8 @@ export default function LeftSidebar() {
     activeBg: "bg-[#1cb0f6]/20 dark:bg-[#1cb0f6]/20",
     activeBorder: "border-[#1cb0f6]",
     activeText: "text-[#026aa2] dark:text-[#1cb0f6]",
-    icon: isActive => <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-[#1cb0f6] text-white shadow-sm shadow-[#1cb0f6]/40" : "text-sky-600 dark:text-sky-400 bg-sky-500/15 group-hover:scale-110"}`}>
-          <Trophy className="w-5 h-5 stroke-[2.5]" />
-        </div>
+    icon: Trophy,
+    iconClass: isActive => `w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-[#1cb0f6] text-white shadow-sm shadow-[#1cb0f6]/40" : "text-sky-600 dark:text-sky-400 bg-sky-500/15 group-hover:scale-110"}`
   }, {
     name: "Ôn tập",
     path: "/review",
@@ -33,9 +35,8 @@ export default function LeftSidebar() {
     activeBg: "bg-[#ff9600]/20 dark:bg-[#ff9600]/20",
     activeBorder: "border-[#ff9600]",
     activeText: "text-[#b45309] dark:text-[#ff9600]",
-    icon: isActive => <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-[#ff9600] text-white shadow-sm shadow-[#ff9600]/40" : "text-amber-600 dark:text-amber-400 bg-amber-500/15 group-hover:scale-110"}`}>
-          <Layers className="w-5 h-5 stroke-[2.5]" />
-        </div>
+    icon: Layers,
+    iconClass: isActive => `w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-[#ff9600] text-white shadow-sm shadow-[#ff9600]/40" : "text-amber-600 dark:text-amber-400 bg-amber-500/15 group-hover:scale-110"}`
   }, {
     name: "Tra cứu",
     path: "/dictionary",
@@ -43,9 +44,8 @@ export default function LeftSidebar() {
     activeBg: "bg-[#ce82ff]/20 dark:bg-[#ce82ff]/20",
     activeBorder: "border-[#ce82ff]",
     activeText: "text-[#7e22ce] dark:text-[#ce82ff]",
-    icon: isActive => <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-[#ce82ff] text-white shadow-sm shadow-[#ce82ff]/40" : "text-purple-600 dark:text-purple-400 bg-purple-500/15 group-hover:scale-110"}`}>
-          <BookOpen className="w-5 h-5 stroke-[2.5]" />
-        </div>
+    icon: BookOpen,
+    iconClass: isActive => `w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-[#ce82ff] text-white shadow-sm shadow-[#ce82ff]/40" : "text-purple-600 dark:text-purple-400 bg-purple-500/15 group-hover:scale-110"}`
   }, {
     name: "Hồ sơ",
     path: "/profile",
@@ -53,9 +53,8 @@ export default function LeftSidebar() {
     activeBg: "bg-[#00cd9c]/20 dark:bg-[#00cd9c]/20",
     activeBorder: "border-[#00cd9c]",
     activeText: "text-[#0f766e] dark:text-[#00cd9c]",
-    icon: isActive => <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-[#00cd9c] text-white shadow-sm shadow-[#00cd9c]/40" : "text-teal-600 dark:text-teal-400 bg-teal-500/15 group-hover:scale-110"}`}>
-          <User className="w-5 h-5 stroke-[2.5]" />
-        </div>
+    icon: User,
+    iconClass: isActive => `w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-[#00cd9c] text-white shadow-sm shadow-[#00cd9c]/40" : "text-teal-600 dark:text-teal-400 bg-teal-500/15 group-hover:scale-110"}`
   }, ...(user?.role === "ADMIN" ? [{
     name: "Quản trị",
     path: "/admin/dashboard",
@@ -63,9 +62,8 @@ export default function LeftSidebar() {
     activeBg: "bg-purple-500/20 dark:bg-purple-500/20",
     activeBorder: "border-purple-500",
     activeText: "text-purple-700 dark:text-purple-400",
-    icon: isActive => <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-purple-600 text-white shadow-sm shadow-purple-500/40" : "text-purple-600 dark:text-purple-400 bg-purple-500/15 group-hover:scale-110"}`}>
-                <LayoutDashboard className="w-5 h-5 stroke-[2.5]" />
-              </div>
+    icon: LayoutDashboard,
+    iconClass: isActive => `w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-purple-600 text-white shadow-sm shadow-purple-500/40" : "text-purple-600 dark:text-purple-400 bg-purple-500/15 group-hover:scale-110"}`
   }] : []), {
     name: "Cài đặt chung",
     path: "/settings",
@@ -75,9 +73,8 @@ export default function LeftSidebar() {
     activeBg: "bg-slate-500/15",
     activeBorder: "border-slate-500",
     activeText: "text-slate-800 dark:text-slate-100",
-    icon: () => <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-500/15 text-slate-700 dark:text-slate-300">
-          <Settings aria-hidden="true" className="h-5 w-5 stroke-[2.5]" />
-        </div>
+    icon: Settings,
+    iconClass: isActive => "flex h-9 w-9 items-center justify-center rounded-xl bg-slate-500/15 text-slate-700 dark:text-slate-300"
   }];
   return <aside className="shrink-0 h-dvh sticky top-0 hidden md:flex flex-col justify-between p-3 sm:p-4 md:w-[76px] lg:w-[240px] xl:w-[280px] 2xl:w-[300px] border-r-2 border-study-border dark:border-gray-800 bg-study-sidebar dark:bg-gray-900 transition-all duration-200 select-none z-30">
 
@@ -86,7 +83,7 @@ export default function LeftSidebar() {
         <Link to="/learn" className="group flex items-center justify-center lg:justify-start gap-3 px-2 py-3 mb-4 rounded-2xl hover:bg-study-muted dark:hover:bg-gray-800/80 transition-all cursor-pointer">
 
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-b from-[#58cc02] to-[#46a302] p-1.5 flex items-center justify-center shadow-md shadow-[#58cc02]/25 border-b-3 border-[#3b8702] group-hover:scale-105 transition-transform shrink-0">
-            <svg viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-xs">
+            <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-xs">
               <rect x="3" y="4" width="30" height="28" rx="14" fill="#58cc02" />
               <ellipse cx="18" cy="24" rx="9" ry="7" fill="#6fe318" />
               <circle cx="12" cy="14" r="5.5" fill="white" />
@@ -116,7 +113,7 @@ export default function LeftSidebar() {
           {navItems.map(item => {
           const isActive = location.pathname.startsWith(item.path);
           return <Link key={item.path} to={item.path} state={item.state} title={item.name} className={`group relative flex items-center justify-center lg:justify-start gap-3.5 px-3 py-2.5 rounded-2xl font-black text-[14px] uppercase tracking-wider transition-all duration-150 cursor-pointer ${isActive ? `${item.activeBg} ${item.activeText} border-2 ${item.activeBorder} border-b-4 shadow-xs` : "text-gray-800 dark:text-gray-300 hover:text-black dark:hover:text-white hover:bg-study-muted dark:hover:bg-gray-800 border-2 border-transparent hover:border-study-border dark:hover:border-gray-700"}`}>
-                {item.icon(isActive)}
+                <NavigationIcon item={item} active={isActive} />
                 <span className="hidden lg:inline">{item.name}</span>
 
                 {isActive && <span className="hidden lg:inline ml-auto w-2 h-2 rounded-full bg-[#58cc02] shadow-sm animate-pulse" />}

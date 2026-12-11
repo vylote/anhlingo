@@ -8,11 +8,11 @@ const {
 } = require("../../../shared/auth-policy.json");
 
 const PASSWORD_REGEX = new RegExp(
-  `${passwordRequiredPattern}[\\s\\S]{${passwordMinLength},}$`,
+  String.raw`${passwordRequiredPattern}[\s\S]{${passwordMinLength},}$`,
   "u",
 );
 const USERNAME_REGEX = new RegExp(
-  `^(?=[\\s\\S]{${usernameMinLength},}$)${usernameRequiredPattern}(?![\\s\\S])`,
+  String.raw`^(?=[\s\S]{${usernameMinLength},}$)${usernameRequiredPattern}(?![\s\S])`,
   "u",
 );
 const BCRYPT_SALT_ROUNDS = 10;

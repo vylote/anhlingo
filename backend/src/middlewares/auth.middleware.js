@@ -6,7 +6,7 @@ const {
   sessionKeyPrefix: SESSION_KEY_PREFIX,
 } = require("../config/auth");
 const redisClient = require("../config/redis");
-module.exports = async (req, res, next) => {
+module.exports = async function authenticate(req, res, next) {
   const token = req.cookies?.[COOKIE_NAME];
   if (!token) {
     return next(new AppException(ApplicationCode.TOKEN_REQUIRED));

@@ -23,5 +23,7 @@ redisClient.on("end", () => {
       error?.code || error?.name || "Error",
     );
   }
-})();
+})().catch(error => {
+  console.error("Không thể kết nối Redis:", error?.name || "Error");
+});
 module.exports = redisClient;

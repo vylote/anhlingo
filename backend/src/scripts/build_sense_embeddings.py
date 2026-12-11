@@ -46,6 +46,23 @@ def score_senses(model, meanings, topic_vectors, group_sizes, batch_size=64):
     return vectors, scores, indices
 
 
+def ensure_topic_ids(conn, cur, titles):
+    title_to_topic_id = {}
+    for title in titles:
+        cur.execute("SELECT id FROM topics WHERE lower(title) = lower(%s) LIMIT 1", [title])
+        row = cur.fetchone()
+        if not row:
+            cur.execute(
+                "INSERT INTO topics (title, description) VALUES (%s, %s) RETURNING id",
+                [title, title],
+            )
+            row = cur.fetchone()
+            conn.commit()
+        title_to_topic_id[title] = row[0]
+
+    return title_to_topic_id
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=None, help="max senses to process this run")
@@ -65,18 +82,7 @@ def main():
     cur = conn.cursor()
 
 
-    title_to_topic_id = {}
-    for title in titles:
-        cur.execute("SELECT id FROM topics WHERE lower(title) = lower(%s) LIMIT 1", [title])
-        row = cur.fetchone()
-        if not row:
-            cur.execute(
-                "INSERT INTO topics (title, description) VALUES (%s, %s) RETURNING id",
-                [title, title],
-            )
-            row = cur.fetchone()
-            conn.commit()
-        title_to_topic_id[title] = row[0]
+    title_to_topic_id = ensure_topic_ids(conn, cur, titles)
 
     processed = 0
     tagged = 0

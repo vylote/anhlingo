@@ -29,6 +29,8 @@ except FileNotFoundError:
     exit(1)
 
 
+BORDERLINE_REVIEW_FILE = "borderline_review.csv"
+
 def fetch_candidate_words(conn, limit, last_id):
 
     filtered = []
@@ -103,7 +105,7 @@ def classify(model, topic_titles, topic_seed_texts, candidates, threshold):
     return results
 
 
-def export_borderline_to_csv(results, low, high, filename="borderline_review.csv"):
+def export_borderline_to_csv(results, low, high, filename=BORDERLINE_REVIEW_FILE):
 
     borderline = [r for r in results if r[2] is not None and low <= r[3] < high]
     if not borderline:
@@ -131,6 +133,13 @@ def apply_updates(conn, results):
             updated += 1
         conn.commit()
     return updated
+
+
+def print_dry_run(results):
+    print("Ví dụ 10 kết quả đầu:")
+    for _word_id, word, topic, score in results[:10]:
+        status = topic or "(không gán)"
+        print(f"  {word:15s} -> {status:20s} (score={score:.3f})")
 
 
 def main():
@@ -166,8 +175,8 @@ def main():
         print("\nĐảm bảo các chủ đề đã tồn tại trong bảng topics...")
         topic_id_map = get_or_create_topic_ids(conn, TOPIC_SEEDS)
 
-    if os.path.exists("borderline_review.csv"):
-        os.remove("borderline_review.csv")
+    if os.path.exists(BORDERLINE_REVIEW_FILE):
+        os.remove(BORDERLINE_REVIEW_FILE)
 
 
     total_processed = 0
@@ -199,10 +208,7 @@ def main():
 
         if args.dry_run:
             print(f"   [DRY RUN] Mẻ này gán được {len(classified)}/{batch_size} từ.")
-            print("Ví dụ 10 kết quả đầu:")
-            for word_id, word, topic, score in results[:10]:
-                status = topic if topic else "(không gán)"
-                print(f"  {word:15s} -> {status:20s} (score={score:.3f})")
+            print_dry_run(results)
             print("\n[DRY RUN] Đã ngắt. Bỏ cờ --dry-run để hệ thống cày hết kho từ vựng.")
             break
 

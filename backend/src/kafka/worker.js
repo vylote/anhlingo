@@ -68,6 +68,9 @@ async function runWorker() {
     await shutdown("startup error");
   }
 }
-runWorker();
+runWorker().catch(error => {
+  console.error("Tác vụ thất bại:", error?.name || "Error");
+  process.exitCode = 1;
+});
 process.on("SIGINT", () => shutdown("SIGINT"));
 process.on("SIGTERM", () => shutdown("SIGTERM"));

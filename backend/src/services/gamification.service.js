@@ -26,7 +26,7 @@ class GamificationService {
     const leaderboard = [];
     for (let i = 0; i < rawEntries.length; i++) {
       const entry = rawEntries[i];
-      const userId = parseInt(entry.value, 10);
+      const userId = Number.parseInt(entry.value, 10);
       const exp = Math.round(entry.score);
       const level = Math.floor(exp / 100) + 1;
       let username = `Học viên #${userId}`;
@@ -37,7 +37,9 @@ class GamificationService {
           username = user.username || user.email?.split("@")[0] || username;
           tier = user.tier || tier;
         }
-      } catch (_) {}
+      } catch (error) {
+        console.warn("[Gamification] Không thể đọc tên người học:", safeErrorSummary(error));
+      }
       leaderboard.push({
         rank: i + 1,
         userId,
@@ -57,7 +59,7 @@ class GamificationService {
     let rank = null;
     try {
       const expStr = await redisClient.get(userExpKey);
-      totalExp = expStr ? parseInt(expStr, 10) : 0;
+      totalExp = expStr ? Number.parseInt(expStr, 10) : 0;
       const score = await redisClient.zScore(leaderboardKey, String(userId));
       weeklyExp = score !== null ? Math.round(score) : 0;
       const revRank = await redisClient.zRevRank(

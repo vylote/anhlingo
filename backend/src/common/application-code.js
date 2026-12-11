@@ -446,8 +446,7 @@ const ApplicationCode = Object.freeze(
 
 function formatApplicationMessage(applicationCode, parameters = {}) {
   if (
-    !applicationCode ||
-    applicationCode.code == null ||
+    applicationCode?.code == null ||
     !applicationCode.message ||
     !applicationCode.statusCode
   ) {
@@ -463,7 +462,7 @@ function formatApplicationMessage(applicationCode, parameters = {}) {
     );
   }
   return applicationCode.message.replace(
-    /\{([A-Za-z][A-Za-z0-9_]*)\}/g,
+    /\{([A-Za-z]\w*)\}/g,
     (_, key) => {
       if (!Object.hasOwn(parameters, key) || parameters[key] == null) {
         throw new TypeError(`Missing application parameter: ${key}`);
