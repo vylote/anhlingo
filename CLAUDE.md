@@ -51,6 +51,6 @@ npm --prefix frontend run dev             # Vite at http://localhost:5173
 - **Web:** `frontend/src/main.jsx` installs Redux and theme providers; `App.jsx` restores the session and sets up React Router. `routes/AppRoutes.jsx` gates learner and admin layouts from the auth slice, and screens call the shared Axios client in `api/api.js`. Development requests use `/api/v1` through the Vite proxy (`API_PROXY_TARGET`, default `http://localhost:5000`). Production uses `VITE_API_URL` (default `/api/v1`) and sends credentials. Pronunciation practice uses browser speech APIs.
 - **Android:** Java activities and XML layouts under `mobile/app` implement the learner and admin clients. Under `app/src/main/java/com/els/app/`, `network/RetrofitClient.java` builds Retrofit/OkHttp with `PersistentCookieJar`; API interfaces and JSON DTOs are in `data/remote/`. Room in `data/local/` stores local records, not the server's learning state. `BuildConfig.BASE_URL` is defined per build type in `app/build.gradle.kts`: debug targets `http://10.0.2.2:5000/api/v1/` for the emulator; a physical device needs the development host's LAN address.
 
-Project workflow and service/repository conventions: follow `.cursor/rules/backend-architecture-workflow.mdc`.
+Keep business logic in services and database queries in repositories.
 
 Documentation is centralized under `docs/`; use `docs/README.md` as the index and `docs/shared/SETUP.md` for setup. Do not create nested docs directories in backend, frontend, or mobile.

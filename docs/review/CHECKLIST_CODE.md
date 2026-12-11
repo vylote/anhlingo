@@ -6,7 +6,7 @@ Rà soát tĩnh ngày 11/12/2026. `[x]` là đã có triển khai; không có ng
 
 ### P0 — Dữ liệu và phiên
 
-- [x] Schema baseline đầy đủ 19 bảng, chỉ dùng cho database mới; migration cũ đã gộp và xóa. Quy tắc migration mới có trong thư mục migrations.
+- [x] Schema baseline đã bổ sung lesson_sessions, tổng 20 bảng, chỉ dùng cho database mới; migration cũ đã gộp và xóa. Quy tắc migration mới có trong thư mục migrations.
 - [x] Nộp bài dùng transaction, khóa phiên, kiểm tra chủ sở hữu và chống tạo kết quả trùng.
 - [x] Web chống start/submit trùng, giữ đáp án khi tải lại, xử lý hết giờ và retry sau lỗi mạng.
 - [x] JWT mặc định 7 ngày, session Redis, thu hồi khi đăng xuất; chính sách tài khoản/mật khẩu dùng chung.
@@ -39,10 +39,11 @@ Rà soát tĩnh ngày 11/12/2026. `[x]` là đã có triển khai; không có ng
 
 ### P1
 
+- [ ] Xác minh runtime phiên bài học mới: tiếp tục giữa hai thiết bị, xung đột revision, retry nộp và mất mạng. Migration local đã áp dụng; chưa có bằng chứng runtime.
 - [ ] Thêm timeout cho lời gọi Groq sinh đề trong exam.service.js: fetch hiện chưa có AbortSignal, nên request có thể chờ lâu khi nhà cung cấp treo.
 - [ ] Xác minh seed policy/init-settings trên DB có giá trị cũ, gồm hành vi ghi đè và reset cấu hình thực tế.
 - [ ] Xác minh DailyFlashcardReview hiển thị streak 0 và lớn hơn 0.
-- [ ] Nếu cần tìm theo mô tả tự do: nối embeddings vào truy vấn runtime và đo top-1/top-5. Hiện tra ngược chủ yếu bằng văn bản/trigram, chưa phải tìm kiếm vector.
+- Không dùng embeddings/RAG cho tra từ điển theo phạm vi đã chốt; tiếp tục dùng DB/văn bản/trigram.
 
 ### P2
 
