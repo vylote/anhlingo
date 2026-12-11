@@ -151,3 +151,4 @@ backend/borderline_review.csv
 # Kiểm thử nhập từ điển chỉ dùng cục bộ
 /backend/src/scripts/import-dictionary.test.js
 BaoCaoPJ1.docx
+/backend/src/data/stardict_en_vi.txt

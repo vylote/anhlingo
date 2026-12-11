@@ -27,7 +27,7 @@ Tài liệu rà soát code, cấu hình và hạ tầng của **Backend**, **Fro
 - [x] **P1 — Onboarding và `topic_goal_priority`**: Dùng `DAILY_COMMUNICATION` làm mã chuẩn; backend nhận alias `COMMUNICATION` cũ, validate enum, ghi đồng bộ `learning_purpose`/`learning_goal`, và migration dữ liệu cũ. Web gửi mã chuẩn mới; learning path ánh xạ alias cũ.
 - [x] **P1 — Streak**: API trả camelCase; ngày học được tính theo local date bằng offset phút Đông/Tây UTC (`-720..840`), thiếu offset nội bộ mặc định UTC; offset sai bị từ chối, cùng user/local date chỉ ghi một lần.
 - [x] **P1 — Flashcard**: Tích hợp SM-2; lưu repetition/ease factor/interval/due date, từ chối ôn trước hạn và chỉ chuyển MASTERED sau các lần nhớ lặp lại đủ ngưỡng. Daily target tính thẻ đã review trong ngày.
-- [x] **P1 — Dictionary**: Đã giới hạn chờ lookup/cache/Merriam-Webster/dịch máy; lỗi upstream không phát sinh 500 hoặc lưu nghĩa lỗi. Thêm tra nghĩa không dấu + chỉ mục và validation đầu vào. PostgreSQL/Redis/HTTP thật xác minh Anh–Việt, Việt–Anh có/không dấu và nhiều nghĩa; upstream fail/timeout xác minh bằng mô phỏng. Cần chạy lại migrate_dict_senses.sql ở máy khác; xem phạm vi và giới hạn trong [biên bản](xac-minh-dictionary.md).
+- [x] **P1 — Dictionary**: Đã giới hạn chờ lookup/cache/Merriam-Webster/dịch máy; lỗi upstream không phát sinh 500 hoặc lưu nghĩa lỗi. Thêm tra nghĩa không dấu + chỉ mục và validation đầu vào. PostgreSQL/Redis/HTTP thật xác minh Anh–Việt, Việt–Anh có/không dấu và nhiều nghĩa; upstream fail/timeout xác minh bằng mô phỏng. Đã gộp vào schema.sql cho database mới; xem phạm vi và giới hạn trong [biên bản](xac-minh-dictionary.md).
 - [x] **P1 — Authentication**: Backend dùng policy chung; cookie name/session prefix dùng config chung; JWT expiration mặc định 7 ngày đồng bộ TTL Redis; middleware kiểm tra token và session Redis; logout xác minh chữ ký trước khi thu hồi và không báo thành công nếu Redis revoke lỗi.
 
 ### 1.3. P1/P2 — API, cấu hình và scripts
@@ -36,7 +36,7 @@ Tài liệu rà soát code, cấu hình và hạ tầng của **Backend**, **Fro
 - [x] **P1 — `src/scripts/init-settings.js`**: Đã đồng bộ ngưỡng `60` và trọng số `0.30 / 0.45 / 0.25`. Cần seed và kiểm tra giá trị ghi đè trên DB.
 - [x] **P1 — `src/controllers/exam.controller.js`**: Controller strict-parse exam/session IDs và pagination, validate answers/timezone; service/repository enforce ownership/deadline và chống ghi result trùng khi retry.
 - [x] **P2 — `.env.example`**: Đã bổ sung `MW_COLLEGIATE_API_KEY` và `MW_LEARNERS_API_KEY`; có thể bổ sung comment bắt buộc/tùy chọn cho toàn bộ biến.
-- [x] **P2 — Seed thứ tự**: Đã ghi thứ tự `schema.sql` → `seed_permissions.sql` → `migrate_dict_senses.sql` → settings → topics/difficulty/order/goal priorities → policy → admin → placement → dictionary import → topic classification → exam generation; đã làm rõ `seed:all` không phải bootstrap database mới.
+- [x] **P2 — Seed thứ tự**: Đã ghi thứ tự `schema.sql` (đã gộp migration) → `seed_permissions.sql` → settings → topics/difficulty/order/goal priorities → policy → admin → placement → dictionary import → topic classification → exam generation; đã làm rõ `seed:all` không phải bootstrap database mới.
 - [x] **P2 — Logging và validation**: Error logs dùng summary đã redacted; bỏ password admin khỏi seed output; thêm strict type/range validation cho auth, IDs, pagination, timezone, settings, permissions, lesson và flashcard payloads.
 
 ---

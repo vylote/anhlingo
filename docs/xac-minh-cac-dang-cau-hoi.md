@@ -46,3 +46,6 @@ HTTP xác minh bằng tài khoản admin tạm, payload đúng màn hình: TOPIC
 - Android: checkbox thật, hiển thị số đáp án cần chọn, ẩn lựa chọn C/D khi đúng-sai; UI sinh đề dùng cùng policy nhúng từ JSON chung và tính thời gian/cơ cấu tương ứng. Sửa input điền từ rộng match_parent trong LinearLayout.
 
 Xác minh bổ sung: HTTP AUTO 30 câu/35 phút lưu chính xác 12/6/6/6; 5 câu hoặc 30 câu/15 phút trả 400. Chromium admin xác nhận cơ cấu, bỏ lựa chọn 5 câu, tự đổi 30→35 phút, 15→18 phút và chặn thời gian ngắn. Runtime đề bốn dạng xác minh checkbox giữ nhiều lựa chọn/reload, điền từ/reload, đúng-sai, không lộ answer key và chấm 4/4 đúng; chọn thiếu/điền sai bị chấm sai. Bất biến phân bố được kiểm tra cho mọi số câu 10–50. ESLint frontend sạch và Android assembleDebug --offline thành công; chưa chạy Android emulator. Đã xóa fixture, không tạo sẵn đề thật cho người dùng.
+
+
+Cập nhật baseline: các migration được nhắc ở trên đã gộp vào backend/src/docs/schema.sql và xóa. Database mới theo README hiện tại, không chạy các migration cũ.

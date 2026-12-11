@@ -1,0 +1,15 @@
+---
+description: Schema hoàn chỉnh cho database mới; migration có ngày giờ từ thay đổi kế tiếp
+alwaysApply: true
+---
+
+# Schema và migration PostgreSQL
+
+- `backend/src/docs/schema.sql` là baseline hoàn chỉnh cho database trống: đầy đủ bảng, kiểu cột, mặc định, khóa chính/ngoại, CHECK, UNIQUE, chỉ mục, sequence/identity và extension cần thiết.
+- Không nhét các đoạn nâng cấp hoặc chuyển đổi dữ liệu cũ vào baseline. Không dùng baseline để nâng cấp database đang có dữ liệu.
+- Mốc gom hiện tại là 11/12/2026. Các migration cũ đã gộp được xóa theo yêu cầu; không tạo lại hoặc yêu cầu chạy lại chúng.
+- Từ thay đổi database tiếp theo mới tạo migration ở `backend/src/docs/migrations/YYYYMMDD_HHMMSS_mo_ta.sql`; thứ tự áp dụng tăng dần theo tên file.
+- Mỗi migration dùng transaction phù hợp, chỉ đổi phần cần thiết; không sửa file đã áp dụng.
+- Đồng thời cập nhật `schema.sql` để máy mới luôn có thể tạo cấu trúc mới nhất bằng một file; cập nhật mốc gộp tại `backend/src/docs/migrations/README.md`.
+- README cài mới chỉ yêu cầu baseline và seed, không bắt chạy lại chuỗi migration cũ đã gộp.
+- Khi xác minh schema, dùng database tạm, dọn sau khi xong; không chạy baseline hoặc reset trên database hiện có.

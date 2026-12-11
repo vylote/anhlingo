@@ -9,7 +9,7 @@ Giữ nguyên endpoint GET /words/search?q=... và envelope code/message/result.
 - Merriam-Webster timeout 5 giây bao gồm đọc JSON; timer chỉ xóa ở finally. Lỗi mạng, HTTP lỗi, dữ liệu sai/suggestions được bỏ qua an toàn.
 - Dịch máy dùng AbortSignal timeout 5 giây; lỗi trả về giá trị fallback, không lưu nghĩa dịch thất bại. Không tạo lỗi 500 chỉ vì dịch vụ ngoài lỗi; nếu không còn kết quả trả WORD_NOT_FOUND (404) theo contract hiện tại.
 - Redis cache có AbortSignal timeout 1 giây, lỗi cache không chặn tra trực tiếp; đổi prefix word_search:v2: tránh kết quả cache cũ.
-- Tra nghĩa gấp dấu tiếng Việt và đ/Đ để truy vấn không dấu; kết quả vẫn giữ nguyên nghĩa gốc có dấu. Thêm GIN expression index tương ứng trong migrate_dict_senses.sql; đã chạy tại PostgreSQL máy hiện tại. Máy khác phải chạy lại file migration trước khi dùng code mới.
+- Tra nghĩa gấp dấu tiếng Việt và đ/Đ để truy vấn không dấu; kết quả vẫn giữ nguyên nghĩa gốc có dấu. Thêm GIN expression index tương ứng trong migrate_dict_senses.sql; đã chạy tại PostgreSQL máy hiện tại. Nội dung này nay đã nằm trong schema.sql hoàn chỉnh.
 - Constants dùng chung đặt ở backend/src/constants/dictionary.constants.js. SQL tiếp tục nằm trong repository.
 - Frontend giới hạn request 35 giây; hiển thị riêng lỗi mạng/validation/server, không biến mọi lỗi thành thông báo không tìm thấy từ.
 
@@ -22,3 +22,6 @@ Bằng chứng thực thi:
 5. node --check các file backend thay đổi và ESLint DictionaryPage.jsx --max-warnings 0 đều đạt.
 
 Script xác minh nằm tạm trong /tmp, không tạo thư mục test. Không gọi Merriam-Webster/Google thật và chưa xác minh chất lượng phát âm/dịch upstream. Không triển khai máy chủ production. Chỉ mục đã thêm vào database local; không xóa dữ liệu từ điển.
+
+
+Cập nhật baseline: các migration được nhắc ở trên đã gộp vào backend/src/docs/schema.sql và xóa. Database mới theo README hiện tại, không chạy các migration cũ.

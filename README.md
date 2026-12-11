@@ -125,13 +125,12 @@ Chạy lần đầu trên database trống, theo thứ tự bên dưới.
 
 Mở kết nối `els_db` trong client PostgreSQL. Sao chép toàn bộ nội dung từng file vào SQL Editor và chạy lần lượt:
 
-1. `backend/src/docs/schema.sql` — bảng dữ liệu.
+1. `backend/src/docs/schema.sql` — toàn bộ bảng, ràng buộc, chỉ mục và extension hiện tại.
 2. `backend/src/docs/seed_permissions.sql` — vai trò và quyền.
-3. `backend/src/docs/migrate_dict_senses.sql` — nghĩa từ điển và chỉ mục tra cứu.
-4. `backend/src/docs/migrate_exam_question_types.sql` — câu chọn một/nhiều đáp án và điền từ.
-5. `backend/src/docs/migrate_exam_true_false.sql` — câu đúng/sai.
 
-Database cũ: chạy lại `migrate_dict_senses.sql` để bổ sung chỉ mục tra không dấu.
+Database mới chỉ cần hai file trên, không chạy các file `migrate_*.sql` cũ. `schema.sql` chỉ dùng khi database chưa có bảng.
+
+Từ thay đổi database tiếp theo, migration đặt tại `backend/src/docs/migrations/` theo tên `YYYYMMDD_HHMMSS_mo_ta.sql`, chạy tăng dần theo tên file. Database hiện có chỉ chạy những migration chưa áp dụng.
 
 #### Script Node.js
 
@@ -146,7 +145,7 @@ npm run seed:placement
 npm run import:dict
 ```
 
-- Từ điển nguồn: `backend/src/data/stardict_en_vi.txt`.
+- Tự chuẩn bị file từ điển tại `backend/src/data/stardict_en_vi.txt` trước khi chạy `import:dict`; file này không được lưu trong Git.
 - Admin local: `admin` / `admin123`; chạy lại `seed:admin` sẽ đặt lại mật khẩu.
 - Không nạp thêm các file `seed_*.sql` trong `backend/src/docs` khi dùng chuỗi script trên.
 
