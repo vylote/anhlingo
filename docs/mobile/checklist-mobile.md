@@ -7,6 +7,16 @@ Mục tiêu: xác minh phần đã có, xác định phần chưa có và cập 
 - [ ] Liệt kê màn hình/chức năng Android đã chạy được.
 - [ ] Chốt có giữ offline và đồng bộ trong phạm vi dự án không. Nếu bỏ, cập nhật US-06, US-08, FR và kết luận tương ứng.
 
+## Giao diện theo web responsive
+
+Mẫu thiết kế là **web đang chạy ở kích thước điện thoại**, không phải giao diện desktop. Quy ước chi tiết: [mobile-ui-reference.mdc](../../.cursor/rules/mobile-ui-reference.mdc).
+
+- [ ] Mở màn hình web tương ứng ở chiều rộng khoảng 360–430px, đối chiếu cả theme sáng và tối trước khi triển khai.
+- [ ] Giữ bố cục, thứ tự nội dung, nhãn, icon và luồng thao tác theo web hiện hành; dùng style/component Android dùng chung.
+- [ ] Hồ sơ: avatar gọn, điểm kinh nghiệm/cấp độ/hạng bên cạnh; ô thành tích thấp gọn; có bảng xếp hạng tuần.
+- [ ] Kiểm tra màn nhỏ, chữ dài, cỡ chữ hệ thống, bàn phím và trạng thái đang tải/lỗi/rỗng.
+- [ ] Chụp Android và web với dữ liệu/theme tương ứng để đối chiếu; ghi lại khác biệt cần thiết cho nền tảng.
+
 ## Đăng nhập và phiên
 
 - [ ] Kiểm tra đăng nhập, lưu cookie, khôi phục phiên và đăng xuất.
@@ -21,6 +31,8 @@ Mục tiêu: xác minh phần đã có, xác định phần chưa có và cập 
 - [ ] Kiểm tra tiến độ ôn từ còn sau khi đóng/mở ứng dụng.
 
 ## Đồng bộ — nếu giữ trong phạm vi
+
+Phiên bài học: tích hợp theo [hướng dẫn API đồng bộ](DONG_BO_BAI_HOC_MOBILE.md).
 
 - [ ] Xác minh tiến trình nền chạy khi có mạng trở lại; chỉ có Room chưa đủ chứng minh đồng bộ.
 - [ ] Xác minh dữ liệu cần đồng bộ: Flashcard, kết quả thi, ngày học và múi giờ.

@@ -6,7 +6,7 @@ Tài liệu này mô tả tổng quan mô hình xử lý sự kiện bất đồ
 
 ## 1. Mô Hình Nguyên Lý Cốt Lõi
 
-![Mô hình Kiến trúc Kafka](docs/kafka-architecture.png)
+![Mô hình Kiến trúc Kafka](kafka-architecture.png)
 
 Mô hình trên thể hiện 4 thành phần nền tảng:
 - **KRaft**: Quản lý và điều phối toàn bộ cụm Kafka (Cluster).

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { useDialog } from "../context/dialogContext";
@@ -65,6 +65,11 @@ export default function TopicLessonPage() {
     openDialog
   } = useDialog();
   const dispatch = useDispatch();
+  const revisionRef = useRef(0);
+  const saveQueue = useRef(Promise.resolve());
+  const conflictRef = useRef(false);
+  const [syncStatus, setSyncStatus] = useState("");
+
   const [attempt, setAttempt] = useState(0);
   const [lesson, setLesson] = useState(null);
   const [loadError, setLoadError] = useState("");
@@ -76,11 +81,50 @@ export default function TopicLessonPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [result, setResult] = useState(null);
+  const syncProgress = useCallback((snapshot, sessionId) => {
+    const task = saveQueue.current.catch(() => {}).then(async () => {
+      if (conflictRef.current) throw new Error("CONFLICT");
+      setSyncStatus("Đang lưu tiến độ…");
+      const { data } = await api.put(`/lessons/topics/${topicId}/progress`, {
+        sessionId, revision: revisionRef.current, progress: snapshot
+      });
+      if (data.result.conflict) {
+        conflictRef.current = true;
+        throw new Error("CONFLICT");
+      }
+      revisionRef.current = data.result.revision;
+      setSyncStatus("Đã đồng bộ tiến độ");
+    });
+    saveQueue.current = task;
+    return task.catch(error => {
+      setSyncStatus(error.message === "CONFLICT" ? "Phiên đã thay đổi trên thiết bị khác. Hãy tải lại trang để học tiếp." : "Chưa lưu được tiến độ. Hãy kiểm tra mạng và thử lại trước khi rời trang.");
+      throw error;
+    });
+  }, [topicId]);
+  useEffect(() => {
+    if (!lesson || result || submitting) return;
+    const timer = setTimeout(() => {
+      syncProgress({ phase, quizIndex, quizAnswers, pronIndex, pronResults }, lesson.sessionId).catch(() => {});
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [lesson, result, submitting, phase, quizIndex, quizAnswers, pronIndex, pronResults, syncProgress]);
   useEffect(() => {
     const controller = new AbortController();
     api.get(`/lessons/topics/${topicId}`, {
       signal: controller.signal
-    }).then(res => setLesson(res.data?.result)).catch(error => {
+    }).then(res => {
+      const value = res.data?.result;
+      const progress = value.progress || {};
+      revisionRef.current = value.revision;
+      conflictRef.current = false;
+      setPhase(progress.phase || "learn");
+      setQuizIndex(progress.quizIndex || 0);
+      setQuizAnswers(progress.quizAnswers || {});
+      setPronIndex(progress.pronIndex || 0);
+      setPronResults(progress.pronResults || {});
+      setSyncStatus("");
+      setLesson(value);
+    }).catch(error => {
       if (error.code === "ERR_CANCELED") return;
       setLoadError(error.response?.data?.message || "Không thể tải bài học.");
     });
@@ -90,7 +134,9 @@ export default function TopicLessonPage() {
     setSubmitting(true);
     setSubmitError("");
     try {
+      await syncProgress({ phase, quizIndex, quizAnswers, pronIndex, pronResults: finalPronResults }, lesson.sessionId);
       const res = await api.post(`/lessons/topics/${topicId}/complete`, {
+        session_id: lesson.sessionId,
         question_ids: lesson.questions.map(q => q.id),
         quiz_answers: lesson.questions.map(q => ({
           question_id: q.id,
@@ -111,7 +157,7 @@ export default function TopicLessonPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [lesson, quizAnswers, topicId, dispatch]);
+  }, [lesson, quizAnswers, topicId, dispatch, syncProgress, phase, quizIndex, pronIndex]);
   const handleRetry = () => {
     setLesson(null);
     setLoadError("");
@@ -128,7 +174,7 @@ export default function TopicLessonPage() {
     if (phase !== "learn") {
       const choice = await openDialog({
         title: "Thoát bài học?",
-        message: "Tiến độ trong bài học này sẽ bị mất.",
+        message: "Tiến độ sẽ được đồng bộ trước khi thoát. Bạn có thể quay lại học tiếp.",
         actions: [{
           value: "stay",
           label: "Tiếp tục học"
@@ -139,6 +185,10 @@ export default function TopicLessonPage() {
         }]
       });
       if (choice !== "leave") return;
+    }
+    if (lesson && !result) {
+      try { await syncProgress({ phase, quizIndex, quizAnswers, pronIndex, pronResults }, lesson.sessionId); }
+      catch { return; }
     }
     navigate("/learn");
   };
@@ -247,6 +297,10 @@ export default function TopicLessonPage() {
         <StepIndicator phase={phase} />
 
 
+        {syncStatus && <div className="mb-4 text-sm text-gray-600 dark:text-gray-300">
+          <p role="status">{syncStatus}</p>
+          {conflictRef.current ? <button type="button" className="mt-2 underline" onClick={() => window.location.reload()}>Tải lại tiến độ</button> : syncStatus.startsWith("Chưa lưu") && <button type="button" className="mt-2 underline" onClick={() => syncProgress({ phase, quizIndex, quizAnswers, pronIndex, pronResults }, lesson.sessionId).catch(() => {})}>Thử lưu lại</button>}
+        </div>}
         {phase === "learn" && <div>
             <div className="mb-6 text-center">
               <h2 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white mb-1">

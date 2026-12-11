@@ -15,8 +15,8 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 npm --prefix backend ci
 npm --prefix frontend ci
-docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < backend/src/docs/schema.sql
-docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < backend/src/docs/seed_permissions.sql
+docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < docs/backend/database/schema.sql
+docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < docs/backend/database/seed_permissions.sql
 npm --prefix backend run test:conn             # PostgreSQL and Redis connectivity
 npm --prefix backend run init:settings
 npm --prefix backend run seed:topics            # topics, difficulty, order, and goal priorities
@@ -52,3 +52,5 @@ npm --prefix frontend run dev             # Vite at http://localhost:5173
 - **Android:** Java activities and XML layouts under `mobile/app` implement the learner and admin clients. Under `app/src/main/java/com/els/app/`, `network/RetrofitClient.java` builds Retrofit/OkHttp with `PersistentCookieJar`; API interfaces and JSON DTOs are in `data/remote/`. Room in `data/local/` stores local records, not the server's learning state. `BuildConfig.BASE_URL` is defined per build type in `app/build.gradle.kts`: debug targets `http://10.0.2.2:5000/api/v1/` for the emulator; a physical device needs the development host's LAN address.
 
 Project workflow and service/repository conventions: follow `.cursor/rules/backend-architecture-workflow.mdc`.
+
+Documentation is centralized under `docs/`; use `docs/README.md` as the index and `docs/shared/SETUP.md` for setup. Do not create nested docs directories in backend, frontend, or mobile.
