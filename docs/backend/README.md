@@ -1,5 +1,7 @@
 # Tài liệu backend
 
+[Trạng thái triển khai và bàn giao mobile](TRANG_THAI_BACKEND.md).
+
 ## Database
 
 - Database mới: chạy [schema.sql](database/schema.sql), sau đó [seed_permissions.sql](database/seed_permissions.sql), rồi chạy script theo [hướng dẫn setup](../shared/SETUP.md).

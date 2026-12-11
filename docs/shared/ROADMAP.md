@@ -6,7 +6,7 @@ Phạm vi hiện tại: web và backend. Việc sửa/xác minh code theo [check
 
 Đã có tách nghĩa riêng, tra Anh–Việt và tra ngược Việt–Anh có/không dấu. Nhãn chủ đề theo nghĩa phục vụ nội dung học cần đi qua luồng duyệt phù hợp; không coi nhãn AI là kết luận cuối cùng.
 
-Còn cần đối chiếu luồng duyệt nhãn và Learning Path theo từng nghĩa. Nếu triển khai tìm theo mô tả tự do, cần nối embeddings vào truy vấn thực tế và đo độ đúng top-1/top-5 trên bộ dữ liệu có đáp án. Tra ngược văn bản/trigram hiện tại chưa thay thế phần này.
+Còn cần đối chiếu luồng duyệt nhãn và Learning Path theo từng nghĩa. Không triển khai embeddings hoặc RAG cho tra từ điển theo phạm vi đã chốt. Giữ tra chính xác và tra ngược DB bằng văn bản/trigram.
 
 ## Feature 3 — Chấm viết và hội thoại
 

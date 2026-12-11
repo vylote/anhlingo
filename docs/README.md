@@ -10,6 +10,7 @@
 
 ## Backend — backend
 
+- [Backend đã triển khai, sửa lỗi và giới hạn](backend/TRANG_THAI_BACKEND.md)
 - [Database, baseline và seed SQL](backend/README.md)
 - [Schema](backend/database/schema.sql)
 - [Quy tắc migration](backend/database/migrations/README.md)

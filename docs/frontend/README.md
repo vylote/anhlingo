@@ -12,4 +12,4 @@
 - `frontend/src/components/`: các thành phần tái sử dụng.
 - `frontend/src/context/ThemeContext.jsx`: trạng thái sáng/tối.
 
-Giao diện web ở kích thước điện thoại là mẫu tham chiếu cho Android theo `.cursor/rules/mobile-ui-reference.mdc`; hướng dẫn đồng bộ nằm tại [mobile](../mobile/DONG_BO_BAI_HOC_MOBILE.md).
+Giao diện web ở kích thước điện thoại là mẫu tham chiếu cho Android theo checklist bàn giao mobile; hướng dẫn đồng bộ nằm tại [mobile](../mobile/DONG_BO_BAI_HOC_MOBILE.md).

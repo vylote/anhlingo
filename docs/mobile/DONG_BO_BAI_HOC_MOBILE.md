@@ -1,5 +1,20 @@
 # Đồng bộ phiên bài học cho Android
 
+## Lưu ý bắt buộc khi bàn giao mobile
+
+**Dev mobile phải tích hợp đồng bộ phiên bài học với backend và xác minh runtime trên hai thiết bị. Backend có API không đồng nghĩa Android đã đồng bộ được. Hiện chưa có bằng chứng nghiệm thu hai thiết bị; không đánh dấu hoàn thành trước khi kiểm tra thực tế.**
+
+Kịch bản nghiệm thu tối thiểu, cùng tài khoản/chủ đề và backend:
+
+1. Thiết bị A (web) học dở, chờ server xác nhận lưu; thiết bị B (Android) mở bài phải có cùng sessionId, bộ từ/câu hỏi, bước học và đáp án.
+2. B học tiếp và lưu; A tải lại phải khôi phục tiến độ mới từ B. Kiểm tra cả chiều Android → web và web → Android.
+3. Hai thiết bị gửi cùng revision: chỉ một bản được lưu; bên còn lại nhận conflict, báo người dùng và tải lại, không âm thầm ghi đè.
+4. Mất mạng khi lưu: báo chưa đồng bộ, giữ bản nháp và retry; không báo thành công trước xác nhận server.
+5. Hoàn thành rồi retry nộp cùng sessionId, kể cả response trước bị mất: chỉ có một lượt kết quả. Thiết bị còn lại không được ghi tiếp vào phiên đã hoàn thành.
+
+Ghi lại thiết bị/phiên bản, backend commit, sessionId, revision, ảnh hoặc log request/response và kết quả từng kịch bản. Nếu chưa đạt, giữ trạng thái chưa nghiệm thu và ghi lỗi cụ thể.
+
+
 Backend đã có cơ chế dùng chung cho web và Android. Tài liệu này hướng dẫn tích hợp; chưa sửa code Android.
 
 ## Chuẩn bị backend
