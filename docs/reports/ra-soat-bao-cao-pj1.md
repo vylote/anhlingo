@@ -9,7 +9,7 @@
 ## Cập nhật phạm vi sau rà soát
 
 - Bỏ tính năng import Excel khỏi phạm vi: các nhận xét Excel bên dưới là ghi nhận của bản báo cáo cũ, cần loại yêu cầu tương ứng khỏi báo cáo, không phải yêu cầu triển khai Excel.
-- Việc Android theo dõi riêng tại [checklist mobile](checklist-mobile.md).
+- Việc Android theo dõi riêng tại [checklist mobile](../mobile/checklist-mobile.md).
 - Cấu hình JWT đã đổi thành 7 ngày; nhận xét `1d` bên dưới ghi nhận trạng thái trước thay đổi này.
 
 ## Nhận định chung

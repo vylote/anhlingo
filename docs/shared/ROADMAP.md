@@ -1,6 +1,6 @@
 # Lộ trình nâng cấp
 
-Phạm vi hiện tại: web và backend. Việc sửa/xác minh code theo [checklist](docs/CHECKLIST_CODE.md).
+Phạm vi hiện tại: web và backend. Việc sửa/xác minh code theo [checklist](../review/CHECKLIST_CODE.md).
 
 ## Feature 1 — Từ điển thông minh
 

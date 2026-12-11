@@ -1,6 +1,6 @@
 # Checklist mã nguồn web và backend
 
-Rà soát tĩnh ngày 11/12/2026. `[x]` là đã có triển khai; không có nghĩa mọi tình huống đã được kiểm tra runtime. Bằng chứng trước đây và giới hạn được gom tại [Xác minh code](XAC_MINH_CODE.md). Android theo [checklist riêng](checklist-mobile.md), ngoài phạm vi lần này.
+Rà soát tĩnh ngày 11/12/2026. `[x]` là đã có triển khai; không có nghĩa mọi tình huống đã được kiểm tra runtime. Bằng chứng trước đây và giới hạn được gom tại [Xác minh code](XAC_MINH_CODE.md). Android theo [checklist riêng](../mobile/checklist-mobile.md), ngoài phạm vi lần này.
 
 ## Đã triển khai
 

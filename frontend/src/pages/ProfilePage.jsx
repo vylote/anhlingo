@@ -1,8 +1,11 @@
+import { useTheme } from "../context/ThemeContext";
+import ExperiencePanel from "../components/ExperiencePanel";
+import WeeklyLeaderboard from "../components/WeeklyLeaderboard";
 import WeakWords from "../components/WeakWords";
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { Award, Clock, ChevronRight, CheckCircle2, Settings } from "lucide-react";
+import { Award, Clock, ChevronRight, CheckCircle2, Settings, Moon, Sun } from "lucide-react";
 import api from "../api/api";
 import { fetchStreakStatus, fetchStreakWeek } from "../store/slice/streakSlice";
 import { getLocalDateString } from "../utils/timezone";
@@ -32,6 +35,7 @@ export default function ProfilePage() {
 }
 
 function ProfileContent() {
+  const { isDark, toggleTheme } = useTheme();
   const dispatch = useDispatch();
   const {
     user
@@ -74,16 +78,26 @@ function ProfileContent() {
   return <MainLayout>
       <div className="w-full max-w-[840px] mx-auto py-2 sm:py-4 text-left">
 
-        <div className="p-6 sm:p-8 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-sm mb-6 relative overflow-hidden transition-colors">
+        <div className="p-4 pt-16 sm:p-6 sm:pt-16 xl:p-8 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-sm mb-6 relative overflow-hidden transition-colors">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+            title={isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+            className="absolute right-16 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-indigo-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-amber-400 dark:hover:bg-gray-700 xl:hidden"
+          >
+            {isDark ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}
+          </button>
           <Link to="/settings" state={{
           returnTo: "/profile"
         }} aria-label="Cài đặt chung" title="Cài đặt chung" className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
             <Settings aria-hidden="true" size={20} />
           </Link>
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-4 sm:gap-6 xl:block">
+          <div className="flex min-w-0 flex-col items-center gap-4 text-center xl:flex-row xl:text-left">
 
             <div className="relative shrink-0">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-b from-[#58cc02] to-[#46a302] text-white flex items-center justify-center text-3xl sm:text-4xl font-black uppercase shadow-md shadow-[#58cc02]/25 border-b-4 border-[#3b8702]">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 xl:w-24 xl:h-24 rounded-3xl bg-gradient-to-b from-[#58cc02] to-[#46a302] text-white flex items-center justify-center text-3xl sm:text-4xl font-black uppercase shadow-md shadow-[#58cc02]/25 border-b-4 border-[#3b8702]">
                 {user?.username?.[0] || "U"}
               </div>
               <div className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-study-surface dark:bg-gray-800 border-2 border-study-border dark:border-gray-700 flex items-center justify-center shadow-xs">
@@ -91,14 +105,18 @@ function ProfileContent() {
               </div>
             </div>
 
-            <div className="min-w-0 self-center sm:pr-12">
-              <h1 className="break-words text-2xl font-black text-gray-900 dark:text-white sm:text-3xl">
+            <div className="min-w-0 self-center xl:pr-12">
+              <h1 className="break-words text-lg font-black text-gray-900 dark:text-white sm:text-2xl xl:text-3xl">
                 {user?.username}
               </h1>
               {tierInfo && <p className="mt-1 text-sm font-semibold text-gray-600 dark:text-gray-300">
                   {tierInfo.label}
                 </p>}
             </div>
+          </div>
+          <div className="min-w-0 border-l border-data-divider pl-4 sm:pl-6 xl:hidden">
+            <ExperiencePanel embedded />
+          </div>
           </div>
         </div>
 
@@ -111,19 +129,19 @@ function ProfileContent() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
 
-            <div className="p-4 sm:p-5 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
-              <div className="w-10 h-10 rounded-2xl bg-orange-500/10 flex items-center justify-center mb-3">
-                <img src="/assets/icons/streak-fire.svg" alt="Streak" className="w-6 h-6 object-contain" />
+            <div className="p-3 sm:p-4 rounded-2xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
+              <div className="float-right ml-2 h-8 w-8 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                <img src="/assets/icons/streak-fire.svg" alt="Streak" className="w-5 h-5 object-contain" />
               </div>
-              <p className="text-2xl sm:text-3xl font-black text-orange-500">
+              <p className="text-2xl leading-8 font-black text-orange-500">
                 {currentStreak}
               </p>
               <p className="text-xs font-black text-gray-800 dark:text-gray-200 mt-0.5">
                 Ngày liên tiếp
               </p>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 font-semibold mt-1 flex items-center gap-1">
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 font-semibold mt-1.5 flex items-center gap-1">
                 {completedToday ? <>
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#58cc02]" />
                     <span className="text-[#58cc02]">Đã học hôm nay</span>
@@ -132,49 +150,49 @@ function ProfileContent() {
             </div>
 
 
-            <div className="p-4 sm:p-5 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
-              <div className="w-10 h-10 rounded-2xl bg-[#58cc02]/10 flex items-center justify-center mb-3">
-                <img src="/assets/icons/mascot.svg" alt="Topics" className="w-6 h-6 object-contain" />
+            <div className="p-3 sm:p-4 rounded-2xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
+              <div className="float-right ml-2 h-8 w-8 rounded-xl bg-[#58cc02]/10 flex items-center justify-center">
+                <img src="/assets/icons/mascot.svg" alt="Topics" className="w-5 h-5 object-contain" />
               </div>
-              <p className="text-2xl sm:text-3xl font-black text-[#58cc02]">
+              <p className="text-2xl leading-8 font-black text-[#58cc02]">
                 {completedTopics}/{totalTopics || 0}
               </p>
               <p className="text-xs font-black text-gray-800 dark:text-gray-200 mt-0.5">
                 Chủ đề thành thạo
               </p>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 font-semibold mt-1">
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 font-semibold mt-1.5">
                 {totalTopics > 0 ? `${Math.round(completedTopics / totalTopics * 100)}% lộ trình` : "Đang cập nhật"}
               </p>
             </div>
 
 
-            <div className="p-4 sm:p-5 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
-              <div className="w-10 h-10 rounded-2xl bg-[#1cb0f6]/10 flex items-center justify-center mb-3">
-                <img src="/assets/icons/gem.svg" alt="Vocab" className="w-6 h-6 object-contain" />
+            <div className="p-3 sm:p-4 rounded-2xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
+              <div className="float-right ml-2 h-8 w-8 rounded-xl bg-[#1cb0f6]/10 flex items-center justify-center">
+                <img src="/assets/icons/gem.svg" alt="Vocab" className="w-5 h-5 object-contain" />
               </div>
-              <p className="text-2xl sm:text-3xl font-black text-[#1cb0f6]">
+              <p className="text-2xl leading-8 font-black text-[#1cb0f6]">
                 {masteredWords}
               </p>
               <p className="text-xs font-black text-gray-800 dark:text-gray-200 mt-0.5">
                 Từ vựng ghi nhớ
               </p>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 font-semibold mt-1">
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 font-semibold mt-1.5">
                 Trên tổng {totalWords || 0} từ
               </p>
             </div>
 
 
-            <div className="p-4 sm:p-5 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
-              <div className="w-10 h-10 rounded-2xl bg-[#ce82ff]/10 flex items-center justify-center mb-3">
-                <img src="/assets/icons/trophy.svg" alt="Exams" className="w-6 h-6 object-contain" />
+            <div className="p-3 sm:p-4 rounded-2xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs text-left transition-colors">
+              <div className="float-right ml-2 h-8 w-8 rounded-xl bg-[#ce82ff]/10 flex items-center justify-center">
+                <img src="/assets/icons/trophy.svg" alt="Exams" className="w-5 h-5 object-contain" />
               </div>
-              <p className="text-2xl sm:text-3xl font-black text-[#ce82ff]">
+              <p className="text-2xl leading-8 font-black text-[#ce82ff]">
                 {historyStatus === "ready" ? examHistory.length : "—"}
               </p>
               <p className="text-xs font-black text-gray-800 dark:text-gray-200 mt-0.5">
                 Bài thi hoàn tất
               </p>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 font-semibold mt-1">
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 font-semibold mt-1.5">
                 {historyStatus === "loading" ? "Đang tải lịch sử…" : historyStatus === "error" ? "Chưa tải được lịch sử" : highestScore !== null ? `Cao nhất: ${highestScore}/10` : "Chưa làm bài"}
               </p>
             </div>
@@ -211,6 +229,10 @@ function ProfileContent() {
             </div>
           </div>}
 
+
+        <div className="xl:hidden">
+          <WeeklyLeaderboard />
+        </div>
 
         <WeakWords />
 

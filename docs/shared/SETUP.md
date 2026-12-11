@@ -1,0 +1,248 @@
+# Anhlingo — Cài đặt và chạy
+
+Windows dùng PowerShell; Linux/macOS dùng Terminal. Các đường dẫn tính từ thư mục gốc dự án.
+
+## Web và backend
+
+### 1. Requirements
+
+- Git.
+- Node.js ≥ 22.12 và npm.
+- Python 3.11/3.12 64-bit, pip và venv.
+- Docker + Docker Compose.
+- Client PostgreSQL: DBeaver, pgAdmin hoặc DataGrip.
+
+```shell
+git clone https://github.com/vylote/Multi-platform-English-learning-system.git
+cd Multi-platform-English-learning-system
+```
+
+### 2. Môi trường
+
+Tạo file bằng cách sao chép file mẫu:
+
+- `backend/.env.example` → `backend/.env`.
+- `frontend/.env.example` → `frontend/.env`.
+
+`backend/.env`:
+
+```dotenv
+PORT=5000
+FRONTEND_URL=http://localhost:5173
+DATABASE_URL=postgresql://postgres:3821@localhost:5432/els_db
+REDIS_URL=redis://localhost:6379
+KAFKA_BROKERS=localhost:9092,localhost:9093,localhost:9094
+```
+
+Giữ các biến còn lại từ file mẫu; đặt `JWT_SECRET` riêng. Điền `GROQ_API_KEY` nếu dùng AI; để trống sẽ dùng nhận xét theo quy tắc.
+
+`frontend/.env`:
+
+```dotenv
+VITE_API_URL=/api/v1
+API_PROXY_TARGET=http://localhost:5000
+```
+
+Cài thư viện:
+
+```shell
+cd backend
+npm ci
+cd ../frontend
+npm ci
+cd ..
+```
+
+Tạo môi trường Python tại `backend`:
+
+**Windows:**
+
+```powershell
+cd backend
+python -m venv .venv
+./.venv/Scripts/python.exe -m pip install --upgrade pip
+./.venv/Scripts/python.exe -m pip install psycopg2-binary python-dotenv sentence-transformers wordfreq
+```
+
+**Linux/macOS:**
+
+```bash
+cd backend
+python3 -m venv .venv
+./.venv/bin/python -m pip install --upgrade pip
+./.venv/bin/python -m pip install psycopg2-binary python-dotenv sentence-transformers wordfreq
+```
+
+### 3. Chạy Docker và dự án
+
+Lần đầu: bật Docker → nạp dữ liệu ở mục 4 → chạy backend, worker và frontend. Mỗi tiến trình dùng một terminal riêng, bắt đầu tại thư mục gốc.
+
+**PostgreSQL và Redis:**
+
+```shell
+docker compose up
+```
+
+**Kafka:**
+
+```shell
+docker compose -f docker-compose.kafka.yml up -d
+```
+
+**Backend:**
+
+```shell
+cd backend
+npm run dev
+```
+
+**Worker — cần chạy để có phản hồi bài thi và xử lý sự kiện học tập:**
+
+```shell
+cd backend
+npm run kafka:worker
+```
+
+**Frontend:**
+
+```shell
+cd frontend
+npm run dev
+```
+
+**Dừng:** `Ctrl + C` tại các terminal ứng dụng, sau đó chạy tại thư mục gốc:
+
+```shell
+docker compose -f docker-compose.kafka.yml stop
+docker compose stop
+```
+
+### 4. Nạp dữ liệu
+
+Chạy lần đầu trên database trống, theo thứ tự bên dưới.
+
+#### SQL
+
+Mở kết nối `els_db` trong client PostgreSQL. Sao chép toàn bộ nội dung từng file vào SQL Editor và chạy lần lượt:
+
+1. `docs/backend/database/schema.sql` — toàn bộ bảng, ràng buộc, chỉ mục và extension hiện tại.
+2. `docs/backend/database/seed_permissions.sql` — vai trò và quyền.
+
+Database mới chỉ cần hai file trên, không chạy các file `migrate_*.sql` cũ. `schema.sql` chỉ dùng khi database chưa có bảng.
+
+Từ thay đổi database tiếp theo, migration đặt tại `docs/backend/database/migrations/` theo tên `YYYYMMDD_HHMMSS_mo_ta.sql`, chạy tăng dần theo tên file. Database hiện có chỉ chạy những migration chưa áp dụng.
+
+#### Script Node.js
+
+Tại `backend`, chạy lần lượt để nạp cấu hình → chủ đề → chính sách học → admin → đề đầu vào → từ điển:
+
+```shell
+npm run init:settings
+npm run seed:topics
+npm run seed:policy
+npm run seed:admin
+npm run seed:placement
+npm run import:dict
+```
+
+- Tự chuẩn bị file từ điển tại `backend/src/data/stardict_en_vi.txt` trước khi chạy `import:dict`; file này không được lưu trong Git.
+- Admin local: `admin` / `admin123`; chạy lại `seed:admin` sẽ đặt lại mật khẩu.
+- Không nạp thêm các file `seed_*.sql` trong `docs/backend/database` khi dùng chuỗi script trên.
+
+#### Script Python
+
+Tại `backend`, chạy lần lượt: phân chủ đề từ → tách nghĩa → tạo embedding và chủ đề theo nghĩa.
+
+**Windows:**
+
+```powershell
+./.venv/Scripts/python.exe src/scripts/classify_topics.py
+./.venv/Scripts/python.exe src/scripts/split_senses.py --batch 15000
+./.venv/Scripts/python.exe src/scripts/build_sense_embeddings.py
+```
+
+**Linux/macOS:**
+
+```bash
+./.venv/bin/python src/scripts/classify_topics.py
+./.venv/bin/python src/scripts/split_senses.py --batch 15000
+./.venv/bin/python src/scripts/build_sense_embeddings.py
+```
+
+Lần đầu cần mạng để tải model. Không dùng chung `.venv` giữa các hệ điều hành.
+
+#### Sinh đề theo chủ đề
+
+Tại `backend`, cấu hình `GROQ_API_KEY` để sinh đề tiếng Anh mới. Không có key: chỉ dùng câu hỏi tiếng Anh hợp lệ đã có trong database.
+
+```shell
+npm run gen:exams
+```
+
+Không cần chạy lại các bước nạp dữ liệu mỗi lần khởi động.
+
+### 5. Địa chỉ và kết nối
+
+- Web: <http://localhost:5173>.
+- Admin: <http://localhost:5173/admin/login>.
+- Backend: <http://localhost:5000>.
+- PostgreSQL: `localhost:5432`, database `els_db`, user `postgres`, password `3821`.
+- Redis: `localhost:6379`, database `0`, không user/password, tắt TLS.
+- Kafka client: `localhost:9092,localhost:9093,localhost:9094`, `PLAINTEXT`, không SASL/TLS.
+- Kafka UI: <http://localhost:8085>, cluster `anhlingo-cluster`.
+
+**Xem Redis:** chọn `db0` → refresh keys → mở key. Một số key: `session:*`, `system:settings:all`, `exam:ai_feedback:*`.
+
+**Xem Kafka:** Topics → chọn topic → Messages → Beginning/Latest. Consumer Groups hiển thị worker và lag.
+
+- `exam.submissions` — nộp bài.
+- `learning.activity.completed` — hoàn thành hoạt động học.
+- `vocab.learning.events` — học và ôn từ.
+
+## Mobile Android
+
+### 1. Requirements
+
+- Android Studio và Gradle JDK đi kèm.
+- Android SDK 36.1.
+- Emulator hoặc thiết bị Android ≥ 8.0 (API 26).
+- Backend, PostgreSQL, Redis, Kafka và worker theo phần trên.
+
+### 2. Môi trường
+
+Mở thư mục `mobile` bằng Android Studio → cài SDK được yêu cầu → Gradle Sync.
+
+Đặt `BASE_URL` của bản debug tại `mobile/app/build.gradle.kts`:
+
+- Emulator: `http://10.0.2.2:5000/api/v1/`.
+- Điện thoại thật: `http://<IP-LAN-máy-chạy-backend>:5000/api/v1/`; cùng mạng với máy tính.
+
+### 3. Chạy Docker và dự án
+
+Bật Docker, backend và worker theo mục Web/backend 3. Trong Android Studio: chọn cấu hình `app` → chọn thiết bị → Run.
+
+Build APK tại thư mục `mobile`:
+
+**Windows:**
+
+```powershell
+./gradlew.bat assembleDebug
+```
+
+**Linux/macOS:**
+
+```bash
+sh ./gradlew assembleDebug
+```
+
+APK: `mobile/app/build/outputs/apk/debug/app-debug.apk`.
+
+### 4. Nạp dữ liệu
+
+Dùng chung SQL và script ở mục Web/backend 4; không nạp lại nếu đã chạy cho web. Room/SQLite được tạo khi ứng dụng sử dụng database local.
+
+### 5. Địa chỉ và kết nối
+
+- Backend trên emulator: `http://10.0.2.2:5000/api/v1/`.
+- PostgreSQL, Redis và Kafka: dùng địa chỉ ở mục Web/backend 5 trên máy tính.
+- SQLite: Android Studio → App Inspection → Database Inspector → chọn tiến trình ứng dụng.

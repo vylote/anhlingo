@@ -19,6 +19,12 @@ class LessonController {
     }
   }
 
+  async saveProgress(req, res, next) {
+    try {
+      const data = await topicLessonService.saveProgress(req.user.id, parseBoundedInteger(req.params.topicId), req.body);
+      return ApiResponse.send(res, ApplicationCode.LESSON_PROGRESS_SAVED, data);
+    } catch (error) { next(error); }
+  }
   async completeLesson(req, res, next) {
     try {
       const userId = req.user.id;
@@ -82,6 +88,7 @@ class LessonController {
       const result = await topicLessonService.completeLesson({
         userId,
         topicId,
+        sessionId: req.body.session_id,
         questionIds,
         quizAnswers: quiz_answers,
         pronunciationResults: pronunciation_results,

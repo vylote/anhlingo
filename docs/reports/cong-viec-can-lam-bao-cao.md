@@ -1,6 +1,6 @@
 # Công việc cần làm cho báo cáo
 
-Checklist chỉnh báo cáo; công việc Android được tách sang [checklist mobile](checklist-mobile.md). Import Excel được bỏ khỏi phạm vi. Chi tiết xem [bản rà soát](ra-soat-bao-cao-pj1.md).
+Checklist chỉnh báo cáo; công việc Android được tách sang [checklist mobile](../mobile/checklist-mobile.md). Import Excel được bỏ khỏi phạm vi. Chi tiết xem [bản rà soát](ra-soat-bao-cao-pj1.md).
 
 ## Làm trước
 

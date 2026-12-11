@@ -134,7 +134,7 @@ async function importDictionary(db, filePath) {
   console.log(`Bắt đầu import từ: ${filePath}`);
   const { rows } = await db.query("SELECT to_regclass('words') AS words_table");
   if (!rows[0].words_table) {
-    throw new Error("Chưa có bảng words. Hãy nạp src/docs/schema.sql trước.");
+    throw new Error("Chưa có bảng words. Hãy nạp docs/backend/database/schema.sql (tính từ root dự án) trước.");
   }
   const rl = readline.createInterface({
     input: fs.createReadStream(filePath),

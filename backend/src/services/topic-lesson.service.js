@@ -6,7 +6,6 @@ const streakService = require("./streak.service");
 const systemSettingService = require("./system-setting.service");
 const activityProducer = require("../kafka/producers/activity.producer");
 const vocabProducer = require("../kafka/producers/vocab.producer");
-const redisClient = require("../config/redis");
 const AppException = require("../exceptions/app.exception");
 const { ApplicationCode } = require("../common/application-code");
 function shuffleArray(array) {
@@ -146,6 +145,8 @@ STRICT REQUIREMENTS:
     });
   }
   async getLesson(topicId, userId = null) {
+    const existing = await lessonRepository.getActiveSession(userId, topicId);
+    if (existing) return this.sessionResponse(existing);
     const wordsPerLesson = await systemSettingService.get(
       "learning.words_per_lesson",
       10,
@@ -215,20 +216,7 @@ STRICT REQUIREMENTS:
         correctOption: q.correct_option,
       };
     });
-    if (userId) {
-      const sessionKey = `lesson:quiz:${userId}:${topicId}`;
-      await redisClient
-        .set(sessionKey, JSON.stringify(finalQuestions), {
-          EX: 3600,
-        })
-        .catch((err) => {
-          console.warn(
-            "[Redis Lesson Session Cache Warning]",
-            safeErrorSummary(err),
-          );
-        });
-    }
-    return {
+    const lesson = {
       vocabulary: words.map((w) => ({
         wordId: w.id,
         word: w.word,
@@ -248,6 +236,23 @@ STRICT REQUIREMENTS:
         pronunciation: w.pronunciation,
       })),
     };
+    return this.sessionResponse(await lessonRepository.createSession(userId, topicId, lesson));
+  }
+  sessionResponse(session) {
+    return { ...session.lesson, sessionId: session.id, revision: session.revision, progress: session.progress };
+  }
+  async saveProgress(userId, topicId, payload) {
+    const { sessionId, revision, progress } = payload || {};
+    if (typeof sessionId !== "string" || !/^[0-9a-f-]{36}$/i.test(sessionId) || !Number.isInteger(revision) || revision < 0 || !progress || typeof progress !== "object") throw new AppException(ApplicationCode.LESSON_COMPLETION_INVALID);
+    const session = await lessonRepository.getSession(userId, topicId, sessionId);
+    if (!session || session.completed_at) throw new AppException(ApplicationCode.LESSON_QUESTIONS_INVALID);
+    const lesson = session.lesson;
+    if (!["learn","quiz","pronunciation"].includes(progress.phase) || !Number.isInteger(progress.quizIndex) || progress.quizIndex < 0 || progress.quizIndex >= lesson.questions.length || !Number.isInteger(progress.pronIndex) || progress.pronIndex < 0 || progress.pronIndex >= lesson.pronunciationWords.length) throw new AppException(ApplicationCode.LESSON_COMPLETION_INVALID);
+    const answers = progress.quizAnswers;
+    const pronunciation = progress.pronResults;
+    if (!answers || !pronunciation || Array.isArray(answers) || Array.isArray(pronunciation) || typeof answers !== "object" || typeof pronunciation !== "object" || Object.entries(answers).some(([id,value]) => !lesson.questions.some(q => String(q.id) === id) || !["A","B","C","D"].includes(value)) || Object.entries(pronunciation).some(([word,value]) => !lesson.pronunciationWords.some(w => w.word === word) || typeof value !== "boolean")) throw new AppException(ApplicationCode.LESSON_COMPLETION_INVALID);
+    const saved = await lessonRepository.saveProgress(userId, topicId, sessionId, revision, { phase: progress.phase, quizIndex: progress.quizIndex, pronIndex: progress.pronIndex, quizAnswers: answers, pronResults: pronunciation });
+    return saved ? { conflict: false, ...this.sessionResponse(saved) } : { conflict: true, ...this.sessionResponse(await lessonRepository.getSession(userId, topicId, sessionId)) };
   }
   gradeQuiz(questionsWithAnswer, answers) {
     const answerMap = new Map(
@@ -279,30 +284,17 @@ STRICT REQUIREMENTS:
     userId,
     topicId,
     questionIds,
+    sessionId,
     quizAnswers,
     pronunciationResults,
     timezoneOffsetMinutes,
   }) {
-    let questionsWithAnswer = null;
-    const sessionKey = `lesson:quiz:${userId}:${topicId}`;
-    try {
-      const rawSession = await redisClient.get(sessionKey);
-      if (rawSession) {
-        questionsWithAnswer = JSON.parse(rawSession);
-        await redisClient.del(sessionKey);
-      }
-    } catch (cacheErr) {
-      console.warn(
-        "[Redis Lesson Cache Read Error]",
-        safeErrorSummary(cacheErr),
-      );
-    }
-    if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
-      questionsWithAnswer = await wordQuestionRepository.findByIdsAndTopic(
-        questionIds,
-        topicId,
-      );
-    }
+    if (typeof sessionId !== "string" || !/^[0-9a-f-]{36}$/i.test(sessionId)) throw new AppException(ApplicationCode.LESSON_COMPLETION_INVALID);
+    const session = await lessonRepository.getSession(userId, topicId, sessionId);
+    if (!session) throw new AppException(ApplicationCode.LESSON_QUESTIONS_INVALID);
+    if (session.completed_at) return session.result;
+    if (questionIds.length !== session.lesson.questions.length || questionIds.some(id => !session.lesson.questions.some(q => q.id === id)) || pronunciationResults.length !== session.lesson.pronunciationWords.length || new Set(pronunciationResults.map(r => r.word)).size !== pronunciationResults.length || pronunciationResults.some(r => !session.lesson.pronunciationWords.some(w => w.word === r.word))) throw new AppException(ApplicationCode.LESSON_COMPLETION_INVALID);
+    const questionsWithAnswer = await wordQuestionRepository.findByIdsAndTopic(questionIds, topicId);
     if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
       throw new AppException(ApplicationCode.LESSON_QUESTIONS_INVALID);
     }
@@ -313,12 +305,14 @@ STRICT REQUIREMENTS:
     ).length;
     const pronunciationScore =
       totalPronounced > 0 ? (correctPronounced / totalPronounced) * 100 : 0;
-    const attempt = await lessonRepository.saveAttempt({
+    const attempt = await lessonRepository.finishSession({
+      sessionId,
       userId,
       topicId,
       quizScore: Math.round(quizScore * 100) / 100,
       pronunciationScore: Math.round(pronunciationScore * 100) / 100,
     });
+    if (attempt.replayed) return attempt;
     const effectiveTimezoneOffsetMinutes = Number.isInteger(
       timezoneOffsetMinutes,
     )
@@ -395,7 +389,7 @@ STRICT REQUIREMENTS:
       pronunciationScore:
         Math.round((pronunciationScore + Number.EPSILON) * 100) / 100,
       combinedScore: Math.round((combinedScore + Number.EPSILON) * 100) / 100,
-      completedAt: attempt.completed_at,
+      completedAt: attempt.completedAt,
     };
   }
 }
