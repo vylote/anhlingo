@@ -123,7 +123,7 @@ public class LearnActivity extends AppCompatActivity {
     private void onTopicClick(ApiModels.PathTopic topic) {
         if (!topic.isUnlocked()) {
             Toast.makeText(this,
-                    "Đạt tối thiểu 60% Mastery ở chủ đề trước để mở khóa", Toast.LENGTH_LONG).show();
+                    "Hoàn thành điều kiện của chủ đề trước để mở khóa. Xem tiến độ để biết mức độ thành thạo hiện tại.", Toast.LENGTH_LONG).show();
             return;
         }
 

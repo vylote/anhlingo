@@ -21,7 +21,7 @@ export default function AdminLayout({
   const handleLogout = async () => {
     try {
       await api.post("/auth/logout");
-    } catch (_) {} finally {
+    } catch { console.warn("Không xác nhận được đăng xuất trên máy chủ."); } finally {
       dispatch(logout());
       toast.success("Đã đăng xuất khỏi Cổng Quản trị.");
       navigate("/admin/login");
@@ -58,13 +58,14 @@ export default function AdminLayout({
     icon: <SlidersHorizontal className="w-5 h-5 stroke-[2.3]" />,
     checkActive: p => p.startsWith("/admin/settings")
   }];
-  return <div className="h-screen w-full flex bg-study-background dark:bg-[#121318] text-gray-900 dark:text-gray-100 transition-colors duration-200 select-none overflow-hidden">
+  return <div className="h-dvh w-full flex bg-study-background dark:bg-[#121318] text-gray-900 dark:text-gray-100 transition-colors duration-200 select-none overflow-hidden">
 
+      <a href="#admin-main" className="skip-link">Đến nội dung quản trị</a>
       <aside className="shrink-0 h-full flex flex-col justify-between p-3 sm:p-4 w-[68px] sm:w-[76px] lg:w-[250px] xl:w-[270px] border-r-2 border-study-border dark:border-gray-800 bg-study-sidebar dark:bg-gray-900 transition-all duration-200 z-30 overflow-y-auto">
 
         <div className="flex flex-col">
 
-          <Link to="/admin/dashboard" className="group flex items-center justify-center lg:justify-start gap-3 px-1.5 py-3 mb-5 rounded-2xl hover:bg-study-muted dark:hover:bg-gray-800/80 transition-all cursor-pointer">
+          <Link to="/admin/dashboard" aria-label="Tổng quan quản trị" className="group flex items-center justify-center lg:justify-start gap-3 px-1.5 py-3 mb-5 rounded-2xl hover:bg-study-muted dark:hover:bg-gray-800/80 transition-all cursor-pointer">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-b from-admin-accent-700 dark:from-[#7e22ce] to-admin-accent-800 dark:to-[#6b21a8] p-1.5 flex items-center justify-center shadow-md shadow-admin-accent-600/25 border-b-3 border-admin-accent-900 group-hover:scale-105 transition-transform shrink-0">
               <svg viewBox="0 0 36 36" fill="none" className="w-full h-full drop-shadow-xs">
                 <rect x="3" y="4" width="30" height="28" rx="14" fill={isDark ? "#9333ea" : "var(--color-admin-accent-600)"} />
@@ -98,7 +99,7 @@ export default function AdminLayout({
           <nav className="flex flex-col gap-2">
             {navItems.map(item => {
             const isActive = item.checkActive ? item.checkActive(location.pathname) : location.pathname.startsWith(item.path);
-            return <Link key={item.path} to={item.path} title={item.name} className={`group relative flex items-center justify-center lg:justify-start gap-3.5 px-3 py-2.5 rounded-2xl font-black text-[13px] uppercase tracking-wider transition-all duration-150 cursor-pointer ${isActive ? "bg-admin-accent-500/20 text-admin-accent-800 dark:text-admin-accent-300 border-2 border-admin-accent-500 border-b-4 shadow-xs" : "text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white hover:bg-study-muted dark:hover:bg-gray-800 border-2 border-transparent hover:border-study-border dark:hover:border-gray-700"}`}>
+            return <Link key={item.path} to={item.path} title={item.name} aria-label={item.name} aria-current={isActive ? "page" : undefined} className={`group relative flex items-center justify-center lg:justify-start gap-3.5 px-3 py-2.5 rounded-2xl font-black text-[13px] uppercase tracking-wider transition-all duration-150 cursor-pointer ${isActive ? "bg-admin-accent-500/20 text-admin-accent-800 dark:text-admin-accent-300 border-2 border-admin-accent-500 border-b-4 shadow-xs" : "text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white hover:bg-study-muted dark:hover:bg-gray-800 border-2 border-transparent hover:border-study-border dark:hover:border-gray-700"}`}>
                   <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-admin-accent-600 text-white shadow-sm shadow-admin-accent-600/40" : "text-admin-accent-600 dark:text-admin-accent-400 bg-admin-accent-500/15 group-hover:scale-110"}`}>
                     {item.icon}
                   </div>
@@ -114,7 +115,7 @@ export default function AdminLayout({
 
         <div className="pt-3 border-t-2 border-study-border dark:border-gray-800 flex flex-col gap-2">
 
-          <Link to="/learn" title="Về giao diện học viên" className="group flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-2xl border-2 border-emerald-500/30 bg-[#58cc02]/10 hover:bg-[#58cc02]/20 text-emerald-800 dark:text-emerald-300 transition-all cursor-pointer font-black text-xs uppercase tracking-wider">
+          <Link to="/learn" aria-label="Giao diện học" title="Về giao diện học viên" className="group flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-2xl border-2 border-emerald-500/30 bg-[#58cc02]/10 hover:bg-[#58cc02]/20 text-emerald-800 dark:text-emerald-300 transition-all cursor-pointer font-black text-xs uppercase tracking-wider">
             <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
               <ExternalLink className="w-4 h-4" />
             </div>
@@ -122,7 +123,7 @@ export default function AdminLayout({
           </Link>
 
 
-          <button type="button" onClick={toggleTheme} title={isDark ? "Chuyển sang Giao diện Sáng" : "Chuyển sang Giao diện Tối"} className="w-full flex items-center justify-center lg:justify-between px-3 py-2 rounded-2xl border-2 border-study-border dark:border-gray-800 hover:border-study-border dark:hover:border-gray-700 bg-study-muted/80 dark:bg-gray-800/60 hover:bg-study-hover dark:hover:bg-gray-800 transition-all text-xs font-black uppercase tracking-wider text-gray-900 dark:text-gray-100 cursor-pointer">
+          <button type="button" onClick={toggleTheme} aria-label={isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"} title={isDark ? "Chuyển sang Giao diện Sáng" : "Chuyển sang Giao diện Tối"} className="w-full flex items-center justify-center lg:justify-between px-3 py-2 rounded-2xl border-2 border-study-border dark:border-gray-800 hover:border-study-border dark:hover:border-gray-700 bg-study-muted/80 dark:bg-gray-800/60 hover:bg-study-hover dark:hover:bg-gray-800 transition-all text-xs font-black uppercase tracking-wider text-gray-900 dark:text-gray-100 cursor-pointer">
             <div className="flex items-center gap-2.5">
               {isDark ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-indigo-600" />}
               <span className="hidden lg:inline">{isDark ? "Giao diện Tối" : "Giao diện Sáng"}</span>
@@ -148,7 +149,7 @@ export default function AdminLayout({
               </div>
             </div>
 
-            <button type="button" onClick={handleLogout} title="Đăng xuất" className="p-1.5 rounded-xl text-gray-500 hover:text-rose-600 dark:text-gray-400 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0">
+            <button type="button" onClick={handleLogout} aria-label="Đăng xuất" title="Đăng xuất" className="p-1.5 rounded-xl text-gray-500 hover:text-rose-600 dark:text-gray-400 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0">
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -157,7 +158,7 @@ export default function AdminLayout({
 
 
       <div className="flex-1 min-w-0 h-full overflow-y-auto flex flex-col">
-        <main className="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        <main id="admin-main" tabIndex={-1} className="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>
         <footer className="w-full border-t border-study-border dark:border-gray-800 py-3 text-center text-[11px] font-bold text-gray-500 dark:text-gray-500">

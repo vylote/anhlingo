@@ -1,3 +1,4 @@
+import ModalDialog from "../components/ModalDialog";
 import DEFAULT_LIST_ORDER from "../../../shared/list-order.json";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
@@ -15,6 +16,7 @@ const EXAM_TYPE_LABELS = {
 export default function AdminExamsPage() {
   const [topics, setTopics] = useState([]);
   const [exams, setExams] = useState([]);
+  const [listError, setListError] = useState("");
   const [loadingExams, setLoadingExams] = useState(false);
   const [pagination, setPagination] = useState({
     total: 0,
@@ -48,6 +50,7 @@ export default function AdminExamsPage() {
     const controller = new AbortController();
     examsRequest.current = controller;
     setLoadingExams(true);
+    setListError("");
     try {
       const res = await api.get("/admin/exams", {
         signal: controller.signal,
@@ -71,7 +74,7 @@ export default function AdminExamsPage() {
         totalPages: 1
       });
     } catch {
-      if (!controller.signal.aborted) toast.error("Lỗi khi tải danh sách đề thi.");
+      if (!controller.signal.aborted) setListError("Không thể tải danh sách đề thi. Vui lòng thử lại.");
     } finally {
       if (!controller.signal.aborted) setLoadingExams(false);
     }
@@ -160,8 +163,8 @@ export default function AdminExamsPage() {
               </button>} />
 
 
-          <div className="overflow-x-auto rounded-2xl border border-study-border dark:border-gray-800 bg-study-surface dark:bg-gray-900">
-            <table className="data-table w-full text-left border-collapse text-xs">
+          <div role="region" aria-label="Danh sách đề thi" tabIndex={0} aria-busy={loadingExams} className="overflow-x-auto rounded-2xl border border-study-border dark:border-gray-800 bg-study-surface dark:bg-gray-900">
+            <table aria-label="Danh sách đề thi" className="data-table w-full text-left border-collapse text-xs">
               <thead className="text-center">
                 <tr className="bg-study-background/50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-400 uppercase font-black tracking-wider text-[11px]">
                   <SortableTableHeader label="Mã đề" active={sortBy === "id"} order={order} onSort={next => setSort({
@@ -191,10 +194,10 @@ export default function AdminExamsPage() {
                     <td colSpan={8} className="py-8 text-center text-gray-500">
                       <div className="flex items-center justify-center gap-2">
                         <RotateCw className="w-4 h-4 animate-spin text-admin-accent-600" />
-                        <span>Đang tải danh sách đề thi...</span>
+                        <span role="status">Đang tải danh sách đề thi...</span>
                       </div>
                     </td>
-                  </tr> : exams.length === 0 ? <tr>
+                  </tr> : listError ? <tr><td colSpan={8} className="p-4 text-center"><p role="alert">{listError}</p><button type="button" className="mt-2 rounded-lg border px-3 py-2" onClick={() => fetchExams(pagination.page)}>Thử lại</button></td></tr> : exams.length === 0 ? <tr>
                     <td colSpan={8} className="py-10 text-center text-gray-500">
                       <div className="flex flex-col items-center justify-center gap-2">
                         <FileText className="w-8 h-8 text-gray-400 stroke-[1.5]" />
@@ -256,16 +259,16 @@ export default function AdminExamsPage() {
       </div>
 
 
-      {selectedExamDetail && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="max-w-3xl w-full max-h-[85vh] rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-sidebar dark:bg-[#18232c] shadow-2xl flex flex-col overflow-hidden">
+      {selectedExamDetail && <ModalDialog aria-labelledby="exam-detail-title" onClose={() => setSelectedExamDetail(null)} className="max-w-3xl p-0">
+          <div className="max-w-3xl w-full max-h-[85dvh] [overflow-wrap:anywhere] rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-sidebar dark:bg-[#18232c] shadow-2xl flex flex-col overflow-hidden">
 
             <div className="p-5 border-b border-study-border dark:border-gray-800 flex items-center justify-between bg-study-surface dark:bg-gray-900">
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-admin-accent-600 text-white flex items-center justify-center">
                   <FileQuestion className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-gray-950 dark:text-white">
+                  <h3 id="exam-detail-title" className="break-words text-base font-black text-gray-950 dark:text-white">
                     {selectedExamDetail.title}
                   </h3>
                   <p className="text-xs text-gray-500">
@@ -274,7 +277,7 @@ export default function AdminExamsPage() {
                 </div>
               </div>
 
-              <button type="button" onClick={() => setSelectedExamDetail(null)} className="p-2 rounded-xl text-gray-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer">
+              <button type="button" onClick={() => setSelectedExamDetail(null)} aria-label="Đóng chi tiết đề thi" className="p-2 rounded-xl text-gray-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -328,14 +331,14 @@ export default function AdminExamsPage() {
               </button>
             </div>
           </div>
-        </div>}
+        </ModalDialog>}
 
 
-      {examToDelete && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+      {examToDelete && <ModalDialog aria-labelledby="exam-delete-title" onClose={() => !deleting && setExamToDelete(null)} className="max-w-md p-0">
           <div className="max-w-md w-full rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-sidebar dark:bg-[#18232c] p-6 shadow-2xl">
             <div className="flex items-center gap-3 text-rose-600 mb-3">
               <AlertTriangle className="w-6 h-6 shrink-0" />
-              <h3 className="text-base font-black text-gray-950 dark:text-white">
+              <h3 id="exam-delete-title" className="text-base font-black text-gray-950 dark:text-white">
                 Xác nhận xóa đề thi?
               </h3>
             </div>
@@ -358,6 +361,6 @@ export default function AdminExamsPage() {
               </button>
             </div>
           </div>
-        </div>}
+        </ModalDialog>}
     </AdminLayout>;
 }

@@ -96,7 +96,7 @@ export default function ExamListPage() {
                   {topicTitle}
                 </h1>
                 <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 max-w-2xl leading-relaxed">
-                  {topic?.description || "Luyện tập các bộ đề kiểm tra trắc nghiệm 10 câu hỏi để củng cố ngữ pháp và nâng cao độ nhạy bén từ vựng."}
+                  {topic?.description || "Luyện tập các đề trắc nghiệm để củng cố ngữ pháp và từ vựng."}
                 </p>
               </div>
             </div>
@@ -156,7 +156,7 @@ export default function ExamListPage() {
                     <div className="p-3.5 rounded-2xl bg-gray-100/80 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700">
                       <div className="text-xs text-gray-400 dark:text-gray-500 font-medium">Số câu hỏi</div>
                       <div className="text-base font-extrabold text-gray-900 dark:text-white flex items-center gap-1.5 mt-0.5">
-                        <ClipboardList aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-500" /> {exams[0].question_count || 10} câu
+                        <ClipboardList aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-500" /> {exams[0].question_count ?? "—"} câu
                       </div>
                     </div>
 
@@ -195,7 +195,7 @@ export default function ExamListPage() {
                 <ul className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 space-y-2.5 leading-relaxed">
                   <li className="flex items-start gap-2">
                     <span className="text-[#58cc02] font-bold text-base leading-none">•</span>
-                    <span>Đồng hồ đếm ngược 15 phút sẽ chạy ngay sau khi bạn mở đề thi.</span>
+                    <span>Đồng hồ đếm ngược chạy theo thời lượng của đề khi bạn bắt đầu làm bài.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-[#58cc02] font-bold text-base leading-none">•</span>
@@ -215,7 +215,7 @@ export default function ExamListPage() {
                     Chưa sẵn sàng làm bài?
                   </h4>
                   <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
-                    Ôn tập nhanh 10 từ vựng chủ đề này bằng Flashcard để tăng khả năng đạt điểm tuyệt đối!
+                    Ôn từ vựng chủ đề này bằng Flashcard trước khi làm bài.
                   </p>
                 </div>
                 <Link to={withReturnTo(`/review?topicId=${topicId}`, `/exams/topics/${topicId}`)} className="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-[#58cc02] hover:bg-[#4cb001] text-white transition-all text-center shadow-xs shadow-[#58cc02]/20">
@@ -238,7 +238,7 @@ export default function ExamListPage() {
                       </div>
                       <div className="flex items-center gap-1.5 font-medium">
                         <ClipboardList aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-500" />
-                        <span>{exam.question_count || 10} câu</span>
+                        <span>{exam.question_count ?? "—"} câu</span>
                       </div>
                     </div>
                   </div>

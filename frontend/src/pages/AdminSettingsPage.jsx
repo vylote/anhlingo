@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import toast from "react-hot-toast";
-import { SlidersHorizontal, RotateCw, RotateCcw, Save, CheckCircle2, AlertTriangle, GraduationCap, Sparkles, Shield, Clock, BookOpen, Info, Check } from "lucide-react";
+import { SlidersHorizontal, RotateCw, RotateCcw, Save, AlertTriangle, GraduationCap, Sparkles, Shield, Clock, BookOpen, Info } from "lucide-react";
 import api from "../api/api";
 import AdminLayout from "../layouts/AdminLayout";
 const GROUP_META = {
@@ -17,8 +17,8 @@ const GROUP_META = {
     badgeColor: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
   },
   EXAM: {
-    title: "Thi cử & Chống gian lận",
-    desc: "Khoảng đệm độ trễ mạng và các tham số bảo vệ tính trung thực khi nộp bài thi.",
+    title: "Thời gian làm bài",
+    desc: "Khoảng đệm độ trễ mạng khi máy chủ kiểm tra thời gian nộp bài.",
     icon: Clock,
     badgeColor: "bg-amber-500/15 text-amber-800 dark:text-amber-400 border-amber-500/30"
   },
@@ -44,26 +44,16 @@ export default function AdminSettingsPage() {
   const [settingsList, setSettingsList] = useState([]);
   const [activeTab, setActiveTab] = useState("ALL");
   const [showResetModal, setShowResetModal] = useState(false);
-  const fetchSettings = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get("/admin/settings");
-      const data = res.data?.result || {};
-      const list = data.settings || [];
-      const initialMap = {};
-      list.forEach(item => {
-        initialMap[item.key] = item.value;
-      });
-      setSettingsList(list);
-      setOriginalSettings(initialMap);
-      setFormValues(initialMap);
-    } catch (err) {
-      console.error("Lỗi khi tải cấu hình:", err);
-      toast.error(err.response?.data?.message || "Không thể tải cấu hình hệ thống.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchSettings = () => api.get("/admin/settings").then(res => {
+    const list = res.data?.result?.settings || [];
+    const initialMap = Object.fromEntries(list.map(item => [item.key, item.value]));
+    setSettingsList(list);
+    setOriginalSettings(initialMap);
+    setFormValues(initialMap);
+  }).catch(err => {
+    console.error("Lỗi khi tải cấu hình:", err);
+    toast.error(err.response?.data?.message || "Không thể tải cấu hình hệ thống.");
+  }).finally(() => setLoading(false));
   useEffect(() => {
     fetchSettings();
   }, []);
@@ -174,7 +164,7 @@ export default function AdminSettingsPage() {
 
 
           <div className="flex items-center gap-2.5 flex-wrap">
-            <button type="button" onClick={fetchSettings} disabled={loading || saving} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50" title="Tải lại từ máy chủ">
+            <button type="button" onClick={() => { setLoading(true); fetchSettings(); }} disabled={loading || saving} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50" title="Tải lại từ máy chủ">
               <RotateCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">Làm mới</span>
             </button>

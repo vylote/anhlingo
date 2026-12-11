@@ -166,6 +166,13 @@ class ExamRepository {
     const { rows } = await db.query(sql, [userId]);
     return rows;
   }
+  async findResultBySessionId(userId, sessionId) {
+    const { rows } = await db.query(
+      "SELECT id FROM exam_results WHERE user_id = $1 AND session_id = $2 LIMIT 1",
+      [userId, sessionId],
+    );
+    return rows[0] ? this.findHistoryDetail(userId, rows[0].id) : null;
+  }
   async findHistoryDetail(userId, resultId) {
     const { rows } = await db.query(
       `

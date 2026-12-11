@@ -1,8 +1,9 @@
 import axios from "axios";
+import { DEFAULT_API_BASE_URL } from "../constants/api";
 import { store } from "../store/index";
 import { logout } from "../store/slice/authSlice";
 const api = axios.create({
-  baseURL: import.meta.env.DEV ? "/api/v1" : (import.meta.env.VITE_API_URL || "/api/v1"),
+  baseURL: import.meta.env.DEV ? DEFAULT_API_BASE_URL : (import.meta.env.VITE_API_URL || DEFAULT_API_BASE_URL),
   withCredentials: true
 });
 api.interceptors.response.use(response => response, error => {

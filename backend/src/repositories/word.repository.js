@@ -1,18 +1,20 @@
 const db = require("../config/db");
 const Word = require("../models/word.model");
+const { LOOKUP_TIMEOUT_MS, VIETNAMESE_ACCENTS, VIETNAMESE_ASCII } = require("../constants/dictionary.constants");
 class WordRepository {
   async fetchSensesByWordIds(wordIds, perWord = 8) {
     if (!wordIds || wordIds.length === 0) return new Map();
-    const { rows } = await db.query(
-      `
+    const { rows } = await db.query({
+      query_timeout: LOOKUP_TIMEOUT_MS,
+      text: `
       SELECT ds.word_id, ds.pos, ds.meaning_vi, ds.topic_id, t.title AS topic_title
       FROM dict_senses ds
       LEFT JOIN topics t ON t.id = ds.topic_id
       WHERE ds.word_id = ANY($1)
       ORDER BY ds.word_id, ds.id
       `,
-      [wordIds],
-    );
+      values: [wordIds],
+    });
     const map = new Map();
     for (const r of rows) {
       if (!map.has(r.word_id)) map.set(r.word_id, []);
@@ -36,7 +38,7 @@ class WordRepository {
     WHERE LOWER(word) = LOWER($1)
     LIMIT 1;
   `;
-    const { rows } = await db.query(sql, [trimmed]);
+    const { rows } = await db.query({ text: sql, values: [trimmed], query_timeout: LOOKUP_TIMEOUT_MS });
     if (rows.length === 0) return [];
     const senses = await this.fetchSensesByWordIds(rows.map((r) => r.id));
     return rows.map(
@@ -49,32 +51,33 @@ class WordRepository {
     );
   }
   async searchByMeaning(rawQuery, limit = 5) {
-    const q = rawQuery.trim();
+    const q = rawQuery.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
     if (!q) return [];
-    const gloss = q.replace(/^(con|quả)\s+/iu, "");
+    const gloss = q.replace(/^(con|qua)\s+/iu, "");
     const escaped = q.replace(/[\\%_]/g, "\\$&");
-    const { rows } = await db.query(
-      `
+    const { rows } = await db.query({
+      query_timeout: LOOKUP_TIMEOUT_MS,
+      text: `
       SELECT w.id AS word_id, w.word, w.pronunciation, w.part_of_speech,
              w.meaning_vi AS word_meaning,
              ds.pos AS pos, ds.meaning_vi AS sense, ds.topic_id AS sense_topic_id,
              t.title AS sense_topic_title,
              CASE
-               WHEN lower(regexp_replace(ds.meaning_vi, '^[(][^)]*[)] +', '')) IN (lower($1), lower($4)) THEN 2
-               WHEN ds.meaning_vi ILIKE $2 THEN 1 + similarity(ds.meaning_vi, $1)
-               ELSE similarity(ds.meaning_vi, $1)
+               WHEN lower(regexp_replace(translate(lower(ds.meaning_vi), $6, $7), '^[(][^)]*[)] +', '')) IN (lower($1), lower($4)) THEN 2
+               WHEN translate(lower(ds.meaning_vi), $6, $7) ILIKE $2 THEN 1 + similarity(translate(lower(ds.meaning_vi), $6, $7), $1)
+               ELSE similarity(translate(lower(ds.meaning_vi), $6, $7), $1)
              END AS rank
       FROM dict_senses ds
       JOIN words w ON w.id = ds.word_id
       LEFT JOIN topics t ON t.id = ds.topic_id
-      WHERE ds.meaning_vi ILIKE $2
-         OR ds.meaning_vi % $1
-         OR ds.meaning_vi ILIKE $5
+      WHERE translate(lower(ds.meaning_vi), $6, $7) ILIKE $2
+         OR translate(lower(ds.meaning_vi), $6, $7) % $1
+         OR translate(lower(ds.meaning_vi), $6, $7) ILIKE $5
       ORDER BY rank DESC, (ds.pos = 'verb'), length(w.word), ds.id ASC
       LIMIT $3
       `,
-      [q, `%${escaped}%`, limit * 4, gloss, gloss.replace(/[\\%_]/g, "\\$&")],
-    );
+      values: [q, `%${escaped}%`, limit * 4, gloss, gloss.replace(/[\\%_]/g, "\\$&"), VIETNAMESE_ACCENTS, VIETNAMESE_ASCII],
+    });
     const byId = new Map();
     for (const r of rows) {
       if (!byId.has(r.word_id)) {

@@ -128,6 +128,7 @@ public class ApiModels {
 
     @Data
     public static class LearningPath {
+        private Double unlockThreshold;
         private String tier;
         private boolean needsPlacement;
         private List<PathTopic> path;

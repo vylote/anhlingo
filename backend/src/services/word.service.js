@@ -7,11 +7,7 @@ const redisClient = require("../config/redis");
 const { safeErrorSummary } = require("../utils/safe-error");
 const MW_COLLEGIATE_KEY = process.env.MW_COLLEGIATE_API_KEY;
 const MW_LEARNERS_KEY = process.env.MW_LEARNERS_API_KEY;
-const MW_TIMEOUT_MS = 5000;
-const MAX_QUERY_WORDS = 4;
-const MAX_QUERY_LENGTH = 50;
-const CACHE_KEY_PREFIX = "word_search:";
-const CACHE_TTL_SECONDS = 3600;
+const { EXTERNAL_TIMEOUT_MS: MW_TIMEOUT_MS, MAX_QUERY_WORDS, MAX_QUERY_LENGTH, CACHE_TIMEOUT_MS, CACHE_KEY_PREFIX, CACHE_TTL_SECONDS } = require("../constants/dictionary.constants");
 class WordService {
   async fetchFromMerriamWebster(word, dictType) {
     const isCollegiate = dictType === "collegiate";
@@ -32,7 +28,6 @@ class WordService {
           signal: controller.signal,
         },
       );
-      clearTimeout(timeoutId);
       if (!response.ok) {
         console.error(
           `Merriam-Webster (${dictType}) HTTP lỗi:`,
@@ -63,7 +58,6 @@ class WordService {
         partOfSpeech: entry.fl || "",
       };
     } catch (error) {
-      clearTimeout(timeoutId);
       if (error.name === "AbortError") {
         console.error(
           `Merriam-Webster (${dictType}) timeout sau ${MW_TIMEOUT_MS}ms:`,
@@ -76,6 +70,8 @@ class WordService {
         );
       }
       return null;
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
   extractMwPronunciation(entry) {
@@ -117,7 +113,7 @@ class WordService {
     });
   }
   validateQuery(queryStr) {
-    if (!queryStr) {
+    if (typeof queryStr !== "string" || !queryStr.trim()) {
       throw new AppException(ApplicationCode.DICTIONARY_QUERY_REQUIRED);
     }
     if (queryStr.length > MAX_QUERY_LENGTH) {
@@ -130,7 +126,7 @@ class WordService {
   }
   async getCachedResult(cacheKey) {
     try {
-      const cached = await redisClient.get(cacheKey);
+      const cached = await redisClient.withAbortSignal(AbortSignal.timeout(CACHE_TIMEOUT_MS)).get(cacheKey);
       return cached ? JSON.parse(cached) : null;
     } catch (error) {
       console.error(
@@ -142,7 +138,7 @@ class WordService {
   }
   async setCachedResult(cacheKey, response) {
     try {
-      await redisClient.set(cacheKey, JSON.stringify(response), {
+      await redisClient.withAbortSignal(AbortSignal.timeout(CACHE_TIMEOUT_MS)).set(cacheKey, JSON.stringify(response), {
         EX: CACHE_TTL_SECONDS,
       });
     } catch (error) {
@@ -156,10 +152,9 @@ class WordService {
     );
   }
   async searchWords(rawQuery) {
-    const queryStr = (rawQuery || "").trim();
-    if (!queryStr) {
-      throw new AppException(ApplicationCode.DICTIONARY_QUERY_REQUIRED);
-    }
+    this.validateQuery(rawQuery);
+    const queryStr = rawQuery.trim().normalize("NFC").replace(/\s+/g, " ");
+    this.validateQuery(queryStr);
     const cacheKey = `${CACHE_KEY_PREFIX}${queryStr.toLowerCase()}`;
     const cachedResponse = await this.getCachedResult(cacheKey);
     if (cachedResponse) {

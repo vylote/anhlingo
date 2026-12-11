@@ -3,6 +3,7 @@ const topics = require("../topics");
 const { safeErrorSummary } = require("../../utils/safe-error");
 const redisClient = require("../../config/redis");
 const OpenAI = require("openai");
+const { CACHE_PREFIX, CACHE_TTL_SECONDS, AI_TIMEOUT_MS } = require("../../constants/exam-feedback.constants");
 const consumer = kafka.consumer({
   groupId: "exam-ai-evaluation-group",
   allowAutoTopicCreation: true,
@@ -26,6 +27,8 @@ async function generateAiFeedback(payload) {
       const groq = new OpenAI({
         apiKey: process.env.GROQ_API_KEY,
         baseURL: "https://api.groq.com/openai/v1",
+        timeout: AI_TIMEOUT_MS,
+        maxRetries: 0,
       });
       const formattedMistakesInput = wrongQuestions.slice(0, 5).map((q) => ({
         so_thu_tu: q.question_number ? `Câu ${q.question_number}` : `Câu hỏi`,
@@ -100,7 +103,7 @@ Trả về định dạng JSON thuần túy theo mẫu sau:
     } catch (aiErr) {
       console.warn(
         "[Kafka Consumer AI Warning] Lỗi gọi Groq API, chuyển sang chế độ phân tích Offline:",
-        aiErr.message,
+        safeErrorSummary(aiErr),
       );
     }
   }
@@ -134,6 +137,8 @@ async function startExamGradingConsumer() {
       const rawValue = message.value.toString();
       try {
         const payload = JSON.parse(rawValue);
+        const cacheKey = `${CACHE_PREFIX}${payload.sessionId}`;
+        if (await redisClient.get(cacheKey)) return;
         console.log(
           `\n[Kafka Consumer Nhận Việc] Topic: ${topic} | Partition: ${partition} | Offset: ${message.offset}`,
         );
@@ -144,9 +149,8 @@ async function startExamGradingConsumer() {
         );
         console.log("   Đang chạy phân tích AI & tạo lộ trình sửa sai ngầm...");
         const feedback = await generateAiFeedback(payload);
-        const cacheKey = `exam:ai_feedback:${payload.sessionId}`;
         await redisClient.set(cacheKey, JSON.stringify(feedback), {
-          EX: 7 * 24 * 3600,
+          EX: CACHE_TTL_SECONDS,
         });
         console.log(
           `[Kafka Consumer Xong Việc] Đã lưu AI Feedback vào Redis:'${cacheKey}'`,

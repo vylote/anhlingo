@@ -1,3 +1,4 @@
+import ModalDialog from "../components/ModalDialog";
 import DEFAULT_LIST_ORDER from "../../../shared/list-order.json";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
@@ -21,6 +22,7 @@ const TIER_META = {
 };
 export default function AdminUsersPage() {
   const currentAdmin = useSelector(state => state.auth.user);
+  const [listError, setListError] = useState("");
   const [users, setUsers] = useState([]);
   const [pagination, setPagination] = useState({
     page: 1,
@@ -49,6 +51,7 @@ export default function AdminUsersPage() {
     const controller = new AbortController();
     usersRequest.current = controller;
     setLoading(true);
+    setListError("");
     api.get("/admin/users", {
       signal: controller.signal,
       params: {
@@ -69,7 +72,7 @@ export default function AdminUsersPage() {
       }
     }).catch(err => {
       if (controller.signal.aborted) return;
-      toast.error(err.response?.data?.message || "Không thể tải danh sách người dùng.");
+      setListError(err.response?.data?.message || "Không thể tải danh sách người dùng.");
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false);
     });
@@ -152,8 +155,8 @@ export default function AdminUsersPage() {
 
 
         <div className="rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="data-table w-full text-left border-collapse">
+          <div role="region" aria-label="Danh sách người dùng" tabIndex={0} aria-busy={loading} className="overflow-x-auto">
+            <table aria-label="Danh sách người dùng" className="data-table w-full text-left border-collapse">
               <thead className="text-center">
                 <tr className="bg-gray-50/75 dark:bg-gray-800/60 text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   <SortableTableHeader label="ID" active={sortBy === "id"} order={order} onSort={next => setSort({
@@ -178,9 +181,9 @@ export default function AdminUsersPage() {
                 {loading ? <tr>
                     <td colSpan="6" className="py-12 text-center text-gray-400 font-semibold">
                       <div className="w-8 h-8 border-3 border-admin-accent-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                      <span>Đang tải dữ liệu người dùng...</span>
+                      <span role="status">Đang tải dữ liệu người dùng...</span>
                     </td>
-                  </tr> : users.length === 0 ? <tr>
+                  </tr> : listError ? <tr><td colSpan={6} className="p-4 text-center"><p role="alert">{listError}</p><button type="button" className="mt-2 rounded-lg border px-3 py-2" onClick={() => fetchUsers(pagination.page)}>Thử lại</button></td></tr> : users.length === 0 ? <tr>
                     <td colSpan="6" className="py-12 text-center text-gray-400 font-semibold">
                       Không tìm thấy người dùng nào phù hợp với bộ lọc.
                     </td>
@@ -253,17 +256,17 @@ export default function AdminUsersPage() {
         </div>
 
 
-        {selectedUserForRole && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn" onClick={handleCloseRoleModal}>
-            <div className="relative max-w-sm w-full max-h-[90dvh] overflow-y-auto rounded-2xl border border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] p-4 shadow-2xl text-left" onClick={e => e.stopPropagation()}>
+        {selectedUserForRole && <ModalDialog aria-labelledby="role-dialog-title" onClose={handleCloseRoleModal} className="max-w-sm p-0">
+            <div className="relative max-w-sm w-full max-h-[90dvh] overflow-y-auto rounded-2xl border border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] p-4 shadow-2xl text-left [overflow-wrap:anywhere]" onClick={e => e.stopPropagation()}>
 
-              <button type="button" onClick={handleCloseRoleModal} className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center text-gray-500 dark:text-gray-300 font-black text-sm cursor-pointer transition-colors">
+              <button type="button" onClick={handleCloseRoleModal} aria-label="Đóng phân quyền vai trò" className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center text-gray-500 dark:text-gray-300 font-black text-sm cursor-pointer transition-colors">
                 <X className="w-4 h-4" />
               </button>
 
 
               <div className="flex items-center gap-3 mb-4">
                 <div>
-                  <h3 className="text-lg font-black text-gray-900 dark:text-white leading-tight">
+                  <h3 id="role-dialog-title" className="text-lg font-black text-gray-900 dark:text-white leading-tight">
                     Phân quyền vai trò
                   </h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
@@ -320,7 +323,7 @@ export default function AdminUsersPage() {
                 </button>
               </div>
             </div>
-          </div>}
+          </ModalDialog>}
       </div>
     </AdminLayout>;
 }

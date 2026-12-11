@@ -27,7 +27,7 @@ Tài liệu rà soát code, cấu hình và hạ tầng của **Backend**, **Fro
 - [x] **P1 — Onboarding và `topic_goal_priority`**: Dùng `DAILY_COMMUNICATION` làm mã chuẩn; backend nhận alias `COMMUNICATION` cũ, validate enum, ghi đồng bộ `learning_purpose`/`learning_goal`, và migration dữ liệu cũ. Web gửi mã chuẩn mới; learning path ánh xạ alias cũ.
 - [x] **P1 — Streak**: API trả camelCase; ngày học được tính theo local date bằng offset phút Đông/Tây UTC (`-720..840`), thiếu offset nội bộ mặc định UTC; offset sai bị từ chối, cùng user/local date chỉ ghi một lần.
 - [x] **P1 — Flashcard**: Tích hợp SM-2; lưu repetition/ease factor/interval/due date, từ chối ôn trước hạn và chỉ chuyển MASTERED sau các lần nhớ lặp lại đủ ngưỡng. Daily target tính thẻ đã review trong ngày.
-- [ ] **P1 — Dictionary**: Rà tất cả nhánh tra từ; internal lookup, Merriam-Webster fallback và dịch máy phải có timeout, không ném lỗi 500 khi dịch vụ ngoài fail. Xác minh tra không dấu/tiếng Việt và nhiều nghĩa theo `dict_senses`.
+- [x] **P1 — Dictionary**: Đã giới hạn chờ lookup/cache/Merriam-Webster/dịch máy; lỗi upstream không phát sinh 500 hoặc lưu nghĩa lỗi. Thêm tra nghĩa không dấu + chỉ mục và validation đầu vào. PostgreSQL/Redis/HTTP thật xác minh Anh–Việt, Việt–Anh có/không dấu và nhiều nghĩa; upstream fail/timeout xác minh bằng mô phỏng. Cần chạy lại migrate_dict_senses.sql ở máy khác; xem phạm vi và giới hạn trong [biên bản](xac-minh-dictionary.md).
 - [x] **P1 — Authentication**: Backend dùng policy chung; cookie name/session prefix dùng config chung; JWT expiration mặc định 7 ngày đồng bộ TTL Redis; middleware kiểm tra token và session Redis; logout xác minh chữ ký trước khi thu hồi và không báo thành công nếu Redis revoke lỗi.
 
 ### 1.3. P1/P2 — API, cấu hình và scripts
@@ -46,28 +46,28 @@ Tài liệu rà soát code, cấu hình và hạ tầng của **Backend**, **Fro
 ### 2.1. P0/P1 — Lỗi runtime và sai hợp đồng API
 
 - [x] **P0 — `src/components/PronunciationPractice.jsx`**: Đã import `playAudio` từ `src/utils/audio.js`; frontend production build thành công.
-- [ ] **P1 — `src/pages/ProfilePage.jsx`**: Đổi/đồng nhất trường streak từ `isCompleted` sang trường API thực tế (`completed`). Kiểm tra 7 ô hiển thị đúng active/inactive.
+- [x] **P1 — `src/pages/ProfilePage.jsx`**: Đổi/đồng nhất trường streak từ `isCompleted` sang trường API thực tế (`completed`). Kiểm tra 7 ô hiển thị đúng active/inactive.
 - [x] **P1 — `src/components/DailyFlashcardReview.jsx`**: Đã dùng `streakInfo.currentStreak`; cần thêm kiểm tra chuỗi 0 và chuỗi > 0 bằng UI/runtime.
-- [ ] **P1 — API envelope**: Đồng nhất cách đọc `result.user`, `result` và `{code,message,result}` giữa Axios và controller.
-- [ ] **P1 — `src/pages/ExamTakingPage.jsx`**: Kiểm tra submit chỉ một lần, giữ câu trả lời, hết giờ, retry mạng và navigation rời trang. Không nộp lại khi React StrictMode remount hoặc người dùng double-click.
-- [ ] **P1 — `src/components/ExamAiFeedback.jsx`**: Xác nhận polling dừng sau success/error/timeout và không gọi liên tục vô hạn.
+- [x] **P1 — API envelope**: Đồng nhất cách đọc `result.user`, `result` và `{code,message,result}` giữa Axios và controller.
+- [x] **P1 — `src/pages/ExamTakingPage.jsx`**: Đã sửa và xác minh runtime trên Chromium với StrictMode, backend/PostgreSQL thật và dữ liệu tạm riêng: start/submit chống trùng, giữ đáp án khi reload/back, retry trước/sau server commit, hết giờ (mô phỏng đồng hồ), lỗi hủy phiên. Xem [biên bản xác minh](xac-minh-runtime-exam.md).
+- [x] **P1 — `src/components/ExamAiFeedback.jsx`**: Poll tuần tự, deadline 30 giây, timeout từng request và giới hạn số lần; dừng/hủy khi success/error/timeout, đổi session hoặc unmount. Retry tạo lượt mới, không nhận response cũ. ESLint sạch; runtime Chromium + API giả lập xác nhận success/error/deadline/retry/StrictMode/unmount. Xem [biên bản](xac-minh-ai-feedback.md). Đã bổ sung khôi phục tác vụ thiếu và xác minh Kafka/Redis/Groq thật, xem [runtime](xac-minh-ai-feedback-runtime.md).
 
 ### 2.2. P1/P2 — Đồng bộ cấu hình và hardcode
 
 - [x] **P1 — `src/pages/LearningPathPage.jsx`**: Đã đổi fallback `UNLOCK_THRESHOLD` từ `70` sang `60`; frontend production build thành công.
 - [x] **P1 — `src/pages/AdminSettingsPage.jsx`**: Modal reset đã hiển thị ngưỡng `60%`; nội dung trọng số cần đối chiếu khi mở chức năng thực tế.
-- [ ] **P2 — Hardcode**: Rà `TopicLessonPage`, `ExamListPage`, `ProfilePage`, `ExamTakingPage` và mobile tương ứng cho `80%`, `15 phút`, `10 từ`, `6.0`. Chuyển sang API/settings hoặc ghi rõ giá trị demo.
-- [ ] **P2 — Environment**: Kiểm tra `frontend/.env`, `frontend/.env.example` và `VITE_API_URL` trước production build; xác nhận bundle không chứa localhost trừ development-only.
-- [ ] **P2 — Responsive và accessibility**: Kiểm tra mobile/desktop cho modal, sidebar, form, bảng, timer và nút submit. Đảm bảo trạng thái loading/error/empty có phân biệt.
+- [x] **P2 — Hardcode**: Đã bỏ chuẩn bài học 80%/8 trên 10 câu, ngưỡng đạt/rớt 6.0 và xếp loại điểm tự đặt; bỏ quảng bá 15 phút/10 từ và fallback giả 10 câu. Web hiển thị dữ liệu API hoặc thông báo trung tính. Android Progress dùng unlockThreshold từ API, bỏ mốc 60% trong thông báo Learn và số liệu demo XML. Đã kiểm tra cú pháp JSX/XML và tham chiếu DTO; chưa build hoặc xác minh Android runtime.
+- [x] **P2 — Environment**: Đã kiểm tra .env/.env.example, dùng chung API mặc định /api/v1, chặn API localhost/loopback hoặc URL sai khi build và bổ sung hướng dẫn reverse proxy production. Build mặc định/custom URL đạt; 5 cấu hình sai bị chặn; lint sạch. Bundle có literal localhost nội bộ Axios/React Router, không phải API backend của app. Chưa triển khai production thật; xem [biên bản](xac-minh-environment.md).
+- [x] **P2 — Responsive và accessibility**: Đã dùng dialog chung cho drawer bài thi và modal quản trị (focus trap, Escape, trả focus); sửa viewport động/safe-area, tên nút icon, skip link, lỗi validation cho trình đọc màn hình, nhãn timer/progress, vùng bảng cuộn bàn phím và loading/error/empty riêng. Đã kiểm tra Chromium ở 320/390/1440px và bàn phím; xem [biên bản](xac-minh-responsive-accessibility.md). Chưa kiểm tra trình đọc màn hình thực tế, Firefox/Safari hoặc Android native.
 
 ### 2.3. P2 — Kết nối tính năng backend
 
-- [ ] **P2 — `src/components/RightSidebar.jsx`**: Nối leaderboard và EXP thật bằng `GET /api/v1/gamification/leaderboard` và `/gamification/my-stats`; dọn mock.
-- [ ] **P2 — Weak words**: Nối `GET /api/v1/words/analytics/weak-words` vào flashcard hoặc trang profile. Thêm loading/error/empty state.
-- [ ] **P2 — Exam history**: Thêm xem chi tiết bằng `GET /api/v1/exams/history/:resultId`/endpoint thực tế trong route backend, không dùng dữ liệu giả.
-- [ ] **P2 — Anti-cheat UI**: Chỉ bổ sung chuyển tab/pagehide nếu backend có lưu và xử lý sự kiện. Không tuyên bố chống gian lận hoàn toàn nếu chỉ dùng trình duyệt.
+- [x] **P2 — `src/components/RightSidebar.jsx`**: Đã nối leaderboard/my-stats, hiển thị EXP/cấp/hạng từ API; bỏ nhiệm vụ, đá quý, tim, VIP và người chơi giả. Có loading/error/empty độc lập, refresh và hủy request cũ khi đổi người dùng/unmount. Đã xác minh runtime với backend/Redis thật và các nhánh lỗi/rỗng; xem [biên bản](xac-minh-right-sidebar.md).
+- [x] **P2 — Weak words**: Thêm WeakWords vào hồ sơ, lấy userWeakWords từ GET /words/analytics/weak-words; không dùng globalWeakWords thay dữ liệu cá nhân. Có loading/error/empty, refresh/retry và abort request cũ theo tài khoản. Runtime xác minh với API/Redis thật, lỗi/rỗng và màn 320px; xem [biên bản](xac-minh-weak-words.md).
+- [x] **P2 — Exam history**: Hồ sơ liên kết chi tiết qua GET /exams/history/:resultId thật; phân biệt loading/error/empty, retry và không giả thời gian/điểm khi thiếu. Bảo vệ khỏi response cũ khi đổi resultId/người dùng. Runtime xác minh bài 3 câu đúng/sai/bỏ trống, lọc, retry, ID không tồn tại và backend từ chối tài khoản khác (404). Xem [biên bản](xac-minh-exam-history.md). Android theo mục riêng.
+- [x] **P2 — Anti-cheat UI**: Backend chưa ghi/đánh giá sự kiện chuyển tab/fullscreen nên không thêm theo dõi vi phạm phía UI. Đã bỏ hủy ngầm bài đầu vào qua pagehide/beforeunload/cleanup; chỉ hủy khi xác nhận, lỗi hủy giữ trang. Dùng lời hướng dẫn chung về thời gian server, bỏ cam kết tự nộp/chấm ngay trong mọi điều kiện và đổi nhãn settings cho đúng phạm vi. Runtime Chromium/backend thật đã xác nhận reload/unmount/sự kiện lifecycle không hủy phiên, xác nhận thoát hủy đúng một lần. Xem [biên bản](xac-minh-anti-cheat-ui.md).
 - [x] **P2 — `npm run build`**: Đã chạy `npm --prefix frontend run build`, build thành công; còn cảnh báo bundle lớn hơn 500 KB.
-- [ ] **P2 — `npm run lint src/routes/AppRoutes.jsx`**: Mở rộng lint cho các file đã sửa, sửa warning thành lỗi thực sự hoặc ghi rõ baseline warning.
+- [x] **P2 — `npm run lint src/routes/AppRoutes.jsx`**: Đã sửa 18 lỗi và chạy ESLint với `--max-warnings 0` trên AppRoutes.jsx cùng 24 file JS/JSX đã sửa hoặc mới thêm: 0 lỗi, 0 cảnh báo. Giữ nguyên rule; xác minh lại runtime luồng làm bài. Script lint có `eslint .` nên dùng lệnh giới hạn phạm vi trong [biên bản](xac-minh-lint.md).
 
 ---
 

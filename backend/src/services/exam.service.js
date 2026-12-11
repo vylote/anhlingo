@@ -13,6 +13,7 @@ const PageResponse = require("../models/page-response.model");
 const { classifyTier } = require("../utils/tier-classifier");
 const examProducer = require("../kafka/producers/exam.producer");
 const activityProducer = require("../kafka/producers/activity.producer");
+const { CACHE_PREFIX, RECOVERY_PREFIX, RECOVERY_TTL_SECONDS } = require("../constants/exam-feedback.constants");
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const isXai = GROQ_API_KEY && GROQ_API_KEY.startsWith("xai-");
@@ -358,8 +359,17 @@ class ExamService {
       throw new AppException(ApplicationCode.EXAM_SESSION_NOT_FOUND);
     }
     const redisClient = require("../config/redis");
-    const raw = await redisClient.get(`exam:ai_feedback:${sessionId}`);
+    const raw = await redisClient.get(`${CACHE_PREFIX}${sessionId}`);
     if (!raw) {
+      if (session.status === "SUBMITTED") {
+        const lockKey = `${RECOVERY_PREFIX}${sessionId}`;
+        const acquired = await redisClient.set(lockKey, "queued", { NX: true, EX: RECOVERY_TTL_SECONDS });
+        if (acquired) {
+          this._recoverAiFeedback(userId, session, lockKey).catch(error => {
+            console.warn("[AI Feedback Recovery]", safeErrorSummary(error));
+          });
+        }
+      }
       return {
         status: "PROCESSING",
         message: "Hệ thống AI đang phân tích bài thi qua hàng đợi Kafka...",
@@ -374,6 +384,42 @@ class ExamService {
         .filter(Boolean);
     }
     return feedback;
+  }
+  async _recoverAiFeedback(userId, session, lockKey) {
+    const redisClient = require("../config/redis");
+    try {
+      const result = await examRepository.findResultBySessionId(userId, session.id);
+      if (!result?.review?.length) {
+        await redisClient.del(lockKey);
+        return;
+      }
+      const review = result.review.map(item => new ExamReviewItem(item));
+      const wrongQuestions = review.map((item, index) => ({
+        question_number: index + 1,
+        question_id: item.question_id,
+        question_text: item.question_text,
+        selected_option: item.selected_option,
+        selected_text: item.selected_option ? item[`option_${item.selected_option.toLowerCase()}`] : "Không trả lời",
+        correct_option: item.correct_option,
+        correct_text: item[`option_${item.correct_option.toLowerCase()}`] || "",
+        is_correct: item.is_correct,
+      })).filter(item => !item.is_correct);
+      const sent = await examProducer.publishExamSubmitted({
+        userId,
+        examId: Number(session.exam_id),
+        sessionId: Number(session.id),
+        score: Number(result.score),
+        correctCount: review.length - wrongQuestions.length,
+        totalQuestions: review.length,
+        timeSpentSeconds: result.time_spent,
+        wrongQuestions,
+        submittedAt: result.submitted_at,
+      });
+      if (!sent) await redisClient.del(lockKey);
+    } catch (error) {
+      await redisClient.del(lockKey).catch(() => false);
+      throw error;
+    }
   }
   async getPlacementExam() {
     const exam = await examRepository.findByType("PLACEMENT");

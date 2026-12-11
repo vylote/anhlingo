@@ -156,7 +156,7 @@ public class ProgressActivity extends AppCompatActivity {
 
                             sumMastery += topic.getMasteryPercent();
 
-                            if (topic.getMasteryPercent() >= 60) {
+                            if (lp.getUnlockThreshold() != null && topic.getMasteryPercent() >= lp.getUnlockThreshold()) {
                                 passed++;
                             }
 
@@ -179,7 +179,7 @@ public class ProgressActivity extends AppCompatActivity {
 
                         // Số chủ đề đạt từ 60%
                         tvStatLessons.setText(
-                                passed + "/" + total + "\nChủ đề đạt"
+                                (lp.getUnlockThreshold() == null ? "—" : passed + "/" + total) + "\nChủ đề đạt"
                         );
 
                         // Hiển thị trình độ hiện tại

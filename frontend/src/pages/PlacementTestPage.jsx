@@ -1,3 +1,4 @@
+import ExamTimingNotice from "../components/ExamTimingNotice";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDialog } from "../context/dialogContext";
@@ -103,32 +104,6 @@ export default function PlacementTestPage() {
       cancelled = true;
     };
   }, [applyPageData]);
-  useEffect(() => {
-    if (!sessionInfo || !examId) return;
-    const cancelViaBeacon = () => {
-      const url = `${api.defaults.baseURL}/exams/${examId}/cancel`;
-      const payload = new Blob([JSON.stringify({
-        session_id: sessionInfo.session_id
-      })], {
-        type: "application/json"
-      });
-      navigator.sendBeacon(url, payload);
-    };
-    const handlePageHide = () => {
-      if (!resultRef.current) cancelViaBeacon();
-    };
-    window.addEventListener("pagehide", handlePageHide);
-    window.addEventListener("beforeunload", handlePageHide);
-    return () => {
-      window.removeEventListener("pagehide", handlePageHide);
-      window.removeEventListener("beforeunload", handlePageHide);
-      if (sessionInfo && !resultRef.current) {
-        api.post(`/exams/${examId}/cancel`, {
-          session_id: sessionInfo.session_id
-        }).catch(() => {});
-      }
-    };
-  }, [sessionInfo, examId]);
   const handleSelect = (questionId, option) => {
     setAnswers(prev => ({
       ...prev,
@@ -156,10 +131,10 @@ export default function PlacementTestPage() {
       await api.post(`/exams/${examId}/cancel`, {
         session_id: sessionInfo.session_id
       });
-    } catch (error) {
-      console.log("Lỗi hủy phiên:", error);
-    } finally {
       navigate("/");
+    } catch (error) {
+      sessionActionRef.current = false;
+      setLoadError(error.response?.data?.message || "Chưa xác nhận hủy được phiên. Bạn vẫn đang ở bài kiểm tra.");
     }
   };
   const goToPage = useCallback(async pageNumber => {
@@ -355,6 +330,7 @@ export default function PlacementTestPage() {
   const totalAnsweredCount = Object.keys(answers).length;
   const progressPercent = totalElements > 0 ? Math.round(totalAnsweredCount / totalElements * 100) : 0;
   return <ExamLayout title="Bài kiểm tra đầu vào" onExit={handleExit}>
+      <div className="mx-auto mb-4 max-w-4xl"><ExamTimingNotice /></div>
       <div className="max-w-[1200px] mx-auto text-left">
 
         <div className="bg-white dark:bg-gray-800/90 border border-gray-200/90 dark:border-gray-700/80 rounded-2xl p-4 sm:p-5 mb-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -426,7 +402,7 @@ export default function PlacementTestPage() {
                 </button>}
             </div>
 
-            {loadError && <p className="text-sm font-semibold text-rose-500 text-center py-2">
+            {loadError && <p role="alert" className="text-sm font-semibold text-rose-500 text-center py-2">
                 {loadError}
               </p>}
           </div>

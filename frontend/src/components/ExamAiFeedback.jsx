@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Sparkles, Bot, Lightbulb, CheckCircle2, AlertTriangle, RotateCw, Loader2, BookOpen } from "lucide-react";
 import api from "../api/api";
 function normalizeMistakes(commonMistakes) {
@@ -8,74 +8,73 @@ function normalizeMistakes(commonMistakes) {
   }
   if (typeof commonMistakes === "string") {
     const cleaned = commonMistakes.replace(/\bQ(\d+):/gi, "Câu $1:");
-    const parts = cleaned.split(/(?:^|\s+)(?:\d+[\.\)]\s+)/).map(s => s.trim()).filter(Boolean);
+    const parts = cleaned.split(/(?:^|\s+)(?:\d+[.)]\s+)/).map(s => s.trim()).filter(Boolean);
     if (parts.length > 0) return parts;
     return [cleaned.trim()];
   }
   return [];
 }
-export default function ExamAiFeedback({
-  sessionId,
-  className = ""
-}) {
-  const [feedback, setFeedback] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [pollCount, setPollCount] = useState(0);
-  const isMountedRef = useRef(true);
-  const timerRef = useRef(null);
-  const fetchFeedback = async (currentPoll = 0) => {
-    if (!sessionId) {
-      setLoading(false);
-      return;
-    }
-    try {
-      const res = await api.get(`/exams/sessions/${sessionId}/ai-feedback`);
-      const data = res.data?.result;
-      if (!isMountedRef.current) return;
-      if (data && data.status !== "PROCESSING") {
-        setFeedback(data);
-        setLoading(false);
-        setError(null);
-        return;
-      }
-      if (currentPoll < 15) {
-        setPollCount(currentPoll + 1);
-        timerRef.current = setTimeout(() => {
-          fetchFeedback(currentPoll + 1);
-        }, 2000);
-      } else {
-        setLoading(false);
-        setFeedback({
-          status: "TIMEOUT",
-          summary: "Hệ thống hàng đợi AI đang có nhiều yêu cầu xử lý. Bạn có thể nhấn 'Thử lại' để kiểm tra kết quả mới nhất."
-        });
-      }
-    } catch (err) {
-      if (!isMountedRef.current) return;
-      setLoading(false);
-      setError(err.response?.data?.message || "Không thể kết nối đến máy chủ AI.");
-    }
-  };
+const POLL_INTERVAL_MS = 2000;
+const POLL_DEADLINE_MS = 30000;
+const REQUEST_TIMEOUT_MS = 10000;
+const MAX_REQUESTS = 16;
+
+export default function ExamAiFeedback({ sessionId, className = "" }) {
+  return sessionId ? <FeedbackSession key={sessionId} sessionId={sessionId} className={className} /> : null;
+}
+
+function FeedbackSession({ sessionId, className }) {
+  const [revision, setRevision] = useState(0);
+  const [response, setResponse] = useState(null);
+  const loading = response?.revision !== revision || response.status === "loading";
+  const feedback = loading ? null : response.feedback;
+  const error = loading ? null : response.error;
+
   useEffect(() => {
-    isMountedRef.current = true;
-    setLoading(true);
-    setError(null);
-    setPollCount(0);
-    fetchFeedback(0);
-    return () => {
-      isMountedRef.current = false;
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
+    const controller = new AbortController();
+    let timer;
+    let stopped = false;
+    const deadline = Date.now() + POLL_DEADLINE_MS;
+    const finish = value => {
+      if (stopped) return;
+      stopped = true;
+      clearTimeout(timer);
+      clearTimeout(deadlineTimer);
+      controller.abort();
+      setResponse({ revision, ...value });
+    };
+    const timeout = () => finish({ status: "error", error: "Chưa nhận được phản hồi AI trong thời gian chờ. Bạn có thể thử lại." });
+    const deadlineTimer = setTimeout(timeout, POLL_DEADLINE_MS);
+    const poll = async (count = 1) => {
+      try {
+        const res = await api.get(`/exams/sessions/${sessionId}/ai-feedback`, {
+          signal: controller.signal,
+          timeout: Math.min(REQUEST_TIMEOUT_MS, Math.max(1, deadline - Date.now()))
+        });
+        if (stopped) return;
+        const data = res.data?.result;
+        if (data?.status === "ANALYZED" || data?.status === "PERFECT") {
+          finish({ status: "ready", feedback: data });
+        } else if (data?.status !== "PROCESSING") {
+          finish({ status: "error", error: "Không thể tải phản hồi AI. Bạn có thể thử lại." });
+        } else if (count >= MAX_REQUESTS || Date.now() >= deadline) {
+          timeout();
+        } else {
+          timer = setTimeout(() => poll(count + 1), POLL_INTERVAL_MS);
+        }
+      } catch (err) {
+        if (!stopped) finish({ status: "error", error: err.response?.data?.message || "Không thể kết nối đến máy chủ AI. Bạn có thể thử lại." });
       }
     };
-  }, [sessionId]);
-  const handleRetry = () => {
-    setLoading(true);
-    setError(null);
-    setPollCount(0);
-    fetchFeedback(0);
-  };
+    poll();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      clearTimeout(deadlineTimer);
+      controller.abort();
+    };
+  }, [sessionId, revision]);
+  const handleRetry = () => setRevision(value => value + 1);
   if (!sessionId) return null;
   if (loading) {
     return <div className={`p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-indigo-50/80 via-white to-purple-50/60 dark:from-indigo-950/20 dark:via-gray-800 dark:to-purple-950/20 border-2 border-indigo-200/80 dark:border-indigo-800/60 shadow-sm text-left ${className}`}>
@@ -96,7 +95,6 @@ export default function ExamAiFeedback({
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                 Đang tổng hợp các lỗi sai và xây dựng lộ trình cải thiện cá nhân hóa
-                {pollCount > 1 ? ` (${pollCount * 2}s)` : ""}
               </p>
             </div>
           </div>
@@ -133,7 +131,7 @@ export default function ExamAiFeedback({
   }
   if (!feedback) return null;
   const isPerfect = feedback.status === "PERFECT";
-  const recommendations = feedback.recommendations || [];
+  const recommendations = Array.isArray(feedback.recommendations) ? feedback.recommendations.filter(item => typeof item === "string") : [];
   const mistakesList = normalizeMistakes(feedback.commonMistakes);
   return <div className={`relative overflow-hidden rounded-3xl p-6 sm:p-7 bg-white dark:bg-gray-800 border-2 border-indigo-200/90 dark:border-indigo-800/80 shadow-md text-left transition-all ${className}`}>
 

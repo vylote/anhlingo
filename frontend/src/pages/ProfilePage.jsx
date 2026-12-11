@@ -1,9 +1,11 @@
+import WeakWords from "../components/WeakWords";
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { Award, Clock, ChevronRight, CheckCircle2, Settings } from "lucide-react";
 import api from "../api/api";
 import { fetchStreakStatus, fetchStreakWeek } from "../store/slice/streakSlice";
+import { getLocalDateString } from "../utils/timezone";
 import MainLayout from "../layouts/MainLayout";
 const TIER_META = {
   BEGINNER: {
@@ -25,6 +27,11 @@ function formatWeekdayLabel(dateStr) {
   return WEEKDAY_LABELS_VI[date.getDay()];
 }
 export default function ProfilePage() {
+  const userId = useSelector(state => state.auth.user?.id);
+  return <ProfileContent key={userId} />;
+}
+
+function ProfileContent() {
   const dispatch = useDispatch();
   const {
     user
@@ -36,6 +43,8 @@ export default function ProfilePage() {
   } = useSelector(state => state.streak);
   const [learningData, setLearningData] = useState(null);
   const [examHistory, setExamHistory] = useState([]);
+  const [historyResponse, setHistoryStatus] = useState(null);
+  const [historyRevision, setHistoryRevision] = useState(0);
   const [showAllExams, setShowAllExams] = useState(false);
   useEffect(() => {
     dispatch(fetchStreakStatus());
@@ -44,11 +53,16 @@ export default function ProfilePage() {
     api.get("/learning-path", {
       signal: controller.signal
     }).then(res => setLearningData(res.data?.result)).catch(() => {});
-    api.get("/exams/history", {
-      signal: controller.signal
-    }).then(res => setExamHistory(res.data?.result || [])).catch(() => {});
+    api.get("/exams/history", { signal: controller.signal }).then(res => {
+      if (controller.signal.aborted) return;
+      setExamHistory(Array.isArray(res.data?.result) ? res.data.result : []);
+      setHistoryStatus({ revision: historyRevision, status: "ready" });
+    }).catch(() => {
+      if (!controller.signal.aborted) setHistoryStatus({ revision: historyRevision, status: "error" });
+    });
     return () => controller.abort();
-  }, [dispatch]);
+  }, [dispatch, historyRevision]);
+  const historyStatus = historyResponse?.revision === historyRevision ? historyResponse.status : "loading";
   const path = learningData?.path || [];
   const completedTopics = path.filter(t => t.masteryPercent >= 100).length;
   const totalTopics = path.length;
@@ -155,13 +169,13 @@ export default function ProfilePage() {
                 <img src="/assets/icons/trophy.svg" alt="Exams" className="w-6 h-6 object-contain" />
               </div>
               <p className="text-2xl sm:text-3xl font-black text-[#ce82ff]">
-                {examHistory.length}
+                {historyStatus === "ready" ? examHistory.length : "—"}
               </p>
               <p className="text-xs font-black text-gray-800 dark:text-gray-200 mt-0.5">
                 Bài thi hoàn tất
               </p>
               <p className="text-[11px] text-gray-500 dark:text-gray-400 font-semibold mt-1">
-                {highestScore !== null ? `Cao nhất: ${highestScore}/10` : "Chưa làm bài"}
+                {historyStatus === "loading" ? "Đang tải lịch sử…" : historyStatus === "error" ? "Chưa tải được lịch sử" : highestScore !== null ? `Cao nhất: ${highestScore}/10` : "Chưa làm bài"}
               </p>
             </div>
           </div>
@@ -183,8 +197,8 @@ export default function ProfilePage() {
 
             <div className="grid grid-cols-7 gap-2 sm:gap-3">
               {week.map(day => {
-            const isDone = day.completed;
-            const isToday = new Date().toISOString().split("T")[0] === day.date;
+            const isDone = day.completed === true;
+            const isToday = day.date === getLocalDateString();
             return <div key={day.date} className={`flex flex-col items-center justify-center py-3 px-2 rounded-2xl border-2 transition-all ${isDone ? "bg-[#58cc02]/10 border-[#58cc02]/40 text-[#58cc02]" : isToday ? "bg-orange-500/10 border-orange-400/50" : "bg-gray-100/80 dark:bg-gray-800/80 border-gray-200 dark:border-gray-700"}`}>
                     <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 mb-1.5">
                       {formatWeekdayLabel(day.date)}
@@ -198,18 +212,20 @@ export default function ProfilePage() {
           </div>}
 
 
+        <WeakWords />
+
         <div className="p-5 sm:p-6 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs mb-6 text-left transition-colors">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-black text-gray-900 dark:text-white flex items-center gap-2">
               <img src="/assets/icons/trophy.svg" alt="Trophy" className="w-4 h-4 object-contain inline-block" />
-              <span>Lịch sử làm bài thi gần đây</span>
+              <span>Lịch sử làm đề</span>
             </h3>
             {examHistory.length > 5 && <button type="button" aria-expanded={showAllExams} onClick={() => setShowAllExams(open => !open)} className="text-xs font-semibold text-teal-800 hover:underline dark:text-teal-300">
                 {showAllExams ? "Thu gọn" : "Xem tất cả"}
               </button>}
           </div>
 
-          {examHistory.length === 0 ? <div className="py-8 text-center">
+          {historyStatus === "loading" ? <p role="status">Đang tải lịch sử làm đề…</p> : historyStatus === "error" ? <div><p role="alert">Không thể tải lịch sử làm đề.</p><button type="button" className="mt-2 rounded-lg border px-3 py-2" onClick={() => setHistoryRevision(value => value + 1)}>Thử lại</button></div> : examHistory.length === 0 ? <div className="py-8 text-center">
               <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto mb-3">
                 <img src="/assets/icons/trophy.svg" alt="No exams" className="w-8 h-8 object-contain opacity-60" />
               </div>
@@ -226,7 +242,6 @@ export default function ProfilePage() {
             </div> : <div className="space-y-2.5">
               {(showAllExams ? examHistory : examHistory.slice(0, 5)).map((item, idx) => {
             const scoreNum = Number(item.score ?? 0);
-            const isPassed = scoreNum >= 6.0;
             return <Link key={item.id} to={`/exams/history/${item.id}`} className="group p-3.5 sm:p-4 rounded-2xl bg-study-sidebar dark:bg-gray-800/60 border border-data-divider flex items-center justify-between gap-3 hover:border-[#58cc02] transition-colors">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-black text-gray-900 dark:text-white truncate">
@@ -247,7 +262,7 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2 text-right">
-                      <span className={`text-sm sm:text-base font-black px-3 py-1.5 rounded-xl border ${isPassed ? "bg-[#58cc02]/10 text-[#58cc02] border-[#58cc02]/30" : "bg-rose-500/10 text-rose-500 border-rose-500/30"}`}>
+                      <span className="text-sm sm:text-base font-black px-3 py-1.5 rounded-xl border border-data-divider text-gray-900 dark:text-white">
                         {scoreNum.toFixed(1)}/10
                       </span>
                       <ChevronRight aria-hidden="true" className="h-4 w-4 text-gray-500 group-hover:text-teal-700 dark:group-hover:text-teal-300" />

@@ -18,3 +18,6 @@ CREATE INDEX IF NOT EXISTS idx_dict_senses_word_id ON dict_senses (word_id);
 CREATE INDEX IF NOT EXISTS idx_dict_senses_topic_id ON dict_senses (topic_id);
 
 CREATE INDEX IF NOT EXISTS idx_dict_senses_meaning_trgm ON dict_senses USING GIN (meaning_vi gin_trgm_ops);
+
+CREATE INDEX IF NOT EXISTS idx_dict_senses_meaning_folded_trgm
+ON dict_senses USING GIN (translate(lower(meaning_vi), 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ', 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd') gin_trgm_ops);

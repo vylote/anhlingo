@@ -1,4 +1,5 @@
-import { useState } from "react";
+import ModalDialog from "../components/ModalDialog";
+import { useState, useEffect } from "react";
 import { Sun, Moon } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 export default function ExamLayout({
@@ -11,13 +12,19 @@ export default function ExamLayout({
   children
 }) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  useEffect(() => {
+    const closeOnDesktop = () => { if (window.innerWidth >= 1024) setMobileDrawerOpen(false); };
+    window.addEventListener("resize", closeOnDesktop);
+    return () => window.removeEventListener("resize", closeOnDesktop);
+  }, []);
   const {
     isDark,
     toggleTheme
   } = useTheme();
-  return <div className="h-screen w-full flex bg-study-background dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors overflow-hidden">
+  return <div className="h-dvh w-full flex bg-study-background dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors overflow-hidden">
 
-      <div className="flex-1 flex flex-col h-screen min-w-0 overflow-hidden">
+      <a href="#exam-main-scroll" className="skip-link">Đến nội dung bài thi</a>
+      <div className="flex-1 flex flex-col h-dvh min-w-0 overflow-hidden">
 
         <header className="shrink-0 z-40 bg-study-surface dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-5 lg:flex-nowrap lg:gap-x-5 shadow-2xs transition-colors">
 
@@ -45,7 +52,7 @@ export default function ExamLayout({
               {isDark ? <Sun className="w-4 h-4 text-amber-400 group-hover:rotate-45 transition-transform" /> : <Moon className="w-4 h-4 text-indigo-500 group-hover:-rotate-12 transition-transform" />}
             </button>
 
-            {rightSidebar && <button type="button" onClick={() => setMobileDrawerOpen(true)} className="lg:hidden inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl bg-[#58cc02]/15 text-[#58cc02] hover:bg-[#58cc02]/25 border border-[#58cc02]/30 transition-all cursor-pointer shadow-2xs">
+            {rightSidebar && <button type="button" onClick={() => setMobileDrawerOpen(true)} aria-label="Bảng thi" aria-haspopup="dialog" aria-expanded={mobileDrawerOpen} aria-controls={mobileDrawerOpen ? "exam-mobile-panel" : undefined} className="lg:hidden inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl bg-[#58cc02]/15 text-[#58cc02] hover:bg-[#58cc02]/25 border border-[#58cc02]/30 transition-all cursor-pointer shadow-2xs">
                 <span>📋</span>
                 <span>Bảng thi</span>
               </button>}
@@ -53,7 +60,7 @@ export default function ExamLayout({
         </header>
 
 
-        <main id="exam-main-scroll" className="flex-1 h-full overflow-y-auto p-3 sm:p-4 lg:px-6 lg:py-5 scrollbar-thin">
+        <main id="exam-main-scroll" tabIndex={-1} className="flex-1 h-full overflow-y-auto p-3 sm:p-4 lg:px-6 lg:py-5 scrollbar-thin">
           <div className={`mx-auto animate-fadeIn ${rightSidebar ? "max-w-[1040px]" : "max-w-[1200px]"}`}>
             {children}
           </div>
@@ -62,27 +69,24 @@ export default function ExamLayout({
 
 
       {rightSidebar && <>
-          <aside className="hidden lg:flex w-64 xl:w-72 2xl:w-80 h-screen shrink-0 border-l border-gray-200 dark:border-gray-800 bg-study-surface dark:bg-gray-900 flex-col z-30 shadow-md">
+          <aside className="hidden lg:flex w-64 xl:w-72 2xl:w-80 h-dvh shrink-0 border-l border-gray-200 dark:border-gray-800 bg-study-surface dark:bg-gray-900 flex-col z-30 shadow-md">
             {rightSidebar}
           </aside>
 
 
-          {mobileDrawerOpen && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-xs animate-fadeIn" onClick={() => setMobileDrawerOpen(false)} />}
-
-
-          <aside className={`fixed top-0 right-0 h-screen w-[320px] sm:w-[350px] max-w-[85vw] bg-study-surface dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${mobileDrawerOpen ? "translate-x-0" : "translate-x-full"}`}>
+          {mobileDrawerOpen && <ModalDialog variant="drawer" id="exam-mobile-panel" aria-labelledby="exam-panel-heading" onClose={() => setMobileDrawerOpen(false)} className="flex flex-col p-0">
             <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-800">
-              <span className="font-bold text-xs text-gray-900 dark:text-white uppercase tracking-wider">
+              <h2 id="exam-panel-heading" className="font-bold text-xs text-gray-900 dark:text-white uppercase tracking-wider">
                 Bảng điều khiển bài thi
-              </span>
-              <button type="button" onClick={() => setMobileDrawerOpen(false)} className="w-7 h-7 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 bg-gray-100 dark:bg-gray-800 text-xs">
+              </h2>
+              <button type="button" onClick={() => setMobileDrawerOpen(false)} aria-label="Đóng bảng thi" className="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 bg-gray-100 dark:bg-gray-800 text-xs">
                 ✕
               </button>
             </div>
             <div className="flex-1 overflow-y-auto">
               {rightSidebar}
             </div>
-          </aside>
+          </ModalDialog>}
         </>}
     </div>;
 }

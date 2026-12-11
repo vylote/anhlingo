@@ -79,7 +79,7 @@ export default function LeftSidebar() {
           <Settings aria-hidden="true" className="h-5 w-5 stroke-[2.5]" />
         </div>
   }];
-  return <aside className="shrink-0 h-screen sticky top-0 hidden md:flex flex-col justify-between p-3 sm:p-4 md:w-[76px] lg:w-[240px] xl:w-[280px] 2xl:w-[300px] border-r-2 border-study-border dark:border-gray-800 bg-study-sidebar dark:bg-gray-900 transition-all duration-200 select-none z-30">
+  return <aside className="shrink-0 h-dvh sticky top-0 hidden md:flex flex-col justify-between p-3 sm:p-4 md:w-[76px] lg:w-[240px] xl:w-[280px] 2xl:w-[300px] border-r-2 border-study-border dark:border-gray-800 bg-study-sidebar dark:bg-gray-900 transition-all duration-200 select-none z-30">
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-thin">
 

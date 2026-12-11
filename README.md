@@ -65,6 +65,11 @@ API_PROXY_TARGET=http://localhost:5000
 
 Khi phát triển, frontend gọi `/api` qua Vite proxy tới backend, không cần gọi trực tiếp cổng 5000 từ trình duyệt.
 
+Khi triển khai, mặc định vẫn dùng `/api/v1`: cấu hình reverse proxy trên máy chủ chuyển đường dẫn này tới backend. Vite proxy chỉ phục vụ development, không có trong thư mục `dist`. Nếu backend khác tên miền, đặt `VITE_API_URL=https://api.ten-mien-cua-ban/api/v1` trong môi trường build và cấu hình CORS/cookie tương ứng ở backend. Sau khi đổi biến phải build lại. Build từ chối địa chỉ API localhost/loopback.
+
+`API_PROXY_TARGET` chỉ dùng cho Vite development server; không đặt bí mật vào biến có tiền tố `VITE_` vì các biến đó có thể được đưa vào mã trình duyệt. Không commit file `.env`.
+
+
 ## 3. Khởi động PostgreSQL và Redis
 
 Tại thư mục gốc:
@@ -91,7 +96,7 @@ Mở SQL Editor của kết nối `els_db`. Với mỗi file bên dưới, mở 
 
 1. `backend/src/docs/schema.sql` — tạo các bảng.
 2. `backend/src/docs/seed_permissions.sql` — nạp vai trò và quyền.
-3. `backend/src/docs/migrate_dict_senses.sql` — tạo bảng nghĩa từ điển và các chỉ mục.
+3. `backend/src/docs/migrate_dict_senses.sql` — tạo bảng nghĩa từ điển và các chỉ mục, bao gồm chỉ mục tra tiếng Việt không dấu. Nếu đã có dữ liệu từ bản cũ, chạy lại file này trước khi dùng code mới; các lệnh có `IF NOT EXISTS`.
 
 Đợi từng script chạy thành công rồi mới chạy file tiếp theo. Nếu client tắt tự động commit, commit sau mỗi script. Refresh danh sách bảng sau khi hoàn tất.
 
@@ -249,7 +254,7 @@ cd backend
 npm run kafka:worker
 ```
 
-Đợi Kafka sẵn sàng; nếu worker chưa kết nối được thì chạy lại sau khi các broker khởi động xong. Phản hồi AI qua API cần cấu hình `GROQ_API_KEY` trong `backend/.env`.
+Đợi Kafka sẵn sàng; nếu worker chưa kết nối được thì chạy lại sau khi các broker khởi động xong. Giữ terminal worker chạy cùng backend; chỉ bật Kafka container là chưa đủ để có phản hồi bài thi. Phản hồi AI qua API cần cấu hình `GROQ_API_KEY` trong `backend/.env`; thiếu key hoặc gọi AI thất bại sẽ dùng nhận xét theo quy tắc. Với bài đã nộp nhưng chưa có nhận xét, mở lại kết quả hoặc nhấn “Thử lại” để hệ thống gửi lại tác vụ còn thiếu.
 
 ### Mobile, nếu cần
 

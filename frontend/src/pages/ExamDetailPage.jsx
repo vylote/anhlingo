@@ -1,3 +1,4 @@
+import ExamTimingNotice from "../components/ExamTimingNotice";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ClipboardList, FileText, Lightbulb, Rocket, Target, Timer, TriangleAlert, Trophy } from "lucide-react";
@@ -118,6 +119,7 @@ export default function ExamDetailPage() {
             <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
               <Lightbulb aria-hidden="true" className="h-4 w-4 shrink-0 fill-amber-500/20 text-amber-600 dark:text-amber-400" /> Lưu ý và hướng dẫn làm bài:
             </h3>
+            <ExamTimingNotice />
             <ul className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 space-y-2 leading-relaxed">
               <li className="flex items-start gap-2">
                 <span className="text-[#58cc02] font-bold">•</span>
@@ -129,7 +131,7 @@ export default function ExamDetailPage() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-[#58cc02] font-bold">•</span>
-                <span>Khi hết thời gian quy định, bài thi sẽ được tự động nộp và chấm điểm ngay lập tức.</span>
+                <span>Khi hết giờ, trình duyệt sẽ thử nộp bài. Nếu có lỗi mạng, hãy kiểm tra kết quả và thử lại.</span>
               </li>
             </ul>
           </div>

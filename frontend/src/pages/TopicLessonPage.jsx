@@ -189,7 +189,6 @@ export default function TopicLessonPage() {
       </MainLayout>;
   }
   if (result) {
-    const isPassed = Math.round(result.combinedScore) >= 80;
     const scoreCards = [{
       label: "Trắc nghiệm",
       value: result.quizScore,
@@ -210,16 +209,16 @@ export default function TopicLessonPage() {
             <CircleCheck aria-hidden="true" className="h-8 w-8 text-[#58cc02]" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">
-            {isPassed ? "Chúc mừng! Bạn đã đạt điểm giỏi bài học" : "Hoàn thành bài học"}
+            Hoàn thành bài học
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-8">
-            {isPassed ? "Bạn đã đạt chuẩn bài học (từ 80% trở lên). Hãy tiếp tục làm bài thi chủ đề để hoàn thành toàn bộ điều kiện mở khóa chủ đề tiếp theo." : "Bạn cần đạt tối thiểu 80% tổng điểm bài học (đúng từ 8/10 câu trắc nghiệm và phát âm) để đủ điều kiện xét mở khóa."}
+            Điểm bài học đã được ghi nhận. Xem lộ trình để biết mức độ thành thạo và chủ đề được mở khóa.
           </p>
 
           <div className="grid grid-cols-3 gap-3 mb-8">
             {scoreCards.map(c => <div key={c.label} className={`rounded-3xl p-4 sm:p-5 border-2 ${c.highlight ? "border-[#58cc02] bg-[#58cc02]/10 dark:bg-[#58cc02]/15 shadow-sm" : "border-gray-200 dark:border-gray-700 bg-study-surface dark:bg-gray-800"}`}>
                 <c.icon aria-hidden="true" className="mx-auto mb-1 h-5 w-5 text-sky-600 dark:text-sky-400" />
-                <p className={`text-2xl sm:text-3xl font-black ${c.highlight ? isPassed ? "text-[#58cc02]" : "text-amber-500" : "text-gray-900 dark:text-white"}`}>
+                <p className={`text-2xl sm:text-3xl font-black ${c.highlight ? "text-[#58cc02]" : "text-gray-900 dark:text-white"}`}>
                   {Math.round(c.value)}%
                 </p>
                 <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mt-1">
@@ -232,7 +231,7 @@ export default function TopicLessonPage() {
             <button onClick={handleRetry} className="flex-1 py-3.5 rounded-2xl font-bold text-sm border-2 border-gray-200 dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:border-[#58cc02] hover:text-[#58cc02] transition-all cursor-pointer shadow-2xs">
               <RotateCcw aria-hidden="true" className="mr-1 inline h-4 w-4" /> Học lại
             </button>
-            <button onClick={() => navigate("/learn")} className={`flex-1 py-3.5 rounded-2xl font-black text-sm uppercase text-white transition-all shadow-md cursor-pointer inline-flex items-center justify-center gap-2 ${isPassed ? "bg-[#58cc02] hover:bg-[#4cb001] shadow-[#58cc02]/25" : "bg-gray-700 hover:bg-gray-800 shadow-gray-700/25"}`}>
+            <button onClick={() => navigate("/learn")} className={`flex-1 py-3.5 rounded-2xl font-black text-sm uppercase text-white transition-all shadow-md cursor-pointer inline-flex items-center justify-center gap-2 bg-[#58cc02] hover:bg-[#4cb001] shadow-[#58cc02]/25`}>
               Về lộ trình <ArrowRight aria-hidden="true" className="ml-1 inline h-4 w-4" />
             </button>
           </div>

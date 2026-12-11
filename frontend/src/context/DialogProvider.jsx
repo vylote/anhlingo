@@ -27,7 +27,7 @@ function ActionDialog({ title, message, actions, settle }) {
         event.preventDefault();
         settle(null);
       }}
-      className="fixed inset-0 m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-md rounded-2xl border border-gray-200 bg-study-surface p-6 text-gray-900 shadow-xl backdrop:bg-gray-950/65 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain [overflow-wrap:anywhere] w-[calc(100%-2rem)] max-w-md rounded-2xl border border-gray-200 bg-study-surface p-6 text-gray-900 shadow-xl backdrop:bg-gray-950/65 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
     >
       <h2 id={titleId} className="text-lg font-bold">{title}</h2>
       <div id={messageId} className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-600 dark:text-gray-300">

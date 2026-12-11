@@ -4,18 +4,21 @@ const {
 const kafka = require("../client");
 const topics = require("../topics");
 const { safeErrorSummary } = require("../../utils/safe-error");
-let producer = null;
+let connection = null;
 async function getProducer() {
-  if (!producer) {
-    producer = kafka.producer({
+  if (!connection) {
+    const candidate = kafka.producer({
       createPartitioner: Partitioners.DefaultPartitioner,
       allowAutoTopicCreation: true,
       transactionTimeout: 30000
     });
-    await producer.connect();
-    console.log("[Kafka Producer] Kết nối Producer tới Kafka Cluster thành công!");
+    connection = candidate.connect().then(() => candidate).catch(async error => {
+      connection = null;
+      await candidate.disconnect().catch(() => false);
+      throw error;
+    });
   }
-  return producer;
+  return connection;
 }
 async function publishExamSubmitted(payload) {
   try {

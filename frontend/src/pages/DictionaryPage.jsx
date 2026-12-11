@@ -5,6 +5,7 @@ import SearchIcon from "../components/SearchIcon";
 import MainLayout from "../layouts/MainLayout";
 import api from "../api/api";
 import { playAudio } from "../utils/audio";
+const DICTIONARY_REQUEST_TIMEOUT_MS = 35000;
 const SUGGESTED_WORDS = [{
   word: "opportunity",
   label: "Cơ hội"
@@ -56,7 +57,8 @@ export default function DictionaryPage() {
       params: {
         q: debouncedQuery
       },
-      signal: controller.signal
+      signal: controller.signal,
+      timeout: DICTIONARY_REQUEST_TIMEOUT_MS
     }).then(res => {
       if (controller.signal.aborted) return;
       setSearch({
@@ -64,12 +66,13 @@ export default function DictionaryPage() {
         results: res.data?.result || [],
         source: res.data?.message || ""
       });
-    }).catch(() => {
+    }).catch(error => {
       if (controller.signal.aborted) return;
       setSearch({
         query: debouncedQuery,
         results: [],
-        source: ""
+        source: "",
+        error: error.response?.status === 404 ? null : (error.response?.data?.message || "Không thể kết nối từ điển. Vui lòng thử lại.")
       });
     });
     return () => controller.abort();
@@ -132,7 +135,8 @@ export default function DictionaryPage() {
           </div>}
 
 
-        {!loading && searchedQuery && results.length === 0 && <div className="p-8 rounded-3xl bg-study-surface dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-center shadow-xs">
+        {!loading && currentSearch?.error && <p role="alert" className="rounded-2xl border border-rose-300 p-4 text-rose-700 dark:border-rose-800 dark:text-rose-300">{currentSearch.error}</p>}
+        {!loading && !currentSearch?.error && searchedQuery && results.length === 0 && <div className="p-8 rounded-3xl bg-study-surface dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-center shadow-xs">
             <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-gray-700/80 text-2xl flex items-center justify-center mx-auto mb-3">
               <SearchIcon className="h-7 w-7 text-sky-600 dark:text-sky-400" />
             </div>

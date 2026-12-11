@@ -1,5 +1,5 @@
-import APPLICATION_CODES from "../../../shared/application-codes.json";
-import { useState, useRef, useEffect, useCallback } from "react";
+import ExamTimingNotice from "../components/ExamTimingNotice";
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { CircleCheck, CircleX, Target, Timer } from "lucide-react";
 import { useDialog } from "../context/dialogContext";
@@ -9,30 +9,18 @@ import ExamAnswerReview from "../components/ExamAnswerReview";
 import ExamAiFeedback from "../components/ExamAiFeedback";
 import { getBackendTimezoneOffset } from "../utils/timezone";
 import { getReturnTo } from "../utils/navigation";
-const PAGE_SIZE = 10;
-const resultCacheKey = examId => `exam_result_${examId}`;
-const readCachedResult = examId => {
-  try {
-    const raw = sessionStorage.getItem(resultCacheKey(examId));
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-};
-const writeCachedResult = (examId, result) => {
-  try {
-    sessionStorage.setItem(resultCacheKey(examId), JSON.stringify(result));
-  } catch {
-    return;
-  }
-};
-const clearCachedResult = examId => {
-  sessionStorage.removeItem(resultCacheKey(examId));
-};
+import { useSelector } from "react-redux";
+import { EXAM_PAGE_SIZE as PAGE_SIZE, getAttempt, saveAttempt, selectAttemptAnswer, clearAttempt, startAttempt, recoverAttemptResult, submitAttempt } from "../utils/examAttempt";
+
 export default function ExamTakingPage() {
-  const {
-    id
-  } = useParams();
+  const { id } = useParams();
+  const userId = useSelector(state => state.auth.user?.id);
+  return <ExamAttemptPage key={`${userId}:${id}`} id={id} attemptKey={`exam_attempt:${userId}:${id}`} />;
+}
+
+function ExamAttemptPage({ id, attemptKey }) {
+  const attempt = getAttempt(attemptKey);
+  const clearCachedResult = () => clearAttempt(attemptKey);
   const navigate = useNavigate();
   const {
     openDialog,
@@ -43,48 +31,29 @@ export default function ExamTakingPage() {
   const [sessionInfo, setSessionInfo] = useState(null);
   const [examDetails, setExamDetails] = useState(null);
   const [currentPage, setCurrentPage] = useState(null);
-  const [answers, setAnswers] = useState({});
+  const [answers, setAnswers] = useState(() => attempt.answers);
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
   const [visitedQuestionIds, setVisitedQuestionIds] = useState({});
   const [loadError, setLoadError] = useState("");
   const [pageLoading, setPageLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState(() => readCachedResult(id));
+  const [result, setResult] = useState(() => attempt.result || null);
   const [timeLeft, setTimeLeft] = useState(null);
   const timerIntervalRef = useRef(null);
-  const resultRef = useRef(null);
+  const resultRef = useRef(attempt.result || null);
+  const answersRef = useRef(attempt.answers);
+  const confirmRef = useRef(false);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+  const autoSubmitRef = useRef(false);
+  const [submitError, setSubmitError] = useState(false);
   const sessionActionRef = useRef(false);
   const handleSubmitRef = useRef(null);
   const pendingScrollQuestionRef = useRef(null);
   const [highlightedQuestionNum, setHighlightedQuestionNum] = useState(null);
-  const [showScrollTop, setShowScrollTop] = useState(false);
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 200);
-    };
-    window.addEventListener("scroll", handleScroll, {
-      passive: true
-    });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-  const scrollToPanel = useCallback(() => {
-    const panel = document.getElementById("exam-sidebar-panel");
-    if (panel) {
-      panel.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-      panel.classList.add("ring-4", "ring-[#58cc02]", "shadow-2xl");
-      setTimeout(() => {
-        panel.classList.remove("ring-4", "ring-[#58cc02]", "shadow-2xl");
-      }, 1500);
-    } else {
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-      });
-    }
-  }, []);
   const highlightQuestion = useCallback(questionNum => {
     setHighlightedQuestionNum(questionNum);
     setTimeout(() => {
@@ -122,27 +91,35 @@ export default function ExamTakingPage() {
   useEffect(() => {
     if (result) return;
     let cancelled = false;
-    api.post(`/exams/${id}/start`, null, {
-      params: {
-        page: 1,
-        pageSize: PAGE_SIZE
+    (async () => {
+      if (attempt.submitPromise) {
+        return { recovered: await attempt.submitPromise };
       }
-    }).then(res => {
+      if (attempt.payload) {
+        const recovered = await recoverAttemptResult(attemptKey);
+        if (recovered) return { recovered };
+      }
+      return startAttempt(attemptKey, id);
+    })().then(data => {
       if (cancelled) return;
-      const data = res.data?.result;
-      setSessionInfo({
-        session_id: data.session_id,
-        started_at: data.started_at,
-        duration: data.duration
-      });
+      if (data.recovered) {
+        resultRef.current = data.recovered;
+        setResult(data.recovered);
+        return;
+      }
+      if (attempt.payload) {
+        setSubmitError(true);
+        setLoadError("Lần nộp trước chưa có kết quả xác nhận. Đáp án được giữ nguyên; bấm Thử lại để kiểm tra và nộp lại.");
+      }
+      setSessionInfo(attempt.session);
       applyPageData(data.questions);
     }).catch(error => {
-      if (!cancelled) setLoadError(error.response?.data?.message || "Không thể bắt đầu bài thi.");
+      if (!cancelled) setLoadError(error.response?.data?.message || "Không thể khôi phục bài thi. Câu trả lời đã được giữ lại; hãy tải lại trang khi có mạng.");
     });
     return () => {
       cancelled = true;
     };
-  }, [id, applyPageData, result]);
+  }, [id, attemptKey, attempt, applyPageData, result]);
   useEffect(() => {
     if (!sessionInfo) return;
     const deadline = new Date(sessionInfo.started_at).getTime() + sessionInfo.duration * 60 * 1000;
@@ -151,17 +128,20 @@ export default function ExamTakingPage() {
         clearInterval(timerIntervalRef.current);
         return;
       }
-      const remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       setTimeLeft(remaining);
       if (remaining <= 0) {
         clearInterval(timerIntervalRef.current);
-        handleSubmitRef.current(true);
+        if (!autoSubmitRef.current && !attempt.payload) {
+          autoSubmitRef.current = true;
+          handleSubmitRef.current?.(true);
+        }
       }
     };
-    tick();
     timerIntervalRef.current = setInterval(tick, 1000);
+    tick();
     return () => clearInterval(timerIntervalRef.current);
-  }, [sessionInfo]);
+  }, [sessionInfo, attempt]);
   function formatTime(totalSeconds) {
     if (totalSeconds == null) return "--:--";
     const m = Math.floor(totalSeconds / 60);
@@ -169,10 +149,11 @@ export default function ExamTakingPage() {
     return `${m}:${String(s).padStart(2, "0")}`;
   }
   const handleSelect = (questionId, option, questionIndex) => {
-    setAnswers(prev => ({
-      ...prev,
-      [questionId]: option
-    }));
+    if (sessionActionRef.current || resultRef.current || timeLeft === 0) return;
+    const nextAnswers = selectAttemptAnswer(attemptKey, questionId, option);
+    if (!nextAnswers) return;
+    answersRef.current = nextAnswers;
+    setAnswers(nextAnswers);
     if (typeof questionIndex === "number") {
       setActiveQuestionIndex(questionIndex);
     }
@@ -182,7 +163,7 @@ export default function ExamTakingPage() {
     if (sessionActionRef.current || resultRef.current) return;
     const choice = await openDialog({
       title: "Thoát bài thi?",
-      message: "Thoát sẽ hủy phiên làm bài hiện tại.",
+      message: attempt.payload ? "Bài đang chờ xác nhận nộp. Đáp án sẽ được giữ lại để khôi phục khi quay lại." : "Thoát sẽ hủy phiên làm bài hiện tại.",
       actions: [{
         value: "stay",
         label: "Tiếp tục làm bài"
@@ -192,16 +173,21 @@ export default function ExamTakingPage() {
         variant: "danger"
       }]
     });
-    if (choice !== "leave" || sessionActionRef.current || resultRef.current) return;
+    if (!mountedRef.current || choice !== "leave" || sessionActionRef.current || resultRef.current) return;
+    if (attempt.payload) {
+      navigate(returnTo || `/exams/${id}`);
+      return;
+    }
     sessionActionRef.current = true;
     try {
       await api.post(`/exams/${id}/cancel`, {
         session_id: sessionInfo.session_id
       });
-    } catch (error) {
-      console.log("Lỗi hủy phiên:", error);
-    } finally {
+      clearAttempt(attemptKey);
       navigate(returnTo || `/exams/${id}`);
+    } catch (error) {
+      sessionActionRef.current = false;
+      setLoadError(error.response?.data?.message || "Chưa xác nhận hủy được phiên. Bài làm vẫn được giữ lại.");
     }
   };
   const goToPage = useCallback(async pageNumber => {
@@ -230,31 +216,6 @@ export default function ExamTakingPage() {
         });
       }
     } catch (error) {
-      const errorCode = Number(error.response?.data?.code);
-      const statusCode = error.response?.status;
-      if (errorCode === APPLICATION_CODES.EXAM.codes.EXAM_SESSION_INVALID || statusCode === 400) {
-        try {
-          const startRes = await api.post(`/exams/${id}/start`, null, {
-            params: {
-              page: pageNumber,
-              pageSize: PAGE_SIZE
-            }
-          });
-          const data = startRes.data?.result;
-          if (data?.session_id) {
-            setSessionInfo({
-              session_id: data.session_id,
-              started_at: data.started_at,
-              duration: data.duration
-            });
-            applyPageData(data.questions);
-            setLoadError("");
-            return;
-          }
-        } catch (retryError) {
-          console.error("Lỗi khi khôi phục phiên thi:", retryError);
-        }
-      }
       setLoadError(error.response?.data?.message || "Không thể tải trang câu hỏi.");
     } finally {
       setPageLoading(false);
@@ -296,11 +257,12 @@ export default function ExamTakingPage() {
     }
   }, [currentPage, highlightQuestion]);
   const handleSubmit = useCallback(async (auto = false) => {
-    if (!sessionInfo || sessionActionRef.current || resultRef.current) return;
+    if (!sessionInfo || sessionActionRef.current || resultRef.current || (!auto && confirmRef.current)) return;
     if (auto) dismissDialog();
     const totalElements = currentPage?.totalElements ?? 0;
     const answeredCount = Object.keys(answers).length;
-    if (!auto && answeredCount < totalElements) {
+    if (!auto && !attempt.payload && answeredCount < totalElements) {
+      confirmRef.current = true;
       const choice = await openDialog({
         title: "Nộp bài khi còn câu chưa trả lời?",
         message: `Bạn đã trả lời ${answeredCount}/${totalElements} câu.`,
@@ -313,86 +275,72 @@ export default function ExamTakingPage() {
           variant: "primary"
         }]
       });
-      if (choice !== "submit" || sessionActionRef.current || resultRef.current) return;
+      confirmRef.current = false;
+      if (!mountedRef.current || choice !== "submit" || sessionActionRef.current || resultRef.current) return;
     }
     sessionActionRef.current = true;
     setSubmitting(true);
-    const answerList = Object.entries(answers).map(([question_id, selected_option]) => ({
+    setSubmitError(false);
+    setLoadError("");
+    const answerList = Object.entries(answersRef.current).map(([question_id, selected_option]) => ({
       question_id: Number(question_id),
       selected_option
     }));
     try {
-      const response = await api.post(`/exams/${id}/submit`, {
+      const submittedResult = await submitAttempt(attemptKey, id, {
         session_id: sessionInfo.session_id,
         answers: answerList,
         timezone_offset: getBackendTimezoneOffset()
       });
-      resultRef.current = response.data?.result;
+      resultRef.current = submittedResult;
       setResult(resultRef.current);
-      writeCachedResult(id, response.data?.result);
+      autoSubmitRef.current = true;
     } catch (error) {
-      setLoadError(error.response?.data?.message || "Không thể nộp bài, vui lòng thử lại.");
+      setSubmitError(true);
+      setLoadError(error.response?.data?.message || "Chưa xác nhận nộp bài. Đáp án đã được giữ nguyên; kết nối lại rồi thử nộp lại.");
     } finally {
       sessionActionRef.current = false;
       setSubmitting(false);
     }
-  }, [sessionInfo, answers, id, currentPage, openDialog, dismissDialog]);
-  useEffect(() => {
+  }, [sessionInfo, answers, id, currentPage, openDialog, dismissDialog, attempt, attemptKey]);
+  useLayoutEffect(() => {
     handleSubmitRef.current = handleSubmit;
   }, [handleSubmit]);
+  useEffect(() => {
+    const guard = event => {
+      if (!resultRef.current && attempt.session) {
+        saveAttempt(attemptKey);
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [attempt, attemptKey]);
   if (loadError && !sessionInfo) {
     return <ExamLayout title="Lỗi" onExit={() => navigate(-1)}>
-        <p className="text-sm text-red-500 dark:text-red-400 py-10 text-center">
+        <p role="alert" className="text-sm text-red-500 dark:text-red-400 py-10 text-center">
           {loadError}
         </p>
       </ExamLayout>;
   }
   if (!sessionInfo && !result) {
     return <ExamLayout title="Đang chuẩn bị...">
-        <p className="text-sm text-gray-400 dark:text-gray-500 py-10 text-center">
+        <p role="status" className="text-sm text-gray-400 dark:text-gray-500 py-10 text-center">
           Đang tải câu hỏi...
         </p>
       </ExamLayout>;
   }
   if (result) {
-    const totalQuestions = result.total_questions || result.review?.length || 10;
+    const totalQuestions = result.total_questions ?? result.review?.length ?? 0;
     const correctCount = result.correct_count ?? 0;
     const wrongCount = totalQuestions - correctCount;
-    const accuracy = Math.round(correctCount / totalQuestions * 100);
-    const scoreVal = Number(result.score || 0);
-    const getGradeInfo = score => {
-      if (score >= 8.5) {
-        return {
-          title: "Xuất sắc!",
-          desc: "Bạn có nền tảng từ vựng và ngữ pháp rất vững vàng.",
-          badge: "bg-emerald-500 text-white shadow-emerald-500/20",
-          gradient: "from-emerald-500 to-teal-600"
-        };
-      }
-      if (score >= 7.0) {
-        return {
-          title: "Rất tốt!",
-          desc: "Kết quả bài làm đạt mức khá tốt, hãy tiếp tục phát huy.",
-          badge: "bg-teal-500 text-white shadow-teal-500/20",
-          gradient: "from-teal-500 to-cyan-600"
-        };
-      }
-      if (score >= 5.0) {
-        return {
-          title: "Đạt yêu cầu",
-          desc: "Bạn đã vượt qua bài kiểm tra nhưng cần củng cố thêm một số lỗi sai.",
-          badge: "bg-amber-500 text-white shadow-amber-500/20",
-          gradient: "from-amber-500 to-orange-500"
-        };
-      }
-      return {
-        title: "Cần cải thiện thêm",
-        desc: "Đừng nản lòng! Hãy ôn lại các từ vựng chủ đề này và thử sức lại nhé.",
-        badge: "bg-rose-500 text-white shadow-rose-500/20",
-        gradient: "from-rose-500 to-red-600"
-      };
+    const accuracy = totalQuestions > 0 ? Math.round(correctCount / totalQuestions * 100) : null;
+    const grade = {
+      title: "Đã ghi nhận kết quả",
+      desc: "Xem điểm và đáp án bên dưới. Tiến độ chủ đề được cập nhật trên lộ trình học.",
+      badge: "bg-sky-700 text-white",
     };
-    const grade = getGradeInfo(scoreVal);
     return <ExamLayout title="Báo cáo kết quả bài thi" onExit={() => {
       clearCachedResult(id);
       navigate(returnTo || `/exams/${id}`);
@@ -455,7 +403,7 @@ export default function ExamTakingPage() {
               <Target aria-hidden="true" className="mb-1.5 h-6 w-6 text-cyan-600 dark:text-cyan-400" />
               <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">Độ chính xác</div>
               <div className="text-lg sm:text-xl font-extrabold text-cyan-600 dark:text-cyan-400">
-                {accuracy}%
+                {accuracy == null ? "—" : `${accuracy}%`}
               </div>
             </div>
           </div>
@@ -508,7 +456,7 @@ export default function ExamTakingPage() {
               </span>}
           </div>
           <div className="text-center py-1">
-            <span className={`text-3xl sm:text-4xl font-black tabular-nums tracking-wider ${timeLeft !== null && timeLeft <= 60 ? "text-rose-600 dark:text-rose-400 animate-pulse" : timeLeft !== null && timeLeft <= 300 ? "text-amber-600 dark:text-amber-400" : "text-gray-900 dark:text-white"}`}>
+            <span role="timer" aria-live="off" aria-label="Thời gian còn lại" className={`text-3xl sm:text-4xl font-black tabular-nums tracking-wider ${timeLeft !== null && timeLeft <= 60 ? "text-rose-600 dark:text-rose-400 animate-pulse" : timeLeft !== null && timeLeft <= 300 ? "text-amber-600 dark:text-amber-400" : "text-gray-900 dark:text-white"}`}>
               {formatTime(timeLeft)}
             </span>
           </div>
@@ -528,11 +476,12 @@ export default function ExamTakingPage() {
             const isCurrent = activeQuestionIndex === index;
             return <button key={index} type="button" onClick={() => jumpToQuestion(index)} disabled={pageLoading} title={`Nhảy tới câu ${index + 1}: ${isAnswered ? "Đã trả lời" : "Chưa làm"}`} className={`h-10 sm:h-11 flex items-center justify-center rounded-xl text-sm sm:text-base font-black transition-all disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-600 ${isCurrent && isAnswered ? "bg-[#58cc02] text-white inset-ring-2 inset-ring-[#1cb0f6]" : isCurrent ? "border-2 border-[#1cb0f6] text-[#0284c7] dark:text-[#38bdf8] bg-[#1cb0f6]/20 inset-ring-2 inset-ring-[#1cb0f6]/30" : isAnswered ? "bg-[#58cc02] hover:bg-[#4cb001] text-white shadow-sm border-b-2 border-[#3b8702]" : "border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-gray-400 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-750"}`}>
                   <span>{index + 1}</span>
-                  {isAnswered && <span className="text-[10px] ml-0.5 opacity-90 font-black">✓</span>}
+                  {isAnswered}
                 </button>;
           })}
           </div>
 
+          <ExamTimingNotice />
           <div className="pt-3 border-t border-gray-200 dark:border-gray-800 text-xs text-gray-600 dark:text-gray-400 space-y-2 leading-relaxed mt-auto">
             <div className="flex items-center gap-2">
               <span className="w-3.5 h-3.5 rounded-md bg-[#58cc02] inline-flex items-center justify-center text-[9px] text-white font-black shadow-2xs">✓</span>
@@ -552,7 +501,7 @@ export default function ExamTakingPage() {
 
 
       <div className="pt-3 border-t border-gray-200 dark:border-gray-800">
-        <button onClick={() => handleSubmit()} disabled={submitting || pageLoading} className="w-full py-3.5 px-4 rounded-2xl font-black text-sm sm:text-base text-white bg-[#58cc02] hover:bg-[#4cb001] border-b-4 border-[#3b8702] active:border-b-0 active:translate-y-1 shadow-lg shadow-[#58cc02]/25 hover:shadow-xl disabled:opacity-50 transition-all cursor-pointer flex items-center justify-center gap-2 uppercase tracking-wide">
+        <button aria-busy={submitting} onClick={() => handleSubmit()} disabled={submitting || pageLoading} className="w-full py-3.5 px-4 rounded-2xl font-black text-sm sm:text-base text-white bg-[#58cc02] hover:bg-[#4cb001] border-b-4 border-[#3b8702] active:border-b-0 active:translate-y-1 shadow-lg shadow-[#58cc02]/25 hover:shadow-xl disabled:opacity-50 transition-all cursor-pointer flex items-center justify-center gap-2 uppercase tracking-wide">
           <span>{submitting ? "Đang nộp bài..." : "NỘP BÀI THI"}</span>
           {!submitting && <span className="text-lg">➔</span>}
         </button>
@@ -565,7 +514,7 @@ export default function ExamTakingPage() {
             <span className="hidden text-gray-500 dark:text-gray-400 font-normal sm:inline">({progressPercent}%)</span>
           </div>
 
-          <div className="flex-1 max-w-xs sm:max-w-sm h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden border border-gray-200/60 dark:border-gray-700">
+          <div role="progressbar" aria-label="Tiến độ trả lời" aria-valuemin={0} aria-valuemax={totalElements || 1} aria-valuenow={totalAnsweredCount} className="flex-1 max-w-xs sm:max-w-sm h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden border border-gray-200/60 dark:border-gray-700">
             <div className="h-full bg-[#58cc02] transition-all duration-300 rounded-full" style={{
         width: `${progressPercent}%`
       }} />
@@ -608,7 +557,7 @@ export default function ExamTakingPage() {
                   {["A", "B", "C", "D"].map(opt => {
                 const isSelected = answers[q.id] === opt;
                 const optionText = q[`option_${opt.toLowerCase()}`];
-                return <button key={opt} type="button" aria-pressed={isSelected} onClick={() => handleSelect(q.id, opt, globalIndex)} className={`group flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left cursor-pointer transition-all duration-150 ${isSelected ? "border-[#58cc02] bg-[#58cc02]/10 dark:bg-[#58cc02]/15 shadow-xs ring-2 ring-[#58cc02]/20" : "border-data-divider bg-study-surface dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 hover:bg-gray-100/70 dark:hover:bg-gray-700"}`}>
+                return <button key={opt} type="button" aria-pressed={isSelected} disabled={submitting || Boolean(attempt.payload) || timeLeft === 0} onClick={() => handleSelect(q.id, opt, globalIndex)} className={`group flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left cursor-pointer transition-all duration-150 ${isSelected ? "border-[#58cc02] bg-[#58cc02]/10 dark:bg-[#58cc02]/15 shadow-xs ring-2 ring-[#58cc02]/20" : "border-data-divider bg-study-surface dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 hover:bg-gray-100/70 dark:hover:bg-gray-700"}`}>
                         <div className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${isSelected ? "bg-[#58cc02] text-white shadow-xs" : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 group-hover:bg-gray-200 dark:group-hover:bg-gray-600"}`}>
                           {opt}
                         </div>
@@ -632,11 +581,11 @@ export default function ExamTakingPage() {
               </button>}
           </div>
 
-          {loadError && <div className="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-center space-y-2 mt-4">
+          {loadError && <div role="alert" className="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-center space-y-2 mt-4">
               <p className="text-sm font-bold text-red-600 dark:text-red-400">
                 ⚠️ {loadError}
               </p>
-              <button type="button" onClick={() => goToPage(currentPage?.currentPage || 1)} className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-all cursor-pointer shadow-xs">
+              <button type="button" onClick={() => submitError ? handleSubmit(true) : goToPage(currentPage?.currentPage || 1)} className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-all cursor-pointer shadow-xs">
                 Thử lại
               </button>
             </div>}
