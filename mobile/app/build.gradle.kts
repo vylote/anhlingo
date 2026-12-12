@@ -2,6 +2,14 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// Đặt trong mobile/gradle.properties hoặc ~/.gradle/gradle.properties:
+//   BASE_URL_DEBUG=http://192.168.1.10:5000/api/v1/     (điện thoại thật: IP máy chạy backend)
+//   BASE_URL_RELEASE=https://api.tendomain.com/api/v1/
+val baseUrlDebug = (project.findProperty("BASE_URL_DEBUG") as String?)
+    ?: "http://10.0.2.2:5000/api/v1/"
+val baseUrlRelease = (project.findProperty("BASE_URL_RELEASE") as String?)
+    ?: "https://api.yourdomain.com/api/v1/"
+
 android {
     namespace = "com.els.app"
     compileSdk {
@@ -12,6 +20,7 @@ android {
 
     val examPolicyJson = rootProject.file("../shared/exam-question-policy.json").readText()
     val answerLimit = Regex("""maxAnswerLength"\s*:\s*(\d+)""").find(rootProject.file("../shared/exam-question-policy.json").readText())!!.groupValues[1]
+    val maxDepartures = Regex("""maxDepartures"\s*:\s*(\d+)""").find(rootProject.file("../shared/exam-focus-policy.json").readText())!!.groupValues[1]
     defaultConfig {
         buildConfigField("int", "MAX_EXAM_ANSWER_LENGTH", answerLimit)
         buildConfigField("String", "EXAM_QUESTION_POLICY", "\"${examPolicyJson.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "")}\"")
@@ -27,15 +36,16 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("int", "MAX_EXAM_DEPARTURES", maxDepartures)
 
     }
 
     buildTypes {
         getByName("debug") {
-            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:5000/api/v1/\"")
+            buildConfigField("String", "BASE_URL", "\"$baseUrlDebug\"")
         }
         release {
-            buildConfigField("String", "BASE_URL", "\"https://api.yourdomain.com/api/v1/\"")
+            buildConfigField("String", "BASE_URL", "\"$baseUrlRelease\"")
             optimization {
                 enable = true   // đã sửa: bật minify/shrink cho bản release
             }

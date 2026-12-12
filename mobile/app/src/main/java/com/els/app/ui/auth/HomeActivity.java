@@ -129,7 +129,7 @@ public class HomeActivity extends AppCompatActivity {
                         for (ApiModels.PathTopic topic : path != null
                                 ? path
                                 : java.util.Collections.<ApiModels.PathTopic>emptyList()) {
-                            sumMastery += topic.getMasteryPercent();
+                            sumMastery += topic.masteryInt();
                         }
 
                         int overall = total == 0

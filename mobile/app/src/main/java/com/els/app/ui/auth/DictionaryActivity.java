@@ -46,6 +46,8 @@ public class DictionaryActivity extends AppCompatActivity {
 
     private static final int MAX_RECENT_WORDS = 3;
     private static final long SEARCH_DELAY = 400L;
+    private static final int MAX_QUERY_LENGTH = 50;
+    private static final int MAX_QUERY_WORDS = 4;
     private static final int DAILY_WORD_COUNT = 4;
 
     private static final String PREF_NAME = "dictionary_preferences";
@@ -372,6 +374,8 @@ public class DictionaryActivity extends AppCompatActivity {
     // ---------------------------------------------------------
 
     private void setupListeners() {
+        edtSearch.setFilters(new android.text.InputFilter[]{
+                new android.text.InputFilter.LengthFilter(MAX_QUERY_LENGTH)});
 
         btnBack.setOnClickListener(v -> finish());
 
@@ -482,9 +486,10 @@ public class DictionaryActivity extends AppCompatActivity {
 
     private void performSearch(String rawQuery) {
 
+        // Chuẩn hóa giống backend: bỏ khoảng trắng thừa
         String query = rawQuery == null
                 ? ""
-                : rawQuery.trim();
+                : rawQuery.trim().replaceAll("\\s+", " ");
 
         if (query.isEmpty()) {
             cancelCurrentSearch();
@@ -493,9 +498,17 @@ public class DictionaryActivity extends AppCompatActivity {
             return;
         }
 
-        // Invalidate previous request
-        searchRequestId++;
+        if (query.length() > MAX_QUERY_LENGTH || query.split(" ").length > MAX_QUERY_WORDS) {
+            cancelCurrentSearch();
+            currentWord = null;
+            showMessageState("✂️", "Từ khóa quá dài",
+                    "Chỉ tra một từ hoặc cụm ngắn (tối đa " + MAX_QUERY_WORDS
+                            + " từ, " + MAX_QUERY_LENGTH + " ký tự)");
+            return;
+        }
 
+        // Vô hiệu hóa request trước đó
+        searchRequestId++;
         final int requestId = searchRequestId;
 
         if (currentCall != null) {
@@ -505,100 +518,94 @@ public class DictionaryActivity extends AppCompatActivity {
 
         currentCall = api.searchWords(query);
 
-        currentCall.enqueue(
-                new ApiCallback<List<ApiModels.WordDto>>() {
+        currentCall.enqueue(new ApiCallback<List<ApiModels.WordDto>>() {
 
-                    @Override
-                    public void onSuccess(
-                            List<ApiModels.WordDto> results
-                    ) {
+            @Override
+            public void onSuccess(List<ApiModels.WordDto> results) {
+                if (requestId != searchRequestId || isFinishing() || isDestroyed()) return;
+                currentCall = null;
 
-                        if (requestId != searchRequestId
-                                || isFinishing()
-                                || isDestroyed()) {
-                            return;
+                // Gom theo từ (không phân biệt hoa/thường), giữ thứ tự backend trả về.
+                // Tra ngược Việt–Anh sẽ có nhiều từ khác nhau, mỗi từ nhiều nghĩa.
+                java.util.LinkedHashMap<String, List<ApiModels.WordDto>> groups =
+                        new java.util.LinkedHashMap<>();
+                if (results != null) {
+                    for (ApiModels.WordDto item : results) {
+                        if (item == null || item.getWord() == null
+                                || item.getWord().trim().isEmpty()) continue;
+                        String key = item.getWord().trim().toLowerCase(java.util.Locale.ROOT);
+                        List<ApiModels.WordDto> g = groups.get(key);
+                        if (g == null) {
+                            g = new java.util.ArrayList<>();
+                            groups.put(key, g);
                         }
-
-                        currentCall = null;
-
-                        // No matching word
-                        if (results == null || results.isEmpty()) {
-                            currentWord = null;
-                            showNotFoundState();
-                            return;
-                        }
-
-                        ApiModels.WordDto firstWord = results.get(0);
-
-                        if (firstWord == null
-                                || firstWord.getWord() == null
-                                || firstWord.getWord().trim().isEmpty()) {
-
-                            currentWord = null;
-                            showNotFoundState();
-                            return;
-                        }
-
-                        currentWord = firstWord;
-
-                        // Gộp các nghĩa nếu API trả nhiều dòng cho cùng một từ
-                        StringBuilder meanings = new StringBuilder();
-
-                        for (ApiModels.WordDto item : results) {
-
-                            if (item == null
-                                    || item.getMeaningVi() == null
-                                    || item.getMeaningVi().trim().isEmpty()) {
-                                continue;
-                            }
-
-                            if (meanings.length() > 0) {
-                                meanings.append("\n");
-                            }
-
-                            String partOfSpeech = item.getPartOfSpeech();
-
-                            if (partOfSpeech != null
-                                    && !partOfSpeech.trim().isEmpty()) {
-
-                                meanings.append("(")
-                                        .append(partOfSpeech.trim())
-                                        .append(") ");
-                            }
-
-                            meanings.append(item.getMeaningVi().trim());
-                        }
-
-                        showWordResult(
-                                currentWord,
-                                meanings.toString()
-                        );
-                    }
-
-                    @Override
-                    public void onError(String message) {
-
-                        if (requestId != searchRequestId
-                                || isFinishing()
-                                || isDestroyed()) {
-                            return;
-                        }
-
-                        currentCall = null;
-                        currentWord = null;
-
-                        showNotFoundState();
-
-                        Toast.makeText(
-                                DictionaryActivity.this,
-                                message == null
-                                        ? "Không thể kết nối đến máy chủ"
-                                        : message,
-                                Toast.LENGTH_SHORT
-                        ).show();
+                        g.add(item);
                     }
                 }
-        );
+
+                if (groups.isEmpty()) {
+                    currentWord = null;
+                    showNotFoundState();
+                    return;
+                }
+                showWordGroups(groups);
+            }
+
+            @Override
+            public void onErrorWithCode(String code, String message) {
+                if (requestId != searchRequestId || isFinishing() || isDestroyed()) return;
+                currentCall = null;
+                currentWord = null;
+
+                if ("7001".equals(code)) {                       // WORD_NOT_FOUND
+                    showNotFoundState();
+                } else if ("7002".equals(code) || "7003".equals(code) || "7004".equals(code)) {
+                    showMessageState("✂️", "Từ khóa chưa hợp lệ", message);
+                } else if (ApiCallback.CODE_NETWORK.equals(code)) {
+                    showMessageState("📡", "Không kết nối được máy chủ",
+                            "Kiểm tra mạng rồi thử lại");
+                } else {
+                    showMessageState("⚠️", "Không tra cứu được", message);
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                // Đã xử lý ở onErrorWithCode
+            }
+        });
+    }
+
+    /** Hiển thị kết quả: một từ -> như cũ; nhiều từ (tra ngược) -> liệt kê từng từ kèm nghĩa. */
+    private void showWordGroups(java.util.LinkedHashMap<String, List<ApiModels.WordDto>> groups) {
+        boolean multi = groups.size() > 1;
+        ApiModels.WordDto head = groups.values().iterator().next().get(0);
+        currentWord = head;
+
+        StringBuilder sb = new StringBuilder();
+        for (List<ApiModels.WordDto> g : groups.values()) {
+            ApiModels.WordDto first = g.get(0);
+            if (multi) {
+                sb.append("• ").append(first.getWord().trim());
+                String pron = first.getPronunciation();
+                if (pron != null && !pron.trim().isEmpty()) {
+                    sb.append("  ").append(pron.trim());
+                }
+                sb.append("\n");
+            }
+            for (ApiModels.WordDto item : g) {
+                String meaning = item.getMeaningVi();
+                if (meaning == null || meaning.trim().isEmpty()) continue;
+                if (multi) sb.append("    ");
+                String pos = item.getPartOfSpeech();
+                if (pos != null && !pos.trim().isEmpty()) {
+                    sb.append("(").append(pos.trim()).append(") ");
+                }
+                sb.append(meaning.trim()).append("\n");
+            }
+            if (multi) sb.append("\n");
+        }
+        showWordResult(head, sb.toString().trim());
     }
 
     // ---------------------------------------------------------
@@ -660,6 +667,15 @@ public class DictionaryActivity extends AppCompatActivity {
     }
 
     private void showNotFoundState() {
+        showMessageState("🔍", "Không tìm thấy từ này",
+                "Kiểm tra lại chính tả hoặc thử từ khác");
+    }
+
+    private void showMessageState(String icon, String title, String hint) {
+        ((TextView) layoutNotFound.findViewById(R.id.tvNotFoundIcon)).setText(icon);
+        ((TextView) layoutNotFound.findViewById(R.id.tvNotFoundTitle)).setText(title);
+        ((TextView) layoutNotFound.findViewById(R.id.tvNotFoundHint)).setText(hint);
+
         layoutDailyWords.setVisibility(View.GONE);
         layoutRecent.setVisibility(View.GONE);
         cardResult.setVisibility(View.GONE);

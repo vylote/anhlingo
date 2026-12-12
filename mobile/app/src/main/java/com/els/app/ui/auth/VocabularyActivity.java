@@ -13,6 +13,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.graphics.Insets;
@@ -35,6 +36,10 @@ import java.util.List;
 
 import retrofit2.Call;
 
+/**
+ * Ôn flashcard. Client chỉ báo "nhớ / chưa nhớ" (PUT /flashcards/:id {remembered, timezone_offset});
+ * trạng thái MASTERED và lịch ôn (next_review_at) do server quyết định.
+ */
 public class VocabularyActivity extends AppCompatActivity {
 
     public static final String EXTRA_TOPIC_ID = "topic_id";
@@ -92,6 +97,7 @@ public class VocabularyActivity extends AppCompatActivity {
     private final List<VocabWord> vocabList = new ArrayList<>();
 
     private int currentIndex = 0;
+    private boolean answering = false;
     private boolean isShowingBack = false;
     private boolean isAnimating = false;
 
@@ -177,6 +183,8 @@ public class VocabularyActivity extends AppCompatActivity {
         call.enqueue(new ApiCallback<List<ApiModels.FlashcardDto>>() {
             @Override
             public void onSuccess(List<ApiModels.FlashcardDto> result) {
+                if (isFinishing() || isDestroyed()) return;
+
                 vocabList.clear();
 
                 if (result != null) {
@@ -203,15 +211,16 @@ public class VocabularyActivity extends AppCompatActivity {
                 if (vocabList.isEmpty()) {
                     tvCardCounter.setText("0/0");
                     progressBarSession.setProgress(0);
-
-                    Toast.makeText(
-                            VocabularyActivity.this,
-                            "Hiện chưa có từ nào cần ôn.",
-                            Toast.LENGTH_LONG
-                    ).show();
-
+                    tvLevelBadge.setText("");
+                    tvWordFront.setText("Chưa có từ đến hạn ôn");
+                    tvPhonetic.setText("Các từ chưa thuộc sẽ xuất hiện khi đến giờ ôn tiếp theo");
+                    btnKnow.setEnabled(false);
+                    btnDontKnow.setEnabled(false);
                     return;
                 }
+
+                btnKnow.setEnabled(true);
+                btnDontKnow.setEnabled(true);
 
                 currentIndex = 0;
                 showCard(currentIndex);
@@ -219,11 +228,14 @@ public class VocabularyActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message) {
-                Toast.makeText(
-                        VocabularyActivity.this,
-                        message,
-                        Toast.LENGTH_LONG
-                ).show();
+                if (isFinishing() || isDestroyed()) return;
+                new AlertDialog.Builder(VocabularyActivity.this)
+                        .setTitle("Không tải được bộ từ")
+                        .setMessage(message)
+                        .setCancelable(false)
+                        .setPositiveButton("Thử lại", (d, w) -> loadFlashcards())
+                        .setNegativeButton("Thoát", (d, w) -> finish())
+                        .show();
             }
         });
     }
@@ -283,47 +295,74 @@ public class VocabularyActivity extends AppCompatActivity {
         cardBack.setRotationY(0f);
     }
 
-    private void submitAnswer(String status) {
-        if (vocabList.isEmpty()) {
-            return;
-        }
+    private void submitAnswer(boolean remembered) {
+        if (vocabList.isEmpty() || answering) return;
+        answering = true;
+        btnKnow.setEnabled(false);
+        btnDontKnow.setEnabled(false);
 
         VocabWord word = vocabList.get(currentIndex);
+        final int answeredIndex = currentIndex;
 
         api.updateFlashcard(
                 word.flashcardId,
-                new ApiModels.FlashcardUpdateRequest(
-                        status,
-                        TimeUtil.offsetMinutes()
-                )
+                new ApiModels.FlashcardUpdateRequest(remembered, TimeUtil.offsetMinutes())
         ).enqueue(new ApiCallback<ApiModels.FlashcardUpdateResult>() {
             @Override
             public void onSuccess(ApiModels.FlashcardUpdateResult result) {
-                if (result != null
-                        && result.getStreak() != null
-                        && result.getStreak().isCompletedToday()) {
+                if (isFinishing() || isDestroyed()) return;
 
-                    Toast.makeText(
-                            VocabularyActivity.this,
-                            "🔥 Chuỗi "
-                                    + result.getStreak().getCurrentStreak()
-                                    + " ngày!",
-                            Toast.LENGTH_LONG
-                    ).show();
+                answering = false;
+                btnKnow.setEnabled(true);
+                btnDontKnow.setEnabled(true);
+
+                // Chỉ hiển thị những gì server trả về, không tự suy ra trạng thái
+                ApiModels.FlashcardDto fc = result == null ? null : result.getFlashcard();
+                if (fc != null) {
+                    if ("MASTERED".equals(fc.getStatus())) {
+                        Toast.makeText(VocabularyActivity.this,
+                                "🎉 Bạn đã thành thạo từ này", Toast.LENGTH_SHORT).show();
+                    } else if (fc.getNextReviewAt() != null) {
+                        Toast.makeText(VocabularyActivity.this,
+                                "Ôn lại " + formatNextReview(fc.getNextReviewAt()),
+                                Toast.LENGTH_SHORT).show();
+                    }
                 }
+                if (result != null && result.getStreak() != null
+                        && result.getStreak().isCompletedToday()) {
+                    Toast.makeText(VocabularyActivity.this,
+                            "🔥 Chuỗi " + result.getStreak().getCurrentStreak() + " ngày!",
+                            Toast.LENGTH_LONG).show();
+                }
+
+                // Chỉ chuyển thẻ nếu người dùng chưa tự lật sang thẻ khác trong lúc chờ
+                if (currentIndex == answeredIndex) goToNextCard();
             }
 
             @Override
             public void onError(String message) {
-                Toast.makeText(
-                        VocabularyActivity.this,
-                        message,
-                        Toast.LENGTH_SHORT
-                ).show();
+                if (isFinishing() || isDestroyed()) return;
+
+                // Không chuyển thẻ khi server chưa xác nhận (kể cả thẻ chưa đến hạn ôn)
+                answering = false;
+                btnKnow.setEnabled(true);
+                btnDontKnow.setEnabled(true);
+                Toast.makeText(VocabularyActivity.this, message, Toast.LENGTH_SHORT).show();
             }
         });
+    }
 
-        goToNextCard();
+    /** Hiển thị giờ ôn tiếp theo theo next_review_at của server (không tự tính lịch). */
+    private String formatNextReview(String iso) {
+        try {
+            long mins = java.time.Duration.between(
+                    java.time.Instant.now(), java.time.Instant.parse(iso)).toMinutes();
+            if (mins <= 0) return "ngay bây giờ";
+            if (mins < 60) return "sau " + mins + " phút";
+            return "sau khoảng " + Math.round(mins / 60.0) + " giờ";
+        } catch (Exception e) {
+            return "theo lịch";
+        }
     }
 
     private void setupListeners() {
@@ -338,13 +377,9 @@ public class VocabularyActivity extends AppCompatActivity {
             }
         });
 
-        btnDontKnow.setOnClickListener(v ->
-                submitAnswer("LEARNING")
-        );
+        btnDontKnow.setOnClickListener(v -> submitAnswer(false));
 
-        btnKnow.setOnClickListener(v ->
-                submitAnswer("MASTERED")
-        );
+        btnKnow.setOnClickListener(v -> submitAnswer(true));
 
         btnPrevious.setOnClickListener(v ->
                 goToPreviousCard()
@@ -418,6 +453,8 @@ public class VocabularyActivity extends AppCompatActivity {
     }
 
     private void goToNextCard() {
+        if (vocabList.isEmpty()) return;
+
         if (currentIndex < vocabList.size() - 1) {
             currentIndex++;
             showCard(currentIndex);

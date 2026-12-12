@@ -269,12 +269,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="Ví dụ"
+                        android:fontFamily="sans-serif-medium"
                         android:textColor="#4F46E5"
                         android:textSize="12sp"
-                        android:fontFamily="sans-serif-medium"
-                        app:layout_constraintTop_toBottomOf="@id/tvResultMeaning"
-                        app:layout_constraintStart_toStartOf="parent" />
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/tvResultMeaning" />
 
                     <TextView
                         android:id="@+id/tvResultExample"
@@ -293,12 +292,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="Từ đồng nghĩa"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Loại từ"
                         android:textColor="#4F46E5"
                         android:textSize="12sp"
-                        android:fontFamily="sans-serif-medium"
-                        app:layout_constraintTop_toBottomOf="@id/tvResultExample"
-                        app:layout_constraintStart_toStartOf="parent" />
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/tvResultExample" />
 
                     <TextView
                         android:id="@+id/tvResultSynonyms"
@@ -317,15 +316,15 @@
                         android:layout_height="48dp"
                         android:layout_marginTop="20dp"
                         android:text="Thêm vào bộ từ vựng của tôi"
-                        android:textSize="14sp"
                         android:textAllCaps="false"
+                        android:textSize="14sp"
                         android:textStyle="bold"
-                        app:backgroundTint="#52F800"
+                        app:backgroundTint="#1DE9B6"
                         app:cornerRadius="14dp"
                         app:elevation="0dp"
-                        app:layout_constraintTop_toBottomOf="@id/tvResultSynonyms"
+                        app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent" />
+                        app:layout_constraintTop_toBottomOf="@id/tvResultSynonyms" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -347,12 +346,14 @@
                 app:layout_constraintEnd_toEndOf="parent">
 
                 <TextView
+                    android:id="@+id/tvNotFoundIcon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="🔍"
                     android:textSize="40sp" />
 
                 <TextView
+                    android:id="@+id/tvNotFoundTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -362,9 +363,11 @@
                     android:fontFamily="sans-serif-medium" />
 
                 <TextView
+                    android:id="@+id/tvNotFoundHint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:gravity="center"
                     android:text="Kiểm tra lại chính tả hoặc thử từ khác"
                     android:textColor="#94A3B8"
                     android:textSize="13sp" />
