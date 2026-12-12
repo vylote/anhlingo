@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d38e73d6-50bb-484d-b358-c3ae0aa62534",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/vylote/Projects/anhlingo/.archify/architecture-kafka-20261212-224500/candidate.json",
+  "output": "/home/vylote/Projects/anhlingo/.archify/architecture-kafka-20261212-224500/kafka.html",
+  "specification": {
+    "sha256": "67495c74fc2a8e78d9f066c8eab1c912f46905a78b265ae2b0ad9df0fbcd3e90",
+    "bytes": 6811
+  },
+  "artifact": {
+    "sha256": "61e59310abafba118e482eb372a58d360c12d74dbc212e5a4f33b361fe39dbd3",
+    "bytes": 955916
+  }
+}
