@@ -1,3 +1,4 @@
+const masteryRewards = require("./mastery-reward.service");
 const redisClient = require("../config/redis");
 const userRepository = require("../repositories/user.repository");
 const { safeErrorSummary } = require("../utils/safe-error");
@@ -52,6 +53,7 @@ class GamificationService {
     return leaderboard;
   }
   async getUserStats(userId) {
+    await masteryRewards.sync(userId);
     const leaderboardKey = "leaderboard:weekly";
     const userExpKey = `user:exp:${userId}`;
     let totalExp = 0;

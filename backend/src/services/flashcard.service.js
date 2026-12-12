@@ -1,3 +1,5 @@
+const masteryRewards = require("./mastery-reward.service");
+const policy = require("../../../shared/flashcard-policy.json");
 const flashcardRepository = require("../repositories/flashcard.repository");
 const topicRepository = require("../repositories/topic.repository");
 const systemSettingService = require("./system-setting.service");
@@ -16,6 +18,7 @@ class FlashcardService {
     return flashcardRepository.findByUser(userId);
   }
   async getDailySet(userId) {
+    await masteryRewards.sync(userId);
     const anyTopicExists = await topicRepository.existsAny();
     if (!anyTopicExists) {
       throw new AppException(ApplicationCode.TOPICS_NOT_CONFIGURED);
@@ -42,6 +45,7 @@ class FlashcardService {
     return cards.slice(0, dailyTarget);
   }
   async getPracticeSet(userId, topicId) {
+    await masteryRewards.sync(userId);
     const topic = await topicRepository.findById(topicId);
     if (!topic) {
       throw new AppException(ApplicationCode.TOPIC_NOT_FOUND);
@@ -49,12 +53,13 @@ class FlashcardService {
     return this._buildDailySetForTopic(userId, topic);
   }
   async updateStatus(userId, flashcardId, newStatus) {
-    if (!VALID_STATUSES.has(newStatus)) {
+    if (typeof newStatus !== "boolean" && !VALID_STATUSES.has(newStatus)) {
       throw new AppException(ApplicationCode.FLASHCARD_STATUS_INVALID, {
         status: newStatus,
       });
     }
-    const quality = newStatus === "MASTERED" ? 4 : 2;
+    const remembered = newStatus === true || newStatus === "MASTERED";
+    const quality = remembered ? policy.rememberedQuality : policy.forgottenQuality;
     const updated = await flashcardRepository.reviewCard(
       flashcardId,
       userId,
@@ -66,6 +71,7 @@ class FlashcardService {
     if (!updated) {
       throw new AppException(ApplicationCode.FLASHCARD_NOT_ACCESSIBLE);
     }
+    await masteryRewards.sync(userId);
     return updated;
   }
   async deleteFlashcard(userId, flashcardId) {

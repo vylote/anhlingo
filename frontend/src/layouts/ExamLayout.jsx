@@ -1,4 +1,4 @@
-import ExamFocusWarning from "../components/ExamFocusWarning";
+import ExamFocusWarning, { ExamFocusProvider } from "../components/ExamFocusWarning";
 import ModalDialog from "../components/ModalDialog";
 import { useState, useEffect } from "react";
 import { Sun, Moon } from "lucide-react";
@@ -11,6 +11,7 @@ export default function ExamLayout({
   headerRight,
   rightSidebar,
   focusSessionId,
+  onFocusLimitReached,
   children
 }) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -23,7 +24,7 @@ export default function ExamLayout({
     isDark,
     toggleTheme
   } = useTheme();
-  return <div className="h-dvh w-full flex bg-study-background dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors overflow-hidden">
+  return <ExamFocusProvider sessionId={focusSessionId} onLimitReached={onFocusLimitReached}><div className="h-dvh w-full flex bg-study-background dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors overflow-hidden">
 
       <a href="#exam-main-scroll" className="skip-link">Đến nội dung bài thi</a>
       <div className="flex-1 flex flex-col h-dvh min-w-0 overflow-hidden">
@@ -64,7 +65,7 @@ export default function ExamLayout({
 
         <main id="exam-main-scroll" tabIndex={-1} className="flex-1 h-full overflow-y-auto p-3 sm:p-4 lg:px-6 lg:py-5 scrollbar-thin">
           <div className={`mx-auto animate-fadeIn ${rightSidebar ? "max-w-[1040px]" : "max-w-[1200px]"}`}>
-            {focusSessionId && <ExamFocusWarning key={focusSessionId} sessionId={focusSessionId} />}
+            {focusSessionId && !rightSidebar && <ExamFocusWarning />}
             {children}
           </div>
         </main>
@@ -91,5 +92,5 @@ export default function ExamLayout({
             </div>
           </ModalDialog>}
         </>}
-    </div>;
+    </div></ExamFocusProvider>;
 }

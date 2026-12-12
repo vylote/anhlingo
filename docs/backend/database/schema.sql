@@ -297,4 +297,13 @@ CREATE TABLE IF NOT EXISTS lesson_sessions (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS lesson_sessions_active ON lesson_sessions(user_id, topic_id) WHERE completed_at IS NULL;
 
+CREATE TABLE IF NOT EXISTS flashcard_mastery_rewards (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+  exp INTEGER NOT NULL CHECK (exp >= 0),
+  applied BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY(user_id, word_id)
+);
+
 COMMIT;
