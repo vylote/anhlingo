@@ -9,14 +9,14 @@ export default function Pagination({
   disabled = false,
   className = "",
 }) {
-  if (totalPages <= 1 && !summary) return null;
+  const pageCount = Math.max(1, totalPages || 0);
 
-  const windowSize = Math.max(1, Math.min(maxButtons, totalPages));
-  const start = Math.max(1, Math.min(page - Math.floor(windowSize / 2), totalPages - windowSize + 1));
+  const windowSize = Math.max(1, Math.min(maxButtons, pageCount));
+  const start = Math.max(1, Math.min(page - Math.floor(windowSize / 2), pageCount - windowSize + 1));
   const end = start + windowSize - 1;
   const pages = Array.from({ length: windowSize }, (_, index) => start + index);
-  const base = "inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-violet-600 disabled:opacity-40";
-  const idle = `${base} border-study-border bg-study-surface text-gray-700 hover:bg-study-hover dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700`;
+  const base = "inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed disabled:opacity-40";
+  const idle = `${base} border-study-border bg-study-surface text-gray-700 enabled:hover:bg-study-hover dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:enabled:hover:bg-gray-700`;
 
   const pageButton = (number) => (
     <button
@@ -35,7 +35,7 @@ export default function Pagination({
   return (
     <nav className={`flex flex-wrap items-center gap-2 ${summary ? "justify-between" : "justify-center"} ${className}`} aria-label="Phân trang">
       {summary && <span className="text-xs text-gray-600 dark:text-gray-400">{summary}</span>}
-      {totalPages > 1 && (
+      {(
         <div className="flex flex-wrap items-center gap-1">
           <button type="button" aria-label="Trang trước" onClick={() => onChange(page - 1)} disabled={disabled || page <= 1} className={idle}>
             <ChevronLeft aria-hidden="true" size={16} />
@@ -43,9 +43,9 @@ export default function Pagination({
           {start > 1 && pageButton(1)}
           {start > 2 && <span aria-hidden="true" className="px-1 text-gray-500">…</span>}
           {pages.map(pageButton)}
-          {end < totalPages - 1 && <span aria-hidden="true" className="px-1 text-gray-500">…</span>}
-          {end < totalPages && pageButton(totalPages)}
-          <button type="button" aria-label="Trang sau" onClick={() => onChange(page + 1)} disabled={disabled || page >= totalPages} className={idle}>
+          {end < pageCount - 1 && <span aria-hidden="true" className="px-1 text-gray-500">…</span>}
+          {end < pageCount && pageButton(pageCount)}
+          <button type="button" aria-label="Trang sau" onClick={() => onChange(page + 1)} disabled={disabled || page >= pageCount} className={idle}>
             <ChevronRight aria-hidden="true" size={16} />
           </button>
         </div>

@@ -14,7 +14,7 @@ export default function AuthLayout({
     toggleTheme
   } = useTheme();
   const user = useSelector(state => state.auth?.user);
-  const showAuthAction = mode !== "onboarding" && !user;
+  const showAuthAction = (mode === "login" || mode === "register") && !user;
   function _resolveValue() {
     if (onBack) {
       return <button type="button" onClick={onBack} aria-label="Quay lại" className="auth-header-control auth-header-icon text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">

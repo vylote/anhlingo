@@ -1,3 +1,4 @@
+import { ADMIN_SECTION_CLASS, ADMIN_VALUE_CLASS, ADMIN_TABLE_HEAD_CLASS } from "../constants/admin-ui";
 import ModalDialog from "../components/ModalDialog";
 import DEFAULT_LIST_ORDER from "../../../shared/list-order.json";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -139,7 +140,7 @@ export default function AdminUsersPage() {
       const tierMeta = u.tier ? TIER_META[u.tier] : null;
       return <tr key={u.id} className="hover:bg-admin-accent-500/5 dark:hover:bg-admin-accent-500/10 transition-colors">
 
-                        <td className="py-2 px-3 sm:px-4 text-gray-600 dark:text-gray-300 font-mono text-xs">
+                        <td className={`py-2 px-3 sm:px-4 font-mono text-xs ${ADMIN_VALUE_CLASS}`}>
                           {u.id}
                         </td>
 
@@ -237,11 +238,11 @@ export default function AdminUsersPage() {
             </button>} className="rounded-xl border border-study-border bg-study-sidebar p-3 dark:border-gray-700 dark:bg-gray-900" />
 
 
-        <div className="rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] shadow-sm overflow-hidden">
+        <div className={`${ADMIN_SECTION_CLASS} rounded-2xl border border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] shadow-sm overflow-hidden`}>
           <section aria-label="Danh sách người dùng" tabIndex={0} aria-busy={loading} className="overflow-x-auto">
             <table aria-label="Danh sách người dùng" className="data-table w-full text-left border-collapse">
               <thead className="text-center">
-                <tr className="bg-gray-50/75 dark:bg-gray-800/60 text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <tr className={`${ADMIN_TABLE_HEAD_CLASS} text-[11px] font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400`}>
                   <SortableTableHeader label="ID" active={sortBy === "id"} order={order} onSort={next => setSort({
                   sortBy: "id",
                   order: next

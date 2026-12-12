@@ -1,3 +1,4 @@
+import { ADMIN_SECTION_CLASS, ADMIN_VALUE_CLASS } from "../constants/admin-ui";
 import AdminExamQuestionPreview from "../components/AdminExamQuestionPreview";
 import examPolicy from "../../../shared/exam-question-policy.json";
 import { createExamPolicy } from "../../../shared/exam-policy.mjs";
@@ -42,6 +43,7 @@ export default function AdminExamGeneratePage() {
   }, [fetchTopics]);
   const handleGenerate = async e => {
     e.preventDefault();
+    if (generating) return;
     if (form.examType === "TOPIC" && !form.topicId) {
       toast.error("Vui lòng chọn một chủ đề để sinh đề thi.");
       return;
@@ -80,20 +82,20 @@ export default function AdminExamGeneratePage() {
           <h1 className="sr-only">Khởi tạo đề thi mới</h1>
 
 
-          <Link to="/admin/exams" className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 hover:border-admin-accent-600 bg-study-surface dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-medium text-sm transition-all cursor-pointer shadow-2xs shrink-0">
+          <Link to="/admin/exams" className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-study-border dark:border-gray-700 hover:border-admin-accent-600 bg-study-surface dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-medium text-sm transition-all cursor-pointer shadow-2xs shrink-0">
             <ListOrdered className="w-4 h-4 text-admin-accent-600 dark:text-admin-accent-400" />
             <span>Xem danh sách đề thi</span>
           </Link>
         </div>
 
 
-        {recentGeneratedExam && <div className="p-5 rounded-3xl bg-emerald-500/10 border-2 border-emerald-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-in fade-in">
+        {recentGeneratedExam && <div className="p-4 rounded-2xl bg-study-surface dark:bg-[#18232c] border border-study-border dark:border-gray-700 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-in fade-in">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/30 shrink-0">
+              <div className="w-8 h-8 rounded-xl text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-base font-black text-emerald-900 dark:text-emerald-300">
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                   Đã tạo: {recentGeneratedExam.title}
                 </h3>
                 <p className="text-xs text-emerald-800/80 dark:text-emerald-400/80 mt-0.5">
@@ -103,7 +105,7 @@ export default function AdminExamGeneratePage() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <button type="button" onClick={() => setShowPreviewModal(true)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm transition-colors cursor-pointer shadow-xs">
+              <button type="button" onClick={() => setShowPreviewModal(true)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-admin-accent-700 hover:bg-admin-accent-800 text-white font-medium text-sm transition-colors cursor-pointer">
                 <Eye className="w-3.5 h-3.5" />
                 <span>Xem câu hỏi vừa tạo</span>
               </button>
@@ -115,66 +117,80 @@ export default function AdminExamGeneratePage() {
           </div>}
 
 
-        <form onSubmit={handleGenerate} className="grid gap-6 rounded-2xl border border-study-border bg-study-surface p-4 dark:border-gray-700 dark:bg-[#18232c] sm:p-6 lg:grid-cols-[minmax(0,1fr)_260px]">
-          <div className="grid content-start gap-5 sm:grid-cols-2">
-            <fieldset>
-              <legend className={labelClass}>Loại đề</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {[['TOPIC', 'Theo chủ đề'], ['PLACEMENT', 'Kiểm tra đầu vào']].map(([value, label]) => <label key={value} className={choiceClass(form.examType === value)}>
-                  <input type="radio" name="exam-type" value={value} checked={form.examType === value} onChange={() => setForm(previous => ({ ...previous, examType: value }))} className="sr-only" />
-                  {label}
-                </label>)}
-              </div>
-            </fieldset>
-            <div>
-              <label htmlFor="exam-topic" className={labelClass}>Chủ đề</label>
-              {form.examType === 'TOPIC' ? <select id="exam-topic" value={form.topicId} onChange={event => setForm(previous => ({ ...previous, topicId: event.target.value }))} disabled={loadingTopics} className={fieldClass}>
-                {loadingTopics && <option value="">Đang tải chủ đề…</option>}
-                {!loadingTopics && !topics.length && <option value="">Chưa có chủ đề</option>}
-                {topics.map(topic => <option key={topic.id} value={topic.id}>{topic.title}{topic.difficulty ? ` · ${tierLabels[topic.difficulty] || topic.difficulty}` : ''}</option>)}
-              </select> : <p id="exam-topic" className="py-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">Kết hợp câu hỏi từ cơ bản đến nâng cao.</p>}
+        <form onSubmit={handleGenerate} className={`${ADMIN_SECTION_CLASS} overflow-hidden rounded-2xl border border-study-border bg-study-surface dark:border-gray-700 dark:bg-[#18232c]`}>
+          <fieldset disabled={generating} className="grid min-w-0 gap-0 disabled:opacity-70 lg:grid-cols-[minmax(0,1fr)_240px]">
+            <legend className="sr-only">Thông tin đề thi</legend>
+            <div className="min-w-0 space-y-5 p-4 sm:p-5">
+              <section aria-labelledby="exam-content-heading" className="space-y-4">
+                <h2 id="exam-content-heading" className="text-sm font-semibold text-gray-950 dark:text-white">Nội dung đề</h2>
+                <fieldset>
+                  <legend className={labelClass}>Loại đề</legend>
+                  <div className="grid grid-cols-2 gap-1 rounded-xl bg-study-muted/60 p-1 dark:bg-gray-900/50">
+                    {[['TOPIC', 'Theo chủ đề'], ['PLACEMENT', 'Kiểm tra đầu vào']].map(([value, label]) => <label key={value} className={choiceClass(form.examType === value)}>
+                      <input type="radio" name="exam-type" value={value} checked={form.examType === value} onChange={() => setForm(previous => ({ ...previous, examType: value }))} className="sr-only" />
+                      {label}
+                    </label>)}
+                  </div>
+                </fieldset>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="exam-topic" className={labelClass}>Chủ đề</label>
+                    {form.examType === 'TOPIC' ? <select id="exam-topic" value={form.topicId} onChange={event => setForm(previous => ({ ...previous, topicId: event.target.value }))} disabled={loadingTopics} className={fieldClass}>
+                      {loadingTopics && <option value="">Đang tải chủ đề…</option>}
+                      {!loadingTopics && !topics.length && <option value="">Chưa có chủ đề</option>}
+                      {topics.map(topic => <option key={topic.id} value={topic.id}>{topic.title}{topic.difficulty ? ` · ${tierLabels[topic.difficulty] || topic.difficulty}` : ''}</option>)}
+                    </select> : <p id="exam-topic" className="py-2 text-sm text-gray-600 dark:text-gray-400">Tổng hợp các trình độ.</p>}
+                  </div>
+                  <div>
+                    <label htmlFor="exam-source" className={labelClass}>Nguồn câu hỏi</label>
+                    <select id="exam-source" value={form.method} onChange={event => setForm(previous => ({ ...previous, method: event.target.value }))} className={fieldClass}>
+                      <option value="AUTO">Tự động</option>
+                      <option value="AI">Tạo mới bằng AI</option>
+                      <option value="DATABASE">Ngân hàng câu hỏi</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="exam-title" className={labelClass}>Tên đề <span className="font-normal text-gray-500 dark:text-gray-400">(tùy chọn)</span></label>
+                  <input id="exam-title" type="text" value={form.title} placeholder="Ví dụ: Ôn tập chủ đề gia đình" onChange={event => setForm(previous => ({ ...previous, title: event.target.value }))} className={fieldClass} />
+                </div>
+              </section>
+              <section aria-labelledby="exam-size-heading" className="space-y-4 border-t border-data-divider pt-4">
+                <h2 id="exam-size-heading" className="text-sm font-semibold text-gray-950 dark:text-white">Số câu và thời gian</h2>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="exam-count" className={labelClass}>Số câu hỏi</label>
+                    <select id="exam-count" value={form.count} onChange={event => { const count = Number(event.target.value); setForm(previous => ({ ...previous, count, duration: getExamPlan(count).minimumDurationMinutes })); }} className={fieldClass}>
+                      {examPolicy.questionCountOptions.map(count => <option key={count} value={count}>{count} câu</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="exam-duration" className={labelClass}>Thời gian làm bài (phút)</label>
+                    <input id="exam-duration" type="number" inputMode="numeric" min={plan.minimumDurationMinutes} max={examPolicy.maxDurationMinutes} step="1" required value={form.duration} onChange={event => setForm(previous => ({ ...previous, duration: event.target.value }))} aria-describedby="exam-duration-hint" className={`${fieldClass.replace("font-normal text-gray-900", "").replace("dark:text-gray-100", "")} ${ADMIN_VALUE_CLASS} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`} />
+                  </div>
+                </div>
+                <p id="exam-duration-hint" className="text-xs text-gray-600 dark:text-gray-400">Tối thiểu {plan.minimumDurationMinutes} phút cho {form.count} câu hỏi.</p>
+              </section>
             </div>
-            <div>
-              <label htmlFor="exam-title" className={labelClass}>Tên đề <span className="font-normal text-gray-500 dark:text-gray-400">(tùy chọn)</span></label>
-              <input id="exam-title" type="text" value={form.title} placeholder="Ví dụ: Ôn tập chủ đề gia đình" onChange={event => setForm(previous => ({ ...previous, title: event.target.value }))} className={fieldClass} />
-            </div>
-            <div>
-              <label htmlFor="exam-source" className={labelClass}>Cách tạo câu hỏi</label>
-              <select id="exam-source" value={form.method} onChange={event => setForm(previous => ({ ...previous, method: event.target.value }))} className={fieldClass}>
-                <option value="AUTO">Tự động (đề xuất)</option>
-                <option value="AI">Tạo mới bằng AI</option>
-                <option value="DATABASE">Dùng câu hỏi có sẵn</option>
-              </select>
-            </div>
-            <fieldset>
-              <legend className={labelClass}>Số câu hỏi</legend>
-              <div className="grid grid-cols-3 gap-2">
-                {examPolicy.questionCountOptions.map(count => <button key={count} type="button" aria-pressed={form.count === count} onClick={() => setForm(previous => ({ ...previous, count, duration: getExamPlan(count).minimumDurationMinutes }))} className={choiceClass(form.count === count)}>{count} câu</button>)}
-              </div>
-              <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">Từ {examPolicy.minQuestions} đến {examPolicy.maxQuestions} câu mỗi đề.</p>
-            </fieldset>
-            <div>
-              <label htmlFor="exam-duration" className={labelClass}>Thời gian làm bài</label>
-              <div className="relative">
-                <input id="exam-duration" type="number" min={plan.minimumDurationMinutes} max={examPolicy.maxDurationMinutes} step="1" required value={form.duration} onChange={event => setForm(previous => ({ ...previous, duration: event.target.value }))} aria-describedby="exam-duration-hint" className={`${fieldClass} pr-16`} />
-                <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-sm text-gray-500 dark:text-gray-400">phút</span>
-              </div>
-              <p id="exam-duration-hint" className="mt-2 text-xs leading-relaxed text-gray-600 dark:text-gray-400">Đề {form.count} câu cần ít nhất {plan.minimumDurationMinutes} phút. Bạn có thể tăng thêm.</p>
-            </div>
-          </div>
-          <aside aria-label="Cơ cấu đề dự kiến" className="border-t border-study-border pt-5 dark:border-gray-700 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-            <h2 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Cơ cấu đề</h2>
-            <dl className="divide-y divide-data-divider text-sm">
-              {examPolicy.types.map(type => <div key={type} className="flex items-center justify-between gap-3 py-2.5 first:pt-0">
-                <dt className="text-gray-600 dark:text-gray-300">{examPolicy.labels[type]}</dt>
-                <dd className="shrink-0 font-medium text-gray-900 dark:text-gray-100">{plan.distribution[type]} câu <span className="ml-1 text-xs font-normal text-gray-500 dark:text-gray-400">{examPolicy.ratios[type]}%</span></dd>
-              </div>)}
-            </dl>
-            <p className="mt-3 text-xs leading-relaxed text-gray-600 dark:text-gray-400">Trong phần chọn nhiều: {plan.multipleSelections[2]} câu chọn 2 đáp án, {plan.multipleSelections[3]} câu chọn 3 đáp án.</p>
-          </aside>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-study-border pt-4 dark:border-gray-700 lg:col-span-2">
-            <p className="text-sm text-gray-600 dark:text-gray-400">{form.count} câu · {form.duration || plan.minimumDurationMinutes} phút</p>
-            <button type="submit" disabled={generating || loadingTopics} aria-busy={generating} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-admin-accent-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-admin-accent-700 disabled:cursor-wait disabled:opacity-60">
+            <aside aria-label="Cơ cấu đề dự kiến" className="border-t border-study-border bg-study-sidebar/50 p-4 dark:border-gray-700 dark:bg-gray-900/30 sm:p-5 lg:border-l lg:border-t-0">
+              <h2 className="text-sm font-semibold text-gray-950 dark:text-white">Phân bố câu hỏi</h2>
+              <dl className="mt-4 space-y-4 text-sm">
+                {examPolicy.types.map(type => <div key={type}>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-gray-600 dark:text-gray-300">{examPolicy.labels[type]}</dt>
+                    <dd className={ADMIN_VALUE_CLASS}>{plan.distribution[type]} câu</dd>
+                  </div>
+                  <div aria-hidden="true" className="mt-2 h-1 overflow-hidden rounded-full bg-study-border/60 dark:bg-gray-700">
+                    <div className="h-full rounded-full bg-admin-accent-500 dark:bg-admin-accent-400" style={{ width: `${plan.distribution[type] / form.count * 100}%` }} />
+                  </div>
+                </div>)}
+              </dl>
+              <p className="mt-4 border-t border-data-divider pt-3 text-xs leading-relaxed text-gray-600 dark:text-gray-400">Chọn nhiều: {plan.multipleSelections[2]} câu chọn 2 đáp án và {plan.multipleSelections[3]} câu chọn 3 đáp án.</p>
+            </aside>
+          </fieldset>
+          <div className="flex flex-col gap-3 border-t border-study-border bg-study-sidebar/30 p-4 dark:border-gray-700 dark:bg-gray-900/20 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <p role="status" className="text-sm text-gray-600 dark:text-gray-400">{generating ? "Đang chuẩn bị câu hỏi, vui lòng chờ…" : `${form.count} câu hỏi · ${form.duration || plan.minimumDurationMinutes} phút`}</p>
+            <button type="submit" disabled={generating || loadingTopics || (form.examType === "TOPIC" && !form.topicId)} aria-busy={generating} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-admin-highlight-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-admin-highlight-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-admin-accent-600 dark:hover:bg-admin-accent-700">
               {generating && <RotateCw aria-hidden="true" className="h-4 w-4 animate-spin" />}{generating ? "Đang tạo đề…" : "Tạo đề thi"}
             </button>
           </div>
@@ -182,8 +198,8 @@ export default function AdminExamGeneratePage() {
       </div>
 
 
-      {showPreviewModal && recentGeneratedExam && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="max-w-3xl w-full max-h-[85vh] rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-sidebar dark:bg-[#18232c] shadow-2xl flex flex-col overflow-hidden">
+      {showPreviewModal && recentGeneratedExam && <div role="dialog" aria-modal="true" aria-labelledby="generated-exam-title" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+          <div className="max-w-3xl w-full max-h-[85vh] rounded-2xl border border-study-border dark:border-gray-700 bg-study-sidebar dark:bg-[#18232c] shadow-2xl flex flex-col overflow-hidden">
 
             <div className="p-5 border-b border-study-border dark:border-gray-800 flex items-center justify-between bg-study-surface dark:bg-gray-900">
               <div className="flex items-center gap-3">
@@ -191,7 +207,7 @@ export default function AdminExamGeneratePage() {
                   <FileQuestion className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-gray-950 dark:text-white">
+                  <h3 id="generated-exam-title" className="text-base font-semibold text-gray-950 dark:text-white">
                     {recentGeneratedExam.title}
                   </h3>
                   <p className="text-xs text-gray-500">
@@ -200,7 +216,7 @@ export default function AdminExamGeneratePage() {
                 </div>
               </div>
 
-              <button type="button" onClick={() => setShowPreviewModal(false)} className="p-2 rounded-xl text-gray-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer">
+              <button type="button" onClick={() => setShowPreviewModal(false)} aria-label="Đóng xem trước" className="p-2 rounded-xl text-gray-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>

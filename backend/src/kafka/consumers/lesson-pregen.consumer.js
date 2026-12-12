@@ -3,7 +3,8 @@ const kafka = require("../client");
 const { LEARNING_ACTIVITY_COMPLETED } = require("../topics");
 const wordQuestionRepository = require("../../repositories/word-question.repository");
 const { safeErrorSummary } = require("../../utils/safe-error");
-const consumer = kafka.consumer({
+const { createMonitoredConsumer, markMessageFailure } = require("../monitored-consumer");
+const consumer = createMonitoredConsumer(kafka, {
   groupId: "lesson-ai-pregen-group",
   sessionTimeout: 30000,
   heartbeatInterval: 3000,
@@ -47,6 +48,7 @@ async function runLessonAiPregenConsumer() {
           );
         }
       } catch (err) {
+        markMessageFailure(err);
         console.warn("[Kafka AI Pregen Warning]", safeErrorSummary(err));
         if (!(err instanceof SyntaxError)) throw err;
       }

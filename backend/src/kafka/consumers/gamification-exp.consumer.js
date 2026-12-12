@@ -2,7 +2,8 @@ const kafka = require("../client");
 const topics = require("../topics");
 const { safeErrorSummary } = require("../../utils/safe-error");
 const redisClient = require("../../config/redis");
-const consumer = kafka.consumer({
+const { createMonitoredConsumer, markMessageFailure } = require("../monitored-consumer");
+const consumer = createMonitoredConsumer(kafka, {
   groupId: "gamification-exp-group",
   allowAutoTopicCreation: true,
 });
@@ -52,6 +53,7 @@ async function startGamificationExpConsumer() {
           `[Kafka Consumer: Gamification Xong] User ID: ${userId} được cộng +${expGained} EXP | Tổng EXP: ${newTotalExp} (Cấp độ: ${level}) | Đã đồng bộ Bảng xếp hạng tuần`,
         );
       } catch (err) {
+        markMessageFailure(err);
         console.error(
           "[Kafka Consumer: Gamification Error] Lỗi khi xử lý tích lũy EXP:",
           safeErrorSummary(err),

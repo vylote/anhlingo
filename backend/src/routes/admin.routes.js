@@ -17,7 +17,10 @@ const requireAdmin = (req, res, next) => {
   }
   next();
 };
+const dashboardController = require("../controllers/dashboard.controller");
 router.use(authMiddleware, requireAdmin);
+router.get("/dashboard", dashboardController.overview);
+router.get("/health", dashboardController.health);
 router.get("/users", userController.getUsers);
 router.get("/users/stats", userController.getUserStats);
 router.get("/roles", roleController.getAllRoles);
