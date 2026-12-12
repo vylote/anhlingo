@@ -1,5 +1,4 @@
 import ExamQuestionInput from "../components/ExamQuestionInput";
-import ExamTimingNotice from "../components/ExamTimingNotice";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDialog } from "../context/dialogContext";
@@ -13,7 +12,7 @@ const PAGE_SIZE = 10;
 export default function PlacementTestPage() {
   const navigate = useNavigate();
   const {
-    openDialog
+    openDialog, dismissDialog
   } = useDialog();
   const dispatch = useDispatch();
   const [examId, setExamId] = useState(null);
@@ -22,6 +21,8 @@ export default function PlacementTestPage() {
   const [answers, setAnswers] = useState({});
   const [loadError, setLoadError] = useState("");
   const [pageLoading, setPageLoading] = useState(false);
+  const [focusLimitReached, setFocusLimitReached] = useState(false);
+  const forcedPayloadRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
   const [visitedQuestionIds, setVisitedQuestionIds] = useState({});
@@ -109,6 +110,7 @@ export default function PlacementTestPage() {
     };
   }, [applyPageData]);
   const handleSelect = (questionId, option) => {
+    if (focusLimitReached || forcedPayloadRef.current) return;
     setAnswers(prev => {
       const next = {
         ...prev
@@ -204,11 +206,12 @@ export default function PlacementTestPage() {
       return () => clearTimeout(timer);
     }
   }, [currentPage, highlightQuestion]);
-  const handleSubmit = useCallback(async () => {
+  const handleSubmit = useCallback(async (auto = false) => {
     if (!sessionInfo || !examId || sessionActionRef.current || resultRef.current) return;
     const totalElements = currentPage?.totalElements ?? 0;
     const answeredCount = Object.keys(answers).length;
-    if (answeredCount < totalElements) {
+    if (auto) dismissDialog();
+    if (!auto && !forcedPayloadRef.current && answeredCount < totalElements) {
       const choice = await openDialog({
         title: "Nộp bài khi còn câu chưa trả lời?",
         message: `Bạn đã trả lời ${answeredCount}/${totalElements} câu.`,
@@ -230,11 +233,13 @@ export default function PlacementTestPage() {
       selected_option
     }));
     try {
-      const response = await api.post(`/exams/${examId}/submit`, {
+      const payload = forcedPayloadRef.current || {
         session_id: sessionInfo.session_id,
         answers: answerList,
         timezone_offset: getBackendTimezoneOffset()
-      });
+      };
+      if (auto) forcedPayloadRef.current = payload;
+      const response = await api.post(`/exams/${examId}/submit`, payload);
       resultRef.current = response.data?.result;
       setResult(resultRef.current);
     } catch (error) {
@@ -243,7 +248,7 @@ export default function PlacementTestPage() {
       sessionActionRef.current = false;
       setSubmitting(false);
     }
-  }, [sessionInfo, examId, answers, currentPage, openDialog]);
+  }, [sessionInfo, examId, answers, currentPage, openDialog, dismissDialog]);
   if (loadError && !sessionInfo) {
     return <ExamLayout title="Lỗi" onExit={() => navigate(-1)}>
         <p className="text-sm text-red-500 py-10 text-center">{loadError}</p>
@@ -336,8 +341,7 @@ export default function PlacementTestPage() {
   const answeredCountThisPage = pageQuestions.filter(q => answers[q.id]).length;
   const totalAnsweredCount = Object.keys(answers).length;
   const progressPercent = totalElements > 0 ? Math.round(totalAnsweredCount / totalElements * 100) : 0;
-  return <ExamLayout focusSessionId={submitting ? null : sessionInfo?.session_id} title="Bài kiểm tra đầu vào" onExit={handleExit}>
-      <div className="mx-auto mb-4 max-w-4xl"><ExamTimingNotice /></div>
+  return <ExamLayout onFocusLimitReached={() => { setFocusLimitReached(true); return handleSubmit(true); }} focusSessionId={submitting ? null : sessionInfo?.session_id} title="Bài kiểm tra đầu vào" onExit={handleExit}>
       <div className="max-w-[1200px] mx-auto text-left">
 
         <div className="bg-white dark:bg-gray-800/90 border border-gray-200/90 dark:border-gray-700/80 rounded-2xl p-4 sm:p-5 mb-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -390,7 +394,7 @@ export default function PlacementTestPage() {
                     {q.question_text}
                   </p>
 
-                  <ExamQuestionInput question={q} value={answers[q.id] || ""} disabled={submitting} onChange={value => handleSelect(q.id, value)} />
+                  <ExamQuestionInput question={q} value={answers[q.id] || ""} disabled={submitting || focusLimitReached} onChange={value => handleSelect(q.id, value)} />
                 </div>;
           })}
 

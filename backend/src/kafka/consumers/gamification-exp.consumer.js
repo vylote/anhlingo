@@ -17,7 +17,7 @@ function calculateExpGained(activityType, score = 0) {
       return Math.max(20, Math.round(Number(score) * 10));
     }
     case "FLASHCARD_REVIEWED": {
-      return 15;
+      return 0;
     }
     default:
       return 25;
@@ -42,6 +42,7 @@ async function startGamificationExpConsumer() {
           `\n[Kafka Consumer: Gamification] Nhận sự kiện từ Topic: ${topic} | Partition: ${partition} | Offset: ${message.offset}`,
         );
         const expGained = calculateExpGained(activityType, score);
+        if (expGained === 0) return;
         const userExpKey = `user:exp:${userId}`;
         const newTotalExp = await redisClient.incrBy(userExpKey, expGained);
         const leaderboardKey = "leaderboard:weekly";

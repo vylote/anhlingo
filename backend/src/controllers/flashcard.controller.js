@@ -1,3 +1,4 @@
+const AppException = require("../exceptions/app.exception");
 const streakService = require("../services/streak.service");
 const flashcardService = require("../services/flashcard.service");
 const ApiResponse = require("../common/api-response");
@@ -40,13 +41,14 @@ class FlashcardController {
     try {
       const userId = req.user.id;
       const id = parseBoundedInteger(req.params.id);
-      const { status, timezone_offset } = req.body || {};
+      const { status, remembered, timezone_offset } = req.body || {};
+      if (remembered !== undefined && typeof remembered !== "boolean") throw new AppException(ApplicationCode.INVALID_DATA);
       const timezoneOffset =
         timezone_offset === undefined || timezone_offset === null
           ? null
           : parseTimezoneOffset(timezone_offset);
 
-      const flashcard = await flashcardService.updateStatus(userId, id, status);
+      const flashcard = await flashcardService.updateStatus(userId, id, remembered === undefined ? status : remembered);
 
       let streakData = null;
 

@@ -30,6 +30,7 @@
 - [Kiểm tra đầu vào](flows/LUONG_KIEM_TRA_DAU_VAO.md)
 - [Lộ trình học](flows/LUONG_LO_TRINH_HOC.md)
 - [Bài học](flows/LUONG_BAI_HOC.md)
+- [Ôn từ vựng bằng flashcard](flows/LUONG_ON_TU_VUNG_FLASHCARD.md)
 - [Nghe và đọc từ vựng](flows/LUONG_DOC_TU_VUNG.md)
 - [Tra từ điển](flows/LUONG_TRA_TU_DIEN.md)
 - [Luyện đề](flows/LUONG_LUYEN_DE.md)

@@ -1,3 +1,6 @@
+import toast from "react-hot-toast";
+import flashcardPolicy from "../../../shared/flashcard-policy.json";
+import { Volume2 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { useDispatch } from "react-redux";
 import { setStreak, fetchStreakWeek } from "../store/slice/streakSlice";
@@ -44,7 +47,7 @@ export default function DailyFlashcardReview({
     setIsSubmitting(true);
     try {
       const response = await api.put(`/flashcards/${currentCard.id}`, {
-        status: targetStatus,
+        remembered: targetStatus === "MASTERED",
         timezone_offset: getBackendTimezoneOffset()
       });
       if (response.data?.result?.streak) {
@@ -52,10 +55,17 @@ export default function DailyFlashcardReview({
         dispatch(fetchStreakWeek());
         setStreakInfo(response.data.result.streak);
       }
+      const reviewed = response.data?.result?.flashcard;
+      if (reviewed?.status === "MASTERED") {
+        toast.success(`Đã thuộc từ ${currentCard.word.word}.`);
+      } else if (reviewed?.next_review_at) {
+        const nextReview = new Date(reviewed.next_review_at).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+        toast.success(`${reviewed.repetition}/${flashcardPolicy.masteryRepetitions} lần nhớ liên tiếp. Ôn lại lúc ${nextReview}.`);
+      }
       setIsFlipped(false);
       setCurrentIndex(prev => prev + 1);
     } catch (error) {
-      setLoadError(error.response?.data?.message || "Không thể cập nhật tiến độ, vui lòng thử lại.");
+      toast.error(error.response?.data?.message || "Không thể cập nhật tiến độ, vui lòng thử lại.", { id: `flashcard-review-${currentCard.id}` });
     } finally {
       setIsSubmitting(false);
     }
@@ -232,8 +242,8 @@ export default function DailyFlashcardReview({
             <button type="button" onClick={e => {
             e.stopPropagation();
             playAudio(word.word);
-          }} className="w-11 h-11 rounded-2xl bg-gray-100 dark:bg-gray-700/80 hover:bg-[#58cc02] text-gray-600 dark:text-gray-300 hover:text-white flex items-center justify-center text-lg active:scale-90 transition-all shadow-2xs cursor-pointer group-hover:bg-[#58cc02]/10 group-hover:text-[#58cc02]" title="Phát âm (Phím A)">
-              🔊
+          }} className="w-11 h-11 rounded-2xl bg-gray-100 dark:bg-gray-700/80 hover:bg-[#58cc02] text-gray-600 dark:text-gray-300 hover:text-white flex items-center justify-center text-lg active:scale-90 transition-all shadow-2xs cursor-pointer group-hover:bg-[#58cc02]/10 group-hover:text-[#58cc02]" aria-label="Nghe phát âm" title="Phát âm (Phím A)">
+              <Volume2 aria-hidden="true" className="h-5 w-5" />
             </button>
           </div>
 
@@ -248,7 +258,6 @@ export default function DailyFlashcardReview({
                   </div>}
               </div> : <div>
                 <span className="text-xs font-extrabold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2 flex items-center justify-center gap-1.5">
-                  <span>🇻🇳</span> Ý nghĩa tiếng Việt
                 </span>
                 <p className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white leading-relaxed mb-4 max-w-md mx-auto">
                   {word.meaning_vi}
@@ -263,7 +272,6 @@ export default function DailyFlashcardReview({
 
           <div className="text-center pt-2 border-t border-gray-100 dark:border-gray-700/50">
             <span className="text-xs font-bold text-gray-400 dark:text-gray-500 inline-flex items-center gap-1.5">
-              <span>💡</span>
               <span>{!isFlipped ? "Chạm thẻ hoặc phím Space để xem nghĩa" : "Chạm thẻ để lật lại từ vựng"}</span>
             </span>
           </div>
@@ -297,8 +305,5 @@ export default function DailyFlashcardReview({
           </div>
         </div>}
 
-      {loadError && <p className="text-xs text-red-500 dark:text-red-400 mt-3 text-center">
-          {loadError}
-        </p>}
     </div>;
 }

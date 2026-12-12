@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import focusPolicy from "../../../shared/exam-focus-policy.json";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
+const FocusContext = createContext(null);
 const STORAGE_PREFIX = "exam_focus_departures:";
-const FOCUS_SETTLE_MS = 250;
+const FOCUS_SETTLE_MS = focusPolicy.focusSettleMs;
 
 function readCount(key) {
   try {
@@ -12,12 +14,13 @@ function readCount(key) {
   }
 }
 
-export default function ExamFocusWarning({ sessionId }) {
+export function ExamFocusProvider({ sessionId, onLimitReached, children }) {
+  const submittedSession = useRef(null);
   const storageKey = `${STORAGE_PREFIX}${sessionId}`;
-  const [count, setCount] = useState(() => readCount(storageKey));
-  const [dismissedCount, setDismissedCount] = useState(() => readCount(storageKey));
-
+  const [state, setState] = useState(() => ({ key: storageKey, count: readCount(storageKey) }));
+  const count = state.key === storageKey ? state.count : readCount(storageKey);
   useEffect(() => {
+    if (!sessionId) return;
     let away = false;
     let resumeTimer = null;
     const cancelResume = () => {
@@ -26,7 +29,9 @@ export default function ExamFocusWarning({ sessionId }) {
     };
     const leave = () => {
       cancelResume();
+      if (away) return;
       away = true;
+      setState(previous => ({ key: storageKey, count: (previous.key === storageKey ? previous.count : readCount(storageKey)) + 1 }));
     };
     const resume = () => {
       cancelResume();
@@ -35,7 +40,6 @@ export default function ExamFocusWarning({ sessionId }) {
         resumeTimer = null;
         if (!away || document.visibilityState !== "visible" || !document.hasFocus()) return;
         away = false;
-        setCount(value => value + 1);
       }, FOCUS_SETTLE_MS);
     };
     const visibility = () => {
@@ -51,22 +55,25 @@ export default function ExamFocusWarning({ sessionId }) {
       window.removeEventListener("blur", leave);
       window.removeEventListener("focus", resume);
     };
-  }, []);
+  }, [sessionId, storageKey]);
 
   useEffect(() => {
-    try {
-      sessionStorage.setItem(storageKey, String(count));
-    } catch {
-      return;
-    }
-  }, [storageKey, count]);
+    if (!sessionId) return;
+    try { sessionStorage.setItem(storageKey, String(count)); } catch { return; }
+  }, [sessionId, storageKey, count]);
+  useEffect(() => {
+    if (!sessionId || count < focusPolicy.maxDepartures || submittedSession.current === storageKey || !onLimitReached) return;
+    submittedSession.current = storageKey;
+    Promise.resolve(onLimitReached()).catch(() => {});
+  }, [sessionId, storageKey, count, onLimitReached]);
+  return <FocusContext.Provider value={sessionId ? count : null}>{children}</FocusContext.Provider>;
+}
 
-  if (count <= dismissedCount) return null;
-  return <div role="alert" className="sticky top-0 z-20 mb-4 flex items-start justify-between gap-3 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950 shadow-sm dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
-    <div>
-      <p className="font-semibold">Bạn đã rời tab hoặc cửa sổ làm bài {count} lần.</p>
-      <p className="mt-1">Hãy tập trung vào bài thi. Thời gian vẫn tiếp tục chạy; đáp án được giữ nguyên.</p>
-    </div>
-    <button type="button" onClick={() => setDismissedCount(count)} aria-label="Đóng cảnh báo rời màn hình" className="shrink-0 rounded-lg px-2 py-1 font-medium hover:bg-amber-200 dark:hover:bg-amber-900">Đóng</button>
+export default function ExamFocusWarning({ persistent = false }) {
+  const count = useContext(FocusContext);
+  if (count === null || (!persistent && count === 0)) return null;
+  return <div role={count > 0 ? "alert" : undefined} className="rounded-xl border border-amber-400/50 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+    <p className="font-semibold">Số lần rời màn hình: <span className="tabular-nums">{count}/{focusPolicy.maxDepartures}</span></p>
+    <p className="mt-1">{count >= focusPolicy.maxDepartures ? "Đã đạt giới hạn rời màn hình. Bài được tự động nộp; nếu lỗi mạng, hãy thử nộp lại." : `Rời màn hình ${focusPolicy.maxDepartures} lần sẽ tự động nộp bài.`}</p>
   </div>;
 }

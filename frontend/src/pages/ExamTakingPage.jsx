@@ -1,5 +1,5 @@
+import ExamFocusWarning from "../components/ExamFocusWarning";
 import ExamQuestionInput from "../components/ExamQuestionInput";
-import ExamTimingNotice from "../components/ExamTimingNotice";
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { CircleCheck, CircleX, Target, Timer } from "lucide-react";
@@ -521,7 +521,7 @@ function ExamAttemptPage({
           })}
           </div>
 
-          <ExamTimingNotice />
+          <ExamFocusWarning persistent />
           <div className="pt-3 border-t border-gray-200 dark:border-gray-800 text-xs text-gray-600 dark:text-gray-400 space-y-2 leading-relaxed mt-auto">
             <div className="flex items-center gap-2">
               <span className="w-3.5 h-3.5 rounded-md bg-[#58cc02] inline-flex items-center justify-center text-[9px] text-white font-black shadow-2xs">✓</span>
@@ -556,7 +556,7 @@ function ExamAttemptPage({
     }
     return "text-gray-900 dark:text-white";
   }
-  return <ExamLayout focusSessionId={submitting ? null : sessionInfo?.session_id} title={examDetails?.id === id ? examDetails.title : `Đề thi #${id}`} onExit={handleExit} rightSidebar={examRightSidebar} headerCenter={<div className="flex w-full items-center gap-2 sm:gap-3">
+  return <ExamLayout onFocusLimitReached={() => handleSubmit(true)} focusSessionId={submitting ? null : sessionInfo?.session_id} title={examDetails?.id === id ? examDetails.title : `Đề thi #${id}`} onExit={handleExit} rightSidebar={examRightSidebar} headerCenter={<div className="flex w-full items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700 dark:text-gray-300 shrink-0">
             <span>Tiến độ:</span>
             <span className="text-[#58cc02] font-black">{totalAnsweredCount}/{totalElements}</span>

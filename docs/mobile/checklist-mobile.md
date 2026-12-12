@@ -66,7 +66,7 @@ Tích hợp đúng [hướng dẫn đồng bộ](DONG_BO_BAI_HOC_MOBILE.md); dat
 - [ ] Lưu bản nháp native theo tài khoản/đề/phiên; không nhầm đây là API đồng bộ đáp án đề thi giữa thiết bị.
 - [ ] Chặn double-click nộp, giữ payload khi retry; xử lý backend đã lưu nhưng response mất. Không tạo phiên mới để retry bài cũ.
 - [ ] Hết giờ gửi nộp và khóa sửa; thoát chủ động mới xác nhận hủy, không tự cancel khi pause/rotation/onDestroy.
-- [ ] Cảnh báo rời app nếu áp dụng: gộp lifecycle hợp lý, giữ số lần theo phiên; không tự trừ điểm/hủy vì backend chưa quy định.
+- [ ] Nếu áp dụng giới hạn rời app, dùng shared/exam-focus-policy.json (hiện 3 lần): gộp lifecycle tránh đếm trùng, giữ số lần theo phiên; đạt ngưỡng nộp đáp án hiện có không hỏi xác nhận, không tự trừ điểm/hủy. Retry mạng phải giữ nguyên payload. Đây là chính sách client, chưa có xác thực số lần rời ở backend.
 
 ## P1 — Kết quả, lịch sử và AI
 
@@ -115,3 +115,12 @@ Tích hợp đúng [hướng dẫn đồng bộ](DONG_BO_BAI_HOC_MOBILE.md); dat
 - [ ] Minh chứng các luồng P0/P1 trên thiết bị thật hoặc emulator, gồm mất mạng và đổi tài khoản.
 - [ ] So sánh ảnh với web mobile cùng dữ liệu/theme; cập nhật checklist theo bằng chứng thực tế.
 - [ ] Ghi rõ phần chưa làm, không dùng biên bản web làm bằng chứng Android đã chạy đúng.
+
+## Cập nhật lịch flashcard theo giờ — bản BTL
+
+- [ ] PUT /flashcards/:id gửi remembered=true/false và timezone_offset; ngừng dùng MASTERED làm tên đánh giá ở client mới. API còn hỗ trợ status cũ để chuyển tiếp.
+- [ ] Đọc next_review_at từ backend để hiển thị giờ ôn; không quy đổi interval_days thành ngày chờ hoặc tự tính lịch native.
+- [ ] Đọc policy shared/flashcard-policy.json khi cần thông tin hiển thị: 4 lần nhớ liên tiếp, quy đổi theo giờ, tối đa 6 giờ; bỏ điều kiện 21 ngày.
+- [ ] MASTERED và next_review_at=null nghĩa là kết thúc ôn của bản BTL. Không tự lập lịch lần 5.
+- [ ] Kiểm tra thẻ mới: lịch 1h → 6h → 6h → lần 4 MASTERED; Chưa nhớ reset chuỗi; cập nhật trước hạn bị từ chối.
+- [ ] Backend môi trường mobile đã chạy docs/backend/database/migrations/20261212_120000_flashcard_hourly_schedule.sql cho thẻ cũ.

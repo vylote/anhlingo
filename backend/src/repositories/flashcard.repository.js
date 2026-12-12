@@ -1,3 +1,4 @@
+const { masteredExp } = require("../../../shared/flashcard-policy.json");
 const {
   mapSeries
 } = require("../utils/async-series");
@@ -6,9 +7,7 @@ const wordRepository = require("./word.repository");
 const db = require("../config/db");
 const Flashcard = require("../models/flashcard.model");
 const Word = require("../models/word.model");
-const {
-  supermemo
-} = require("supermemo");
+const { calculateFlashcardSchedule } = require("../utils/flashcard-schedule");
 class FlashcardRepository {
   async bulkInsertNew(userId, topicId, wordItems, client = db) {
     await mapSeries(wordItems, async w => {
@@ -77,27 +76,26 @@ class FlashcardRepository {
       `, [id, userId]);
       const card = rows[0];
       if (!card) return null;
-      if (!card.is_due) return {
+      if (!card.is_due || card.status === "MASTERED") return {
         notDue: true
       };
-      const schedule = supermemo({
-        repetition: card.repetition,
-        interval: card.interval_days,
-        efactor: Number(card.ease_factor)
-      }, quality);
-      const status = schedule.repetition >= 4 && schedule.interval >= 21 ? "MASTERED" : "LEARNING";
+      const schedule = calculateFlashcardSchedule(card, quality);
+      const status = schedule.status;
       const updated = await client.query(`
         UPDATE flashcards
-        SET status = $1,
+        SET status = $1::text,
             repetition = $2,
             interval_days = $3,
             ease_factor = $4,
             last_reviewed = CURRENT_TIMESTAMP,
-            next_review_at = CURRENT_TIMESTAMP + ($5 * INTERVAL '1 day')
+            next_review_at = CASE WHEN $1::text = 'MASTERED' THEN NULL ELSE CURRENT_TIMESTAMP + ($5 * INTERVAL '1 hour') END
         WHERE id = $6 AND user_id = $7
         RETURNING id, user_id, word_id, topic_id, status, last_reviewed,
                   repetition, interval_days, ease_factor, next_review_at;
-      `, [status, schedule.repetition, schedule.interval, schedule.efactor, schedule.interval, id, userId]);
+      `, [status, schedule.repetition, schedule.interval, schedule.efactor, schedule.intervalHours, id, userId]);
+      if (status === "MASTERED") {
+        await client.query("INSERT INTO flashcard_mastery_rewards(user_id,word_id,exp) VALUES($1,$2,$3) ON CONFLICT(user_id,word_id) DO NOTHING", [userId, card.word_id, masteredExp]);
+      }
       return updated.rows[0] ? new Flashcard(updated.rows[0]) : null;
     });
   }
