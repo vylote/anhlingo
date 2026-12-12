@@ -1,0 +1,71 @@
+@startuml
+title Ôn từ vựng bằng flashcard
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam conditionStyle InsideDiamond
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+
+|Học viên|
+start
+:Chọn ôn ngẫu nhiên hoặc theo chủ đề;
+|Backend|
+if (Ôn ngẫu nhiên?) then (Có)
+  :Ưu tiên chủ đề có thẻ chưa thuộc đã đến hạn;
+  if (Chọn được chủ đề?) then (Có)
+  else (Không)
+    :Chọn chủ đề còn từ chưa tạo flashcard;
+  endif
+else (Không)
+  :Kiểm tra chủ đề được chọn;
+endif
+:Khóa theo tài khoản và chủ đề trong transaction;
+:Lấy thẻ chưa MASTERED đã đến hạn, theo ID tăng dần;
+if (Có thẻ đến hạn?) then (Có)
+  :Dùng lại các thẻ đến hạn;
+else (Không)
+  :Tạo thẻ từ những từ tài khoản chưa sở hữu;
+endif
+:Trả bộ ôn theo số lượng cấu hình;
+|Web|
+if (Có thẻ để ôn?) then (Có)
+  repeat
+    :Hiển thị mặt trước của thẻ;
+    |Học viên|
+    :Nghe phát âm nếu cần và lật thẻ xem nghĩa;
+    :Chọn Cần ôn thêm hoặc Nhớ được;
+    |Web|
+    :Gửi đánh giá và múi giờ;
+    |Backend|
+    :Khóa thẻ và kiểm tra quyền sở hữu, lịch ôn;
+    if (Thẻ được phép đánh giá?) then (Có)
+      :Tính lịch SM-2 theo đánh giá;
+      if (Đã nhớ 4 lần liên tiếp?) then (Có)
+        :Đặt MASTERED và kết thúc lịch hẹn;
+        :Ghi thưởng 15 EXP nếu tài khoản và từ chưa được thưởng;
+      else (Không)
+        :Đặt LEARNING và hẹn ôn theo giờ, tối đa 6 giờ;
+      endif
+      :Lưu trạng thái và lịch ôn trong transaction;
+      :Thử đồng bộ phần thưởng EXP còn chờ;
+      if (Đạt mục tiêu ôn trong ngày?) then (Có)
+        :Ghi nhận hoạt động streak theo múi giờ;
+      endif
+      :Trả kết quả cập nhật;
+      |Web|
+      :Thông báo kết quả và chuyển thẻ;
+    else (Không)
+      :Trả lỗi tương ứng;
+      |Web|
+      :Giữ thẻ và hiển thị thông báo;
+      stop
+    endif
+  repeat while (Còn thẻ trong bộ ôn?) is (Có) not (Không)
+  :Hiển thị hoàn thành lượt ôn;
+else (Không)
+  :Thông báo không có thẻ phù hợp;
+endif
+stop
+
+@enduml

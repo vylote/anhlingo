@@ -1,0 +1,58 @@
+@startuml
+title Xem và mở khóa lộ trình học
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam conditionStyle InsideDiamond
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+
+|Học viên|
+start
+:Mở lộ trình học;
+|Web|
+:Gửi yêu cầu tải lộ trình;
+|Backend|
+:Lấy tài khoản, mục tiêu, trình độ và tiến độ;
+if (Đã chọn mục tiêu?) then (Có)
+else (Không)
+  |Web|
+  :Hiển thị lựa chọn mục tiêu;
+  |Học viên|
+  :Chọn mục tiêu học;
+  |Web|
+  :Gửi yêu cầu lưu mục tiêu;
+  |Backend|
+  :Lưu mục tiêu và giữ nguyên kết quả học;
+endif
+:Lọc chủ đề gắn mục tiêu và có độ khó không vượt trình độ;
+:Sắp theo độ khó, order_index và ID tăng dần;
+:Lấy trọng số và ngưỡng mở khóa từ cấu hình;
+if (Có chủ đề phù hợp?) then (Có)
+  while (Còn chủ đề chưa xử lý?) is (Có)
+    :Lấy chủ đề tiếp theo;
+    :Lấy tỉ lệ từ MASTERED, điểm thi và điểm bài học cao nhất;
+    :Tính phần trăm thành thạo theo trọng số;
+    if (Là chủ đề đầu tiên?) then (Có)
+      :Đánh dấu mở khóa;
+    else (Không)
+      if (Chủ đề liền trước đạt ngưỡng?) then (Có)
+        :Đánh dấu mở khóa;
+      else (Không)
+        :Đánh dấu khóa;
+      endif
+    endif
+  endwhile (Không)
+  :Trả lộ trình cùng tiến độ và trạng thái khóa;
+  |Web|
+  :Hiển thị các chủ đề và phần trăm thành thạo;
+  :Hiển thị Bài học, Ôn từ vựng và Luyện đề trong mỗi chủ đề;
+  |Học viên|
+  :Chọn phần học trong chủ đề đã mở;
+else (Không)
+  |Web|
+  :Thông báo chưa có nội dung phù hợp;
+endif
+stop
+
+@enduml

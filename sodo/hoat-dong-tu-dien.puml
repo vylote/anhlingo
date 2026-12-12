@@ -1,0 +1,64 @@
+@startuml
+title Tra cứu từ điển
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam conditionStyle InsideDiamond
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+
+|Học viên|
+start
+:Nhập từ tiếng Anh hoặc nghĩa tiếng Việt;
+|Web|
+:Chờ ngừng nhập và gửi truy vấn;
+|Backend|
+:Chuẩn hóa Unicode và khoảng trắng;
+if (Truy vấn hợp lệ?) then (Có)
+  :Tìm kết quả trong Redis;
+  if (Có kết quả cache?) then (Có)
+    :Lấy kết quả cache;
+  else (Không)
+    :Tìm từ tiếng Anh khớp chính xác trong database;
+    if (Có từ khớp?) then (Có)
+      :Lấy mục từ và các nghĩa riêng;
+    else (Không)
+      :Tra ngược nghĩa tiếng Việt bằng văn bản và trigram;
+      if (Có nghĩa phù hợp?) then (Có)
+        :Lấy tối đa 5 mục nghĩa phù hợp;
+      else (Không)
+        if (Đủ điều kiện tra nguồn ngoài?) then (Có)
+          :Gọi Merriam-Webster và dịch nghĩa tiếng Việt;
+          if (Có dữ liệu hợp lệ?) then (Có)
+            :Lưu mục từ vào database;
+          else (Không)
+            :Trả thông báo không tìm thấy hoặc lỗi tương ứng;
+            |Web|
+            :Hiển thị thông báo;
+            stop
+          endif
+        else (Không)
+          :Trả thông báo không tìm thấy;
+          |Web|
+          :Hiển thị không tìm thấy;
+          stop
+        endif
+      endif
+    endif
+    |Backend|
+    :Thử lưu kết quả vào cache;
+  endif
+  :Trả kết quả tra cứu;
+  |Web|
+  :Hiển thị từ, nghĩa, từ loại và phiên âm;
+  |Học viên|
+  :Xem kết quả và nghe phát âm nếu cần;
+  stop
+else (Không)
+  :Trả lỗi truy vấn;
+  |Web|
+  :Hiển thị lỗi;
+  stop
+endif
+
+@enduml

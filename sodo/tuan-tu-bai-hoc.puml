@@ -1,0 +1,87 @@
+@startuml
+title Lưu, tiếp tục và hoàn thành phiên bài học
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+hide footbox
+autonumber
+
+actor "Học viên" as U
+participant "Web A / Web B" as W
+participant "LessonController" as C
+participant "TopicLessonService" as S
+participant "Các repository bài học" as R
+database "PostgreSQL" as DB
+participant "Dịch vụ AI" as AI
+queue "Kafka" as K
+U -> W: Mở bài học theo chủ đề
+W -> C: Lấy bài học
+C -> S: getLesson(chủ đề, tài khoản)
+S -> R: Tìm phiên chưa hoàn thành
+R -> DB: Truy vấn lesson_sessions
+DB --> R: Phiên hoặc không có
+R --> S: Kết quả
+alt Có phiên đang học
+ S -> S: Dùng bộ bài và tiến độ đã lưu
+else Chưa có phiên
+ S -> R: Lấy từ và câu hỏi trong kho
+ R -> DB: Truy vấn dữ liệu chủ đề
+ DB --> R: Từ và câu hỏi
+ R --> S: Dữ liệu
+ opt Thiếu câu hỏi
+  S -> AI: Yêu cầu tạo câu hỏi
+  AI --> S: Câu hỏi hoặc lỗi
+  opt AI không tạo được nội dung
+   S -> S: Tạo câu hỏi dự phòng từ dữ liệu từ điển
+  end
+  S -> R: Lưu câu hỏi mới
+ end
+ S -> R: Tạo phiên, dùng lại phiên nếu đã được tạo đồng thời
+ R -> DB: Lưu bộ bài theo tài khoản/chủ đề
+ DB --> R: Phiên được lưu
+ R --> S: Phiên
+end
+S --> C: Bộ bài, sessionId, revision và tiến độ
+C --> W: Nội dung phiên, không kèm đáp án đúng
+W --> U: Khôi phục bước học hoặc bắt đầu bài
+loop Trong quá trình học
+ U -> W: Học từ, trả lời câu hỏi, luyện nói
+ W -> C: Lưu progress với sessionId và revision
+ C -> S: saveProgress(...)
+ S -> R: Lưu nếu phiên còn mở và revision khớp
+ R -> DB: Cập nhật có điều kiện
+ DB --> R: Kết quả cập nhật
+ R --> S: Revision mới hoặc xung đột
+ S --> C: Kết quả
+ C --> W: Xác nhận hoặc lỗi xung đột
+ alt Lưu thành công
+  W -> W: Giữ revision mới
+ else Xung đột
+  W --> U: Yêu cầu tải lại phiên
+ end
+end
+U -> W: Hoàn thành bài
+W -> C: Gửi phiên, đáp án và kết quả luyện nói
+C -> S: completeLesson(...)
+S -> R: Lấy phiên và đáp án từ database
+R -> DB: Truy vấn dữ liệu chấm bài
+DB --> R: Dữ liệu
+R --> S: Phiên và đáp án
+alt Phiên đã hoàn thành
+ S --> C: Kết quả đã lưu
+else Phiên đang học và dữ liệu hợp lệ
+ S -> S: Chấm câu hỏi và tính điểm luyện nói
+ S -> R: finishSession(...)
+ R -> DB: Khóa phiên; lưu lượt học và kết quả trong transaction
+ DB --> R: Kết quả, phân biệt lần hoàn thành đầu và gửi lại
+ R --> S: Kết quả
+ opt Lần hoàn thành đầu
+  S -> S: Ghi nhận streak
+  S ->> K: Sự kiện hoàn thành và từ cần ôn
+ end
+ S --> C: Điểm từng phần và điểm tổng
+end
+C --> W: Kết quả bài học
+W --> U: Hiển thị kết quả
+@enduml

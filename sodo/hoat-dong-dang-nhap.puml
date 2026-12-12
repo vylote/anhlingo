@@ -1,0 +1,71 @@
+@startuml
+title Hoạt động đăng nhập hệ thống
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam conditionStyle InsideDiamond
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+
+|Người dùng|
+start
+:Mở trang đăng nhập;
+:Nhập tên đăng nhập hoặc email và mật khẩu;
+
+|Web|
+:Kiểm tra các trường bắt buộc;
+
+while (Thiếu thông tin?) is (Có)
+  :Hiển thị lỗi;
+  |Người dùng|
+  :Bổ sung thông tin;
+  |Web|
+  :Kiểm tra lại;
+endwhile (Không)
+
+:Gửi yêu cầu đăng nhập;
+
+|Backend|
+:Tìm tài khoản theo tên đăng nhập hoặc email;
+
+if (Tài khoản tồn tại?) then (Có)
+  :So khớp mật khẩu với hash;
+
+  if (Mật khẩu khớp?) then (Có)
+    :Tạo JWT và mã phiên;
+    :Lưu phiên đăng nhập vào Redis;
+    :Đặt cookie HttpOnly và trả thông tin tài khoản;
+
+    |Web|
+    :Lưu thông tin tài khoản;
+
+    if (Là quản trị viên?) then (Có)
+      :Mở trang quản trị;
+    else (Không)
+      if (Đã có trình độ?) then (Có)
+        :Mở lộ trình học;
+      else (Không)
+        :Mở màn hình khai báo kinh nghiệm và mục tiêu học;
+      endif
+    endif
+
+    |Người dùng|
+    :Sử dụng hệ thống;
+    stop
+
+  else (Không)
+    :Trả lỗi sai thông tin đăng nhập;
+  endif
+
+else (Không)
+  :Trả lỗi sai thông tin đăng nhập;
+endif
+
+|Web|
+:Hiển thị thông báo đăng nhập thất bại;
+
+|Người dùng|
+:Kiểm tra lại thông tin;
+stop
+
+@enduml

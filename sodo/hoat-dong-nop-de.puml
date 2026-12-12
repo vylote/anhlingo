@@ -1,0 +1,56 @@
+@startuml
+title Nộp đề và nhận kết quả
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam conditionStyle InsideDiamond
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+
+|Web|
+start
+:Nhận yêu cầu nộp chủ động, hết giờ hoặc đủ 3 lần rời màn hình;
+:Chặn gửi nộp đồng thời và giữ đáp án hiện có;
+:Gửi mã phiên, đáp án và múi giờ;
+|Backend|
+:Kiểm tra đề, chủ sở hữu và trạng thái phiên;
+if (Phiên hợp lệ để nộp?) then (Có)
+  :Kiểm tra thời hạn theo giờ máy chủ và khoảng đệm cấu hình;
+  if (Còn trong thời hạn cho phép?) then (Có)
+    :Lấy đáp án gốc và chấm theo loại câu hỏi;
+    :Tính điểm thang 10 và chi tiết đúng, sai, bỏ trống;
+    :Bắt đầu transaction và khóa phiên làm bài;
+    :Kiểm tra lại trạng thái và thời hạn;
+    if (Phiên vẫn được phép nộp?) then (Có)
+      :Lưu đáp án, kết quả và thời gian làm bài;
+      :Đặt trạng thái phiên SUBMITTED và commit;
+      :Ghi nhận streak;
+      if (Là bài kiểm tra đầu vào?) then (Có)
+        :Xếp và cập nhật trình độ theo cấu hình;
+      endif
+      :Phát sự kiện kết quả và hoạt động học qua Kafka;
+      :Trả kết quả đã chấm;
+      |Web|
+      :Hiển thị điểm, số câu đúng sai và thời gian;
+      |Worker|
+      :Nhận sự kiện và tạo giải thích cho câu sai hoặc bỏ trống;
+      :Lưu phản hồi AI khi xử lý thành công;
+      |Web|
+      :Lấy phản hồi AI riêng và hiển thị khi có kết quả;
+      stop
+    else (Không)
+      |Backend|
+      :Kết thúc transaction theo trạng thái phiên, không tạo kết quả trùng;
+    endif
+  else (Không)
+    :Từ chối bài nộp quá thời hạn;
+  endif
+else (Không)
+  :Từ chối phiên không hợp lệ hoặc đã nộp;
+endif
+:Trả lỗi tương ứng;
+|Web|
+:Hiển thị thông báo; nếu phiên đã nộp thì tìm kết quả trong lịch sử;
+stop
+
+@enduml

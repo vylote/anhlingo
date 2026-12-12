@@ -1,0 +1,55 @@
+@startuml
+title Ghi nhận chuỗi ngày học
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam conditionStyle InsideDiamond
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+
+|Hệ thống học tập|
+start
+:Hoàn thành bài học, nộp đề hoặc đạt mục tiêu ôn flashcard;
+:Gọi ghi nhận hoạt động kèm tài khoản và múi giờ;
+|Backend|
+:Kiểm tra múi giờ;
+if (Múi giờ hợp lệ?) then (Có)
+  :Tính ngày địa phương từ giờ máy chủ và độ lệch múi giờ;
+  :Thêm streak_logs theo tài khoản và ngày;
+  note right
+    Ràng buộc duy nhất tài khoản/ngày.
+    Nếu đã ghi nhận thì không thêm bản ghi trùng.
+  end note
+  :Lấy danh sách ngày có hoạt động;
+  if (Đã học hôm nay?) then (Có)
+    :Đặt ngày bắt đầu đếm là hôm nay;
+    :Đánh dấu đã học hôm nay;
+  else (Không)
+    if (Đã học hôm qua?) then (Có)
+      :Đặt ngày bắt đầu đếm là hôm qua;
+      :Đánh dấu chưa học hôm nay;
+    else (Không)
+      :Chuỗi hiện tại bằng 0;
+      :Trả trạng thái chuỗi học;
+      |Web|
+      :Hiển thị chuỗi và lịch học;
+      stop
+    endif
+  endif
+  |Backend|
+  :Đặt số ngày liên tiếp bằng 0;
+  while (Có hoạt động ở ngày đang xét?) is (Có)
+    :Tăng số ngày liên tiếp lên 1;
+    :Lùi ngày đang xét về trước 1 ngày;
+  endwhile (Không)
+  :Trả chuỗi hiện tại và trạng thái học hôm nay;
+  |Web|
+  :Hiển thị chuỗi và lịch học;
+else (Không)
+  :Trả lỗi múi giờ;
+  |Web|
+  :Hiển thị thông báo tương ứng;
+endif
+stop
+
+@enduml

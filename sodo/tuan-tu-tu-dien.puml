@@ -1,0 +1,59 @@
+@startuml
+title Tra cứu từ điển Anh–Việt và Việt–Anh
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+hide footbox
+autonumber
+
+actor "Học viên" as U
+participant "Web" as W
+participant "WordController" as C
+participant "WordService" as S
+participant "WordRepository" as R
+database "PostgreSQL" as DB
+database "Redis" as Redis
+participant "Nguồn từ điển và dịch nghĩa" as External
+U -> W: Nhập từ tiếng Anh hoặc nghĩa tiếng Việt
+W -> C: Tra cứu sau khi ngừng nhập
+C -> S: searchWords(truy vấn)
+S -> S: Kiểm tra và chuẩn hóa truy vấn
+alt Truy vấn không hợp lệ
+ S --> C: Lỗi truy vấn
+else Truy vấn hợp lệ
+ S -> Redis: Đọc cache
+ Redis --> S: Kết quả hoặc cache miss/lỗi
+ alt Có kết quả cache
+  S -> S: Dùng dữ liệu cache
+ else Không có kết quả cache
+  S -> R: Tìm headword khớp, không phân biệt hoa/thường
+  R -> DB: Truy vấn mục từ và nghĩa riêng
+  DB --> R: Kết quả
+  R --> S: Kết quả
+  opt Không có headword khớp
+   S -> R: Tra ngược nghĩa tiếng Việt bằng văn bản/trigram
+   R -> DB: Tìm nghĩa có dấu hoặc không dấu
+   DB --> R: Các mục nghĩa phù hợp
+   R --> S: Tối đa 5 mục nghĩa
+  end
+  opt Chưa có kết quả và truy vấn đủ điều kiện dùng nguồn ngoài
+   S -> External: Tra tiếng Anh và dịch nghĩa
+   External --> S: Dữ liệu hoặc lỗi
+   opt Dữ liệu hợp lệ
+    S -> R: Lưu mục từ
+    R -> DB: Ghi dữ liệu
+    DB --> R: Xác nhận
+    R --> S: Mục từ đã lưu
+   end
+  end
+  opt Có kết quả hợp lệ
+   S -> Redis: Thử lưu cache
+   Redis --> S: Xác nhận hoặc lỗi cache
+  end
+ end
+ S --> C: Kết quả hoặc lỗi không tìm thấy
+end
+C --> W: Phản hồi tra cứu
+W --> U: Hiển thị kết quả hoặc thông báo
+@enduml
