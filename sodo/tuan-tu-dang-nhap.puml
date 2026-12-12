@@ -1,0 +1,43 @@
+@startuml
+title Đăng nhập hệ thống
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+hide footbox
+autonumber
+
+actor "Người dùng" as U
+participant "Web" as W
+participant "AuthController" as C
+participant "AuthService" as S
+participant "UserRepository" as R
+database "PostgreSQL" as DB
+database "Redis" as Redis
+U -> W: Nhập tài khoản và mật khẩu
+W -> C: Gửi yêu cầu đăng nhập
+C -> S: loginUser(thông tin)
+S -> R: Tìm theo username, nếu thiếu thì theo email
+R -> DB: Truy vấn tài khoản và vai trò
+DB --> R: Tài khoản hoặc không tìm thấy
+R --> S: Kết quả
+alt Không có tài khoản hoặc mật khẩu không khớp
+ S --> C: Lỗi thông tin đăng nhập
+ C --> W: Phản hồi lỗi
+ W --> U: Hiển thị thông báo
+else Xác thực đúng
+ S -> S: Kiểm tra chế độ bảo trì và vai trò
+ alt Đang bảo trì và không phải quản trị viên
+  S --> C: Lỗi bảo trì
+  C --> W: Phản hồi lỗi
+  W --> U: Hiển thị thông báo
+ else Được phép đăng nhập
+  S -> S: Tạo JWT và mã phiên
+  S -> Redis: Lưu phiên với thời hạn JWT
+  Redis --> S: Xác nhận
+  S --> C: Tài khoản, token và thời hạn
+  C --> W: Set-Cookie HttpOnly và thông tin tài khoản
+  W --> U: Mở trang quản trị, onboarding hoặc lộ trình
+ end
+end
+@enduml

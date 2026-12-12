@@ -1,0 +1,85 @@
+@startuml
+title Làm đề, nộp bài và nhận giải thích
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+hide footbox
+autonumber
+
+actor "Học viên" as U
+participant "Web" as W
+participant "ExamController" as C
+participant "ExamService" as S
+participant "ExamRepository" as R
+database "PostgreSQL" as DB
+queue "Kafka" as K
+participant "Worker" as Worker
+participant "Dịch vụ AI" as AI
+database "Redis phản hồi AI" as Cache
+U -> W: Chọn đề và bắt đầu
+W -> C: Bắt đầu hoặc khôi phục phiên đang lưu
+C -> S: Lấy phiên và câu hỏi
+S -> R: Dùng phiên còn hiệu lực hoặc tạo phiên mới
+R -> DB: Đọc/ghi exam_sessions và lấy câu hỏi
+DB --> R: Phiên và câu hỏi
+R --> S: Dữ liệu không kèm đáp án đúng
+S --> C: Phiên, thời điểm bắt đầu, thời lượng, câu hỏi
+C --> W: Dữ liệu làm đề
+loop Trong thời gian làm bài
+ U -> W: Trả lời hoặc chuyển câu
+ W -> W: Lưu đáp án trong sessionStorage và cập nhật đồng hồ
+ opt Rời tab/cửa sổ
+  W -> W: Đếm một lần mỗi đợt rời; hiển thị cảnh báo
+ end
+end
+alt Nộp chủ động
+ U -> W: Xác nhận nộp bài
+else Hết giờ hoặc đủ 3 lần rời màn hình
+ W -> W: Tự nộp đáp án hiện có
+end
+W -> C: Nộp session_id, answers và múi giờ
+C -> S: submitExam(...)
+S -> R: Lấy đề, phiên và đáp án gốc
+R -> DB: Truy vấn dữ liệu
+DB --> R: Dữ liệu
+R --> S: Dữ liệu
+S -> S: Kiểm tra quyền, trạng thái, thời hạn và chấm bài
+alt Dữ liệu hoặc phiên không hợp lệ
+ S --> C: Lỗi tương ứng
+ C --> W: Phản hồi lỗi
+else Hợp lệ ban đầu
+ S -> R: saveSubmission(...)
+ R -> DB: BEGIN; khóa phiên FOR UPDATE; kiểm tra lại trạng thái và thời hạn
+ alt Phiên vẫn hợp lệ
+  R -> DB: Lưu đáp án, điểm, thời gian; cập nhật SUBMITTED; COMMIT
+  DB --> R: Kết quả đã lưu
+  R --> S: SAVED
+  S -> S: Ghi nhận streak; xếp trình độ nếu là đề đầu vào
+  S ->> K: Sự kiện nộp đề và hoàn thành hoạt động
+  S --> C: Kết quả chấm
+  C --> W: Điểm và chi tiết bài làm
+  W --> U: Hiển thị kết quả
+  K ->> Worker: Sự kiện nộp đề
+  Worker -> AI: Giải thích câu sai/bỏ trống
+  AI --> Worker: Giải thích hoặc lỗi
+  Worker -> Cache: Lưu kết quả hoặc trạng thái xử lý
+  loop Web lấy phản hồi trong thời gian chờ
+   W -> C: Lấy phản hồi AI của phiên
+   C -> S: getAiFeedback(...)
+   S -> Cache: Đọc trạng thái và giải thích
+   Cache --> S: Kết quả
+   S --> C: Trạng thái và giải thích nếu có
+   C --> W: Phản hồi AI
+  end
+ else Đã nộp, đã hủy hoặc quá hạn
+  R -> DB: Kết thúc transaction; không tạo kết quả trùng
+  R --> S: Trạng thái từ chối
+  S --> C: Lỗi tương ứng
+  C --> W: Phản hồi lỗi
+ end
+end
+opt Mất mạng khi nộp hoặc phiên đã nộp
+ W -> W: Giữ đáp án để thử lại hoặc tìm kết quả đã lưu trong lịch sử
+end
+@enduml

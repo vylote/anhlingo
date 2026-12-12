@@ -1,0 +1,34 @@
+@startuml
+title Ghi nhận và đọc chuỗi ngày học
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+hide footbox
+autonumber
+
+participant "Luồng hoàn thành hoạt động học" as Activity
+participant "StreakService" as S
+participant "StreakRepository" as R
+database "PostgreSQL" as DB
+participant "Web" as W
+Activity -> S: recordActivity(tài khoản, timezone_offset)
+S -> S: Kiểm tra múi giờ và tính ngày địa phương
+S -> R: recordActivity(tài khoản, ngày, múi giờ)
+R -> DB: INSERT streak_logs ON CONFLICT DO NOTHING
+DB --> R: Đã thêm hoặc đã có ngày này
+R --> S: Kết quả
+S -> R: Lấy các ngày có hoạt động
+R -> DB: SELECT ngày theo tài khoản
+DB --> R: Danh sách ngày
+R --> S: Danh sách
+S -> S: Đếm ngày liên tiếp từ hôm nay hoặc hôm qua
+S --> Activity: Chuỗi hiện tại và đã học hôm nay hay chưa
+W -> S: Đọc trạng thái và lịch 7 ngày qua API streak
+S -> R: Lấy ngày hoạt động
+R -> DB: SELECT ngày theo tài khoản
+DB --> R: Danh sách ngày
+R --> S: Danh sách
+S -> S: Tính chuỗi hiện tại và lịch học
+S --> W: Trạng thái và lịch 7 ngày
+@enduml

@@ -1,0 +1,88 @@
+@startuml
+title Làm đề luyện tập
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam conditionStyle InsideDiamond
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+
+|Học viên|
+start
+:Mở Luyện đề và chọn chủ đề;
+:Chọn đề và xem số câu, thời gian, hướng dẫn;
+:Bấm bắt đầu làm bài;
+|Web|
+:Kiểm tra phiên và đáp án đã lưu trong tab theo tài khoản và đề;
+if (Có phiên đang lưu?) then (Có)
+  :Yêu cầu tải câu hỏi của phiên;
+else (Không)
+  :Gửi yêu cầu bắt đầu đề;
+  |Backend|
+  :Kiểm tra đề và tìm phiên còn hiệu lực của tài khoản;
+  if (Có phiên còn hiệu lực?) then (Có)
+    :Dùng lại phiên hiện có;
+  else (Không)
+    :Tạo phiên và lưu thời điểm bắt đầu;
+  endif
+endif
+|Backend|
+:Kiểm tra phiên và lấy câu hỏi không kèm đáp án đúng;
+if (Tải phiên và câu hỏi thành công?) then (Có)
+  :Trả câu hỏi và thông tin phiên;
+else (Không)
+  |Web|
+  :Hiển thị lỗi và giữ bản nháp hiện có để thử lại;
+  stop
+endif
+|Web|
+:Khôi phục đáp án đã lưu nếu có;
+:Hiển thị câu hỏi, bảng số câu và đồng hồ theo thời điểm bắt đầu;
+:Khôi phục số lần rời màn hình của phiên;
+while (Chưa chuyển sang nộp hoặc hủy phiên?) is (Có)
+  if (Hết giờ hoặc đủ 3 lần rời màn hình?) then (Có)
+    :Chuyển sang luồng nộp đề tự động với đáp án hiện có;
+    stop
+  else (Không)
+    |Học viên|
+    :Trả lời, sửa đáp án, chuyển câu hoặc chọn thao tác khác;
+    |Web|
+    if (Chọn nộp bài?) then (Có)
+      :Hiển thị xác nhận nộp bài;
+      |Học viên|
+      if (Xác nhận nộp?) then (Có)
+        |Web|
+        :Chuyển sang luồng nộp đề;
+        stop
+      endif
+    else (Không)
+      if (Chọn thoát bài?) then (Có)
+        :Hiển thị xác nhận hủy phiên;
+        |Học viên|
+        if (Xác nhận hủy?) then (Có)
+          |Web|
+          :Gửi yêu cầu hủy phiên;
+          |Backend|
+          :Kiểm tra và hủy phiên đang làm;
+          |Web|
+          if (Hủy thành công?) then (Có)
+            :Xóa bản nháp phiên và rời màn hình làm bài;
+            stop
+          else (Không)
+            :Hiển thị lỗi và giữ phiên để xử lý lại;
+          endif
+        endif
+      else (Không)
+        |Web|
+        :Cập nhật đáp án theo dạng câu hỏi và số câu đã trả lời;
+        :Lưu đáp án trong sessionStorage của tab hiện tại;
+      endif
+    endif
+    |Web|
+    :Cập nhật thời gian còn lại;
+    :Khi rời tab hoặc cửa sổ, đếm một lần cho mỗi đợt rời;
+    :Hiển thị cảnh báo cố định dưới bảng số câu khi có lần rời;
+  endif
+endwhile (Không)
+stop
+@enduml

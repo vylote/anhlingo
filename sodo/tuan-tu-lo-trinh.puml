@@ -1,0 +1,40 @@
+@startuml
+title Tải lộ trình và tính mở khóa
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+hide footbox
+autonumber
+
+actor "Học viên" as U
+participant "Web" as W
+participant "LearningPathController" as C
+participant "LearningPathService" as S
+participant "Các repository" as R
+database "PostgreSQL" as DB
+participant "SystemSettingService" as Settings
+U -> W: Mở lộ trình
+W -> C: Lấy lộ trình cá nhân
+C -> S: getLearningPath(tài khoản)
+S -> R: Lấy tài khoản, tiến độ và chủ đề gắn mục tiêu
+R -> DB: Đọc dữ liệu học tập và topic_goal_priority
+DB --> R: Dữ liệu
+R --> S: Dữ liệu
+S -> S: Lọc mục tiêu/trình độ; sắp độ khó, order_index, ID
+S -> Settings: Lấy trọng số và ngưỡng mở khóa
+Settings --> S: Cấu hình
+loop Mỗi chủ đề trong danh sách
+ S -> S: Tính thành thạo từ từ vựng, điểm đề và bài học
+ S -> S: Mở chủ đề đầu; các chủ đề sau xét mức thành thạo chủ đề liền trước
+end
+S --> C: Lộ trình, tiến độ, trạng thái khóa và cờ chọn mục tiêu
+C --> W: Kết quả
+alt Chưa chọn mục tiêu
+ W --> U: Hiển thị chọn mục tiêu
+else Có nội dung phù hợp
+ W --> U: Hiển thị lộ trình và ba phần trong mỗi chủ đề
+else Không có nội dung phù hợp
+ W --> U: Hiển thị thông báo
+end
+@enduml

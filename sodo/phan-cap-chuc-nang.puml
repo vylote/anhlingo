@@ -1,0 +1,46 @@
+@startwbs
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+* Anhlingo
+** Tài khoản
+*** Đăng ký
+*** Đăng nhập và đăng xuất
+*** Xem thông tin tài khoản
+** Đầu vào và lộ trình
+*** Khai báo kinh nghiệm và mục tiêu
+*** Kiểm tra và xếp trình độ
+*** Xem lộ trình cá nhân
+*** Đổi mục tiêu học
+*** Theo dõi thành thạo và mở khóa
+** Bài học theo chủ đề
+*** Học từ và nghe mẫu
+*** Trả lời câu hỏi
+*** Luyện nói
+*** Lưu và tiếp tục phiên
+*** Hoàn thành và xem kết quả
+** Từ điển và ôn tập
+*** Tra Anh–Việt và Việt–Anh
+*** Nghe và sao chép từ
+*** Ôn flashcard ngẫu nhiên hoặc theo chủ đề
+*** Đánh giá ghi nhớ và hẹn ôn
+** Luyện đề
+*** Chọn và xem thông tin đề
+*** Làm đề và lưu đáp án trong tab
+*** Nộp hoặc hủy phiên
+*** Xem điểm và giải thích đáp án
+*** Xem lại lịch sử chi tiết
+** Theo dõi tiến độ
+*** Chuỗi ngày học và lịch 7 ngày
+*** Từ ghi nhớ và chủ đề thành thạo
+*** EXP và cấp độ
+*** Bảng xếp hạng
+** Quản trị
+*** Thống kê tài khoản và số đề
+*** Danh sách người dùng và đổi vai trò
+*** Quyền theo vai trò
+*** Danh sách, chi tiết và xóa đề
+*** Sinh đề từ AI hoặc ngân hàng câu hỏi
+*** Cập nhật và khôi phục cấu hình
+@endwbs

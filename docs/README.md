@@ -37,15 +37,16 @@
 - [Xem lại bài](flows/LUONG_XEM_LAI_BAI.md)
 - [Theo dõi tiến độ](flows/LUONG_THEO_DOI_TIEN_DO.md)
 
-## Sơ đồ và thiết kế — diagrams
+## Sơ đồ và thiết kế — sodo
 
-- [Hoạt động](diagrams/Activity_Diagrams_VN.md)
-- [Tuần tự](diagrams/Sequence_Diagrams_VN.md)
-- [Lớp](diagrams/Class_Diagram_ELS_VN.md)
-- [ERD Chen](diagrams/ER_Model_Chen_VN.md)
-- [Thiết kế database](diagrams/Database_Design_VN.md)
-- [Kiến trúc Kafka](diagrams/KAFKA_ARCHITECTURE_VN.md)
-- [Kafka và RabbitMQ](diagrams/kientruc-kafka-vs-rabbitmq.md)
+Mã sơ đồ đang chỉnh cho báo cáo nằm tại `sodo/` ở root; chỉ xuất hình khi được yêu cầu. Bộ hiện tại gồm use case, hoạt động, tuần tự và phân cấp chức năng; sơ đồ lớp đã bỏ khỏi phạm vi.
+
+- [Use case tổng quát — draw.io](../sodo/usecase.drawio)
+- Hoạt động: [đăng nhập](../sodo/hoat-dong-dang-nhap.puml), [từ điển](../sodo/hoat-dong-tu-dien.puml), [flashcard](../sodo/hoat-dong-flashcard.puml), [lộ trình](../sodo/hoat-dong-lo-trinh.puml), [streak](../sodo/hoat-dong-streak.puml), [làm đề](../sodo/hoat-dong-lam-de.puml), [nộp đề](../sodo/hoat-dong-nop-de.puml).
+- [Phân cấp chức năng — PlantUML](../sodo/phan-cap-chuc-nang.puml)
+- Tuần tự: [đăng nhập](../sodo/tuan-tu-dang-nhap.puml), [từ điển](../sodo/tuan-tu-tu-dien.puml), [flashcard](../sodo/tuan-tu-flashcard.puml), [bài học](../sodo/tuan-tu-bai-hoc.puml), [lộ trình](../sodo/tuan-tu-lo-trinh.puml), [streak](../sodo/tuan-tu-streak.puml), [luyện đề](../sodo/tuan-tu-luyen-de.puml).
+
+
 
 ## Rà soát code — review
 
@@ -59,6 +60,7 @@
 - [Báo cáo Word](reports/BaoCaoPJ1.docx)
 - [Rà soát báo cáo](reports/ra-soat-bao-cao-pj1.md)
 - [Công việc cần làm cho báo cáo](reports/cong-viec-can-lam-bao-cao.md)
+- Nội dung mục 3.3: [3.3.1 Use case](reports/3.3.1-bieu-do-use-case.md), [3.3.2 Hoạt động](reports/3.3.2-bieu-do-hoat-dong.md), [3.3.3 Tuần tự](reports/3.3.3-bieu-do-tuan-tu.md), [3.3.4 ERD](reports/3.3.4-erd.md).
 
 ## Quy ước lưu tài liệu
 

@@ -1,0 +1,63 @@
+@startuml
+title Đánh giá flashcard và thưởng EXP
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+hide footbox
+autonumber
+
+actor "Học viên" as U
+participant "Web" as W
+participant "FlashcardController" as C
+participant "FlashcardService" as S
+participant "FlashcardRepository" as R
+database "PostgreSQL" as DB
+participant "MasteryRewardService" as Reward
+participant "MasteryRewardRepository" as RR
+database "Redis" as Redis
+U -> W: Lật thẻ và chọn mức ghi nhớ
+W -> C: remembered và timezone_offset
+C -> S: updateStatus(tài khoản, thẻ, đánh giá)
+S -> R: reviewCard(thẻ, tài khoản, chất lượng)
+R -> DB: BEGIN; lấy thẻ FOR UPDATE
+DB --> R: Thẻ, chủ sở hữu và lịch ôn
+alt Thẻ không thuộc tài khoản, chưa đến hạn hoặc đã MASTERED
+ R --> S: Không được đánh giá
+ S --> C: Lỗi tương ứng
+ C --> W: Phản hồi lỗi
+ W --> U: Giữ thẻ và hiển thị thông báo
+else Thẻ hợp lệ
+ R -> R: Tính lịch SM-2 và số lần nhớ liên tiếp
+ R -> DB: Cập nhật trạng thái và next_review_at
+ opt Đạt MASTERED sau 4 lần nhớ liên tiếp
+  R -> DB: Thêm thưởng 15 EXP, bỏ qua nếu tài khoản/từ đã có
+ end
+ R -> DB: COMMIT
+ DB --> R: Xác nhận
+ R --> S: Thẻ đã cập nhật
+ S -> Reward: sync(tài khoản)
+ Reward -> RR: Lấy phần thưởng chưa đồng bộ
+ RR -> DB: SELECT phần thưởng chờ
+ DB --> RR: Danh sách
+ RR --> Reward: Phần thưởng chờ
+ loop Mỗi phần thưởng
+  Reward -> Redis: Lua cộng EXP và điểm xếp hạng, chống trùng
+  alt Redis xử lý thành công hoặc phần thưởng đã cộng
+   Redis --> Reward: Xác nhận
+   Reward -> RR: Đánh dấu đã đồng bộ
+   RR -> DB: UPDATE applied = true
+  else Đồng bộ lỗi
+   Redis --> Reward: Lỗi
+   Reward -> Reward: Giữ phần thưởng chờ để thử lại lần truy cập sau
+  end
+ end
+ Reward --> S: Kết thúc lần đồng bộ
+ S --> C: Thẻ đã cập nhật
+ opt Có múi giờ và đã đạt mục tiêu ôn trong ngày
+  C -> C: Gọi dịch vụ ghi nhận streak
+ end
+ C --> W: Trạng thái thẻ, lịch ôn và streak
+ W --> U: Thông báo và chuyển thẻ
+end
+@enduml
