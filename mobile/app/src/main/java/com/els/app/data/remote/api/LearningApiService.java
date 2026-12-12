@@ -24,7 +24,17 @@ public interface LearningApiService {
     // ---------- Lộ trình ----------
     @GET("learning-path")
     Call<ApiResponse<LearningPath>> getLearningPath();
+    @PUT("learning-path/goal")
+    Call<ApiResponse<Object>> updateGoal(@Body GoalRequest body);
+    @GET("exams/sessions/{sessionId}/ai-feedback")
+    Call<ApiResponse<AiFeedback>> getAiFeedback(@Path("sessionId") long sessionId,
+                                                @Query("retry") Boolean retry);
+    // ---------- Gamification ----------
+    @GET("gamification/my-stats")
+    Call<ApiResponse<MyStats>> getMyStats();
 
+    @GET("gamification/leaderboard")
+    Call<ApiResponse<List<LeaderboardEntry>>> getLeaderboard(@Query("limit") int limit);
     // ---------- Streak ----------
     @GET("streaks/status")
     Call<ApiResponse<StreakStatus>> getStreakStatus(@Query("timezone_offset") int timezoneOffset);
@@ -58,6 +68,9 @@ public interface LearningApiService {
     @POST("lessons/topics/{topicId}/complete")
     Call<ApiResponse<LessonResult>> completeLesson(@Path("topicId") long topicId,
                                                    @Body LessonCompleteRequest body);
+    @PUT("lessons/topics/{topicId}/progress")
+    Call<ApiResponse<SaveProgressResult>> saveProgress(@Path("topicId") long topicId,
+                                                       @Body SaveProgressRequest body);
 
     // ---------- Đề thi ----------
     @GET("exams")
@@ -83,4 +96,8 @@ public interface LearningApiService {
     @POST("exams/{id}/cancel")
     Call<ApiResponse<Object>> cancelExam(@Path("id") long examId,
                                          @Body CancelExamRequest body);
+    @GET("exams/history/{resultId}")
+    Call<ApiResponse<ExamHistoryDetail>> getExamHistoryDetail(@Path("resultId") long resultId);
+    @GET("words/analytics/weak-words")
+    Call<ApiResponse<WeakWordsData>> getWeakWords(@Query("limit") int limit);
 }

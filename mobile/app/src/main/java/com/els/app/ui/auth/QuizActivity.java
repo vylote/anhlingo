@@ -1,6 +1,7 @@
 package com.els.app.ui.auth;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.view.View;
@@ -37,19 +38,26 @@ import com.els.app.util.SessionManager;
 import com.els.app.util.TimeUtil;
 import com.google.android.material.button.MaterialButton;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Làm bài thi - dùng cho CẢ HAI trường hợp:
  *   - Đề thi thường : Intent có EXTRA_EXAM_ID
  *   - Thi đầu vào   : Intent có EXTRA_PLACEMENT = true (tương đương PlacementTestPage.jsx)
  * Luồng API: (placement-exam) -> start -> [làm bài] -> submit   (hoặc cancel nếu thoát giữa chừng)
- * Giữ nguyên layout activity_quiz.xml đã có.
+ *
+ * Bản nháp đáp án lưu native theo userId + examId + sessionId (KHÔNG đồng bộ giữa thiết bị).
  */
 public class QuizActivity extends AppCompatActivity {
 
@@ -64,11 +72,18 @@ public class QuizActivity extends AppCompatActivity {
     private long sessionId;
     private boolean submitting = false;
     private boolean finished = false;
+    private boolean timeUp = false;
+    private String startedAtIso;
+
+    private SharedPreferences draftPrefs;
+    private long userId;
 
     private final List<ApiModels.QuestionDto> questions = new ArrayList<>();
     private final Map<Long, String> answers = new HashMap<>();
     private int current = 0;
     private CountDownTimer timer;
+    private int departures = 0;
+    private boolean wentBackground = false;
 
     private TextView tvQuestionCounter, tvTimer, tvQuestionType, tvQuestionText;
     private android.widget.ProgressBar progressBarQuiz;
@@ -96,6 +111,8 @@ public class QuizActivity extends AppCompatActivity {
         });
 
         api = RetrofitClient.create(this, LearningApiService.class);
+        draftPrefs = getSharedPreferences("ExamDraft", MODE_PRIVATE);
+        userId = new SessionManager(this).getUserId();
         placement = getIntent().getBooleanExtra(EXTRA_PLACEMENT, false);
         examId = getIntent().getLongExtra(EXTRA_EXAM_ID, 0);
         if (!placement && examId <= 0) {
@@ -129,11 +146,12 @@ public class QuizActivity extends AppCompatActivity {
             public void beforeTextChanged(CharSequence value, int start, int count, int after) { }
             public void onTextChanged(CharSequence value, int start, int before, int count) { }
             public void afterTextChanged(Editable value) {
-                if (bindingAnswer || submitting || questions.isEmpty()) return;
+                if (bindingAnswer || submitting || timeUp || questions.isEmpty()) return;
                 ApiModels.QuestionDto question = questions.get(current);
                 if (!"FILL_BLANK".equals(question.getQuestionType())) return;
                 if (value.toString().trim().isEmpty()) answers.remove(question.getId());
                 else answers.put(question.getId(), value.toString());
+                saveDraft();
                 btnNextQuestion.setEnabled(answers.containsKey(question.getId()));
             }
         });
@@ -198,6 +216,7 @@ public class QuizActivity extends AppCompatActivity {
             @Override
             public void onSuccess(ApiModels.ExamStartResult r) {
                 sessionId = r.getSessionId();
+                startedAtIso = r.getStartedAt();
                 questions.clear();
                 if (r.getQuestions() != null && r.getQuestions().getData() != null) {
                     questions.addAll(r.getQuestions().getData());
@@ -206,8 +225,10 @@ public class QuizActivity extends AppCompatActivity {
                     fail("Đề thi chưa có câu hỏi.");
                     return;
                 }
+                restoreDraft();
+                departures = draftPrefs.getInt(draftKey() + "_dep", 0);
                 startTimer(r.getDuration(), r.getStartedAt());
-                showQuestion(0);
+                showQuestion(current);
             }
 
             @Override
@@ -235,6 +256,7 @@ public class QuizActivity extends AppCompatActivity {
             // lệch giờ / sai định dạng -> dùng đủ thời gian
         }
 
+        if (timer != null) timer.cancel();
         timer = new CountDownTimer(remaining * 1000, 1000) {
             @Override
             public void onTick(long ms) {
@@ -245,6 +267,8 @@ public class QuizActivity extends AppCompatActivity {
             @Override
             public void onFinish() {
                 tvTimer.setText("⏱ 00:00");
+                timeUp = true;               // khóa sửa đáp án
+                fillAnswer.setEnabled(false);
                 Toast.makeText(QuizActivity.this, "Hết giờ! Đang nộp bài...", Toast.LENGTH_SHORT).show();
                 submit();
             }
@@ -256,6 +280,7 @@ public class QuizActivity extends AppCompatActivity {
     // ------------------------------------------------------------------
     private void showQuestion(int index) {
         current = index;
+        saveDraft();
         ApiModels.QuestionDto q = questions.get(index);
 
         tvQuestionCounter.setText("Câu " + (index + 1) + "/" + questions.size());
@@ -280,7 +305,7 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     private void selectOption(int index) {
-        if (submitting || questions.isEmpty()) return;
+        if (submitting || timeUp || questions.isEmpty()) return;
         ApiModels.QuestionDto question = questions.get(current);
         String value = LETTERS[index];
         if ("MULTIPLE_CHOICE".equals(question.getQuestionType())) {
@@ -292,6 +317,7 @@ public class QuizActivity extends AppCompatActivity {
         }
         if (value.isEmpty()) answers.remove(question.getId());
         else answers.put(question.getId(), value);
+        saveDraft();
         highlight(value.isEmpty() ? null : value);
     }
 
@@ -305,6 +331,10 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     private void onNextClicked() {
+        if (timeUp) {          // hết giờ: nút chỉ dùng để thử nộp lại
+            submit();
+            return;
+        }
         if (current < questions.size() - 1) {
             showQuestion(current + 1);
         } else {
@@ -337,6 +367,7 @@ public class QuizActivity extends AppCompatActivity {
                     @Override
                     public void onSuccess(ApiModels.ExamResult result) {
                         finished = true;
+                        clearDraft();
                         showResult(result);
                     }
 
@@ -344,9 +375,61 @@ public class QuizActivity extends AppCompatActivity {
                     public void onError(String message) {
                         submitting = false;
                         btnNextQuestion.setEnabled(true);
-                        Toast.makeText(QuizActivity.this, message, Toast.LENGTH_LONG).show();
+                        if (timeUp) btnNextQuestion.setText("Thử nộp lại");
+                        // Có thể server đã lưu nhưng response bị mất: kiểm tra lịch sử
+                        recoverIfAlreadySubmitted(message);
                     }
                 });
+    }
+
+    /** Backend báo lỗi khi nộp lại phiên đã nộp: xem lịch sử để biết bài đã được chấm chưa. */
+    private void recoverIfAlreadySubmitted(String errorMessage) {
+        api.getExamHistory().enqueue(new ApiCallback<List<ApiModels.ExamHistoryItem>>() {
+            @Override
+            public void onSuccess(List<ApiModels.ExamHistoryItem> list) {
+                ApiModels.ExamHistoryItem hit = null;
+                try {
+                    long started = Instant.parse(startedAtIso).toEpochMilli();
+                    if (list != null) {
+                        for (ApiModels.ExamHistoryItem it : list) {
+                            if (it.getExamId() == examId && it.getSubmittedAt() != null
+                                    && Instant.parse(it.getSubmittedAt()).toEpochMilli() >= started) {
+                                hit = it;
+                                break;
+                            }
+                        }
+                    }
+                } catch (Exception ignored) { }
+
+                if (hit == null) {
+                    Toast.makeText(QuizActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                finished = true;
+                clearDraft();
+                if (timer != null) timer.cancel();
+                if (isFinishing() || isDestroyed()) return;
+                new AlertDialog.Builder(QuizActivity.this)
+                        .setTitle("Bài thi đã được nộp")
+                        .setMessage(String.format(Locale.getDefault(),
+                                "Bài của bạn đã được chấm trước đó: %.1f/10.", hit.getScore()))
+                        .setCancelable(false)
+                        .setPositiveButton("Tiếp tục", (d, w) -> {
+                            if (placement) {
+                                onFinishClicked();
+                            } else {
+                                startActivity(new Intent(QuizActivity.this, ExamHistoryActivity.class));
+                                finish();
+                            }
+                        })
+                        .show();
+            }
+
+            @Override
+            public void onError(String message) {
+                Toast.makeText(QuizActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void showResult(ApiModels.ExamResult r) {
@@ -366,20 +449,12 @@ public class QuizActivity extends AppCompatActivity {
 
     private void showReview() {
         if (lastResult == null || lastResult.getReview() == null) return;
-        StringBuilder sb = new StringBuilder();
-        int i = 1;
-        for (ApiModels.ReviewItem item : lastResult.getReview()) {
-            sb.append("Câu ").append(i++).append(": ").append(item.getQuestionText()).append("\n");
-            sb.append(item.isCorrect() ? "✅ " : "❌ ")
-                    .append("Bạn chọn: ")
-                    .append(item.getSelectedOption() == null ? "(bỏ trống)" : item.getSelectedOption())
-                    .append("  ·  Đáp án: ").append(item.getCorrectOption()).append("\n\n");
-        }
-        new AlertDialog.Builder(this)
-                .setTitle("Xem lại đáp án")
-                .setMessage(sb.toString().trim())
-                .setPositiveButton("Đóng", null)
-                .show();
+        Intent i = new Intent(this, ExamReviewActivity.class);
+        i.putExtra(ExamReviewActivity.EXTRA_REVIEW_JSON,
+                new com.google.gson.Gson().toJson(lastResult.getReview()));
+        i.putExtra(ExamReviewActivity.EXTRA_SCORE, lastResult.getScore());
+        i.putExtra(ExamReviewActivity.EXTRA_SESSION_ID, sessionId);
+        startActivity(i);
     }
 
     private void onFinishClicked() {
@@ -404,7 +479,7 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     // ------------------------------------------------------------------
-    // 5) Thoát giữa chừng -> huỷ phiên (giống PlacementTestPage / ExamTakingPage)
+    // 5) Thoát giữa chừng -> huỷ phiên (chỉ khi người dùng chủ động xác nhận)
     // ------------------------------------------------------------------
     private void confirmExit() {
         if (finished || questions.isEmpty()) {
@@ -415,6 +490,7 @@ public class QuizActivity extends AppCompatActivity {
                 .setTitle("Thoát bài thi?")
                 .setMessage("Tiến độ làm bài sẽ không được lưu.")
                 .setPositiveButton("Thoát", (d, w) -> {
+                    clearDraft();
                     api.cancelExam(examId, new ApiModels.CancelExamRequest(sessionId))
                             .enqueue(new ApiCallback<Object>() {
                                 @Override public void onSuccess(Object result) { }
@@ -426,6 +502,78 @@ public class QuizActivity extends AppCompatActivity {
                 .show();
     }
 
+    // ------------------------------------------------------------------
+    // 6) Bản nháp native theo tài khoản / đề / phiên
+    // ------------------------------------------------------------------
+    private String draftKey() {
+        return "d_" + userId + "_" + examId + "_" + sessionId;
+    }
+
+    private void saveDraft() {
+        if (sessionId == 0 || finished) return;
+        try {
+            JSONObject o = new JSONObject();
+            o.put("current", current);
+            JSONObject a = new JSONObject();
+            for (Map.Entry<Long, String> e : answers.entrySet()) {
+                a.put(String.valueOf(e.getKey()), e.getValue());
+            }
+            o.put("answers", a);
+            draftPrefs.edit().putString(draftKey(), o.toString()).apply();
+        } catch (JSONException ignored) { }
+    }
+
+    private void restoreDraft() {
+        String s = draftPrefs.getString(draftKey(), null);
+        if (s == null) return;
+        try {
+            JSONObject o = new JSONObject(s);
+            current = o.optInt("current", 0);
+            JSONObject a = o.optJSONObject("answers");
+            if (a != null) {
+                Iterator<String> it = a.keys();
+                while (it.hasNext()) {
+                    String k = it.next();
+                    answers.put(Long.parseLong(k), a.getString(k));
+                }
+            }
+        } catch (Exception ignored) { }
+        // Chỉ giữ đáp án thuộc câu hỏi của phiên này
+        Set<Long> ids = new HashSet<>();
+        for (ApiModels.QuestionDto q : questions) ids.add(q.getId());
+        answers.keySet().retainAll(ids);
+        current = Math.max(0, Math.min(current, questions.size() - 1));
+    }
+
+    private void clearDraft() {
+        draftPrefs.edit().remove(draftKey()).apply();
+        draftPrefs.edit().remove(draftKey() + "_dep").apply();
+    }
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // Chỉ tính khi app thực sự về nền: không tính xoay màn hình, dialog hệ thống (chỉ gây onPause)
+        if (!isChangingConfigurations() && !finished && !submitting && !questions.isEmpty()) {
+            wentBackground = true;
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (!wentBackground) return;
+        wentBackground = false;                      // mỗi lần về nền chỉ đếm một lần
+        departures++;
+        draftPrefs.edit().putInt(draftKey() + "_dep", departures).apply();
+        if (departures >= BuildConfig.MAX_EXAM_DEPARTURES) {
+            Toast.makeText(this, "Bạn đã rời bài thi quá số lần cho phép. Đang nộp bài...",
+                    Toast.LENGTH_LONG).show();
+            submit();                                // nộp đáp án hiện có, không hỏi xác nhận
+        } else {
+            Toast.makeText(this, "Cảnh báo: bạn đã rời bài thi " + departures + "/"
+                    + BuildConfig.MAX_EXAM_DEPARTURES + " lần.", Toast.LENGTH_LONG).show();
+        }
+    }
     @Override
     protected void onDestroy() {
         super.onDestroy();

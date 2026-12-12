@@ -202,8 +202,11 @@ public class ProfileActivity extends AppCompatActivity {
         itemAbout.setOnClickListener(v ->
                 showComingSoon("Thông tin ứng dụng")
         );
-
+        findViewById(R.id.btnWeakWords).setOnClickListener(v ->
+                startActivity(new Intent(this, WeakWordsActivity.class)));
         // Đăng xuất.
+        findViewById(R.id.btnLeaderboard).setOnClickListener(v ->
+                startActivity(new Intent(this, LeaderboardActivity.class)));
         btnLogout.setOnClickListener(v -> doLogout());
     }
 

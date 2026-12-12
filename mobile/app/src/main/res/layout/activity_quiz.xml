@@ -351,15 +351,15 @@
         android:layout_marginBottom="24dp"
         android:enabled="false"
         android:text="Câu tiếp theo"
-        android:textSize="16sp"
         android:textAllCaps="false"
+        android:textSize="16sp"
         android:textStyle="bold"
-        app:backgroundTint="#52F800"
+        app:backgroundTint="#1DF800"
         app:cornerRadius="14dp"
         app:elevation="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <!-- RESULT SCREEN -->
     <androidx.core.widget.NestedScrollView

@@ -107,7 +107,7 @@ public class AchievementsActivity extends AppCompatActivity {
                 int words = 0;
                 for (int i = 0; i < total; i++) {
                     ApiModels.PathTopic t = path.get(i);
-                    if (t.getMasteryPercent() >= 100) doneTopics++;
+                    if (t.masteryInt() >= 100) doneTopics++;
                     words += t.getMasteredWords();
                 }
                 tvStatTopics.setText(doneTopics + "/" + total);

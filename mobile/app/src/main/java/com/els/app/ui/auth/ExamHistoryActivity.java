@@ -1,5 +1,6 @@
 package com.els.app.ui.auth;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -16,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.els.app.R;
 import com.els.app.data.remote.api.LearningApiService;
 import com.els.app.data.remote.dto.ApiModels;
+import com.els.app.data.remote.dto.response.ApiResponse;
 import com.els.app.network.ApiCallback;
 import com.els.app.network.RetrofitClient;
 import com.els.app.ui.common.RowAdapter;
@@ -24,8 +26,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Lịch sử làm bài - tương đương phần "Lịch sử thi" trong ProfilePage.jsx. GET /exams/history */
+import retrofit2.Call;
+
 public class ExamHistoryActivity extends AppCompatActivity {
+
+    private Call<ApiResponse<List<ApiModels.ExamHistoryItem>>> call;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,39 +47,56 @@ public class ExamHistoryActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvTitle)).setText("Lịch sử làm bài");
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         View progress = findViewById(R.id.progressLoading);
-        View empty = findViewById(R.id.tvEmpty);
+        TextView empty = findViewById(R.id.tvEmpty);
 
-        RowAdapter adapter = new RowAdapter(null);
+        RowAdapter adapter = new RowAdapter(row -> {
+            if (row.payload instanceof ApiModels.ExamHistoryItem) {
+                Intent i = new Intent(this, ExamHistoryDetailActivity.class);
+                i.putExtra(ExamHistoryDetailActivity.EXTRA_RESULT_ID,
+                        ((ApiModels.ExamHistoryItem) row.payload).getId());
+                startActivity(i);
+            }
+        });
         RecyclerView rv = findViewById(R.id.rvRows);
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.setAdapter(adapter);
 
         progress.setVisibility(View.VISIBLE);
-        RetrofitClient.create(this, LearningApiService.class).getExamHistory()
-                .enqueue(new ApiCallback<List<ApiModels.ExamHistoryItem>>() {
-                    @Override
-                    public void onSuccess(List<ApiModels.ExamHistoryItem> list) {
-                        progress.setVisibility(View.GONE);
-                        List<RowAdapter.Row> rows = new ArrayList<>();
-                        for (ApiModels.ExamHistoryItem h : list) {
-                            String when = h.getSubmittedAt() == null ? ""
-                                    : h.getSubmittedAt().replace('T', ' ').substring(0,
-                                    Math.min(16, h.getSubmittedAt().length()));
-                            rows.add(new RowAdapter.Row(
-                                    h.getExamTitle(),
-                                    when + " · " + (h.getTimeSpent() / 60) + " phút",
-                                    String.format(Locale.getDefault(), "%.1f/10", h.getScore()),
-                                    h));
-                        }
-                        adapter.setRows(rows);
-                        empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+        call = RetrofitClient.create(this, LearningApiService.class).getExamHistory();
+        call.enqueue(new ApiCallback<List<ApiModels.ExamHistoryItem>>() {
+            @Override
+            public void onSuccess(List<ApiModels.ExamHistoryItem> list) {
+                if (isFinishing() || isDestroyed()) return;
+                progress.setVisibility(View.GONE);
+                List<RowAdapter.Row> rows = new ArrayList<>();
+                if (list != null) {
+                    for (ApiModels.ExamHistoryItem h : list) {
+                        String when = h.getSubmittedAt() == null ? ""
+                                : h.getSubmittedAt().replace('T', ' ').substring(0,
+                                Math.min(16, h.getSubmittedAt().length()));
+                        rows.add(new RowAdapter.Row(
+                                h.getExamTitle(),
+                                when + " · " + (h.getTimeSpent() / 60) + " phút",
+                                String.format(Locale.getDefault(), "%.1f/10", h.getScore()),
+                                h));
                     }
+                }
+                adapter.setRows(rows);
+                empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+            }
 
-                    @Override
-                    public void onError(String message) {
-                        progress.setVisibility(View.GONE);
-                        Toast.makeText(ExamHistoryActivity.this, message, Toast.LENGTH_LONG).show();
-                    }
-                });
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                progress.setVisibility(View.GONE);
+                Toast.makeText(ExamHistoryActivity.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (call != null) call.cancel();
     }
 }

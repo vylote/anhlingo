@@ -27,6 +27,7 @@ public class RetrofitClient {
 
     private static Retrofit retrofit = null;
     private static PersistentCookieJar cookieJar = null;
+    private static OkHttpClient httpClient = null;
 
     public static synchronized Retrofit getClient(Context context) {
         if (retrofit == null) {
@@ -51,25 +52,21 @@ public class RetrofitClient {
                     .client(okHttpClient)
                     .addConverterFactory(GsonConverterFactory.create())
                     .build();
+            httpClient = okHttpClient;
         }
         return retrofit;
     }
 
-    /** Tiện: RetrofitClient.create(this, LearningApiService.class) */
     public static <T> T create(Context context, Class<T> service) {
         return getClient(context).create(service);
     }
 
-    /** Xóa cookie phiên (gọi khi đăng xuất / bị 401) */
     public static synchronized void clearSession() {
+        if (httpClient != null) httpClient.dispatcher().cancelAll();
         if (cookieJar != null) cookieJar.clear();
     }
 
-    /**
-     * Giống axios interceptor trong frontend/src/api/api.js:
-     * 401 (token hết hạn / bị revoke trong Redis) -> xóa phiên và quay về Login.
-     * Bỏ qua các endpoint /auth/* (401 ở login nghĩa là sai mật khẩu).
-     */
+
     private static class UnauthorizedInterceptor implements Interceptor {
         private final Context appContext;
         private long lastRedirectAt = 0;

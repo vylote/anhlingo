@@ -50,7 +50,7 @@
                 android:text="Mình mới bắt đầu học"
                 android:textAllCaps="false"
                 android:textSize="16sp"
-                app:backgroundTint="#4F46E5"
+                app:backgroundTint="#2979FF"
                 app:cornerRadius="14dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -61,7 +61,7 @@
                 android:text="Mình đã biết một ít rồi"
                 android:textAllCaps="false"
                 android:textSize="16sp"
-                app:backgroundTint="#4F46E5"
+                app:backgroundTint="#2979FF"
                 app:cornerRadius="14dp" />
         </LinearLayout>
 

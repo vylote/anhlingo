@@ -84,16 +84,16 @@
                 Toast.makeText(this, "Vui lòng điền đầy đủ thông tin", Toast.LENGTH_SHORT).show();
                 return false;
             }
-            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                Toast.makeText(this, "Email không hợp lệ", Toast.LENGTH_SHORT).show();
-                return false;
+            String err = com.els.app.util.AuthPolicy.checkUsername(username);
+            if (err == null && !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                err = "Email không hợp lệ";
             }
-            if (password.length() < 6) {
-                Toast.makeText(this, "Mật khẩu phải có ít nhất 6 ký tự", Toast.LENGTH_SHORT).show();
-                return false;
+            if (err == null) err = com.els.app.util.AuthPolicy.checkPassword(password);
+            if (err == null && !password.equals(confirmPassword)) {
+                err = "Mật khẩu xác nhận không khớp";
             }
-            if (!password.equals(confirmPassword)) {
-                Toast.makeText(this, "Mật khẩu xác nhận không khớp", Toast.LENGTH_SHORT).show();
+            if (err != null) {
+                Toast.makeText(this, err, Toast.LENGTH_LONG).show();
                 return false;
             }
             return true;

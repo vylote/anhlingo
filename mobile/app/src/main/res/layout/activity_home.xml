@@ -39,21 +39,21 @@
         android:id="@+id/cardAvatar"
         android:layout_width="48dp"
         android:layout_height="48dp"
+        android:layout_marginEnd="24dp"
+        app:cardBackgroundColor="#00E676"
         app:cardCornerRadius="24dp"
         app:cardElevation="4dp"
-        app:cardBackgroundColor="#52F800"
-        app:layout_constraintTop_toTopOf="@id/tvGreeting"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginEnd="24dp">
+        app:layout_constraintTop_toTopOf="@id/tvGreeting">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:text="ELS"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
             android:fontFamily="sans-serif-black"
-            android:gravity="center"/>
+            android:gravity="center"
+            android:text="HV"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp" />
     </androidx.cardview.widget.CardView>
 
     <!-- ===== Card Streak ===== -->
@@ -145,15 +145,15 @@
         android:id="@+id/cardProgress"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="24dp"
+        app:cardBackgroundColor="#3D5AFE"
         app:cardCornerRadius="20dp"
         app:cardElevation="6dp"
-        app:cardBackgroundColor="#4F46E5"
-        app:layout_constraintTop_toBottomOf="@id/cardStreak"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="16dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cardStreak">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -164,50 +164,50 @@
                 android:id="@+id/tvProgressTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
                 android:text="Tiến độ học tập"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
-                android:fontFamily="sans-serif-medium"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"/>
+                app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
                 android:id="@+id/tvProgressPercent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif-black"
                 android:text="68%"
                 android:textColor="#FFFFFF"
                 android:textSize="28sp"
-                android:fontFamily="sans-serif-black"
-                app:layout_constraintTop_toBottomOf="@id/tvProgressTitle"
                 app:layout_constraintStart_toStartOf="parent"
-                android:layout_marginTop="8dp"/>
+                app:layout_constraintTop_toBottomOf="@id/tvProgressTitle" />
 
             <ProgressBar
                 android:id="@+id/progressBarLearning"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="0dp"
                 android:layout_height="8dp"
+                android:layout_marginTop="12dp"
                 android:max="100"
                 android:progress="68"
-                android:progressTint="#52F800"
                 android:progressBackgroundTint="#6366F1"
-                app:layout_constraintTop_toBottomOf="@id/tvProgressPercent"
-                app:layout_constraintStart_toStartOf="parent"
+                android:progressTint="#52F800"
                 app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="12dp"/>
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvProgressPercent" />
 
             <TextView
                 android:id="@+id/tvProgressSub"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:text="34/50 bài học đã hoàn thành"
                 android:textColor="#E0E7FF"
                 android:textSize="12sp"
-                app:layout_constraintTop_toBottomOf="@id/progressBarLearning"
                 app:layout_constraintStart_toStartOf="parent"
-                android:layout_marginTop="8dp"/>
+                app:layout_constraintTop_toBottomOf="@id/progressBarLearning" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.cardview.widget.CardView>
