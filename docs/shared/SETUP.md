@@ -213,6 +213,8 @@ Không cần chạy lại các bước nạp dữ liệu mỗi lần khởi đ�
 
 Mở thư mục `mobile` bằng Android Studio → cài SDK được yêu cầu → Gradle Sync.
 
+Android Studio tạo `mobile/local.properties` với đường dẫn SDK của từng máy. Khi build bằng terminal, có thể đặt biến môi trường `ANDROID_HOME` trỏ tới SDK trên máy đang dùng. Git bỏ qua `mobile/local.properties` để Windows và Linux giữ cấu hình riêng.
+
 Đặt `BASE_URL` của bản debug tại `mobile/app/build.gradle.kts`:
 
 - Emulator: `http://10.0.2.2:5000/api/v1/`.

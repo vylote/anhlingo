@@ -1,6 +1,7 @@
 const db = require("../config/db");
 const Word = require("../models/word.model");
 const { LOOKUP_TIMEOUT_MS, VIETNAMESE_ACCENTS, VIETNAMESE_ASCII } = require("../constants/dictionary.constants");
+const FOLDED_MEANING = `translate(lower(ds.meaning_vi), '${VIETNAMESE_ACCENTS}', '${VIETNAMESE_ASCII}')`;
 class WordRepository {
   async fetchSensesByWordIds(wordIds, perWord = 8) {
     if (!wordIds || wordIds.length === 0) return new Map();
@@ -55,28 +56,39 @@ class WordRepository {
     if (!q) return [];
     const gloss = q.replace(/^(con|qua)\s+/iu, "");
     const escaped = q.replace(/[\\%_]/g, String.raw`\$&`);
+    // An unanchored pattern without three consecutive letters or digits cannot narrow the trigram scan.
+    const pattern = /[\p{L}\p{N}]{3}/u.test(q) ? `%${escaped}%` : `${escaped}%`;
     const { rows } = await db.query({
       query_timeout: LOOKUP_TIMEOUT_MS,
       text: `
+      WITH direct_matches AS MATERIALIZED (
+        SELECT ds.id, ds.word_id, ds.pos, ds.meaning_vi, ds.topic_id,
+               CASE
+                 WHEN regexp_replace(${FOLDED_MEANING}, '^[(][^)]*[)] +', '') IN ($1, $4) THEN 2
+                 ELSE 1 + similarity(${FOLDED_MEANING}, $1)
+               END AS rank
+        FROM dict_senses ds
+        WHERE ${FOLDED_MEANING} LIKE $2 OR ${FOLDED_MEANING} = $4
+      ), matches AS (
+        SELECT * FROM direct_matches
+        UNION ALL
+        SELECT ds.id, ds.word_id, ds.pos, ds.meaning_vi, ds.topic_id,
+               similarity(${FOLDED_MEANING}, $1) AS rank
+        FROM dict_senses ds
+        WHERE NOT EXISTS (SELECT 1 FROM direct_matches)
+          AND ${FOLDED_MEANING} % $1
+      )
       SELECT w.id AS word_id, w.word, w.pronunciation, w.part_of_speech,
              w.meaning_vi AS word_meaning,
-             ds.pos AS pos, ds.meaning_vi AS sense, ds.topic_id AS sense_topic_id,
-             t.title AS sense_topic_title,
-             CASE
-               WHEN lower(regexp_replace(translate(lower(ds.meaning_vi), $6, $7), '^[(][^)]*[)] +', '')) IN (lower($1), lower($4)) THEN 2
-               WHEN translate(lower(ds.meaning_vi), $6, $7) ILIKE $2 THEN 1 + similarity(translate(lower(ds.meaning_vi), $6, $7), $1)
-               ELSE similarity(translate(lower(ds.meaning_vi), $6, $7), $1)
-             END AS rank
-      FROM dict_senses ds
-      JOIN words w ON w.id = ds.word_id
-      LEFT JOIN topics t ON t.id = ds.topic_id
-      WHERE translate(lower(ds.meaning_vi), $6, $7) ILIKE $2
-         OR translate(lower(ds.meaning_vi), $6, $7) % $1
-         OR translate(lower(ds.meaning_vi), $6, $7) ILIKE $5
-      ORDER BY rank DESC, (ds.pos = 'verb'), length(w.word), ds.id ASC
+             m.pos, m.meaning_vi AS sense, m.topic_id AS sense_topic_id,
+             t.title AS sense_topic_title, m.rank
+      FROM matches m
+      JOIN words w ON w.id = m.word_id
+      LEFT JOIN topics t ON t.id = m.topic_id
+      ORDER BY m.rank DESC, (m.pos = 'verb'), length(w.word), m.id ASC
       LIMIT $3
       `,
-      values: [q, `%${escaped}%`, limit * 4, gloss, gloss.replace(/[\\%_]/g, String.raw`\$&`), VIETNAMESE_ACCENTS, VIETNAMESE_ASCII],
+      values: [q, pattern, limit * 4, gloss],
     });
     const byId = new Map();
     for (const r of rows) {
