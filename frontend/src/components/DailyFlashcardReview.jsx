@@ -1,7 +1,7 @@
 import toast from "react-hot-toast";
 import flashcardPolicy from "../../../shared/flashcard-policy.json";
 import { Volume2 } from "lucide-react";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { setStreak, fetchStreakWeek } from "../store/slice/streakSlice";
 import { getBackendTimezoneOffset } from "../utils/timezone";
@@ -15,6 +15,10 @@ export default function DailyFlashcardReview({
   onBack
 }) {
   const [cards, setCards] = useState(null);
+  const [lastRatings, setLastRatings] = useState({});
+  const [skippedCount, setSkippedCount] = useState(0);
+  const [reviewedCount, setReviewedCount] = useState(0);
+  const submittingRef = useRef(false);
   const [loadError, setLoadError] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -23,9 +27,17 @@ export default function DailyFlashcardReview({
   const dispatch = useDispatch();
   useEffect(() => {
     const controller = new AbortController();
+    setCards(null);
+    setLoadError("");
+    setCurrentIndex(0);
+    setIsFlipped(false);
+    setLastRatings({});
+    setReviewedCount(0);
+    setSkippedCount(0);
     api.get(endpoint, {
       signal: controller.signal
     }).then(response => {
+      if (controller.signal.aborted) return;
       setCards(response.data?.result || []);
     }).catch(error => {
       if (error.code === "ERR_CANCELED") return;
@@ -35,6 +47,8 @@ export default function DailyFlashcardReview({
     return () => controller.abort();
   }, [endpoint]);
   const currentCard = cards?.[currentIndex];
+  const rating = currentCard ? lastRatings[currentCard.id] : undefined;
+  const waitingForReview = Boolean(currentCard && (currentCard.status === "MASTERED" || (Date.parse(currentCard.next_review_at) > Date.now() && !(currentCard.status === "LEARNING" && Number(currentCard.repetition) === 0))));
   const isSessionDone = cards !== null && currentIndex >= cards.length;
   const playAudio = useCallback(text => {
     playAudioHelper(text);
@@ -42,8 +56,15 @@ export default function DailyFlashcardReview({
   const handleFlip = useCallback(() => {
     setIsFlipped(prev => !prev);
   }, []);
+  const handleSkip = () => {
+    if (!currentCard || submittingRef.current) return;
+    setSkippedCount(count => count + 1);
+    setCurrentIndex(index => index + 1);
+    setIsFlipped(false);
+  };
   const handleAnswer = useCallback(async targetStatus => {
-    if (!currentCard || isSubmitting) return;
+    if (!currentCard || submittingRef.current || waitingForReview) return;
+    submittingRef.current = true;
     setIsSubmitting(true);
     try {
       const response = await api.put(`/flashcards/${currentCard.id}`, {
@@ -56,20 +77,26 @@ export default function DailyFlashcardReview({
         setStreakInfo(response.data.result.streak);
       }
       const reviewed = response.data?.result?.flashcard;
+      if (reviewed) setCards(previous => previous.map(card => card.id === currentCard.id ? { ...card, ...reviewed, word: reviewed.word || card.word } : card));
+      setLastRatings(previous => ({ ...previous, [currentCard.id]: targetStatus === "MASTERED" ? "remembered" : "needsReview" }));
       if (reviewed?.status === "MASTERED") {
         toast.success(`Đã thuộc từ ${currentCard.word.word}.`);
+      } else if (targetStatus === "LEARNING") {
+        toast("Đã đánh dấu cần ôn thêm. Bạn có thể ôn lại từ này ngay trong bộ cũ.");
       } else if (reviewed?.next_review_at) {
         const nextReview = new Date(reviewed.next_review_at).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
         toast.success(`${reviewed.repetition}/${flashcardPolicy.masteryRepetitions} lần nhớ liên tiếp. Ôn lại lúc ${nextReview}.`);
       }
+      setReviewedCount(count => count + 1);
       setIsFlipped(false);
       setCurrentIndex(prev => prev + 1);
     } catch (error) {
       toast.error(error.response?.data?.message || "Không thể cập nhật tiến độ, vui lòng thử lại.", { id: `flashcard-review-${currentCard.id}` });
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
-  }, [currentCard, isSubmitting, dispatch]);
+  }, [currentCard, waitingForReview, dispatch]);
   useEffect(() => {
     const handleKeyDown = e => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
@@ -120,7 +147,7 @@ export default function DailyFlashcardReview({
             <img src="/assets/icons/mascot.svg" alt="Finished" className="w-10 h-10 object-contain" />
           </div>
           <p className="text-xl font-black text-gray-900 dark:text-white mb-2">
-            Bạn đã ôn tập hết toàn bộ từ vựng hiện có!
+            Hiện chưa có thẻ đến hạn ôn.
           </p>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
             Thẻ đã thuộc sẽ không xuất hiện lại; thẻ đang học sẽ quay lại khi đến lịch ôn tiếp theo.
@@ -142,13 +169,14 @@ export default function DailyFlashcardReview({
             <img src="/assets/icons/trophy.svg" alt="Trophy" className="w-10 h-10 object-contain" />
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">
-            Hoàn thành bộ ôn tập!
+            Đã duyệt xong bộ thẻ!
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto leading-relaxed">
-            Bạn đã ôn tập xong {cards.length} từ vựng của chủ đề{" "}
+            Bạn đã ôn {reviewedCount} từ vựng của chủ đề{" "}
             <strong className="text-gray-900 dark:text-white font-black">{topicName}</strong>.
           </p>
 
+          {skippedCount > 0 && <p role="status" className="mb-4 text-sm text-gray-500 dark:text-gray-400">Bạn đã bỏ qua {skippedCount} thẻ.</p>}
           {streakInfo && <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-orange-500/10 border-2 border-orange-500/20 text-orange-500 font-black text-sm mb-6">
               <img src="/assets/icons/streak-fire.svg" alt="Streak" className="w-5 h-5 object-contain" />
               <span>Chuỗi học tập: {streakInfo.currentStreak} ngày liên tiếp!</span>
@@ -158,8 +186,10 @@ export default function DailyFlashcardReview({
             <button onClick={() => {
             setCurrentIndex(0);
             setIsFlipped(false);
+            setReviewedCount(0);
+            setSkippedCount(0);
           }} className="flex-1 py-3.5 rounded-2xl text-sm font-bold border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-[#58cc02] hover:text-[#58cc02] dark:hover:text-[#58cc02] bg-study-surface dark:bg-gray-800 transition-all cursor-pointer active:scale-98 shadow-2xs">
-              🔄 Ôn lại bộ này
+              Ôn lại bộ này
             </button>
             {onBack && <button onClick={onBack} className="flex-1 py-3.5 rounded-2xl text-sm font-black bg-[#58cc02] hover:bg-[#4cb001] text-white shadow-md shadow-[#58cc02]/25 transition-all cursor-pointer active:scale-98">
                 {returnTo === "/learn" ? "Về lộ trình học →" : "Chọn chủ đề khác →"}
@@ -279,13 +309,22 @@ export default function DailyFlashcardReview({
       </div>
 
 
+      {(rating || waitingForReview) && <div role="status" className="mt-4 rounded-xl border border-study-border bg-study-surface p-3 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
+        {rating && <p>Lần đánh giá gần nhất: <strong>{rating === "remembered" ? "Nhớ được" : "Cần ôn thêm"}</strong>.</p>}
+        {currentCard.status === "MASTERED" ? <p>Thẻ đã đạt mức thành thạo. Bạn có thể xem lại hoặc bấm Bỏ qua.</p> : waitingForReview && <p>Lịch ôn tiếp theo: {new Date(currentCard.next_review_at).toLocaleString("vi-VN")}. Bạn có thể xem lại hoặc bấm Bỏ qua.</p>}
+      </div>}
+
+      <div className="mt-4 flex justify-end">
+        <button type="button" onClick={handleSkip} disabled={isSubmitting} className="min-h-10 rounded-xl border border-study-border bg-study-surface px-4 py-2 text-sm font-semibold text-gray-700 transition-colors enabled:hover:bg-study-hover disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">Bỏ qua →</button>
+      </div>
+
       {isFlipped && <div className="mt-6 animate-fadeIn">
           <div className="flex gap-3">
-            <button onClick={() => handleAnswer("LEARNING")} disabled={isSubmitting} className="flex-1 py-4 rounded-2xl font-black text-sm sm:text-base border-2 border-orange-400/80 dark:border-orange-500 text-orange-500 dark:text-orange-400 bg-orange-500/10 hover:bg-orange-500/20 active:scale-98 transition-all cursor-pointer shadow-xs flex items-center justify-center gap-2">
+            <button onClick={() => handleAnswer("LEARNING")} disabled={isSubmitting || waitingForReview} className="disabled:cursor-not-allowed disabled:opacity-40 flex-1 py-4 rounded-2xl font-black text-sm sm:text-base border-2 border-orange-400/80 dark:border-orange-500 text-orange-500 dark:text-orange-400 bg-orange-500/10 hover:bg-orange-500/20 active:scale-98 transition-all cursor-pointer shadow-xs flex items-center justify-center gap-2">
               <span>⚡</span>
               <span>Cần ôn thêm (Phím 1)</span>
             </button>
-            <button onClick={() => handleAnswer("MASTERED")} disabled={isSubmitting} className="flex-1 py-4 rounded-2xl font-black text-sm sm:text-base bg-[#58cc02] hover:bg-[#4cb001] text-white active:scale-98 transition-all shadow-md shadow-[#58cc02]/25 cursor-pointer flex items-center justify-center gap-2">
+            <button onClick={() => handleAnswer("MASTERED")} disabled={isSubmitting || waitingForReview} className="disabled:cursor-not-allowed disabled:opacity-40 flex-1 py-4 rounded-2xl font-black text-sm sm:text-base bg-[#58cc02] hover:bg-[#4cb001] text-white active:scale-98 transition-all shadow-md shadow-[#58cc02]/25 cursor-pointer flex items-center justify-center gap-2">
               <span>✓</span>
               <span>Nhớ được (Phím 2)</span>
             </button>

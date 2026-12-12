@@ -12,6 +12,7 @@ STRICT REQUIREMENTS:
 2. Style: Contextual sentence with fill-in-the-blank (Cloze) where the target word fits in the blank "______", OR natural definition question.
 3. 100% IN ENGLISH: Question and all options A, B, C, D must be 100% in natural English.
 4. Exactly one correct option. The other 3 options must be plausible English words.
+5. Vary the correct option position across A, B, C and D; do not always put the target in option A.
 5. Return ONLY a valid JSON object matching:
 {
   "questions": [

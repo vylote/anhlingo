@@ -4,5 +4,6 @@
   "masteryRepetitions": 4,
   "hoursPerSm2Unit": 1,
   "maxReviewIntervalHours": 6,
-  "masteredExp": 15
+  "masteredExp": 15,
+  "forgottenReviewDelayHours": 0
 }

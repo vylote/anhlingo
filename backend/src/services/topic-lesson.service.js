@@ -1,3 +1,5 @@
+const { orderLessonOptions } = require("../utils/lesson-option-order");
+const { OPTION_LETTERS } = require("../constants/lesson.constants");
 const {
   mapSeries
 } = require("../utils/async-series");
@@ -39,7 +41,6 @@ class TopicLessonService {
   async _generateFallbackQuestions(words) {
     const excludeIds = words.map(w => w.id);
     const distractorWords = await wordRepository.findDistractorWords(excludeIds, 35);
-    const OPTION_LETTERS = ["A", "B", "C", "D"];
     return words.map(targetWord => {
       const correctWord = targetWord.word.trim();
       const otherLessonWords = words.filter(w => w.id !== targetWord.id).map(w => w.word.trim());
@@ -67,7 +68,7 @@ class TopicLessonService {
   }
   async getLesson(topicId, userId = null) {
     const existing = await lessonRepository.getActiveSession(userId, topicId);
-    if (existing) return this.sessionResponse(existing);
+    if (existing) return this.sessionResponse(await this.prepareUnansweredSession(existing));
     const wordsPerLesson = await systemSettingService.get("learning.words_per_lesson", 10);
     const words = await wordRepository.findRandomByTopic(topicId, wordsPerLesson);
     if (words.length === 0) {
@@ -128,21 +129,16 @@ class TopicLessonService {
         correctOption: q.correct_option
       };
     });
+    const ordered = orderLessonOptions(finalQuestions);
     const lesson = {
+      _answerKey: ordered._answerKey,
       vocabulary: words.map(w => ({
         wordId: w.id,
         word: w.word,
         pronunciation: w.pronunciation,
         meaningVi: w.meaning_vi
       })),
-      questions: finalQuestions.map(q => ({
-        id: q.id,
-        questionText: q.questionText,
-        optionA: q.optionA,
-        optionB: q.optionB,
-        optionC: q.optionC,
-        optionD: q.optionD
-      })),
+      questions: ordered.questions,
       pronunciationWords: words.map(w => ({
         word: w.word,
         pronunciation: w.pronunciation
@@ -150,9 +146,27 @@ class TopicLessonService {
     };
     return this.sessionResponse(await lessonRepository.createSession(userId, topicId, lesson));
   }
+  async prepareUnansweredSession(session) {
+    if (session.lesson._answerKey || ![undefined, "learn"].includes(session.progress?.phase) || Object.keys(session.progress?.quizAnswers || {}).length) return session;
+    const questions = session.lesson.questions;
+    const bank = await wordQuestionRepository.findByIdsAndTopic(questions.map(q => q.id), session.topic_id);
+    const prepared = [];
+    for (const question of questions) {
+      const original = bank.find(q => q.id === question.id);
+      if (!original) return session;
+      const correct = original[`option_${original.correct_option.toLowerCase()}`];
+      const matching = OPTION_LETTERS.filter(letter => question[`option${letter}`] === correct);
+      if (matching.length !== 1) return session;
+      prepared.push({ ...question, correctOption: matching[0] });
+    }
+    const ordered = orderLessonOptions(prepared);
+    const saved = await lessonRepository.updateUnansweredOptions(session, { ...session.lesson, ...ordered });
+    return saved || await lessonRepository.getSession(session.user_id, session.topic_id, session.id);
+  }
   sessionResponse(session) {
+    const { _answerKey, ...publicLesson } = session.lesson;
     return {
-      ...session.lesson,
+      ...publicLesson,
       sessionId: session.id,
       revision: session.revision,
       progress: session.progress
@@ -268,7 +282,8 @@ class TopicLessonService {
     if (!session) throw new AppException(ApplicationCode.LESSON_QUESTIONS_INVALID);
     if (session.completed_at) return session.result;
     if (questionIds.length !== session.lesson.questions.length || questionIds.some(id => !session.lesson.questions.some(q => q.id === id)) || pronunciationResults.length !== session.lesson.pronunciationWords.length || new Set(pronunciationResults.map(r => r.word)).size !== pronunciationResults.length || pronunciationResults.some(r => !session.lesson.pronunciationWords.some(w => w.word === r.word))) throw new AppException(ApplicationCode.LESSON_COMPLETION_INVALID);
-    const questionsWithAnswer = await wordQuestionRepository.findByIdsAndTopic(questionIds, topicId);
+    const bankQuestions = await wordQuestionRepository.findByIdsAndTopic(questionIds, topicId);
+    const questionsWithAnswer = bankQuestions.map(question => ({ ...question, correctOption: session.lesson._answerKey?.[question.id] || question.correct_option }));
     if (!questionsWithAnswer || questionsWithAnswer.length === 0) {
       throw new AppException(ApplicationCode.LESSON_QUESTIONS_INVALID);
     }
