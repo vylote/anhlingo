@@ -64,16 +64,16 @@ class LearningPathService {
       return DIFFICULTY_ORDER.indexOf(tier);
     }
     const maxAllowedIndex = _resolveValue();
-    const relevantTopics = rawProgress.filter(t => DIFFICULTY_ORDER.indexOf(t.difficulty) <= maxAllowedIndex);
     const learningPurpose = user.learning_purpose === "COMMUNICATION" ? "DAILY_COMMUNICATION" : user.learning_purpose;
-    const priorityTopicIds = await topicRepository.findPriorityTopicIdsByGoal(learningPurpose);
+    const goalTopicIds = new Set(await topicRepository.findPriorityTopicIdsByGoal(learningPurpose));
+    const relevantTopics = rawProgress.filter(topic => {
+      const difficultyIndex = DIFFICULTY_ORDER.indexOf(topic.difficulty);
+      return difficultyIndex >= 0 && difficultyIndex <= maxAllowedIndex && (isAdmin || goalTopicIds.has(topic.id));
+    });
     const sorted = [...relevantTopics].sort((a, b) => {
       const tierDiff = DIFFICULTY_ORDER.indexOf(a.difficulty) - DIFFICULTY_ORDER.indexOf(b.difficulty);
       if (tierDiff !== 0) return tierDiff;
-      const aPriority = priorityTopicIds.includes(a.id) ? 0 : 1;
-      const bPriority = priorityTopicIds.includes(b.id) ? 0 : 1;
-      if (aPriority !== bPriority) return aPriority - bPriority;
-      return a.orderIndex - b.orderIndex;
+      return a.orderIndex - b.orderIndex || a.id - b.id;
     });
     const {
       weights,
@@ -97,6 +97,8 @@ class LearningPathService {
     return {
       tier,
       needsPlacement: !isAdmin && tier === null,
+      needsGoal: !isAdmin && !learningPurpose,
+      learningPurpose,
       unlockThreshold,
       path
     };

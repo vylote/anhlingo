@@ -4,13 +4,18 @@ Mô tả theo code web và backend hiện tại.
 
 ## 1. Xác định nội dung học
 
-Hệ thống lấy trình độ và mục tiêu học của tài khoản, sau đó lọc chủ đề:
+Hệ thống lấy trình độ và mục tiêu học của tài khoản. Một chủ đề chỉ được đưa vào lộ trình học viên nếu:
 
-- Cơ bản: các chủ đề cơ bản.
-- Trung cấp: các chủ đề cơ bản và trung cấp.
-- Nâng cao: các chủ đề thuộc cả ba mức.
+- Có liên kết trong topic_goal_priority với goal khớp mục tiêu học viên.
+- difficulty không cao hơn trình độ học viên.
 
-Các chủ đề được sắp từ dễ đến khó. Trong cùng mức, chủ đề phù hợp mục tiêu học được ưu tiên, sau đó theo thứ tự đã cấu hình.
+Ví dụ: học viên Trung cấp chọn Du lịch chỉ nhận chủ đề thuộc mục tiêu TRAVEL ở mức Cơ bản hoặc Trung cấp. Các chủ đề không gắn TRAVEL không nằm trong lộ trình, dù cùng trình độ.
+
+Trong tập đã lọc, sắp Cơ bản → Trung cấp → Nâng cao, rồi order_index tăng dần; cùng order_index thì theo ID tăng dần. Không còn nhóm chủ đề ngoài mục tiêu xếp ở cuối.
+
+Chưa chọn mục tiêu: trả needsGoal=true và path rỗng; web hiển thị chọn mục tiêu. Mục tiêu chưa có chủ đề phù hợp: báo chưa có nội dung, không fallback toàn bộ chủ đề. Quản trị vẫn được xem toàn bộ theo quyền hiện tại.
+
+Web lưu mục tiêu qua PUT /api/v1/learning-path/goal với body {"learning_purpose":"TRAVEL"}; backend cập nhật mục tiêu, giữ nguyên trình độ và kết quả học cũ. Danh sách mục tiêu dùng chung tại shared/learning-goals.json.
 
 ## 2. Học theo chủ đề
 

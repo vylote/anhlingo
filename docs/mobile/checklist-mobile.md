@@ -38,7 +38,9 @@ Backend đã làm/sửa gì: [trạng thái backend](../backend/TRANG_THAI_BACKE
 ## P1 — Lộ trình
 
 - [ ] GET /learning-path: đọc tier, needsPlacement, path, masteryPercent, isUnlocked và unlockThreshold từ API.
-- [ ] Hiển thị thứ tự do backend trả; không tự sắp ID hoặc áp ngưỡng 60/70/80% riêng.
+- [ ] Hiển thị đúng tập chủ đề backend trả: chỉ chủ đề gắn mục tiêu và phù hợp trình độ; không tự bổ sung chủ đề ngoài mục tiêu hoặc tự sắp lại.
+- [ ] Xử lý needsGoal=true: chọn mục tiêu qua PUT /learning-path/goal, gửi learning_purpose, tải lại path; không đặt lại tier. path rỗng khi chưa cấu hình nội dung phải báo rõ, không fallback toàn bộ chủ đề.
+- [ ] Không áp ngưỡng 60/70/80% riêng.
 - [ ] Phân biệt đạt ngưỡng mở bài và thành thạo 100%; sau hoạt động tải lại tiến độ.
 
 ## P1 — Bài học và đồng bộ giữa thiết bị
