@@ -407,11 +407,11 @@ export default function TopicLessonPage() {
               return <button type="button" aria-pressed={isSelected} key={key} onClick={() => setQuizAnswers(prev => ({
                 ...prev,
                 [q.id]: key
-              }))} className={`p-4 sm:p-5 rounded-2xl border-2 cursor-pointer flex items-center gap-4 transition-all active:scale-[0.99] ${isSelected ? "border-[#58cc02] bg-[#58cc02]/10 dark:bg-[#58cc02]/15 shadow-sm" : "bg-study-surface dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"}`}>
+              }))} className={`w-full min-w-0 p-4 sm:p-5 rounded-2xl border-2 cursor-pointer flex items-center gap-4 text-left transition-all active:scale-[0.99] ${isSelected ? "border-[#58cc02] bg-[#58cc02]/10 dark:bg-[#58cc02]/15 shadow-sm" : "bg-study-surface dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"}`}>
                         <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-colors ${isSelected ? "bg-[#58cc02] text-white shadow-xs" : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"}`}>
                           {key}
                         </div>
-                        <span className={`text-sm sm:text-base font-medium flex-1 ${isSelected ? "text-gray-900 dark:text-white font-bold" : "text-gray-700 dark:text-gray-300"}`}>
+                        <span className={`text-sm sm:text-base font-medium min-w-0 flex-1 break-words ${isSelected ? "text-gray-900 dark:text-white font-bold" : "text-gray-700 dark:text-gray-300"}`}>
                           {q[`option${key}`]}
                         </span>
                       </button>;

@@ -76,7 +76,7 @@ class FlashcardRepository {
       `, [id, userId]);
       const card = rows[0];
       if (!card) return null;
-      if (!card.is_due || card.status === "MASTERED") return {
+      if ((!card.is_due && !(card.status === "LEARNING" && card.repetition === 0)) || card.status === "MASTERED") return {
         notDue: true
       };
       const schedule = calculateFlashcardSchedule(card, quality);

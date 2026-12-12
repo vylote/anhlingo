@@ -22,7 +22,7 @@ Phím tắt: Space/Enter lật thẻ, A nghe, phím 1/2 đánh giá sau khi lậ
 - SM-2 tính số lần nhớ liên tiếp và khoảng cách ôn.
 - Mỗi đơn vị SM-2 quy đổi thành 1 giờ, giới hạn hẹn tối đa 6 giờ.
 - Nhớ 4 lần liên tiếp → `MASTERED`, kết thúc lịch ôn của thẻ.
-- Chưa nhớ → đặt lại chuỗi nhớ và hẹn ôn sớm.
+- Cần ôn thêm → đặt lại chuỗi nhớ, được ôn lại ngay trong bộ cũ; không cộng EXP.
 - Thẻ mới luôn trả lời nhớ: lần 1 hẹn 1 giờ, lần 2 hẹn 6 giờ, lần 3 hẹn 6 giờ, lần 4 đạt `MASTERED`.
 - Thời điểm ôn thực tế đọc từ `next_review_at`.
 - Policy quản lý tại `shared/flashcard-policy.json`.
@@ -40,7 +40,12 @@ Phím tắt: Space/Enter lật thẻ, A nghe, phím 1/2 đánh giá sau khi lậ
 
 - Mỗi đánh giá lưu ngay vào database; thiết bị khác tải lại sẽ nhận trạng thái và lịch mới.
 - Thẻ chưa đánh giá vẫn được giữ nguyên trạng thái.
-- Hoàn thành lượt nghĩa là đã đánh giá hết thẻ nhận được.
-- Bộ ôn được chọn lại theo các thẻ đủ điều kiện khi mở trang.
+- Kết thúc lượt hiển thị số thẻ đã ôn và số thẻ bỏ qua riêng biệt.
+- Bấm “Ôn lại bộ này” xem lại đúng bộ thẻ đã nhận, không tải bộ mới.
+- Nút “Bỏ qua” chuyển sang thẻ tiếp theo mà không gửi đánh giá hoặc thay đổi lịch ôn, EXP, streak.
+- Bộ cũ giữ cả thẻ đã bấm “Cần ôn thêm” và “Nhớ được”; trong phiên hiện tại web hiển thị lựa chọn gần nhất của từng thẻ.
+- Trạng thái và lịch thẻ cập nhật từ phản hồi backend. Thẻ chưa đến hạn hoặc đã thành thạo vẫn xem được nhưng không đánh giá tiếp; người học chủ động bấm “Bỏ qua”. Lỗi mạng giữ nguyên thẻ để thử lại.
 
 Xem thêm: [Lộ trình](LUONG_LO_TRINH_HOC.md), [Theo dõi tiến độ](LUONG_THEO_DOI_TIEN_DO.md).
+
+- Thẻ đang học có chuỗi nhớ bằng 0 được đánh giá lại ngay, kể cả lịch cũ được tạo trước khi đổi chính sách. Sau khi bấm Nhớ được, chuỗi tăng lên 1 và áp dụng lại khóa theo lịch.

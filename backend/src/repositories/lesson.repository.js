@@ -13,6 +13,10 @@ class LessonRepository {
     await db.query("INSERT INTO lesson_sessions(user_id,topic_id,lesson) VALUES($1,$2,$3) ON CONFLICT (user_id,topic_id) WHERE completed_at IS NULL DO NOTHING", [userId, topicId, JSON.stringify(lesson)]);
     return this.getActiveSession(userId, topicId);
   }
+  async updateUnansweredOptions(session, lesson) {
+    const { rows } = await db.query("UPDATE lesson_sessions SET lesson=$5,revision=revision+1,updated_at=NOW() WHERE id=$1 AND user_id=$2 AND topic_id=$3 AND revision=$4 AND completed_at IS NULL AND NOT (lesson ? '_answerKey') AND COALESCE(progress->>'phase','learn')='learn' AND COALESCE(progress->'quizAnswers','{}'::jsonb)='{}'::jsonb RETURNING *", [session.id,session.user_id,session.topic_id,session.revision,JSON.stringify(lesson)]);
+    return rows[0];
+  }
   async saveProgress(userId, topicId, id, revision, progress) {
     const { rows } = await db.query("UPDATE lesson_sessions SET progress=$5, revision=revision+1, updated_at=NOW() WHERE user_id=$1 AND topic_id=$2 AND id=$3 AND revision=$4 AND completed_at IS NULL RETURNING *", [userId,topicId,id,revision,JSON.stringify(progress)]);
     return rows[0];
