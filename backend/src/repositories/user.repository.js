@@ -60,6 +60,10 @@ class UserRepository {
     await db.query(query, [experience_level, learning_purpose, tier, userId]);
     return this.findById(userId);
   }
+  async updateLearningPurpose(userId, purpose) {
+    await db.query("UPDATE users SET learning_purpose = $1, learning_goal = $1 WHERE id = $2", [purpose, userId]);
+    return this.findById(userId);
+  }
   async updateTier(userId, tier) {
     const query = `
       UPDATE users 

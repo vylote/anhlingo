@@ -6,13 +6,17 @@ const { parseBoundedInteger } = require("../utils/request-validation");
 const LEARNING_PURPOSE_ALIASES = {
   COMMUNICATION: "DAILY_COMMUNICATION",
 };
-const LEARNING_PURPOSES = new Set([
-  "DAILY_COMMUNICATION",
-  "CAREER",
-  "TRAVEL",
-  "HOBBY",
-]);
+const goals = require("../../../shared/learning-goals.json");
+const LEARNING_PURPOSES = new Set(goals.map(goal => goal.id));
 class UserService {
+  async updateLearningPurpose(userId, purpose) {
+    const normalized = LEARNING_PURPOSE_ALIASES[purpose] || purpose;
+    if (!LEARNING_PURPOSES.has(normalized)) throw new AppException(ApplicationCode.INVALID_DATA);
+    const user = await userRepository.updateLearningPurpose(userId, normalized);
+    if (!user) throw new AppException(ApplicationCode.USER_NOT_EXISTED);
+    return user;
+  }
+
   async completeOnboarding(userId, { experience_level, learning_purpose }) {
     if (!new Set(["BEGINNER", "EXPERIENCED"]).has(experience_level)) {
       throw new AppException(ApplicationCode.INVALID_DATA);

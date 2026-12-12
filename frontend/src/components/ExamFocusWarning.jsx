@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 const STORAGE_PREFIX = "exam_focus_departures:";
+const FOCUS_SETTLE_MS = 250;
 
 function readCount(key) {
   try {
@@ -18,11 +19,24 @@ export default function ExamFocusWarning({ sessionId }) {
 
   useEffect(() => {
     let away = false;
-    const leave = () => { away = true; };
+    let resumeTimer = null;
+    const cancelResume = () => {
+      clearTimeout(resumeTimer);
+      resumeTimer = null;
+    };
+    const leave = () => {
+      cancelResume();
+      away = true;
+    };
     const resume = () => {
-      if (!away || document.visibilityState === "hidden") return;
-      away = false;
-      setCount(value => value + 1);
+      cancelResume();
+      if (!away || document.visibilityState !== "visible" || !document.hasFocus()) return;
+      resumeTimer = setTimeout(() => {
+        resumeTimer = null;
+        if (!away || document.visibilityState !== "visible" || !document.hasFocus()) return;
+        away = false;
+        setCount(value => value + 1);
+      }, FOCUS_SETTLE_MS);
     };
     const visibility = () => {
       if (document.visibilityState === "hidden") leave();
@@ -32,6 +46,7 @@ export default function ExamFocusWarning({ sessionId }) {
     window.addEventListener("blur", leave);
     window.addEventListener("focus", resume);
     return () => {
+      cancelResume();
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("blur", leave);
       window.removeEventListener("focus", resume);

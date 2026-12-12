@@ -1,3 +1,4 @@
+import LessonPreparation from "../components/LessonPreparation";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -9,6 +10,7 @@ import PronunciationPractice from "../components/PronunciationPractice";
 import { getBackendTimezoneOffset } from "../utils/timezone";
 import { fetchStreakStatus } from "../store/slice/streakSlice";
 import { playAudio } from "../utils/audio";
+const LESSON_PREPARATION_TIMEOUT_MS = 45000;
 const PHASES = [{
   key: "learn",
   label: "Học từ vựng"
@@ -129,6 +131,7 @@ export default function TopicLessonPage() {
   useEffect(() => {
     const controller = new AbortController();
     api.get(`/lessons/topics/${topicId}`, {
+      timeout: LESSON_PREPARATION_TIMEOUT_MS,
       signal: controller.signal
     }).then(res => {
       const value = res.data?.result;
@@ -245,6 +248,7 @@ export default function TopicLessonPage() {
           <p className="text-sm text-red-500 dark:text-red-400 mb-4">
             {loadError}
           </p>
+          <button type="button" onClick={() => { setLoadError(""); setLesson(null); setAttempt(value => value + 1); }} className="mb-4 block mx-auto rounded-xl border border-study-border px-4 py-2 text-sm font-semibold dark:border-gray-700">Thử lại</button>
           <button onClick={() => navigate("/learn")} className="text-sm font-bold text-[#58cc02] hover:underline">
             <ArrowLeft aria-hidden="true" className="mr-1 inline h-4 w-4" /> Quay lại lộ trình
           </button>
@@ -253,13 +257,8 @@ export default function TopicLessonPage() {
   }
   if (!lesson) {
     return <MainLayout>
-        <div className="text-center py-24">
-          <div className="w-10 h-10 border-4 border-[#58cc02] border-t-transparent rounded-full animate-spin mb-4 inline-block" />
-          <p className="text-sm text-gray-400 dark:text-gray-500 font-semibold">
-            Đang chuẩn bị nội dung bài học...
-          </p>
-        </div>
-      </MainLayout>;
+      <LessonPreparation onBack={() => navigate("/learn")} />
+    </MainLayout>;
   }
   if (submitting) {
     return <MainLayout>

@@ -107,6 +107,7 @@ const ApplicationGroups = Object.freeze({
     LESSON_FETCHED: ["Lấy bài luyện tập kết hợp thành công", HttpStatus.OK],
     LESSON_PROGRESS_SAVED: ["Đồng bộ tiến độ bài học thành công", HttpStatus.OK],
     LESSON_COMPLETED: ["Hoàn thành bài luyện tập", HttpStatus.OK],
+    LEARNING_GOAL_UPDATED: ["Cập nhật mục tiêu học thành công", HttpStatus.OK],
     ONBOARDING_UPDATED: [
       "Cập nhật thông tin Onboarding thành công",
       HttpStatus.OK,

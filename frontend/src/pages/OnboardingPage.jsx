@@ -1,3 +1,4 @@
+import goals from "../../../shared/learning-goals.json";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/api";
@@ -59,19 +60,7 @@ export default function OnboardingPage() {
         Bạn học tiếng Anh để làm gì?
       </h1>
       <div className="space-y-3 mb-6">
-        {[{
-        id: "DAILY_COMMUNICATION",
-        label: "Giao tiếp hàng ngày"
-      }, {
-        id: "CAREER",
-        label: "Công việc & Sự nghiệp"
-      }, {
-        id: "TRAVEL",
-        label: "Du lịch"
-      }, {
-        id: "HOBBY",
-        label: "Sở thích cá nhân"
-      }].map(item => <button key={item.id} onClick={() => handleSubmitPurpose(item.id)} disabled={submitting} className="w-full p-4 text-left border-2 border-gray-200 dark:border-gray-700 rounded-xl hover:border-[#58cc02] hover:bg-[#58cc02]/5 dark:hover:bg-[#58cc02]/10 transition-colors font-bold text-gray-700 dark:text-gray-200 disabled:opacity-50">
+        {goals.map(item => <button key={item.id} onClick={() => handleSubmitPurpose(item.id)} disabled={submitting} className="w-full p-4 text-left border-2 border-gray-200 dark:border-gray-700 rounded-xl hover:border-[#58cc02] hover:bg-[#58cc02]/5 dark:hover:bg-[#58cc02]/10 transition-colors font-bold text-gray-700 dark:text-gray-200 disabled:opacity-50">
             {item.label}
           </button>)}
       </div>
