@@ -19,11 +19,9 @@ Backend đã có cơ chế dùng chung cho web và Android. Tài liệu này hư
 
 ## Chuẩn bị backend
 
-Database mới dùng schema.sql hiện tại. Database cũ chạy đúng một lần:
+Database mới dùng [schema.sql](../backend/database/schema.sql) hiện tại. Database cũ cần người vận hành đối chiếu lịch sử và áp dụng migration phiên bài học còn thiếu: [20261211_150000_lesson_sessions.sql](../backend/database/migrations/20261211_150000_lesson_sessions.sql). Không chạy baseline schema lên database đã có bảng.
 
-`docs/backend/database/migrations/20261211_150000_lesson_sessions.sql`
-
-Migration đã áp dụng ở database local của phiên phát triển này; môi trường khác cần chạy riêng. Khởi động lại API sau khi cập nhật code.
+Xác nhận backend commit, database và Redis/Kafka đúng môi trường Android truy cập. Trạng thái database local của người phát triển không thay cho việc xác nhận môi trường tích hợp. Các migration flashcard/EXP được liệt kê trong [checklist mobile](checklist-mobile.md).
 
 ## Nguyên tắc
 
@@ -41,6 +39,8 @@ Migration đã áp dụng ở database local của phiên phát triển này; m�
 - `sessionId`: UUID phiên.
 - `revision`: số phiên bản tiến độ.
 - `progress`: dữ liệu đã lưu; phiên mới là `{}`.
+
+Khi chuẩn bị bài có trạng thái đang tải và thử lại khi lỗi; không yêu cầu sinh bộ khác để bỏ qua việc chờ.
 
 Khôi phục UI từ progress, không dùng dữ liệu local của phiên khác. Nếu chưa có progress, mặc định phase=learn, hai index=0, các map rỗng.
 
@@ -67,7 +67,7 @@ Khôi phục UI từ progress, không dùng dữ liệu local của phiên khác
 - quizAnswers dùng ID câu hỏi thuộc phiên, giá trị A/B/C/D; câu chưa trả lời không có key.
 - pronResults dùng đúng từ trong pronunciationWords, giá trị boolean.
 - Gửi snapshot đầy đủ; đây không phải API merge từng trường.
-- Thành công có `result.conflict=false` và revision mới. Luôn cập nhật revision trước lần lưu tiếp.
+- Thành công có `result.conflict=false`, bộ bài, progress, sessionId và revision mới. Luôn cập nhật revision trước lần lưu tiếp.
 - Xung đột có HTTP 200 với `result.conflict=true` và snapshot server. Không coi success envelope là đã lưu thành công. Dừng autosave, báo phiên đã thay đổi trên thiết bị khác và yêu cầu tải lại qua GET. Không tự ghi đè bằng revision mới.
 - Phiên đã hoàn thành không cho lưu tiếp, trả lỗi nghiệp vụ.
 
@@ -89,7 +89,7 @@ Lưu tiến độ cuối và chờ thành công, sau đó:
 }
 ```
 
-Ví dụ minh họa một từ; gửi đủ ID câu hỏi và kết quả luyện nói của phiên thực tế. Câu bỏ trống gửi selected_option=null. timezone_offset là số phút phía Đông UTC, Việt Nam +420.
+Ví dụ minh họa một từ; gửi đủ ID câu hỏi, một phần tử quiz_answers cho mỗi câu và một kết quả cho mỗi từ luyện nói của phiên thực tế. Câu bỏ trống trong bài học gửi selected_option=null. Quy tắc này khác nộp đề thi: API /exams/:id/submit yêu cầu bỏ câu chưa trả lời khỏi answers, không nhận null/chuỗi rỗng. timezone_offset là số phút phía Đông UTC, Việt Nam +420.
 
 Backend kiểm tra phiên thuộc tài khoản/chủ đề, chấm và lưu kết quả trong transaction. Nộp lại cùng session_id trả kết quả đã lưu, không tạo lượt học mới. Khi nhận kết quả, xóa bản nháp local. GET tiếp theo sau hoàn thành sẽ mở phiên mới.
 
