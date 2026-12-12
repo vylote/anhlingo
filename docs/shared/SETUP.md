@@ -96,12 +96,13 @@ cd backend
 npm run dev
 ```
 
-**Worker — cần chạy để có phản hồi bài thi và xử lý sự kiện học tập:**
+**Kafka worker — mở terminal riêng tại thư mục gốc, sau khi Kafka đã sẵn sàng:**
 
 ```shell
-cd backend
-npm run kafka:worker
+npm --prefix backend run kafka:worker
 ```
+
+Worker xử lý giải thích bài thi bằng AI, streak, XP, flashcard, từ yếu và chuẩn bị câu hỏi bài học. Chạy Docker Kafka không tự khởi động worker. Giữ terminal này chạy khi sử dụng dự án; sau khi sửa code worker, dừng bằng `Ctrl + C` rồi chạy lại lệnh trên.
 
 **Frontend:**
 

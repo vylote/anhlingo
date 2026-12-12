@@ -1,0 +1,278 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Anhlingo — Kafka tổng quát (hiện trạng local)",
+    "locale": "vi",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-kafka-20261212-224500/kafka.html",
+    "repository": {
+      "url": "https://github.com/vylote/Multi-platform-English-learning-system",
+      "revision": "cf7e2b7a030cd4b036ec58230ec7dfdd9ef759f7",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "producer",
+      "label": "Backend API / Producer",
+      "sublabel": "Phát sự kiện · key = userId",
+      "type": "backend",
+      "sources": [
+        {
+          "path": "backend/src/kafka/producers/event.producer.js",
+          "line": 20,
+          "end_line": 37
+        }
+      ]
+    },
+    {
+      "id": "exam",
+      "label": "exam.submissions",
+      "sublabel": "1 partition · 1 bản sao",
+      "type": "messagebus",
+      "sources": [
+        {
+          "path": "backend/src/kafka/topics.js",
+          "line": 3,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "id": "activity",
+      "label": "learning.activity.completed",
+      "sublabel": "3 partition · 3 bản sao",
+      "type": "messagebus",
+      "sources": [
+        {
+          "path": "backend/src/kafka/topics.js",
+          "line": 3,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "id": "vocab",
+      "label": "vocab.learning.events",
+      "sublabel": "3 partition · 3 bản sao",
+      "type": "messagebus",
+      "sources": [
+        {
+          "path": "backend/src/kafka/topics.js",
+          "line": 3,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "Giải thích AI",
+      "sublabel": "Consumer · group riêng",
+      "type": "backend",
+      "sources": [
+        {
+          "path": "backend/src/kafka/consumers/exam-grading.consumer.js",
+          "line": 1,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "streak",
+      "label": "Cập nhật streak",
+      "sublabel": "Consumer · group riêng",
+      "type": "backend",
+      "sources": [
+        {
+          "path": "backend/src/kafka/consumers/streak-tracker.consumer.js",
+          "line": 1,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "xp",
+      "label": "Cộng XP",
+      "sublabel": "Consumer · group riêng",
+      "type": "backend",
+      "sources": [
+        {
+          "path": "backend/src/kafka/consumers/gamification-exp.consumer.js",
+          "line": 1,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "pregen",
+      "label": "Chuẩn bị bài học",
+      "sublabel": "Consumer · group riêng",
+      "type": "backend",
+      "sources": [
+        {
+          "path": "backend/src/kafka/consumers/lesson-pregen.consumer.js",
+          "line": 1,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "flash",
+      "label": "Tạo flashcard",
+      "sublabel": "Consumer · group riêng",
+      "type": "backend",
+      "sources": [
+        {
+          "path": "backend/src/kafka/consumers/smart-flashcard.consumer.js",
+          "line": 1,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "weak",
+      "label": "Phân tích từ yếu",
+      "sublabel": "Consumer · group riêng",
+      "type": "backend",
+      "sources": [
+        {
+          "path": "backend/src/kafka/consumers/vocab-analytics.consumer.js",
+          "line": 1,
+          "end_line": 24
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "publish-exam",
+      "to": "exam",
+      "label": "Gửi sự kiện",
+      "variant": "dashed",
+      "from": "producer"
+    },
+    {
+      "id": "publish-activity",
+      "to": "activity",
+      "label": "Gửi sự kiện",
+      "variant": "dashed",
+      "from": "producer"
+    },
+    {
+      "id": "publish-vocab",
+      "to": "vocab",
+      "label": "Gửi sự kiện",
+      "variant": "dashed",
+      "from": "producer"
+    },
+    {
+      "id": "consume-ai",
+      "to": "ai",
+      "label": "Đọc sự kiện",
+      "variant": "dashed",
+      "from": "exam"
+    },
+    {
+      "id": "consume-streak",
+      "to": "streak",
+      "label": "Đọc sự kiện",
+      "variant": "dashed",
+      "from": "activity"
+    },
+    {
+      "id": "consume-xp",
+      "to": "xp",
+      "label": "Đọc sự kiện",
+      "variant": "dashed",
+      "from": "activity"
+    },
+    {
+      "id": "consume-pregen",
+      "to": "pregen",
+      "label": "Đọc sự kiện",
+      "variant": "dashed",
+      "from": "activity"
+    },
+    {
+      "id": "consume-flash",
+      "to": "flash",
+      "label": "Đọc sự kiện",
+      "variant": "dashed",
+      "from": "vocab"
+    },
+    {
+      "id": "consume-weak",
+      "to": "weak",
+      "label": "Đọc sự kiện",
+      "variant": "dashed",
+      "from": "vocab"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Kafka cluster · 3 broker · KRaft",
+      "wraps": [
+        "exam",
+        "activity",
+        "vocab"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Một tiến trình worker.js · chứa 6 consumer",
+      "wraps": [
+        "ai",
+        "streak",
+        "xp",
+        "pregen",
+        "flash",
+        "weak"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Broker 1 — các bản sao đang giữ",
+      "items": [
+        "Learning P2: LEADER; P0/P1: FOLLOWER",
+        "Vocab P2: LEADER; P0/P1: FOLLOWER",
+        "Exam: không có bản sao trên broker 1"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Broker 2 — các bản sao đang giữ",
+      "items": [
+        "Learning P0: LEADER; P1/P2: FOLLOWER",
+        "Vocab P0: LEADER; P1/P2: FOLLOWER",
+        "Exam P0: LEADER, bản sao duy nhất"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Broker 3 — các bản sao đang giữ",
+      "items": [
+        "Learning P1: LEADER; P0/P2: FOLLOWER",
+        "Vocab P1: LEADER; P0/P2: FOLLOWER",
+        "Exam: không có bản sao trên broker 3"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Cách đọc mô hình",
+      "items": [
+        "Mũi tên topic → consumer là luồng dữ liệu; consumer chủ động đọc từ Kafka.",
+        "Mỗi nhánh là group độc lập. Thêm worker cùng group sẽ chia nhau partition.",
+        "Follower sao chép cùng partition từ leader, không sao chép topic khác.",
+        "Metadata local đã kiểm tra ngày 12/12/2026; leader có thể đổi. Exam thực tế 1/1, khác mặc định tạo mới 3/3.",
+        "Nội dung tiếng Việt; giao diện điều khiển Viewer dùng tiếng Anh."
+      ]
+    }
+  ]
+}
