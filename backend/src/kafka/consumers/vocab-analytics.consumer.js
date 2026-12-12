@@ -2,7 +2,8 @@ const kafka = require("../client");
 const topics = require("../topics");
 const { safeErrorSummary } = require("../../utils/safe-error");
 const redisClient = require("../../config/redis");
-const consumer = kafka.consumer({
+const { createMonitoredConsumer, markMessageFailure } = require("../monitored-consumer");
+const consumer = createMonitoredConsumer(kafka, {
   groupId: "vocab-analytics-group",
   allowAutoTopicCreation: true,
 });
@@ -47,6 +48,7 @@ async function startVocabAnalyticsConsumer() {
           `[Kafka Consumer: Analytics Xong] Từ '${word || wordId}' | Loại lỗi: ${eventType} | Lần sai cá nhân: ${userFailCount} | Toàn hệ thống: ${globalFailCount}`,
         );
       } catch (err) {
+        markMessageFailure(err);
         console.error(
           "[Kafka Consumer: Analytics Error] Lỗi khi xử lý thống kê từ vựng:",
           safeErrorSummary(err),

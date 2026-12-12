@@ -1,3 +1,4 @@
+import { ADMIN_SECTION_CLASS, ADMIN_VALUE_CLASS, ADMIN_TABLE_HEAD_CLASS } from "../constants/admin-ui";
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { BookOpen, GraduationCap, Layers, Settings } from "lucide-react";
@@ -149,7 +150,7 @@ export default function AdminPermissionsPage() {
                 <button type="button" onClick={handleDeselectAll} disabled={saving} className={controlClass}>Bỏ chọn tất cả</button>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-gray-600 dark:text-gray-400">{activeSet.size}/{permissions.length} quyền</span>
+                <span className={`text-xs ${ADMIN_VALUE_CLASS}`}>{activeSet.size}/{permissions.length} quyền</span>
                 {hasChanges && <button type="button" onClick={handleResetCurrent} disabled={saving} className={controlClass}>Hoàn tác</button>}
                 <button type="button" onClick={handleSave} disabled={saving || !hasChanges} className="rounded-lg bg-admin-accent-700 px-3 py-2 text-sm font-semibold text-white hover:bg-admin-accent-800 focus-visible:outline-2 focus-visible:outline-admin-accent-600 disabled:opacity-50">
                   {saving ? "Đang lưu…" : "Lưu thay đổi"}
@@ -164,17 +165,17 @@ export default function AdminPermissionsPage() {
           const enabledCount = groupPermissions.filter(({
             id
           }) => activeSet.has(id)).length;
-          return <section key={group.key} className="rounded-xl border border-study-border bg-study-surface dark:border-gray-700 dark:bg-gray-900">
-                    <div className="flex items-center justify-between gap-2 border-b border-study-border px-3 py-2 dark:border-gray-700">
+          return <section key={group.key} className={`${ADMIN_SECTION_CLASS} rounded-xl border border-study-border bg-study-surface dark:border-gray-700 dark:bg-[#18232c]`}>
+                    <div className={`${ADMIN_TABLE_HEAD_CLASS} flex items-center justify-between gap-2 border-b border-study-border px-3 py-2 dark:border-gray-700`}>
                       <h2 className="flex items-center gap-2 text-sm font-semibold">
                         {GROUP_ICONS[group.key] || <Layers aria-hidden="true" size={16} />}
                         {group.name}
                       </h2>
-                      <span className="text-xs text-gray-600 dark:text-gray-400">{enabledCount}/{groupPermissions.length}</span>
+                      <span className={`text-xs ${ADMIN_VALUE_CLASS}`}>{enabledCount}/{groupPermissions.length}</span>
                     </div>
                     <ul className="data-list">
                       {groupPermissions.map(permission => <li key={permission.id}>
-                          <label className="flex cursor-pointer items-start gap-2.5 px-3 py-2 hover:bg-study-hover/45 dark:hover:bg-gray-800">
+                          <label className={`flex cursor-pointer items-start gap-2.5 px-3 py-2 hover:bg-study-hover/45 dark:hover:bg-gray-800 ${activeSet.has(permission.id) ? "bg-admin-accent-500/5 dark:bg-admin-accent-500/10" : ""}`}>
                             <input type="checkbox" checked={activeSet.has(permission.id)} onChange={() => handleTogglePermission(permission.id)} disabled={saving} className="mt-0.5 h-4 w-4 shrink-0 accent-admin-accent-700 focus-visible:outline-2 focus-visible:outline-admin-accent-600" />
                             <span className="min-w-0">
                               <span className="block text-sm font-medium">{permission.name}</span>

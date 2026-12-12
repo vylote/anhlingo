@@ -1,3 +1,4 @@
+import { ADMIN_SECTION_CLASS, ADMIN_VALUE_CLASS, ADMIN_TABLE_HEAD_CLASS } from "../constants/admin-ui";
 import AdminExamQuestionPreview from "../components/AdminExamQuestionPreview";
 import ModalDialog from "../components/ModalDialog";
 import DEFAULT_LIST_ORDER from "../../../shared/list-order.json";
@@ -141,7 +142,7 @@ export default function AdminExamsPage() {
                   </tr>;
     }
     return exams.map(exam => <tr key={exam.id} className="hover:bg-admin-accent-500/5 transition-colors">
-                      <td className="py-3 px-4 font-mono text-gray-700 dark:text-gray-300">
+                      <td className={`py-3 px-4 font-mono ${ADMIN_VALUE_CLASS}`}>
                         {exam.id}
                       </td>
                       <td className="py-3 px-4 font-semibold text-gray-950 dark:text-white">
@@ -154,10 +155,10 @@ export default function AdminExamsPage() {
                         {EXAM_TYPE_LABELS[exam.exam_type] || exam.exam_type}
                       </td>
                       <td className="py-3 px-4">
-                        {exam.question_count || 0} câu
+                        <span className={ADMIN_VALUE_CLASS}>{exam.question_count || 0}</span> câu
                       </td>
                       <td className="py-3 px-4">
-                        {exam.duration} phút
+                        <span className={ADMIN_VALUE_CLASS}>{exam.duration}</span> phút
                       </td>
                       <td className="py-3 px-4 text-gray-600 dark:text-gray-400 text-[11px]">
                         {new Date(exam.created_at).toLocaleDateString("vi-VN", {
@@ -197,7 +198,7 @@ export default function AdminExamsPage() {
         </div>
 
 
-        <div className="rounded-3xl border-2 border-study-border dark:border-gray-800 bg-study-sidebar dark:bg-[#18232c] p-5 sm:p-7 shadow-lg flex flex-col gap-6">
+        <div className={`${ADMIN_SECTION_CLASS} rounded-2xl border border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] p-3 sm:p-4 flex flex-col gap-4`}>
           <FilterBar search={{
           label: "Tên đề thi",
           placeholder: "Tìm tên đề…",
@@ -240,7 +241,7 @@ export default function AdminExamsPage() {
           <section aria-label="Danh sách đề thi" tabIndex={0} aria-busy={loadingExams} className="overflow-x-auto rounded-2xl border border-study-border dark:border-gray-800 bg-study-surface dark:bg-gray-900">
             <table aria-label="Danh sách đề thi" className="data-table w-full text-left border-collapse text-xs">
               <thead className="text-center">
-                <tr className="bg-study-background/50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-400 uppercase font-black tracking-wider text-[11px]">
+                <tr className={`${ADMIN_TABLE_HEAD_CLASS} text-gray-600 dark:text-gray-400 uppercase font-semibold tracking-wider text-[11px]`}>
                   <SortableTableHeader label="Mã đề" active={sortBy === "id"} order={order} onSort={next => setSort({
                   sortBy: "id",
                   order: next

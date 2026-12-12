@@ -2,7 +2,8 @@ const kafka = require("../client");
 const topics = require("../topics");
 const { safeErrorSummary } = require("../../utils/safe-error");
 const flashcardRepository = require("../../repositories/flashcard.repository");
-const consumer = kafka.consumer({
+const { createMonitoredConsumer, markMessageFailure } = require("../monitored-consumer");
+const consumer = createMonitoredConsumer(kafka, {
   groupId: "smart-flashcard-enqueue-group",
   allowAutoTopicCreation: true,
 });
@@ -43,6 +44,7 @@ async function startSmartFlashcardConsumer() {
           `[Kafka Consumer: Smart Flashcard Xong] Đã tự động đưa từ '${word}' (Flashcard ID: ${flashcard?.id || "N/A"}) vào bộ ôn tập (Status: LEARNING) cho User ID: ${userId}`,
         );
       } catch (err) {
+        markMessageFailure(err);
         console.error(
           "[Kafka Consumer: Smart Flashcard Error] Lỗi khi đưa từ vào bộ Flashcard:",
           safeErrorSummary(err),

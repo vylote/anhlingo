@@ -213,7 +213,7 @@ export default function ExamListPage() {
                 </div>)}
             </div>
 
-            {totalPages > 1 && <div className="mt-8">
+            {<div className="mt-8">
                 <Pagination page={page} totalPages={totalPages} onChange={newPage => {
           setLoading(true);
           setPage(newPage);

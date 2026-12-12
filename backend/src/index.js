@@ -21,6 +21,7 @@ const {
 } = require("./middlewares/error.middleware");
 const app = express();
 const PORT = process.env.PORT;
+app.use("/api/v1", require("./middlewares/metrics.middleware").metricsMiddleware);
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(cookieParser());

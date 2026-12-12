@@ -16,6 +16,7 @@ import OnboardingPage from "../pages/OnboardingPage";
 import PlacementTestPage from "../pages/PlacementTestPage";
 import LearningPathPage from "../pages/LearningPathPage";
 import TopicLessonPage from "../pages/TopicLessonPage";
+import AdminDesktopOnly from "../components/AdminDesktopOnly";
 import AdminLoginPage from "../pages/AdminLoginPage";
 import AdminDashboardPage from "../pages/AdminDashboardPage";
 import AdminUsersPage from "../pages/AdminUsersPage";
@@ -162,6 +163,7 @@ export const AppRoutes = () => {
           </ProtectedRoute>} />
 
 
+      <Route element={<AdminDesktopOnly />}>
       <Route path="/admin/login" element={_resolveValue6()} />
       <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
       <Route path="/admin/dashboard" element={<AdminRoute>
@@ -184,6 +186,7 @@ export const AppRoutes = () => {
           </AdminRoute>} />
 
 
+      </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>;
 };

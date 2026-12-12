@@ -2,7 +2,7 @@ const { setTimeout: delay } = require("node:timers/promises");
 const AppException = require("../exceptions/app.exception");
 const { ApplicationCode } = require("../common/application-code");
 const { TIMEOUT_MS, RETRY_COUNT, RETRY_DELAY_MS } = require("../constants/ai-request.constants");
-async function requestAiJson(prompt, { retries = RETRY_COUNT, temperature = 0.7 } = {}) {
+async function performAiJsonRequest(prompt, { retries = RETRY_COUNT, temperature = 0.7 } = {}) {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) throw new AppException(ApplicationCode.AI_CONFIGURATION_REQUIRED);
   const isXai = apiKey.startsWith("xai-");
@@ -29,5 +29,11 @@ async function requestAiJson(prompt, { retries = RETRY_COUNT, temperature = 0.7 
     catch { throw new AppException(ApplicationCode.AI_RESPONSE_INVALID); }
   }
   return attempt(1);
+}
+async function requestAiJson(...args) {
+  const started = Date.now();
+  let success = false;
+  try { const result = await performAiJsonRequest(...args); success = true; return result; }
+  finally { await require("../services/monitoring.service").recordAiTask("generation", success, Date.now() - started); }
 }
 module.exports = { requestAiJson };

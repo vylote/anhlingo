@@ -4,7 +4,8 @@ const { safeErrorSummary } = require("../../utils/safe-error");
 const redisClient = require("../../config/redis");
 const { CACHE_PREFIX, CACHE_TTL_SECONDS, FAILED_TTL_SECONDS } = require("../../constants/exam-feedback.constants");
 const { generateExamFeedback } = require("../../utils/generate-exam-feedback");
-const consumer = kafka.consumer({
+const { createMonitoredConsumer, markMessageFailure } = require("../monitored-consumer");
+const consumer = createMonitoredConsumer(kafka, {
   groupId: "exam-ai-evaluation-group",
   allowAutoTopicCreation: true,
   sessionTimeout: 60000,
@@ -35,6 +36,7 @@ async function startExamGradingConsumer() {
         );
         console.log("   Đang tạo giải thích đáp án...");
         const feedback = await generateExamFeedback(payload, heartbeat);
+        if (feedback.status === "FAILED") markMessageFailure({ code: "AI_FEEDBACK_FAILED" });
         await redisClient.set(cacheKey, JSON.stringify(feedback), {
           EX: feedback.status === "FAILED" ? FAILED_TTL_SECONDS : CACHE_TTL_SECONDS,
         });
@@ -42,6 +44,7 @@ async function startExamGradingConsumer() {
           `[Kafka Consumer Xong Việc] ${feedback.status} — đã lưu phản hồi vào Redis:'${cacheKey}'`,
         );
       } catch (err) {
+        markMessageFailure(err);
         console.error(
           "[Kafka Consumer Error] Xử lý message thất bại:",
           safeErrorSummary(err),

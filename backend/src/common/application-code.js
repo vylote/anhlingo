@@ -99,6 +99,8 @@ const ApplicationGroups = Object.freeze({
       "Lấy bảng xếp hạng tuần thành công",
       HttpStatus.OK,
     ],
+    ADMIN_DASHBOARD_FETCHED: ["Lấy thống kê tổng quan thành công", HttpStatus.OK],
+    ADMIN_HEALTH_FETCHED: ["Lấy trạng thái hệ thống thành công", HttpStatus.OK],
     LEARNING_STATS_FETCHED: [
       "Lấy thông tin cấp độ & EXP thành công",
       HttpStatus.OK,

@@ -38,7 +38,7 @@ async function explainBatch(context, batch, attempt = 0) {
   await heartbeat();
   return explainBatch(context, batch, attempt + 1);
 }
-async function generateExamFeedback(payload, heartbeat = async () => {}) {
+async function performExamFeedback(payload, heartbeat = async () => {}) {
   const questions = payload.wrongQuestions || [];
   if (!questions.length) return { status: "PERFECT", summary: "Bạn đã trả lời đúng toàn bộ câu hỏi.", commonMistakes: [], recommendations: [] };
   const apiKey = process.env.GROQ_API_KEY;
@@ -63,5 +63,13 @@ async function generateExamFeedback(payload, heartbeat = async () => {}) {
     status: "ANALYZED", provider: isXai ? "xAI" : "Groq AI", summary: "", recommendations: [],
     commonMistakes: questions.map(question => `Câu ${question.question_number}: ${question.selected_option ? "Sai" : "Bỏ trống"}\nĐáp án đúng: ${answerLabel(question)}\nGiải thích: ${explanations.get(Number(question.question_number))}`),
   };
+}
+async function generateExamFeedback(...args) {
+  const started = Date.now();
+  let success = false;
+  let measured = false;
+  try { const result = await performExamFeedback(...args); success = result.status === "ANALYZED"; measured = result.status !== "PERFECT"; return result; }
+  catch (error) { measured = true; throw error; }
+  finally { if (measured) await require("../services/monitoring.service").recordAiTask("feedback", success, Date.now() - started); }
 }
 module.exports = { generateExamFeedback };

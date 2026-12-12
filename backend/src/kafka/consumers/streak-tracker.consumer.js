@@ -3,7 +3,8 @@ const topics = require("../topics");
 const { safeErrorSummary } = require("../../utils/safe-error");
 const streakService = require("../../services/streak.service");
 const redisClient = require("../../config/redis");
-const consumer = kafka.consumer({
+const { createMonitoredConsumer, markMessageFailure } = require("../monitored-consumer");
+const consumer = createMonitoredConsumer(kafka, {
   groupId: "streak-tracker-group",
   allowAutoTopicCreation: true,
 });
@@ -38,6 +39,7 @@ async function startStreakTrackerConsumer() {
           `[Kafka Consumer: Streak Xong] User ID: ${userId} đạt chuỗi: ${streakStatus.currentStreak} ngày liên tiếp (Đã cache vào Redis '${cacheKey}')`,
         );
       } catch (err) {
+        markMessageFailure(err);
         console.error(
           "[Kafka Consumer: Streak Error] Lỗi khi xử lý tính chuỗi Streak:",
           safeErrorSummary(err),

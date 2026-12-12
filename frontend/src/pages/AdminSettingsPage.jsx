@@ -1,3 +1,5 @@
+import { ADMIN_SECTION_CLASS } from "../constants/admin-ui";
+import { SETTING_GROUP_ORDER, getSettingSections } from "../constants/settings-layout";
 import { useState, useEffect, useMemo } from "react";
 import toast from "react-hot-toast";
 import { SlidersHorizontal, RotateCw, RotateCcw, Save, AlertTriangle, GraduationCap, Sparkles, Shield, Clock, BookOpen, Info } from "lucide-react";
@@ -5,34 +7,29 @@ import api from "../api/api";
 import AdminLayout from "../layouts/AdminLayout";
 const GROUP_META = {
   LEARNING: {
-    title: "Học tập & Lộ trình",
-    desc: "Cấu hình định lượng bài học, mục tiêu flashcard và trọng số tính độ thành thạo (Mastery).",
+    title: "Học tập và lộ trình",
+    desc: "Số từ mỗi bài, mục tiêu ôn tập và trọng số thành thạo.",
     icon: GraduationCap,
-    badgeColor: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30"
   },
   PLACEMENT: {
     title: "Xếp lớp đầu vào",
-    desc: "Tiêu chuẩn phân loại trình độ (Beginner / Intermediate / Advanced) sau bài kiểm tra.",
+    desc: "Ngưỡng điểm xếp trình độ sau bài kiểm tra đầu vào.",
     icon: BookOpen,
-    badgeColor: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
   },
   EXAM: {
     title: "Thời gian làm bài",
     desc: "Khoảng đệm độ trễ mạng khi máy chủ kiểm tra thời gian nộp bài.",
     icon: Clock,
-    badgeColor: "bg-amber-500/15 text-amber-800 dark:text-amber-400 border-amber-500/30"
   },
   SYSTEM: {
-    title: "Công tắc Hệ thống",
+    title: "Hệ thống",
     desc: "Bật/tắt chế độ bảo trì toàn hệ thống hoặc tạm khóa đăng ký thành viên mới.",
     icon: Shield,
-    badgeColor: "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30"
   },
   AI: {
-    title: "Trí tuệ Nhân tạo (AI)",
-    desc: "Kích hoạt hoặc vô hiệu hóa động cơ sinh câu hỏi tự động qua mô hình LLM Groq/XAI.",
+    title: "Trí tuệ nhân tạo",
+    desc: "Cho phép dùng AI để sinh câu hỏi.",
     icon: Sparkles,
-    badgeColor: "bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 border-admin-accent-500/30"
   }
 };
 export default function AdminSettingsPage() {
@@ -141,7 +138,11 @@ export default function AdminSettingsPage() {
       }
       groups[item.groupName].push(item);
     });
-    return groups;
+    return Object.fromEntries(Object.entries(groups).sort(([a], [b]) => {
+      const first = SETTING_GROUP_ORDER.indexOf(a);
+      const second = SETTING_GROUP_ORDER.indexOf(b);
+      return (first < 0 ? SETTING_GROUP_ORDER.length : first) - (second < 0 ? SETTING_GROUP_ORDER.length : second);
+    }));
   }, [filteredSettings]);
   const masteryWeights = useMemo(() => {
     const v = Number.parseFloat(formValues["learning.vocab_weight"]) || 0;
@@ -170,24 +171,23 @@ export default function AdminSettingsPage() {
                 Không tìm thấy thông số nào trong nhóm này.
               </div>;
     }
-    return <div className="flex flex-col gap-8">
+    return <div className="flex flex-col gap-4">
                 {Object.entries(groupedList).map(([grpKey, items]) => {
         const meta = GROUP_META[grpKey] || {
           title: grpKey,
           desc: "",
           icon: SlidersHorizontal,
-          badgeColor: "bg-gray-500/15 text-gray-700 border-gray-500/30"
         };
         const GroupIcon = meta.icon;
-        return <div key={grpKey} className="p-5 sm:p-6 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-5 transition-all">
+        return <div key={grpKey} className={`${ADMIN_SECTION_CLASS} p-3 sm:p-4 rounded-2xl bg-study-surface dark:bg-[#18232c] border border-study-border dark:border-gray-700 flex flex-col gap-3`}>
 
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-study-muted dark:border-gray-700/60">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-study-muted dark:border-gray-700/60">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-2xl bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 flex items-center justify-center font-black shrink-0">
-                            <GroupIcon className="w-5 h-5" />
+                          <div className="w-8 h-8 rounded-xl bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 flex items-center justify-center font-black shrink-0">
+                            <GroupIcon aria-hidden="true" className="w-4 h-4" />
                           </div>
                           <div>
-                            <h2 className="text-lg font-black text-gray-950 dark:text-white tracking-tight">
+                            <h2 className="text-base font-semibold text-gray-950 dark:text-white tracking-tight">
                               {meta.title}
                             </h2>
                             <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 font-medium">
@@ -195,27 +195,23 @@ export default function AdminSettingsPage() {
                             </p>
                           </div>
                         </div>
-
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border self-start sm:self-auto ${meta.badgeColor}`}>
-                          <span>{items.length} THÔNG SỐ</span>
-                        </span>
                       </div>
 
 
-                      {grpKey === "LEARNING" && <div className="p-4 rounded-2xl bg-study-sidebar dark:bg-gray-800/60 border border-study-border dark:border-gray-700 flex flex-col gap-2.5">
+                      {grpKey === "LEARNING" && <div className="p-3 rounded-xl bg-study-sidebar dark:bg-gray-800/60 border border-study-border dark:border-gray-700 flex flex-col gap-2.5">
                           <div className="flex items-center justify-between text-xs font-black">
                             <span className="text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
                               <Info className="w-4 h-4 text-admin-accent-600 dark:text-admin-accent-400" />
-                              <span>Tổng phân bổ Trọng số Độ thành thạo (Mastery)</span>
+                              <span>Trọng số thành thạo</span>
                             </span>
                             <span className={`px-2 py-0.5 rounded-lg text-xs font-black ${masteryWeights.isValid ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400" : "bg-rose-500/20 text-rose-800 dark:text-rose-400"}`}>
                               Tổng: {Math.round(masteryWeights.sum * 100)}%{" "}
-                              {masteryWeights.isValid ? "✓ Chuẩn (100%)" : "⚠️ Cần bằng 100%"}
+                              {!masteryWeights.isValid && " — Cần bằng 100%"}
                             </span>
                           </div>
 
 
-                          <div className="w-full h-3.5 rounded-full bg-study-border dark:bg-gray-700 overflow-hidden flex">
+                          <div className="w-full h-2 rounded-full bg-study-border dark:bg-gray-700 overflow-hidden flex">
                             <div style={{
                 width: `${Math.max(0, Math.min(100, masteryWeights.vocab / (masteryWeights.sum || 1) * 100))}%`
               }} className="h-full bg-blue-500 transition-all duration-300" title={`Từ vựng: ${Math.round(masteryWeights.vocab * 100)}%`} />
@@ -244,8 +240,10 @@ export default function AdminSettingsPage() {
                         </div>}
 
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {items.map(item => {
+                      <div className="flex flex-col gap-4">
+                        {getSettingSections(grpKey, items).map(section => <section key={section.title || grpKey} aria-label={section.title || meta.title} className="flex flex-col gap-2">
+                          {section.title && <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400">{section.title}</h3>}
+                          {section.items.map(item => {
               const currentValue = formValues[item.key] ?? item.value;
               const isModified = String(currentValue) !== String(originalSettings[item.key]);
               function _resolveValue2() {
@@ -254,64 +252,35 @@ export default function AdminSettingsPage() {
                                     <span className={`text-xs font-black ${currentValue ? "text-emerald-700 dark:text-emerald-400" : "text-gray-600 dark:text-gray-400"}`}>
                                       {currentValue ? "Đang bật" : "Đang tắt"}
                                     </span>
-                                    <button type="button" onClick={() => handleChange(item.key, !currentValue)} className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${currentValue ? "bg-emerald-600" : "bg-gray-300 dark:bg-gray-700"}`}>
+                                    <button type="button" role="switch" aria-checked={Boolean(currentValue)} aria-label={item.label} onClick={() => handleChange(item.key, !currentValue)} className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${currentValue ? "bg-emerald-600" : "bg-gray-300 dark:bg-gray-700"}`}>
                                       <span className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-study-surface shadow-md ring-0 transition duration-200 ease-in-out ${currentValue ? "translate-x-6" : "translate-x-0"}`} />
                                     </button>
                                   </div>;
                 }
                 if (item.dataType === "number") {
-                  return <div className="flex items-center gap-1.5 shrink-0">
-                                    <input type="number" step={item.key.includes("weight") || item.key.includes("max") ? "0.05" : "1"} value={currentValue} onChange={e => handleChange(item.key, Number.parseFloat(e.target.value) || 0)} className="w-24 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-black text-right text-sm focus:outline-hidden focus:border-admin-accent-600 transition-all" />
-                                    {item.key.includes("threshold") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
-                                        %
-                                      </span>}
-                                    {item.key.includes("seconds") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
-                                        giây
-                                      </span>}
-                                    {item.key.includes("lesson") && !item.key.includes("weight") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
-                                        mục
-                                      </span>}
-                                    {item.key.includes("target") && <span className="text-xs font-black text-gray-600 dark:text-gray-400">
-                                        từ
-                                      </span>}
-                                  </div>;
+                  return <input type="number" inputMode="decimal" aria-label={item.label} step={item.key.includes("weight") || item.key.includes("max") ? "0.05" : "1"} value={currentValue} onChange={e => handleChange(item.key, Number.parseFloat(e.target.value) || 0)} className="w-24 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-admin-accent-800 dark:text-admin-accent-300 font-semibold text-right text-sm focus:outline-hidden focus:border-admin-accent-600 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />;
                 }
-                return <input type="text" value={currentValue} onChange={e => handleChange(item.key, e.target.value)} className="w-48 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-900 dark:text-white font-medium text-xs focus:outline-hidden focus:border-admin-accent-600 transition-all" />;
+                return <input type="text" aria-label={item.label} value={currentValue} onChange={e => handleChange(item.key, e.target.value)} className="w-48 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-admin-accent-800 dark:text-admin-accent-300 font-medium text-xs focus:outline-hidden focus:border-admin-accent-600 transition-all" />;
               }
-              return <div key={item.key} className={`p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${isModified ? "bg-admin-accent-50/50 dark:bg-admin-accent-950/20 border-admin-accent-400 dark:border-admin-accent-600/70 shadow-xs" : "bg-study-surface dark:bg-gray-800/40 border-data-divider hover:border-study-border dark:hover:border-gray-600"}`}>
-
-                              <div>
-                                <div className="flex items-center justify-between gap-2 mb-1">
-                                  <h3 className="text-sm font-black text-gray-950 dark:text-white leading-snug">
-                                    {item.label}
-                                  </h3>
-                                  {isModified && <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-admin-accent-600 text-white shrink-0 animate-pulse">
-                                      Đã sửa
-                                    </span>}
-                                </div>
-                                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium leading-relaxed">
-                                  {item.description}
-                                </p>
-                              </div>
-
-
-                              <div className="pt-2 border-t border-study-muted dark:border-gray-700/60 flex items-center justify-between gap-3">
-                                <span className="text-[11px] font-mono text-gray-600 dark:text-gray-400 select-all truncate">
-                                  {item.key}
-                                </span>
-
-
-                                {_resolveValue2()}
-                              </div>
-                            </div>;
+              return <div key={item.key} className={`px-3 py-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ${isModified ? "bg-admin-accent-50/50 dark:bg-admin-accent-950/20 border-admin-accent-400 dark:border-admin-accent-600/70" : "bg-study-surface dark:bg-gray-800/30 border-data-divider"}`}>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-semibold text-gray-950 dark:text-white leading-snug">{item.label}</h3>
+                      {isModified && <span className="shrink-0 text-[10px] font-semibold text-admin-accent-700 dark:text-admin-accent-400">Đã sửa</span>}
+                    </div>
+                    <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-400 leading-normal">{item.description}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center justify-end sm:min-w-36">{_resolveValue2()}</div>
+                </div>;
             })}
+                        </section>)}
                       </div>
                     </div>;
       })}
               </div>;
   }
   return <AdminLayout>
-      <div className="flex flex-col gap-6 pb-16 w-full max-w-7xl mx-auto">
+      <div className="flex flex-col gap-4 pb-16 w-full max-w-7xl mx-auto">
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
           <h1 className="sr-only">Cấu hình Hệ thống & Thông số</h1>
@@ -358,22 +327,19 @@ export default function AdminSettingsPage() {
           </div>}
 
 
-        <div className="flex flex-col lg:flex-row gap-6 items-start">
+        <div className="flex flex-col lg:flex-row gap-4 items-start">
 
-          <aside className="w-full lg:w-72 xl:w-80 shrink-0 flex flex-col gap-3 lg:sticky lg:top-4">
-            <div className="p-3.5 sm:p-4 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-2">
+          <aside className="w-full lg:w-56 xl:w-60 shrink-0 flex flex-col gap-3 lg:sticky lg:top-4">
+            <div className="p-3 rounded-2xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-2">
               <div className="flex items-center justify-between px-2 pt-1 pb-2 border-b border-study-muted dark:border-gray-700/60">
                 <span className="text-xs font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Menu cấu hình</span>
                 </span>
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400">
-                  {settingsList.length} mục
-                </span>
               </div>
 
 
-              <button type="button" onClick={() => setActiveTab("ALL")} className={`w-full flex items-center justify-between p-3 rounded-2xl font-black text-xs tracking-tight transition-all cursor-pointer border-2 text-left ${activeTab === "ALL" ? "bg-admin-accent-600 text-white border-admin-accent-600 shadow-md shadow-admin-accent-600/30 active:scale-[0.98]" : "bg-[#faf7f0] dark:bg-gray-800/60 border-transparent hover:border-admin-accent-400/50 text-gray-800 dark:text-gray-200"}`}>
+              <button type="button" onClick={() => setActiveTab("ALL")} className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl font-black text-xs tracking-tight transition-all cursor-pointer border-2 text-left ${activeTab === "ALL" ? "bg-admin-accent-600 text-white border-admin-accent-600 shadow-md shadow-admin-accent-600/30 active:scale-[0.98]" : "bg-[#faf7f0] dark:bg-gray-800/60 border-transparent hover:border-admin-accent-400/50 text-gray-800 dark:text-gray-200"}`}>
                 <div className="flex items-center gap-2.5">
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${activeTab === "ALL" ? "bg-study-surface/20 text-white" : "bg-admin-accent-500/15 text-admin-accent-600 dark:text-admin-accent-400"}`}>
                     <SlidersHorizontal className="w-4 h-4" />
@@ -385,18 +351,13 @@ export default function AdminSettingsPage() {
                     </div>
                   </div>
                 </div>
-
-                <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${activeTab === "ALL" ? "bg-study-surface/20 text-white" : "bg-study-muted dark:bg-gray-700 text-gray-700 dark:text-gray-300"}`}>
-                  {settingsList.length}
-                </span>
               </button>
 
 
               {Object.entries(GROUP_META).map(([grpKey, meta]) => {
-              const count = settingsList.filter(s => s.groupName === grpKey).length;
               const Icon = meta.icon;
               const isActive = activeTab === grpKey;
-              return <button key={grpKey} type="button" onClick={() => setActiveTab(grpKey)} className={`w-full flex items-center justify-between p-3 rounded-2xl font-black text-xs tracking-tight transition-all cursor-pointer border-2 text-left ${isActive ? "bg-admin-accent-600 text-white border-admin-accent-600 shadow-md shadow-admin-accent-600/30 active:scale-[0.98]" : "bg-[#faf7f0] dark:bg-gray-800/60 border-transparent hover:border-admin-accent-400/50 text-gray-800 dark:text-gray-200"}`}>
+              return <button key={grpKey} type="button" onClick={() => setActiveTab(grpKey)} className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl font-black text-xs tracking-tight transition-all cursor-pointer border-2 text-left ${isActive ? "bg-admin-accent-600 text-white border-admin-accent-600 shadow-md shadow-admin-accent-600/30 active:scale-[0.98]" : "bg-[#faf7f0] dark:bg-gray-800/60 border-transparent hover:border-admin-accent-400/50 text-gray-800 dark:text-gray-200"}`}>
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isActive ? "bg-study-surface/20 text-white" : "bg-admin-accent-500/15 text-admin-accent-600 dark:text-admin-accent-400"}`}>
                         <Icon className="w-4 h-4" />
@@ -408,16 +369,12 @@ export default function AdminSettingsPage() {
                         </div>
                       </div>
                     </div>
-
-                    <span className={`text-[11px] font-black px-2 py-0.5 rounded-full shrink-0 ${isActive ? "bg-study-surface/20 text-white" : "bg-study-muted dark:bg-gray-700 text-gray-700 dark:text-gray-300"}`}>
-                      {count}
-                    </span>
                   </button>;
             })}
             </div>
 
 
-            <div className="p-4 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-3">
+            <div className="p-3 rounded-2xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-3">
               <span className="text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-admin-accent-600 dark:text-admin-accent-400" />
                 <span>Trạng thái nhanh</span>
@@ -449,7 +406,7 @@ export default function AdminSettingsPage() {
           </aside>
 
 
-          <main className="flex-1 w-full min-w-0 flex flex-col gap-6">
+          <main className="flex-1 w-full min-w-0 flex flex-col gap-4">
             {_resolveValue()}
           </main>
         </div>
@@ -480,7 +437,7 @@ export default function AdminSettingsPage() {
                   <AlertTriangle className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-gray-950 dark:text-white">
+                  <h3 className="text-base font-semibold text-gray-950 dark:text-white">
                     Khôi phục cấu hình chuẩn?
                   </h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
