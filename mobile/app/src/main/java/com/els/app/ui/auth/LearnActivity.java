@@ -30,13 +30,19 @@ import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Tương đương frontend/src/pages/LearningPathPage.jsx
- * Dữ liệu: GET /learning-path (mở khóa theo Mastery >= 60%).
- * File này THAY THẾ hoàn toàn LearnActivity cũ (dữ liệu giả 3 bài).
+ * Lộ trình học: GET /learning-path.
+ * Thứ tự, trạng thái mở khóa và ngưỡng đều do backend quyết định (không tự áp 60/70/80%).
+ * needsGoal = true -> chọn mục tiêu qua PUT /learning-path/goal rồi tải lại (không đặt lại tier).
  */
 public class LearnActivity extends AppCompatActivity {
+
+    private static final String[] GOAL_IDS =
+            {"DAILY_COMMUNICATION", "CAREER", "TRAVEL", "HOBBY"};
+    private static final String[] GOAL_LABELS =
+            {"Giao tiếp hàng ngày", "Công việc & Sự nghiệp", "Du lịch", "Sở thích cá nhân"};
 
     private RecyclerView rvPath;
     private ProgressBar progressLoading;
@@ -48,6 +54,10 @@ public class LearnActivity extends AppCompatActivity {
     private final List<ApiModels.PathTopic> topics = new ArrayList<>();
     private PathAdapter adapter;
     private LearningApiService api;
+
+    private int loadToken = 0;               // bỏ qua response cũ
+    private Double unlockThreshold = null;    // lấy từ API
+    private AlertDialog goalDialog;           // tránh mở chồng dialog mỗi lần onResume
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -95,35 +105,106 @@ public class LearnActivity extends AppCompatActivity {
         loadPath(); // tải lại mỗi lần quay về để cập nhật Mastery sau khi học xong
     }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        loadToken++;
+        if (goalDialog != null && goalDialog.isShowing()) goalDialog.dismiss();
+    }
+
     private void loadPath() {
+        final int token = ++loadToken;
         progressLoading.setVisibility(View.VISIBLE);
         tvEmpty.setVisibility(View.GONE);
 
         api.getLearningPath().enqueue(new ApiCallback<ApiModels.LearningPath>() {
             @Override
             public void onSuccess(ApiModels.LearningPath result) {
+                if (token != loadToken || isFinishing() || isDestroyed()) return;
                 progressLoading.setVisibility(View.GONE);
+
+                if (result == null) {
+                    onError("Không tải được lộ trình");
+                    return;
+                }
+
+                unlockThreshold = result.getUnlockThreshold();
                 tvTier.setText("Trình độ: " + Labels.tier(result.getTier()));
                 btnPlacement.setVisibility(result.isNeedsPlacement() ? View.VISIBLE : View.GONE);
+
+                // Chưa chọn mục tiêu: bắt chọn, không đặt lại tier, không fallback toàn bộ chủ đề
+                if (result.isNeedsGoal()) {
+                    topics.clear();
+                    adapter.notifyDataSetChanged();
+                    tvEmpty.setVisibility(View.GONE);
+                    showGoalDialog();
+                    return;
+                }
 
                 topics.clear();
                 if (result.getPath() != null) topics.addAll(result.getPath());
                 adapter.notifyDataSetChanged();
-                tvEmpty.setVisibility(topics.isEmpty() ? View.VISIBLE : View.GONE);
+
+                if (topics.isEmpty()) {
+                    tvEmpty.setText(result.isNeedsPlacement()
+                            ? "Hãy làm bài kiểm tra đầu vào để bắt đầu lộ trình."
+                            : "Chưa có nội dung học cho mục tiêu và trình độ này.");
+                    tvEmpty.setVisibility(View.VISIBLE);
+                } else {
+                    tvEmpty.setVisibility(View.GONE);
+                }
             }
 
             @Override
             public void onError(String message) {
+                if (token != loadToken || isFinishing() || isDestroyed()) return;
                 progressLoading.setVisibility(View.GONE);
                 Toast.makeText(LearnActivity.this, message, Toast.LENGTH_LONG).show();
+                if (topics.isEmpty()) {
+                    tvEmpty.setText("Không tải được lộ trình. Kéo xuống màn khác rồi quay lại để thử lại.");
+                    tvEmpty.setVisibility(View.VISIBLE);
+                }
             }
         });
     }
 
+    // ---------- Chọn mục tiêu học ----------
+    private void showGoalDialog() {
+        if (goalDialog != null && goalDialog.isShowing()) return;
+        goalDialog = new AlertDialog.Builder(this)
+                .setTitle("Chọn mục tiêu học")
+                .setCancelable(false)
+                .setItems(GOAL_LABELS, (d, which) -> saveGoal(GOAL_IDS[which]))
+                .show();
+    }
+
+    private void saveGoal(String purpose) {
+        progressLoading.setVisibility(View.VISIBLE);
+        api.updateGoal(new ApiModels.GoalRequest(purpose))
+                .enqueue(new ApiCallback<Object>() {
+                    @Override
+                    public void onSuccess(Object r) {
+                        if (isFinishing() || isDestroyed()) return;
+                        loadPath(); // tải lại path theo mục tiêu mới
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (isFinishing() || isDestroyed()) return;
+                        progressLoading.setVisibility(View.GONE);
+                        Toast.makeText(LearnActivity.this, message, Toast.LENGTH_LONG).show();
+                        showGoalDialog();
+                    }
+                });
+    }
+
     private void onTopicClick(ApiModels.PathTopic topic) {
         if (!topic.isUnlocked()) {
-            Toast.makeText(this,
-                    "Hoàn thành điều kiện của chủ đề trước để mở khóa. Xem tiến độ để biết mức độ thành thạo hiện tại.", Toast.LENGTH_LONG).show();
+            String need = unlockThreshold != null
+                    ? String.format(Locale.getDefault(),
+                    "Đạt ít nhất %.0f%% thành thạo ở chủ đề trước để mở khóa.", unlockThreshold)
+                    : "Hoàn thành điều kiện của chủ đề trước để mở khóa.";
+            Toast.makeText(this, need, Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -203,13 +284,14 @@ public class LearnActivity extends AppCompatActivity {
             ApiModels.PathTopic t = data.get(position);
             h.tvTitle.setText((position + 1) + ". " + t.getTitle());
             h.tvMeta.setText(Labels.difficulty(t.getDifficulty())
-                    + " · Thành thạo " + t.getMasteryPercent() + "%"
+                    + " · Thành thạo " + t.masteryInt() + "%"
                     + " · " + t.getMasteredWords() + "/" + t.getTotalWords() + " từ");
-            h.progress.setProgress(t.getMasteryPercent());
+            h.progress.setProgress(t.masteryInt());
 
+            // Chủ đề đang mở khóa (đạt ngưỡng mở bài) khác với thành thạo 100%
             String status;
             if (!t.isUnlocked()) status = "🔒";
-            else if (t.getMasteryPercent() >= 100) status = "✅";
+            else if (t.masteryInt() >= 100) status = "✅";
             else if (t.isCurrent()) status = "▶";
             else status = "›";
             h.tvStatus.setText(status);

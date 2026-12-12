@@ -42,15 +42,15 @@
                 android:id="@+id/cardOverview"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="24dp"
+                app:cardBackgroundColor="#3D5AFE"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="6dp"
-                app:cardBackgroundColor="#4F46E5"
-                app:layout_constraintTop_toBottomOf="@id/tvTitle"
-                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="16dp"
-                android:layout_marginStart="24dp"
-                android:layout_marginEnd="24dp">
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvTitle">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
@@ -64,76 +64,76 @@
                         android:text="Tổng tiến độ khóa học"
                         android:textColor="#E0E7FF"
                         android:textSize="13sp"
-                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"/>
+                        app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
                         android:id="@+id/tvOverviewPercent"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="sans-serif-black"
                         android:text="—"
                         android:textColor="#FFFFFF"
                         android:textSize="32sp"
-                        android:fontFamily="sans-serif-black"
-                        app:layout_constraintTop_toBottomOf="@id/tvOverviewTitle"
                         app:layout_constraintStart_toStartOf="parent"
-                        android:layout_marginTop="6dp"/>
+                        app:layout_constraintTop_toBottomOf="@id/tvOverviewTitle" />
 
                     <ProgressBar
                         android:id="@+id/progressBarOverview"
                         style="?android:attr/progressBarStyleHorizontal"
                         android:layout_width="0dp"
                         android:layout_height="8dp"
+                        android:layout_marginTop="14dp"
                         android:max="100"
                         android:progress="0"
-                        android:progressTint="#52F800"
                         android:progressBackgroundTint="#6366F1"
-                        app:layout_constraintTop_toBottomOf="@id/tvOverviewPercent"
-                        app:layout_constraintStart_toStartOf="parent"
+                        android:progressTint="#52F800"
                         app:layout_constraintEnd_toEndOf="parent"
-                        android:layout_marginTop="14dp"/>
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/tvOverviewPercent" />
 
                     <!-- Hàng số liệu nhỏ -->
                     <TextView
                         android:id="@+id/tvStatLessons"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
                         android:text="—"
                         android:textColor="#FFFFFF"
                         android:textSize="12sp"
-                        android:fontFamily="sans-serif-medium"
-                        android:gravity="center"
-                        app:layout_constraintTop_toBottomOf="@id/progressBarOverview"
-                        app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintEnd_toStartOf="@id/tvStatStreak"
-                        android:layout_marginTop="16dp"/>
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/progressBarOverview" />
 
                     <TextView
                         android:id="@+id/tvStatStreak"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
                         android:text="—"
                         android:textColor="#FFFFFF"
                         android:textSize="12sp"
-                        android:fontFamily="sans-serif-medium"
-                        android:gravity="center"
-                        app:layout_constraintTop_toTopOf="@id/tvStatLessons"
+                        app:layout_constraintEnd_toStartOf="@id/tvStatTime"
                         app:layout_constraintStart_toEndOf="@id/tvStatLessons"
-                        app:layout_constraintEnd_toStartOf="@id/tvStatTime"/>
+                        app:layout_constraintTop_toTopOf="@id/tvStatLessons" />
 
                     <TextView
                         android:id="@+id/tvStatTime"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
                         android:text="—"
                         android:textColor="#FFFFFF"
                         android:textSize="12sp"
-                        android:fontFamily="sans-serif-medium"
-                        android:gravity="center"
-                        app:layout_constraintTop_toTopOf="@id/tvStatLessons"
+                        app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toEndOf="@id/tvStatStreak"
-                        app:layout_constraintEnd_toEndOf="parent"/>
+                        app:layout_constraintTop_toTopOf="@id/tvStatLessons" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </androidx.cardview.widget.CardView>

@@ -23,21 +23,29 @@ public class ApiModels {
     @AllArgsConstructor
     public static class OnboardingRequest {
         @SerializedName("experience_level") private String experienceLevel; // BEGINNER | EXPERIENCED
-        @SerializedName("learning_purpose") private String learningPurpose; // COMMUNICATION | CAREER | TRAVEL | HOBBY | null
+        @SerializedName("learning_purpose") private String learningPurpose; // DAILY_COMMUNICATION | CAREER | TRAVEL | HOBBY
     }
 
+    /** PUT /learning-path/goal — chọn mục tiêu học khi needsGoal = true. */
+    @Data
+    @AllArgsConstructor
+    public static class GoalRequest {
+        @SerializedName("learning_purpose") private String learningPurpose;
+    }
+
+    /** PUT /flashcards/:id — client chỉ báo nhớ / chưa nhớ; server quyết định trạng thái và lịch ôn. */
     @Data
     @AllArgsConstructor
     public static class FlashcardUpdateRequest {
-        private String status; // LEARNING | MASTERED
-        @SerializedName("timezone_offset") private int timezoneOffset;
+        private Boolean remembered;
+        @SerializedName("timezone_offset") private int timezoneOffset; // phút phía Đông UTC (VN = 420)
     }
 
     @Data
     @AllArgsConstructor
     public static class Answer {
         @SerializedName("question_id") private long questionId;
-        @SerializedName("selected_option") private String selectedOption; // "A" | "B" | "C" | "D"
+        @SerializedName("selected_option") private String selectedOption; // "A" | "A,C" | văn bản (điền từ)
     }
 
     @Data
@@ -64,6 +72,7 @@ public class ApiModels {
     @Data
     @AllArgsConstructor
     public static class LessonCompleteRequest {
+        @SerializedName("session_id") private String sessionId;
         @SerializedName("question_ids") private List<Long> questionIds;
         @SerializedName("quiz_answers") private List<Answer> quizAnswers;
         @SerializedName("pronunciation_results") private List<PronResult> pronunciationResults;
@@ -74,6 +83,33 @@ public class ApiModels {
     // RESPONSE
     // =====================================================================
 
+    /** GET /exams/sessions/:sessionId/ai-feedback */
+    @Data
+    public static class AiFeedback {
+        private String status;   // PROCESSING | ANALYZED | PERFECT | FAILED | TIMEOUT
+        private String message;
+        private String summary;
+        private String provider;
+        private com.google.gson.JsonElement commonMistakes; // mảng chuỗi (hoặc chuỗi cũ)
+
+        /** Mỗi phần tử là lời giải của một câu, đầy đủ, không cắt bớt. */
+        public List<String> mistakes() {
+            List<String> out = new java.util.ArrayList<>();
+            if (commonMistakes == null || commonMistakes.isJsonNull()) return out;
+            if (commonMistakes.isJsonArray()) {
+                for (com.google.gson.JsonElement e : commonMistakes.getAsJsonArray()) {
+                    String s = e.isJsonPrimitive() ? e.getAsString() : e.toString();
+                    if (s != null && !s.trim().isEmpty()) out.add(s.trim());
+                }
+            } else if (commonMistakes.isJsonPrimitive()) {
+                String cleaned = commonMistakes.getAsString().replaceAll("(?i)\\bQ(\\d+):", "Câu $1:");
+                for (String p : cleaned.split("\\b\\d+[.)]\\s+")) {
+                    if (!p.trim().isEmpty()) out.add(p.trim());
+                }
+            }
+            return out;
+        }
+    }
     @Data
     public static class StreakStatus {
         private int currentStreak;
@@ -85,7 +121,37 @@ public class ApiModels {
         private String date;       // "2026-11-02"
         private boolean completed;
     }
+    /** GET /gamification/my-stats. rank có thể là số hoặc chuỗi "Chưa xếp hạng". */
+    @Data
+    public static class MyStats {
+        private long totalExp;
+        private long weeklyExp;
+        private int level;                       // cấp kinh nghiệm (khác tier trình độ)
+        private com.google.gson.JsonElement rank;
+        private int expInCurrentLevel;
+        private int expNeededForNextLevel;
 
+        public String rankText() {
+            try {
+                if (rank == null || rank.isJsonNull()) return "Chưa xếp hạng";
+                com.google.gson.JsonPrimitive p = rank.getAsJsonPrimitive();
+                return p.isNumber() ? "#" + p.getAsInt() : p.getAsString();
+            } catch (Exception e) {
+                return "Chưa xếp hạng";
+            }
+        }
+    }
+
+    /** GET /gamification/leaderboard */
+    @Data
+    public static class LeaderboardEntry {
+        private int rank;
+        private String userId;   // Gson đọc được cả số lẫn chuỗi
+        private String username;
+        private String tier;
+        private long exp;
+        private int level;
+    }
     @Data
     public static class WordDto {
         private Long id;
@@ -101,6 +167,7 @@ public class ApiModels {
         private long id;
         @SerializedName("word_id") private long wordId;
         @SerializedName("topic_id") private Long topicId;
+        @SerializedName("next_review_at") private String nextReviewAt; // null khi MASTERED
         private String status; // NEW | LEARNING | MASTERED
         private WordDto word;
     }
@@ -108,7 +175,7 @@ public class ApiModels {
     @Data
     public static class FlashcardUpdateResult {
         private FlashcardDto flashcard;
-        private StreakStatus streak; // != null khi vừa hoàn thành bộ từ hằng ngày
+        private StreakStatus streak; // có thể null
     }
 
     @Data
@@ -121,9 +188,14 @@ public class ApiModels {
         private int masteredWords;
         private Double bestExamScore;
         private Double bestLessonScore;
-        private int masteryPercent;
+        private double masteryPercent; // backend trả số thập phân, ví dụ 4.5
         @SerializedName("isUnlocked") private boolean unlocked;
         @SerializedName("isCurrent") private boolean current;
+
+        /** Chủ đề chưa mở khóa luôn là 0; mở khóa rồi mới lấy giá trị thật (làm tròn). */
+        public int masteryInt() {
+            return unlocked ? (int) Math.round(masteryPercent) : 0;
+        }
     }
 
     @Data
@@ -131,6 +203,7 @@ public class ApiModels {
         private Double unlockThreshold;
         private String tier;
         private boolean needsPlacement;
+        private boolean needsGoal;
         private List<PathTopic> path;
     }
 
@@ -202,7 +275,34 @@ public class ApiModels {
         @SerializedName("time_spent") private int timeSpent;
         @SerializedName("submitted_at") private String submittedAt;
     }
+    @Data
+    public static class HistoryQuestion {
+        @SerializedName("question_id") private long questionId;
+        @SerializedName("question_type") private String questionType;
+        @SerializedName("question_text") private String questionText;
+        @SerializedName("option_a") private String optionA;
+        @SerializedName("option_b") private String optionB;
+        @SerializedName("option_c") private String optionC;
+        @SerializedName("option_d") private String optionD;
+        @SerializedName("accepted_answers") private List<String> acceptedAnswers;
+        @SerializedName("correct_option") private String correctOption;
+        @SerializedName("selected_option") private String selectedOption;
+        @SerializedName("is_correct") private boolean correct;
+    }
 
+    @Data
+    public static class ExamHistoryDetail {
+        private long id;
+        @SerializedName("exam_id") private long examId;
+        @SerializedName("exam_title") private String examTitle;
+        private double score;
+        @SerializedName("time_spent") private int timeSpent;
+        @SerializedName("submitted_at") private String submittedAt;
+        @SerializedName("session_id") private Long sessionId;
+        private List<HistoryQuestion> review;
+        @SerializedName("correct_count") private Integer correctCount;
+        @SerializedName("total_questions") private Integer totalQuestions;
+    }
     @Data
     public static class LessonWord {
         private long wordId;
@@ -229,9 +329,37 @@ public class ApiModels {
 
     @Data
     public static class LessonDto {
+        private String sessionId;
+        private long revision;
+        private LessonProgress progress;
         private List<LessonWord> vocabulary;
         private List<LessonQuestion> questions;
         private List<PronWord> pronunciationWords;
+    }
+
+    /** Snapshot tiến độ, gửi/nhận đầy đủ (không merge từng trường). */
+    @Data
+    public static class LessonProgress {
+        private String phase = "learn"; // learn | quiz | pronunciation
+        private int quizIndex = 0;
+        private java.util.Map<String, String> quizAnswers = new java.util.HashMap<>();
+        private int pronIndex = 0;
+        private java.util.Map<String, Boolean> pronResults = new java.util.HashMap<>();
+    }
+
+    @Data
+    @AllArgsConstructor
+    public static class SaveProgressRequest {
+        private String sessionId;
+        private long revision;
+        private LessonProgress progress;
+    }
+
+    @Data
+    public static class SaveProgressResult {
+        private boolean conflict;
+        private long revision;
+        private LessonProgress progress;
     }
 
     @Data
@@ -241,10 +369,17 @@ public class ApiModels {
         private double combinedScore;      // 0-100
     }
 
-    // =====================================================================
-    // CHỦ ĐỀ (GET /topics, GET /admin/topics)
-    // =====================================================================
+    @Data
+    public static class WeakWord {
+        private long wordId;
+        private String word;
+        private int failCount;
+    }
 
+    @Data
+    public static class WeakWordsData {
+        private List<WeakWord> userWeakWords;
+    }
     @Data
     public static class TopicDto {
         private long id;

@@ -154,9 +154,9 @@ public class ProgressActivity extends AppCompatActivity {
 
                             ApiModels.PathTopic topic = path.get(i);
 
-                            sumMastery += topic.getMasteryPercent();
+                            sumMastery += topic.masteryInt();
 
-                            if (lp.getUnlockThreshold() != null && topic.getMasteryPercent() >= lp.getUnlockThreshold()) {
+                            if (lp.getUnlockThreshold() != null && topic.masteryInt() >= lp.getUnlockThreshold()) {
                                 passed++;
                             }
 

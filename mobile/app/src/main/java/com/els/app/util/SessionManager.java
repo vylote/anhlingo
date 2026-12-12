@@ -28,6 +28,7 @@ public class SessionManager {
     }
 
     public boolean isLoggedIn() { return prefs.getLong("id", 0) > 0; }
+    public long getUserId() { return prefs.getLong("id", 0); }
     public String getUsername() { return prefs.getString("username", null); }
     public String getEmail() { return prefs.getString("email", null); }
     public String getRole() { return prefs.getString("role", null); }
