@@ -95,6 +95,7 @@ mobile/**/*.p12
 mobile/**/*.pem
 mobile/**/key.properties
 mobile/**/keystore.properties
+mobile/local.properties
 
 # Firebase / Google services
 mobile/**/google-services.json
