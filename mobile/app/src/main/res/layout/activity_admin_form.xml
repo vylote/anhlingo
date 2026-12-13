@@ -7,7 +7,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="@color/els_bg_screen"
     tools:context=".ui.admin.AdminSettingsActivity">
 
     <ImageButton
@@ -20,7 +20,7 @@
         android:src="@android:drawable/ic_menu_revert"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:tint="#0F172A" />
+        app:tint="@color/els_text_primary" />
 
     <TextView
         android:id="@+id/tvTitle"
@@ -29,7 +29,7 @@
         android:layout_marginStart="8dp"
         android:fontFamily="sans-serif-medium"
         android:text="Tiêu đề"
-        android:textColor="#0F172A"
+        android:textColor="@color/els_text_primary"
         android:textSize="20sp"
         app:layout_constraintBottom_toBottomOf="@id/btnBack"
         app:layout_constraintEnd_toEndOf="parent"
@@ -82,7 +82,7 @@
         android:id="@+id/layoutBottom"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#FFFFFF"
+        android:background="@color/els_surface"
         android:orientation="horizontal"
         android:padding="12dp"
         android:weightSum="2"

@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="@color/els_bg_screen"
     tools:context=".ui.admin.AdminUsersActivity">
 
     <ImageButton
@@ -18,7 +18,7 @@
         android:src="@android:drawable/ic_menu_revert"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:tint="#0F172A" />
+        app:tint="@color/els_text_primary" />
 
     <TextView
         android:id="@+id/tvTitle"
@@ -28,7 +28,7 @@
         android:layout_marginEnd="8dp"
         android:fontFamily="sans-serif-medium"
         android:text="Danh sách"
-        android:textColor="#0F172A"
+        android:textColor="@color/els_text_primary"
         android:textSize="20sp"
         app:layout_constraintBottom_toBottomOf="@id/btnBack"
         app:layout_constraintEnd_toStartOf="@id/btnAction"
@@ -43,7 +43,7 @@
         android:text="+ Thêm"
         android:textAllCaps="false"
         android:visibility="gone"
-        app:backgroundTint="#4F46E5"
+        app:backgroundTint="@color/els_accent"
         app:cornerRadius="12dp"
         app:layout_constraintBottom_toBottomOf="@id/btnBack"
         app:layout_constraintEnd_toEndOf="parent"
@@ -127,7 +127,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Không có dữ liệu"
-        android:textColor="#94A3B8"
+        android:textColor="@color/els_text_muted"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/rvRows"
         app:layout_constraintEnd_toEndOf="parent"

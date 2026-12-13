@@ -1,5 +1,7 @@
 package com.els.app.ui.auth;
 
+
+import com.els.app.util.UiColors;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -279,16 +281,16 @@ public class ExamHistoryDetailActivity extends AppCompatActivity {
             // Nhãn trạng thái: dùng is_correct của server
             if (q.isCorrect()) {
                 h.tvStatus.setText("Đúng");
-                h.tvStatus.setTextColor(Color.parseColor("#166534"));
-                h.tvStatus.setBackground(bg(Color.parseColor("#DCFCE7")));
+                h.tvStatus.setTextColor(UiColors.c(0xFF166534));
+                h.tvStatus.setBackground(bg(UiColors.c(0xFFDCFCE7)));
             } else if (blank) {
                 h.tvStatus.setText("Bỏ trống");
-                h.tvStatus.setTextColor(Color.parseColor("#92400E"));
-                h.tvStatus.setBackground(bg(Color.parseColor("#FEF3C7")));
+                h.tvStatus.setTextColor(UiColors.c(0xFF92400E));
+                h.tvStatus.setBackground(bg(UiColors.c(0xFFFEF3C7)));
             } else {
                 h.tvStatus.setText("Sai");
-                h.tvStatus.setTextColor(Color.parseColor("#991B1B"));
-                h.tvStatus.setBackground(bg(Color.parseColor("#FEE2E2")));
+                h.tvStatus.setTextColor(UiColors.c(0xFF991B1B));
+                h.tvStatus.setBackground(bg(UiColors.c(0xFFFEE2E2)));
             }
 
             h.options.removeAllViews();
@@ -301,10 +303,10 @@ public class ExamHistoryDetailActivity extends AppCompatActivity {
 
         private void bindFillBlank(VH h, ApiModels.HistoryQuestion q, boolean blank) {
             h.options.addView(line("Bạn trả lời: " + (blank ? "(bỏ trống)" : q.getSelectedOption()),
-                    q.isCorrect() ? Color.parseColor("#DCFCE7")
-                            : blank ? Color.parseColor("#FEF3C7") : Color.parseColor("#FEE2E2"),
-                    q.isCorrect() ? Color.parseColor("#166534")
-                            : blank ? Color.parseColor("#92400E") : Color.parseColor("#991B1B")));
+                    q.isCorrect() ? UiColors.c(0xFFDCFCE7)
+                            : blank ? UiColors.c(0xFFFEF3C7) : UiColors.c(0xFFFEE2E2),
+                    q.isCorrect() ? UiColors.c(0xFF166534)
+                            : blank ? UiColors.c(0xFF92400E) : UiColors.c(0xFF991B1B)));
 
             StringBuilder sb = new StringBuilder("Đáp án đúng: ").append(q.getCorrectOption());
             List<String> extra = q.getAcceptedAnswers();
@@ -312,7 +314,7 @@ public class ExamHistoryDetailActivity extends AppCompatActivity {
                 sb.append("\nCũng chấp nhận: ").append(android.text.TextUtils.join(", ", extra));
             }
             h.options.addView(line(sb.toString(),
-                    Color.parseColor("#DCFCE7"), Color.parseColor("#166534")));
+                    UiColors.c(0xFFDCFCE7), UiColors.c(0xFF166534)));
         }
 
         private void bindChoices(VH h, ApiModels.HistoryQuestion q, String type) {
@@ -329,17 +331,17 @@ public class ExamHistoryDetailActivity extends AppCompatActivity {
                 boolean isCorrectOpt = correct.contains(letter);
                 boolean isPicked = picked.contains(letter);
 
-                int bgColor = Color.parseColor("#F8FAFC");
-                int fg = Color.parseColor("#334155");
+                int bgColor = UiColors.c(0xFFF8FAFC);
+                int fg = UiColors.c(0xFF334155);
                 String prefix = "";
                 String suffix = "";
                 if (isCorrectOpt) {
-                    bgColor = Color.parseColor("#DCFCE7");
-                    fg = Color.parseColor("#166534");
+                    bgColor = UiColors.c(0xFFDCFCE7);
+                    fg = UiColors.c(0xFF166534);
                     prefix = "✓ ";
                 } else if (isPicked) {
-                    bgColor = Color.parseColor("#FEE2E2");
-                    fg = Color.parseColor("#991B1B");
+                    bgColor = UiColors.c(0xFFFEE2E2);
+                    fg = UiColors.c(0xFF991B1B);
                     prefix = "✗ ";
                 }
                 if (isPicked) suffix = "  (bạn chọn)";
@@ -348,7 +350,7 @@ public class ExamHistoryDetailActivity extends AppCompatActivity {
             }
             if (picked.isEmpty()) {
                 h.options.addView(line("Bạn không trả lời câu này",
-                        Color.parseColor("#FEF3C7"), Color.parseColor("#92400E")));
+                        UiColors.c(0xFFFEF3C7), UiColors.c(0xFF92400E)));
             }
         }
 

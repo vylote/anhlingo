@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="els_bg_screen">#FF0F172A</color>
+    <color name="els_surface">#FF1E293B</color>
+    <color name="els_text_primary">#FFF1F5F9</color>
+    <color name="els_text_secondary">#FF94A3B8</color>
+    <color name="els_text_muted">#FF7C8CA3</color>
+    <color name="els_text_body">#FFCBD5E1</color>
+    <color name="els_text_body2">#FFE2E8F0</color>
+    <color name="els_accent">#FF6366F1</color>
+    <color name="els_accent_text">#FF818CF8</color>
+    <color name="els_accent_soft">#FF312E81</color>
+    <color name="els_accent_soft2">#FF3730A3</color>
+    <color name="els_divider">#FF334155</color>
+    <color name="els_inactive">#FF475569</color>
+    <color name="els_neutral_bg">#FF263449</color>
+    <color name="els_warn_bg">#FF422006</color>
+    <color name="els_warn_text">#FFFCD34D</color>
+    <color name="els_warn_text2">#FFFDE68A</color>
+    <color name="els_danger_bg">#FF450A0A</color>
+    <color name="els_danger_text">#FFFCA5A5</color>
+    <color name="els_danger">#FFF87171</color>
+    <color name="els_danger_strong">#FFF87171</color>
+    <color name="els_ok_bg">#FF052E16</color>
+    <color name="els_ok_text">#FF86EFAC</color>
+    <color name="els_ok">#FF4ADE80</color>
+    <color name="els_ok_strong">#FF4ADE80</color>
+    <color name="els_orange_bg">#FF431407</color>
+    <color name="els_orange">#FFFB923C</color>
+    <color name="els_pink_bg">#FF500724</color>
+    <color name="els_amber">#FFFBBF24</color>
+</resources>

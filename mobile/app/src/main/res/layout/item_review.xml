@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
-    app:cardBackgroundColor="#FFFFFF"
+    app:cardBackgroundColor="@color/els_surface"
     app:cardCornerRadius="16dp"
     app:cardElevation="2dp">
 
@@ -26,7 +26,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFamily="sans-serif-medium"
-                android:textColor="#4F46E5"
+                android:textColor="@color/els_accent_text"
                 android:textSize="14sp" />
 
             <TextView
@@ -47,7 +47,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:lineSpacingExtra="3dp"
-            android:textColor="#0F172A"
+            android:textColor="@color/els_text_primary"
             android:textSize="16sp" />
 
         <LinearLayout
@@ -69,7 +69,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Bạn chọn"
-                    android:textColor="#64748B"
+                    android:textColor="@color/els_text_secondary"
                     android:textSize="12sp" />
 
                 <TextView
@@ -94,7 +94,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Đáp án đúng"
-                    android:textColor="#64748B"
+                    android:textColor="@color/els_text_secondary"
                     android:textSize="12sp" />
 
                 <TextView
@@ -103,7 +103,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:fontFamily="sans-serif-medium"
-                    android:textColor="#15803D"
+                    android:textColor="@color/els_ok_strong"
                     android:textSize="16sp" />
             </LinearLayout>
         </LinearLayout>

@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="@color/els_bg_screen"
     tools:context=".ui.auth.VocabularyActivity">
 
     <!-- ===== Header ===== -->
@@ -15,7 +15,7 @@
         android:layout_height="40dp"
         android:background="@android:color/transparent"
         android:src="@android:drawable/ic_menu_close_clear_cancel"
-        app:tint="#0F172A"
+        app:tint="@color/els_text_primary"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         android:layout_marginTop="20dp"
@@ -26,7 +26,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Từ vựng"
-        android:textColor="#0F172A"
+        android:textColor="@color/els_text_primary"
         android:textSize="18sp"
         android:fontFamily="sans-serif-medium"
         android:gravity="center"
@@ -40,7 +40,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="12/50"
-        android:textColor="#64748B"
+        android:textColor="@color/els_text_secondary"
         android:textSize="14sp"
         app:layout_constraintTop_toTopOf="@id/btnBack"
         app:layout_constraintBottom_toBottomOf="@id/btnBack"
@@ -55,8 +55,8 @@
         android:layout_height="6dp"
         android:max="100"
         android:progress="24"
-        android:progressTint="#4F46E5"
-        android:progressBackgroundTint="#E2E8F0"
+        android:progressTint="@color/els_accent"
+        android:progressBackgroundTint="@color/els_divider"
         app:layout_constraintTop_toBottomOf="@id/btnBack"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -85,7 +85,7 @@
             android:layout_height="match_parent"
             app:cardCornerRadius="24dp"
             app:cardElevation="6dp"
-            app:cardBackgroundColor="#FFFFFF">
+            app:cardBackgroundColor="@color/els_surface">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
@@ -97,10 +97,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Cơ bản"
-                    android:textColor="#4F46E5"
+                    android:textColor="@color/els_accent_text"
                     android:textSize="12sp"
                     android:fontFamily="sans-serif-medium"
-                    android:background="#E0E7FF"
+                    android:background="@color/els_accent_soft"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:paddingTop="4dp"
@@ -114,7 +114,7 @@
                     android:layout_height="40dp"
                     android:background="@android:color/transparent"
                     android:src="@android:drawable/ic_lock_silent_mode_off"
-                    app:tint="#4F46E5"
+                    app:tint="@color/els_accent_text"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"/>
 
@@ -123,7 +123,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:text="Serendipity"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/els_text_primary"
                     android:textSize="32sp"
                     android:fontFamily="sans-serif-black"
                     android:gravity="center"
@@ -137,7 +137,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="/ˌser.ənˈdɪp.ə.ti/"
-                    android:textColor="#64748B"
+                    android:textColor="@color/els_text_secondary"
                     android:textSize="15sp"
                     app:layout_constraintTop_toBottomOf="@id/tvWordFront"
                     app:layout_constraintStart_toStartOf="parent"
@@ -149,7 +149,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Chạm để xem nghĩa"
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/els_text_muted"
                     android:textSize="12sp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -165,7 +165,7 @@
             android:layout_height="match_parent"
             app:cardCornerRadius="24dp"
             app:cardElevation="6dp"
-            app:cardBackgroundColor="#4F46E5"
+            app:cardBackgroundColor="@color/els_accent"
             android:visibility="gone">
 
             <androidx.constraintlayout.widget.ConstraintLayout
@@ -278,7 +278,7 @@
                 android:textColor="#F80202"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                app:backgroundTint="#FEE2E2"
+                app:backgroundTint="@color/els_danger_bg"
                 app:cornerRadius="14dp"
                 app:elevation="0dp" />
 
@@ -312,7 +312,7 @@
                 android:layout_height="44dp"
                 android:background="@android:color/transparent"
                 android:src="@android:drawable/ic_media_previous"
-                app:tint="#94A3B8"/>
+                app:tint="@color/els_text_muted"/>
 
             <TextView
                 android:id="@+id/tvSwipeHint"
@@ -320,7 +320,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Vuốt hoặc dùng nút để chuyển thẻ"
-                android:textColor="#94A3B8"
+                android:textColor="@color/els_text_muted"
                 android:textSize="12sp"
                 android:gravity="center"/>
 
@@ -330,7 +330,7 @@
                 android:layout_height="44dp"
                 android:background="@android:color/transparent"
                 android:src="@android:drawable/ic_media_next"
-                app:tint="#94A3B8"/>
+                app:tint="@color/els_text_muted"/>
 
         </LinearLayout>
 
@@ -341,9 +341,9 @@
         android:id="@+id/bottomNav"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#FFFFFF"
-        app:itemIconTint="#4F46E5"
-        app:itemTextColor="#4F46E5"
+        android:background="@color/els_surface"
+        app:itemIconTint="@color/els_accent_text"
+        app:itemTextColor="@color/els_accent_text"
         app:menu="@menu/menu_bottom_nav"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

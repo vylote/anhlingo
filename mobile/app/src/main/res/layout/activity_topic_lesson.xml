@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="@color/els_bg_screen"
     tools:context=".ui.auth.TopicLessonActivity">
 
     <ImageButton
@@ -18,7 +18,7 @@
         android:src="@android:drawable/ic_menu_close_clear_cancel"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:tint="#0F172A" />
+        app:tint="@color/els_text_primary" />
 
     <TextView
         android:id="@+id/tvStage"
@@ -26,7 +26,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="Từ vựng"
-        android:textColor="#0F172A"
+        android:textColor="@color/els_text_primary"
         android:textSize="16sp"
         android:fontFamily="sans-serif-medium"
         app:layout_constraintBottom_toBottomOf="@id/btnClose"
@@ -44,7 +44,7 @@
         android:layout_marginTop="12dp"
         android:layout_marginEnd="24dp"
         android:max="100"
-        android:progressTint="#4F46E5"
+        android:progressTint="@color/els_accent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btnClose" />
@@ -81,7 +81,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:lineSpacingExtra="6dp"
-                android:textColor="#0F172A"
+                android:textColor="@color/els_text_primary"
                 android:textSize="16sp" />
         </ScrollView>
 
@@ -91,7 +91,7 @@
             android:layout_height="52dp"
             android:text="Bắt đầu làm Quiz"
             android:textAllCaps="false"
-            app:backgroundTint="#4F46E5"
+            app:backgroundTint="@color/els_accent"
             app:cornerRadius="14dp" />
     </LinearLayout>
 
@@ -113,7 +113,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Câu 1/5"
-            android:textColor="#4F46E5"
+            android:textColor="@color/els_accent_text"
             android:textSize="13sp" />
 
         <TextView
@@ -122,7 +122,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="20dp"
-            android:textColor="#0F172A"
+            android:textColor="@color/els_text_primary"
             android:textSize="20sp"
             android:fontFamily="sans-serif-medium" />
 
@@ -134,7 +134,7 @@
             android:gravity="start|center_vertical"
             android:minHeight="56dp"
             android:textAllCaps="false"
-            android:textColor="#0F172A" />
+            android:textColor="@color/els_text_primary" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOpt1"
@@ -145,7 +145,7 @@
             android:gravity="start|center_vertical"
             android:minHeight="56dp"
             android:textAllCaps="false"
-            android:textColor="#0F172A" />
+            android:textColor="@color/els_text_primary" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOpt2"
@@ -156,7 +156,7 @@
             android:gravity="start|center_vertical"
             android:minHeight="56dp"
             android:textAllCaps="false"
-            android:textColor="#0F172A" />
+            android:textColor="@color/els_text_primary" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOpt3"
@@ -167,7 +167,7 @@
             android:gravity="start|center_vertical"
             android:minHeight="56dp"
             android:textAllCaps="false"
-            android:textColor="#0F172A" />
+            android:textColor="@color/els_text_primary" />
     </LinearLayout>
 
     <!-- ===== Giai đoạn 3: Luyện phát âm ===== -->
@@ -189,7 +189,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Từ 1/5"
-            android:textColor="#4F46E5"
+            android:textColor="@color/els_accent_text"
             android:textSize="13sp" />
 
         <TextView
@@ -197,7 +197,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:textColor="#0F172A"
+            android:textColor="@color/els_text_primary"
             android:textSize="36sp"
             android:fontFamily="sans-serif-medium" />
 
@@ -206,7 +206,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="#64748B"
+            android:textColor="@color/els_text_secondary"
             android:textSize="16sp" />
 
         <TextView
@@ -233,7 +233,7 @@
             android:layout_marginTop="10dp"
             android:text="🎤 Bấm để đọc"
             android:textAllCaps="false"
-            app:backgroundTint="#4F46E5"
+            app:backgroundTint="@color/els_accent"
             app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -273,7 +273,7 @@
             android:layout_marginTop="12dp"
             android:gravity="center"
             android:lineSpacingExtra="6dp"
-            android:textColor="#0F172A"
+            android:textColor="@color/els_text_primary"
             android:textSize="18sp" />
 
         <com.google.android.material.button.MaterialButton
@@ -283,7 +283,7 @@
             android:layout_marginTop="28dp"
             android:text="Hoàn tất"
             android:textAllCaps="false"
-            app:backgroundTint="#4F46E5"
+            app:backgroundTint="@color/els_accent"
             app:cornerRadius="14dp" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

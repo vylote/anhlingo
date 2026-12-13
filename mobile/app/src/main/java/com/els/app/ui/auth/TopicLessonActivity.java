@@ -1,5 +1,7 @@
 package com.els.app.ui.auth;
 
+
+import com.els.app.util.UiColors;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -506,7 +508,7 @@ public class TopicLessonActivity extends AppCompatActivity {
         }
         pronResults.put(target, match);
         markChanged();
-        tvPronStatus.setTextColor(match ? 0xFF16A34A : 0xFFDC2626);
+        tvPronStatus.setTextColor(match ? UiColors.c(0xFF16A34A) : UiColors.c(0xFFDC2626));
         tvPronStatus.setText(match ? "✅ Chính xác!" : "❌ Nghe được: \"" + first + "\" - thử lại nhé");
     }
 

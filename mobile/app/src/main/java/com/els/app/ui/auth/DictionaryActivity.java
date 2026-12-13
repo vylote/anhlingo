@@ -1,5 +1,7 @@
 package com.els.app.ui.auth;
 
+
+import com.els.app.util.UiColors;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -25,6 +27,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.els.app.BuildConfig;
 import com.els.app.R;
 import com.els.app.data.remote.api.LearningApiService;
 import com.els.app.data.remote.dto.ApiModels;
@@ -77,10 +80,8 @@ public class DictionaryActivity extends AppCompatActivity {
     private TextView tvResultWord;
     private TextView tvResultPhonetic;
     private TextView tvResultMeaning;
-    private TextView tvResultExample;
-    private TextView tvResultSynonyms;
 
-    private ImageButton btnBack;
+    private View btnBack;
     private ImageButton btnSpeak;
     private ImageButton btnSave;
     private MaterialButton btnAddToVocab;
@@ -188,8 +189,6 @@ public class DictionaryActivity extends AppCompatActivity {
         tvResultWord = findViewById(R.id.tvResultWord);
         tvResultPhonetic = findViewById(R.id.tvResultPhonetic);
         tvResultMeaning = findViewById(R.id.tvResultMeaning);
-        tvResultExample = findViewById(R.id.tvResultExample);
-        tvResultSynonyms = findViewById(R.id.tvResultSynonyms);
 
         btnSpeak = findViewById(R.id.btnSpeak);
         btnSave = findViewById(R.id.btnSave);
@@ -227,7 +226,7 @@ public class DictionaryActivity extends AppCompatActivity {
             card.setLayoutParams(cardParams);
             card.setRadius(14 * density);
             card.setCardElevation(2 * density);
-            card.setCardBackgroundColor(0xFFFFFFFF);
+            card.setCardBackgroundColor(UiColors.c(0xFFFFFFFF));
 
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -241,7 +240,7 @@ public class DictionaryActivity extends AppCompatActivity {
 
             TextView tvWord = new TextView(this);
             tvWord.setText(word);
-            tvWord.setTextColor(0xFF0F172A);
+            tvWord.setTextColor(UiColors.c(0xFF0F172A));
             tvWord.setTextSize(15);
             tvWord.setLayoutParams(new LinearLayout.LayoutParams(
                     0,
@@ -251,7 +250,7 @@ public class DictionaryActivity extends AppCompatActivity {
 
             TextView tvLabel = new TextView(this);
             tvLabel.setText(item[1]);
-            tvLabel.setTextColor(0xFF94A3B8);
+            tvLabel.setTextColor(UiColors.c(0xFF94A3B8));
             tvLabel.setTextSize(13);
 
             row.addView(tvWord);
@@ -557,9 +556,11 @@ public class DictionaryActivity extends AppCompatActivity {
                 currentCall = null;
                 currentWord = null;
 
-                if ("7001".equals(code)) {                       // WORD_NOT_FOUND
+                if (BuildConfig.CODE_WORD_NOT_FOUND.equals(code)) {
                     showNotFoundState();
-                } else if ("7002".equals(code) || "7003".equals(code) || "7004".equals(code)) {
+                } else if (BuildConfig.CODE_DICTIONARY_QUERY_REQUIRED.equals(code)
+                        || BuildConfig.CODE_DICTIONARY_QUERY_TOO_LONG.equals(code)
+                        || BuildConfig.CODE_DICTIONARY_QUERY_TOO_MANY_WORDS.equals(code)) {
                     showMessageState("✂️", "Từ khóa chưa hợp lệ", message);
                 } else if (ApiCallback.CODE_NETWORK.equals(code)) {
                     showMessageState("📡", "Không kết nối được máy chủ",
@@ -641,10 +642,6 @@ public class DictionaryActivity extends AppCompatActivity {
         } else {
             tvResultMeaning.setText(meanings);
         }
-
-        // Backend chưa có câu ví dụ / từ đồng nghĩa
-        tvResultExample.setText("");
-        tvResultSynonyms.setText("");
 
         addToRecentSearches(wordText);
 

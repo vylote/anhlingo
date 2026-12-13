@@ -4,15 +4,14 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.CountDownTimer;
-import android.view.View;
-import android.widget.TextView;
-import android.widget.EditText;
-import android.widget.CheckBox;
-import android.view.ViewGroup;
-import android.text.TextWatcher;
 import android.text.Editable;
 import android.text.InputFilter;
-import com.els.app.BuildConfig;
+import android.text.TextWatcher;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -25,6 +24,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.NestedScrollView;
 
+import com.els.app.BuildConfig;
 import com.els.app.R;
 import com.els.app.data.remote.api.AuthApiService;
 import com.els.app.data.remote.api.LearningApiService;
@@ -36,6 +36,7 @@ import com.els.app.ui.NavHelper;
 import com.els.app.util.Labels;
 import com.els.app.util.SessionManager;
 import com.els.app.util.TimeUtil;
+import com.els.app.util.UiColors;
 import com.google.android.material.button.MaterialButton;
 
 import org.json.JSONException;
@@ -51,14 +52,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Làm bài thi - dùng cho CẢ HAI trường hợp:
- *   - Đề thi thường : Intent có EXTRA_EXAM_ID
- *   - Thi đầu vào   : Intent có EXTRA_PLACEMENT = true (tương đương PlacementTestPage.jsx)
- * Luồng API: (placement-exam) -> start -> [làm bài] -> submit   (hoặc cancel nếu thoát giữa chừng)
- *
- * Bản nháp đáp án lưu native theo userId + examId + sessionId (KHÔNG đồng bộ giữa thiết bị).
- */
 public class QuizActivity extends AppCompatActivity {
 
     public static final String EXTRA_EXAM_ID = "exam_id";
@@ -88,7 +81,7 @@ public class QuizActivity extends AppCompatActivity {
     private TextView tvQuestionCounter, tvTimer, tvQuestionType, tvQuestionText;
     private android.widget.ProgressBar progressBarQuiz;
     private NestedScrollView scrollContent, scrollResult;
-    private MaterialButton btnNextQuestion;
+    private MaterialButton btnNextQuestion, btnPrevQuestion;
     private final CheckBox[] optionChecks = new CheckBox[4];
     private EditText fillAnswer;
     private boolean bindingAnswer;
@@ -116,7 +109,6 @@ public class QuizActivity extends AppCompatActivity {
         placement = getIntent().getBooleanExtra(EXTRA_PLACEMENT, false);
         examId = getIntent().getLongExtra(EXTRA_EXAM_ID, 0);
         if (!placement && examId <= 0) {
-            // Chưa chọn đề -> chuyển sang màn chọn đề thay vì báo lỗi
             startActivity(new Intent(this, ExamListActivity.class));
             finish();
             return;
@@ -172,6 +164,14 @@ public class QuizActivity extends AppCompatActivity {
             optionCards[i].setOnClickListener(v -> selectOption(index));
         }
 
+        // Nút quay lại câu trước, đặt dưới các đáp án
+        btnPrevQuestion = new MaterialButton(this);
+        btnPrevQuestion.setText("Câu trước");
+        btnPrevQuestion.setAllCaps(false);
+        btnPrevQuestion.setVisibility(View.GONE);
+        btnPrevQuestion.setOnClickListener(v -> onPrevClicked());
+        ((ViewGroup) findViewById(R.id.layoutOptions)).addView(btnPrevQuestion);
+
         tvResultEmoji = findViewById(R.id.tvResultEmoji);
         tvResultTitle = findViewById(R.id.tvResultTitle);
         tvResultScore = findViewById(R.id.tvResultScore);
@@ -184,9 +184,7 @@ public class QuizActivity extends AppCompatActivity {
         findViewById(R.id.btnFinishQuiz).setOnClickListener(v -> onFinishClicked());
     }
 
-    // ------------------------------------------------------------------
-    // 1) Tải đề + bắt đầu phiên
-    // ------------------------------------------------------------------
+    // ---------- 1) Tải đề + bắt đầu phiên ----------
     private void loadExam() {
         tvQuestionText.setText("Đang tải đề thi...");
         tvQuestionType.setText(placement ? "Kiểm tra đầu vào" : "Đề thi");
@@ -211,7 +209,6 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     private void startExam() {
-        // pageSize=100: lấy toàn bộ câu hỏi trong 1 lần (web chia trang 10 câu)
         api.startExam(examId, 1, 100).enqueue(new ApiCallback<ApiModels.ExamStartResult>() {
             @Override
             public void onSuccess(ApiModels.ExamStartResult r) {
@@ -243,18 +240,14 @@ public class QuizActivity extends AppCompatActivity {
         finish();
     }
 
-    // ------------------------------------------------------------------
-    // 2) Đồng hồ đếm ngược (tính theo started_at của server để tiếp tục phiên dở)
-    // ------------------------------------------------------------------
+    // ---------- 2) Đồng hồ đếm ngược theo started_at của server ----------
     private void startTimer(int durationMinutes, String startedAt) {
         long totalSeconds = durationMinutes * 60L;
         long remaining = totalSeconds;
         try {
             long elapsed = (System.currentTimeMillis() - Instant.parse(startedAt).toEpochMilli()) / 1000;
             remaining = Math.min(totalSeconds, Math.max(5, totalSeconds - elapsed));
-        } catch (Exception ignored) {
-            // lệch giờ / sai định dạng -> dùng đủ thời gian
-        }
+        } catch (Exception ignored) { }
 
         if (timer != null) timer.cancel();
         timer = new CountDownTimer(remaining * 1000, 1000) {
@@ -267,17 +260,16 @@ public class QuizActivity extends AppCompatActivity {
             @Override
             public void onFinish() {
                 tvTimer.setText("⏱ 00:00");
-                timeUp = true;               // khóa sửa đáp án
+                timeUp = true;
                 fillAnswer.setEnabled(false);
+                btnPrevQuestion.setEnabled(false);
                 Toast.makeText(QuizActivity.this, "Hết giờ! Đang nộp bài...", Toast.LENGTH_SHORT).show();
                 submit();
             }
         }.start();
     }
 
-    // ------------------------------------------------------------------
-    // 3) Hiển thị câu hỏi / chọn đáp án
-    // ------------------------------------------------------------------
+    // ---------- 3) Hiển thị câu hỏi / chọn đáp án ----------
     private void showQuestion(int index) {
         current = index;
         saveDraft();
@@ -288,7 +280,9 @@ public class QuizActivity extends AppCompatActivity {
         tvQuestionText.setText(q.getQuestionText());
 
         boolean fill = "FILL_BLANK".equals(q.getQuestionType());
-        tvQuestionType.setText(fill ? "Điền từ" : "MULTIPLE_CHOICE".equals(q.getQuestionType()) ? "Chọn " + q.getSelectionCount() + " đáp án đúng" : "TRUE_FALSE".equals(q.getQuestionType()) ? "Đúng / Sai" : "Chọn một đáp án");
+        tvQuestionType.setText(fill ? "Điền từ"
+                : "MULTIPLE_CHOICE".equals(q.getQuestionType()) ? "Chọn " + q.getSelectionCount() + " đáp án đúng"
+                  : "TRUE_FALSE".equals(q.getQuestionType()) ? "Đúng / Sai" : "Chọn một đáp án");
         fillAnswer.setVisibility(fill ? View.VISIBLE : View.GONE);
         for (int i = 0; i < optionCards.length; i++) {
             optionCards[i].setVisibility(fill || ("TRUE_FALSE".equals(q.getQuestionType()) && i >= 2) ? View.GONE : View.VISIBLE);
@@ -301,7 +295,14 @@ public class QuizActivity extends AppCompatActivity {
         for (int i = 0; i < 4; i++) optionTexts[i].setText(opts[i]);
 
         highlight(answers.get(q.getId()));
+        btnPrevQuestion.setVisibility(index > 0 ? View.VISIBLE : View.GONE);
         btnNextQuestion.setText(index == questions.size() - 1 ? "Nộp bài" : "Câu tiếp theo");
+        scrollContent.scrollTo(0, 0);
+    }
+
+    private void onPrevClicked() {
+        if (submitting || finished || timeUp || current <= 0) return;
+        showQuestion(current - 1);
     }
 
     private void selectOption(int index) {
@@ -312,7 +313,15 @@ public class QuizActivity extends AppCompatActivity {
             java.util.TreeSet<String> selected = new java.util.TreeSet<>();
             String existing = answers.get(question.getId());
             if (existing != null) java.util.Collections.addAll(selected, existing.split(","));
-            if (!selected.add(value)) selected.remove(value);
+            if (!selected.add(value)) {
+                selected.remove(value);
+            } else if (question.getSelectionCount() > 0
+                    && selected.size() > question.getSelectionCount()) {
+                Toast.makeText(this, "Chỉ được chọn tối đa " + question.getSelectionCount()
+                        + " đáp án. Bỏ bớt một đáp án trước khi chọn thêm.", Toast.LENGTH_SHORT).show();
+                highlight(existing);
+                return;
+            }
             value = String.join(",", selected);
         }
         if (value.isEmpty()) answers.remove(question.getId());
@@ -323,15 +332,16 @@ public class QuizActivity extends AppCompatActivity {
 
     private void highlight(String selectedLetter) {
         for (int i = 0; i < 4; i++) {
-            boolean selected = selectedLetter != null && java.util.Arrays.asList(selectedLetter.split(",")).contains(LETTERS[i]);
+            boolean selected = selectedLetter != null
+                    && java.util.Arrays.asList(selectedLetter.split(",")).contains(LETTERS[i]);
             optionChecks[i].setChecked(selected);
-            optionCards[i].setCardBackgroundColor(selected ? 0xFFE0E7FF : 0xFFFFFFFF);
+            optionCards[i].setCardBackgroundColor(selected ? UiColors.c(0xFFE0E7FF) : UiColors.c(0xFFFFFFFF));
         }
         btnNextQuestion.setEnabled(selectedLetter != null);
     }
 
     private void onNextClicked() {
-        if (timeUp) {          // hết giờ: nút chỉ dùng để thử nộp lại
+        if (timeUp) {
             submit();
             return;
         }
@@ -347,13 +357,12 @@ public class QuizActivity extends AppCompatActivity {
         }
     }
 
-    // ------------------------------------------------------------------
-    // 4) Nộp bài
-    // ------------------------------------------------------------------
+    // ---------- 4) Nộp bài ----------
     private void submit() {
         if (submitting || finished) return;
         submitting = true;
         btnNextQuestion.setEnabled(false);
+        btnPrevQuestion.setEnabled(false);
         if (timer != null) timer.cancel();
 
         List<ApiModels.Answer> list = new ArrayList<>();
@@ -375,14 +384,14 @@ public class QuizActivity extends AppCompatActivity {
                     public void onError(String message) {
                         submitting = false;
                         btnNextQuestion.setEnabled(true);
+                        btnPrevQuestion.setEnabled(!timeUp);
                         if (timeUp) btnNextQuestion.setText("Thử nộp lại");
-                        // Có thể server đã lưu nhưng response bị mất: kiểm tra lịch sử
                         recoverIfAlreadySubmitted(message);
                     }
                 });
     }
 
-    /** Backend báo lỗi khi nộp lại phiên đã nộp: xem lịch sử để biết bài đã được chấm chưa. */
+    /** Server có thể đã lưu nhưng response bị mất: kiểm tra lịch sử. */
     private void recoverIfAlreadySubmitted(String errorMessage) {
         api.getExamHistory().enqueue(new ApiCallback<List<ApiModels.ExamHistoryItem>>() {
             @Override
@@ -462,7 +471,6 @@ public class QuizActivity extends AppCompatActivity {
             finish();
             return;
         }
-        // Thi đầu vào xong: backend đã cập nhật tier -> lấy lại hồ sơ rồi vào Home
         RetrofitClient.create(this, AuthApiService.class).me()
                 .enqueue(new ApiCallback<UserResponse>() {
                     @Override
@@ -478,9 +486,7 @@ public class QuizActivity extends AppCompatActivity {
                 });
     }
 
-    // ------------------------------------------------------------------
-    // 5) Thoát giữa chừng -> huỷ phiên (chỉ khi người dùng chủ động xác nhận)
-    // ------------------------------------------------------------------
+    // ---------- 5) Thoát giữa chừng -> huỷ phiên ----------
     private void confirmExit() {
         if (finished || questions.isEmpty()) {
             finish();
@@ -502,9 +508,7 @@ public class QuizActivity extends AppCompatActivity {
                 .show();
     }
 
-    // ------------------------------------------------------------------
-    // 6) Bản nháp native theo tài khoản / đề / phiên
-    // ------------------------------------------------------------------
+    // ---------- 6) Bản nháp ----------
     private String draftKey() {
         return "d_" + userId + "_" + examId + "_" + sessionId;
     }
@@ -538,7 +542,6 @@ public class QuizActivity extends AppCompatActivity {
                 }
             }
         } catch (Exception ignored) { }
-        // Chỉ giữ đáp án thuộc câu hỏi của phiên này
         Set<Long> ids = new HashSet<>();
         for (ApiModels.QuestionDto q : questions) ids.add(q.getId());
         answers.keySet().retainAll(ids);
@@ -549,10 +552,10 @@ public class QuizActivity extends AppCompatActivity {
         draftPrefs.edit().remove(draftKey()).apply();
         draftPrefs.edit().remove(draftKey() + "_dep").apply();
     }
+
     @Override
     protected void onStop() {
         super.onStop();
-        // Chỉ tính khi app thực sự về nền: không tính xoay màn hình, dialog hệ thống (chỉ gây onPause)
         if (!isChangingConfigurations() && !finished && !submitting && !questions.isEmpty()) {
             wentBackground = true;
         }
@@ -562,18 +565,19 @@ public class QuizActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         if (!wentBackground) return;
-        wentBackground = false;                      // mỗi lần về nền chỉ đếm một lần
+        wentBackground = false;
         departures++;
         draftPrefs.edit().putInt(draftKey() + "_dep", departures).apply();
         if (departures >= BuildConfig.MAX_EXAM_DEPARTURES) {
             Toast.makeText(this, "Bạn đã rời bài thi quá số lần cho phép. Đang nộp bài...",
                     Toast.LENGTH_LONG).show();
-            submit();                                // nộp đáp án hiện có, không hỏi xác nhận
+            submit();
         } else {
             Toast.makeText(this, "Cảnh báo: bạn đã rời bài thi " + departures + "/"
                     + BuildConfig.MAX_EXAM_DEPARTURES + " lần.", Toast.LENGTH_LONG).show();
         }
     }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();

@@ -1,5 +1,7 @@
 package com.els.app.ui.auth;
 
+
+import com.els.app.util.UiColors;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -272,7 +274,7 @@ public class ProgressActivity extends AppCompatActivity {
                             if (bar != null) {
                                 bar.getLayoutParams().height =
                                         (int) (16 * density);
-                                bar.setBackgroundColor(0xFFC7D2FE);
+                                bar.setBackgroundColor(UiColors.c(0xFFC7D2FE));
                                 bar.requestLayout();
                             }
                         }
@@ -306,8 +308,8 @@ public class ProgressActivity extends AppCompatActivity {
 
                             bar.setBackgroundColor(
                                     completed
-                                            ? 0xFF4F46E5
-                                            : 0xFFC7D2FE
+                                            ? UiColors.c(0xFF4F46E5)
+                                            : UiColors.c(0xFFC7D2FE)
                             );
 
                             bar.requestLayout();

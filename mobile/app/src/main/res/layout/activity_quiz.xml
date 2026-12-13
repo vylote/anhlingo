@@ -6,7 +6,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="@color/els_bg_screen"
     tools:context=".ui.auth.QuizActivity">
 
     <!-- HEADER -->
@@ -18,7 +18,7 @@
         android:layout_marginTop="20dp"
         android:background="@android:color/transparent"
         android:src="@android:drawable/ic_menu_close_clear_cancel"
-        app:tint="#0F172A"
+        app:tint="@color/els_text_primary"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -28,7 +28,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="Câu 1/10"
-        android:textColor="#0F172A"
+        android:textColor="@color/els_text_primary"
         android:textSize="16sp"
         android:fontFamily="sans-serif-medium"
         app:layout_constraintTop_toTopOf="@id/btnClose"
@@ -42,7 +42,7 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="24dp"
         android:text="⏱ 04:32"
-        android:textColor="#EF4444"
+        android:textColor="@color/els_danger"
         android:textSize="14sp"
         android:fontFamily="sans-serif-medium"
         app:layout_constraintTop_toTopOf="@id/btnClose"
@@ -60,8 +60,8 @@
         android:layout_marginEnd="24dp"
         android:max="100"
         android:progress="10"
-        android:progressTint="#4F46E5"
-        android:progressBackgroundTint="#E2E8F0"
+        android:progressTint="@color/els_accent"
+        android:progressBackgroundTint="@color/els_divider"
         app:layout_constraintTop_toBottomOf="@id/btnClose"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -92,7 +92,7 @@
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="5dp"
-                app:cardBackgroundColor="#FFFFFF"
+                app:cardBackgroundColor="@color/els_surface"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
@@ -106,13 +106,13 @@
                         android:id="@+id/tvQuestionType"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="#E0E7FF"
+                        android:background="@color/els_accent_soft"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
                         android:paddingTop="4dp"
                         android:paddingBottom="4dp"
                         android:text="Ngữ pháp"
-                        android:textColor="#4F46E5"
+                        android:textColor="@color/els_accent_text"
                         android:textSize="12sp"
                         android:fontFamily="sans-serif-medium"
                         app:layout_constraintTop_toTopOf="parent"
@@ -124,7 +124,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
                         android:text="Chọn đáp án đúng để hoàn thành câu sau:\n\n&quot;She ___ to school every day.&quot;"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/els_text_primary"
                         android:textSize="17sp"
                         android:fontFamily="sans-serif-medium"
                         android:lineSpacingExtra="4dp"
@@ -167,7 +167,7 @@
                     android:foreground="?attr/selectableItemBackground"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:cardBackgroundColor="@color/els_surface">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -180,10 +180,10 @@
                             android:id="@+id/tvOptionLabelA"
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:background="#E0E7FF"
+                            android:background="@color/els_accent_soft"
                             android:gravity="center"
                             android:text="A"
-                            android:textColor="#4F46E5"
+                            android:textColor="@color/els_accent_text"
                             android:textSize="13sp"
                             android:fontFamily="sans-serif-medium" />
 
@@ -194,7 +194,7 @@
                             android:layout_marginStart="14dp"
                             android:layout_weight="1"
                             android:text="go"
-                            android:textColor="#0F172A"
+                            android:textColor="@color/els_text_primary"
                             android:textSize="15sp" />
 
                     </LinearLayout>
@@ -212,7 +212,7 @@
                     android:foreground="?attr/selectableItemBackground"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:cardBackgroundColor="@color/els_surface">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -225,10 +225,10 @@
                             android:id="@+id/tvOptionLabelB"
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:background="#E0E7FF"
+                            android:background="@color/els_accent_soft"
                             android:gravity="center"
                             android:text="B"
-                            android:textColor="#4F46E5"
+                            android:textColor="@color/els_accent_text"
                             android:textSize="13sp"
                             android:fontFamily="sans-serif-medium" />
 
@@ -239,7 +239,7 @@
                             android:layout_marginStart="14dp"
                             android:layout_weight="1"
                             android:text="goes"
-                            android:textColor="#0F172A"
+                            android:textColor="@color/els_text_primary"
                             android:textSize="15sp" />
 
                     </LinearLayout>
@@ -257,7 +257,7 @@
                     android:foreground="?attr/selectableItemBackground"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:cardBackgroundColor="@color/els_surface">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -270,10 +270,10 @@
                             android:id="@+id/tvOptionLabelC"
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:background="#E0E7FF"
+                            android:background="@color/els_accent_soft"
                             android:gravity="center"
                             android:text="C"
-                            android:textColor="#4F46E5"
+                            android:textColor="@color/els_accent_text"
                             android:textSize="13sp"
                             android:fontFamily="sans-serif-medium" />
 
@@ -284,7 +284,7 @@
                             android:layout_marginStart="14dp"
                             android:layout_weight="1"
                             android:text="going"
-                            android:textColor="#0F172A"
+                            android:textColor="@color/els_text_primary"
                             android:textSize="15sp" />
 
                     </LinearLayout>
@@ -301,7 +301,7 @@
                     android:foreground="?attr/selectableItemBackground"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:cardBackgroundColor="@color/els_surface">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -314,10 +314,10 @@
                             android:id="@+id/tvOptionLabelD"
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:background="#E0E7FF"
+                            android:background="@color/els_accent_soft"
                             android:gravity="center"
                             android:text="D"
-                            android:textColor="#4F46E5"
+                            android:textColor="@color/els_accent_text"
                             android:textSize="13sp"
                             android:fontFamily="sans-serif-medium" />
 
@@ -328,7 +328,7 @@
                             android:layout_marginStart="14dp"
                             android:layout_weight="1"
                             android:text="gone"
-                            android:textColor="#0F172A"
+                            android:textColor="@color/els_text_primary"
                             android:textSize="15sp" />
 
                     </LinearLayout>
@@ -395,7 +395,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="Hoàn thành bài thi!"
-                android:textColor="#0F172A"
+                android:textColor="@color/els_text_primary"
                 android:textSize="20sp"
                 android:fontFamily="sans-serif-medium"
                 app:layout_constraintTop_toBottomOf="@id/tvResultEmoji"
@@ -409,7 +409,7 @@
                 android:layout_marginTop="24dp"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="5dp"
-                app:cardBackgroundColor="#4F46E5"
+                app:cardBackgroundColor="@color/els_accent"
                 app:layout_constraintTop_toBottomOf="@id/tvResultTitle"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
@@ -433,7 +433,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="Đúng: 8 câu"
-                android:textColor="#0F172A"
+                android:textColor="@color/els_text_primary"
                 android:textSize="14sp"
                 app:layout_constraintTop_toBottomOf="@id/cardScoreResult"
                 app:layout_constraintStart_toStartOf="parent" />
@@ -444,7 +444,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="Sai: 2 câu"
-                android:textColor="#EF4444"
+                android:textColor="@color/els_danger"
                 android:textSize="14sp"
                 app:layout_constraintTop_toBottomOf="@id/tvResultCorrect"
                 app:layout_constraintStart_toStartOf="parent" />
@@ -458,8 +458,8 @@
                 android:textSize="15sp"
                 android:textAllCaps="false"
                 android:textStyle="bold"
-                android:textColor="#4F46E5"
-                app:backgroundTint="#E0E7FF"
+                android:textColor="@color/els_accent_text"
+                app:backgroundTint="@color/els_accent_soft"
                 app:cornerRadius="14dp"
                 app:elevation="0dp"
                 app:layout_constraintTop_toBottomOf="@id/tvResultWrong"

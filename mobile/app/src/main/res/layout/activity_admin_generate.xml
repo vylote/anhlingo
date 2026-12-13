@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="@color/els_bg_screen"
     android:fillViewport="true"
     tools:context=".ui.admin.AdminExamGenerateActivity">
 
@@ -27,7 +27,7 @@
                 android:layout_height="40dp"
                 android:background="@android:color/transparent"
                 android:src="@android:drawable/ic_menu_revert"
-                app:tint="#0F172A" />
+                app:tint="@color/els_text_primary" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -35,7 +35,7 @@
                 android:layout_marginStart="8dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="Sinh đề thi mới"
-                android:textColor="#0F172A"
+                android:textColor="@color/els_text_primary"
                 android:textSize="20sp" />
         </LinearLayout>
 
@@ -169,7 +169,7 @@
             android:layout_marginTop="24dp"
             android:text="Sinh đề thi"
             android:textAllCaps="false"
-            app:backgroundTint="#4F46E5"
+            app:backgroundTint="@color/els_accent"
             app:cornerRadius="14dp" />
 
         <ProgressBar
@@ -187,7 +187,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp"
             android:text="Sinh bằng AI có thể mất 10-60 giây, vui lòng chờ."
-            android:textColor="#94A3B8"
+            android:textColor="@color/els_text_muted"
             android:textSize="12sp"
             android:visibility="gone" />
     </LinearLayout>
