@@ -1,5 +1,7 @@
 package com.els.app.ui.auth;
 
+
+import com.els.app.util.ThemeManager;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -109,9 +111,7 @@ public class ProfileActivity extends AppCompatActivity {
         );
 
         // Công tắc phản ánh chế độ đang áp dụng (đặt trước khi gắn listener)
-        switchDarkMode.setChecked(
-                AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_YES
-        );
+        switchDarkMode.setChecked(ThemeManager.isDark(this));
     }
 
     // ------------------------------------------------
@@ -127,13 +127,7 @@ public class ProfileActivity extends AppCompatActivity {
 
         // Giao diện tối.
         switchDarkMode.setOnCheckedChangeListener(
-                (buttonView, isChecked) ->
-                        AppCompatDelegate.setDefaultNightMode(
-                                isChecked
-                                        ? AppCompatDelegate.MODE_NIGHT_YES
-                                        : AppCompatDelegate.MODE_NIGHT_NO
-                        )
-        );
+                (buttonView, isChecked) -> ThemeManager.setDark(this, isChecked));
 
         // Lịch sử làm bài thi.
         itemHelp.setOnClickListener(v ->

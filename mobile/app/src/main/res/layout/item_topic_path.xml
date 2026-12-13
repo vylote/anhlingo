@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
-    app:cardBackgroundColor="#FFFFFF"
+    app:cardBackgroundColor="@color/els_surface"
     app:cardCornerRadius="16dp"
     app:cardElevation="2dp">
 
@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:text="1. Greetings"
-            android:textColor="#0F172A"
+            android:textColor="@color/els_text_primary"
             android:textSize="16sp"
             app:layout_constraintEnd_toStartOf="@id/tvTopicStatus"
             app:layout_constraintStart_toStartOf="parent"
@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="›"
-            android:textColor="#4F46E5"
+            android:textColor="@color/els_accent_text"
             android:textSize="20sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="Cơ bản · Thành thạo 0%"
-            android:textColor="#64748B"
+            android:textColor="@color/els_text_secondary"
             android:textSize="12sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -55,7 +55,7 @@
             android:layout_marginTop="10dp"
             android:max="100"
             android:progress="0"
-            android:progressTint="#4F46E5"
+            android:progressTint="@color/els_accent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvTopicMeta" />

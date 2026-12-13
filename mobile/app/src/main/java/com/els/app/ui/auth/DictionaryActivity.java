@@ -1,5 +1,7 @@
 package com.els.app.ui.auth;
 
+
+import com.els.app.util.UiColors;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -224,7 +226,7 @@ public class DictionaryActivity extends AppCompatActivity {
             card.setLayoutParams(cardParams);
             card.setRadius(14 * density);
             card.setCardElevation(2 * density);
-            card.setCardBackgroundColor(0xFFFFFFFF);
+            card.setCardBackgroundColor(UiColors.c(0xFFFFFFFF));
 
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -238,7 +240,7 @@ public class DictionaryActivity extends AppCompatActivity {
 
             TextView tvWord = new TextView(this);
             tvWord.setText(word);
-            tvWord.setTextColor(0xFF0F172A);
+            tvWord.setTextColor(UiColors.c(0xFF0F172A));
             tvWord.setTextSize(15);
             tvWord.setLayoutParams(new LinearLayout.LayoutParams(
                     0,
@@ -248,7 +250,7 @@ public class DictionaryActivity extends AppCompatActivity {
 
             TextView tvLabel = new TextView(this);
             tvLabel.setText(item[1]);
-            tvLabel.setTextColor(0xFF94A3B8);
+            tvLabel.setTextColor(UiColors.c(0xFF94A3B8));
             tvLabel.setTextSize(13);
 
             row.addView(tvWord);

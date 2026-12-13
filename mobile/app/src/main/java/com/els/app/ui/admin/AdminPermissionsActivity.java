@@ -1,5 +1,7 @@
 package com.els.app.ui.admin;
 
+
+import com.els.app.util.UiColors;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
@@ -129,7 +131,7 @@ public class AdminPermissionsActivity extends AppCompatActivity {
                 TextView header = new TextView(this);
                 header.setText(lastGroup);
                 header.setTextSize(14);
-                header.setTextColor(0xFF4F46E5);
+                header.setTextColor(UiColors.c(0xFF4F46E5));
                 header.setPadding(0, (int) (16 * d), 0, (int) (4 * d));
                 layoutRows.addView(header);
             }

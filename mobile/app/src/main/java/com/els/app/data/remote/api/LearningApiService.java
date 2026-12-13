@@ -77,6 +77,12 @@ public interface LearningApiService {
     Call<ApiResponse<PageDto<ExamDto>>> getExams(@Query("topic_id") Long topicId,
                                                  @Query("page") int page,
                                                  @Query("pageSize") int pageSize);
+    @GET("exams")
+    Call<ApiResponse<PageDto<ExamDto>>> searchExams(@Query("topic_id") Long topicId,
+                                                    @Query("title") String title,
+                                                    @Query("duration") Integer duration,
+                                                    @Query("page") int page,
+                                                    @Query("pageSize") int pageSize);
 
     @GET("exams/placement-exam")
     Call<ApiResponse<ExamDto>> getPlacementExam();

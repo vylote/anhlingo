@@ -1,5 +1,7 @@
 package com.els.app.ui.auth;
 
+
+import com.els.app.util.UiColors;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -199,7 +201,7 @@ public class LeaderboardActivity extends AppCompatActivity {
             h.meta.setText("Cấp " + e.getLevel()
                     + (e.getTier() != null ? " · " + Labels.tier(e.getTier()) : ""));
             h.exp.setText(e.getExp() + " EXP");
-            h.card.setCardBackgroundColor(me ? Color.parseColor("#E0E7FF") : Color.WHITE);
+            h.card.setCardBackgroundColor(me ? UiColors.c(0xFFE0E7FF) : UiColors.c(0xFFFFFFFF));
         }
 
         @Override

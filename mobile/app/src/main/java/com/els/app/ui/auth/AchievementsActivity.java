@@ -20,6 +20,7 @@ import com.els.app.data.remote.dto.ApiModels;
 import com.els.app.network.ApiCallback;
 import com.els.app.network.RetrofitClient;
 import com.els.app.util.TimeUtil;
+import com.els.app.util.UiColors;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -66,6 +67,10 @@ public class AchievementsActivity extends AppCompatActivity {
         loadAll();
     }
 
+    private boolean gone() {
+        return isFinishing() || isDestroyed();
+    }
+
     private void loadAll() {
         int tz = TimeUtil.offsetMinutes();
 
@@ -73,6 +78,11 @@ public class AchievementsActivity extends AppCompatActivity {
         api.getStreakStatus(tz).enqueue(new ApiCallback<ApiModels.StreakStatus>() {
             @Override
             public void onSuccess(ApiModels.StreakStatus s) {
+                if (gone()) return;
+                if (s == null) {
+                    tvStatStreak.setText("🔥 --");
+                    return;
+                }
                 tvStatStreak.setText("🔥 " + s.getCurrentStreak() + " ngày");
                 tvStatStreakSub.setText(s.isCompletedToday()
                         ? "Đã hoàn thành hôm nay" : "Học hôm nay để giữ chuỗi");
@@ -80,6 +90,7 @@ public class AchievementsActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message) {
+                if (gone()) return;
                 tvStatStreak.setText("🔥 --");
             }
         });
@@ -88,11 +99,13 @@ public class AchievementsActivity extends AppCompatActivity {
         api.getStreakWeek(tz).enqueue(new ApiCallback<List<ApiModels.StreakDay>>() {
             @Override
             public void onSuccess(List<ApiModels.StreakDay> days) {
+                if (gone() || days == null) return;
                 renderWeek(days);
             }
 
             @Override
             public void onError(String message) {
+                if (gone()) return;
                 Toast.makeText(AchievementsActivity.this, message, Toast.LENGTH_SHORT).show();
             }
         });
@@ -101,6 +114,7 @@ public class AchievementsActivity extends AppCompatActivity {
         api.getLearningPath().enqueue(new ApiCallback<ApiModels.LearningPath>() {
             @Override
             public void onSuccess(ApiModels.LearningPath lp) {
+                if (gone() || lp == null) return;
                 List<ApiModels.PathTopic> path = lp.getPath();
                 int total = path == null ? 0 : path.size();
                 int doneTopics = 0;
@@ -122,6 +136,7 @@ public class AchievementsActivity extends AppCompatActivity {
         api.getExamHistory().enqueue(new ApiCallback<List<ApiModels.ExamHistoryItem>>() {
             @Override
             public void onSuccess(List<ApiModels.ExamHistoryItem> history) {
+                if (gone() || history == null) return;
                 tvStatExams.setText(String.valueOf(history.size()));
                 renderHistory(history);
             }
@@ -135,6 +150,7 @@ public class AchievementsActivity extends AppCompatActivity {
     private void renderWeek(List<ApiModels.StreakDay> days) {
         layoutWeek.removeAllViews();
         for (ApiModels.StreakDay d : days) {
+            if (d == null || d.getDate() == null) continue;
             int dow = LocalDate.parse(d.getDate()).getDayOfWeek().getValue() - 1; // Thứ 2 = 0
 
             LinearLayout col = new LinearLayout(this);
@@ -146,12 +162,12 @@ public class AchievementsActivity extends AppCompatActivity {
             TextView icon = new TextView(this);
             icon.setText(d.isCompleted() ? "🔥" : "○");
             icon.setTextSize(22);
-            icon.setTextColor(d.isCompleted() ? 0xFFEA580C : 0xFFCBD5E1);
+            icon.setTextColor(d.isCompleted() ? UiColors.c(0xFFEA580C) : UiColors.c(0xFFCBD5E1));
 
             TextView label = new TextView(this);
             label.setText(DAY_LABELS[dow]);
             label.setTextSize(12);
-            label.setTextColor(0xFF64748B);
+            label.setTextColor(UiColors.c(0xFF64748B));
 
             col.addView(icon);
             col.addView(label);
@@ -165,6 +181,8 @@ public class AchievementsActivity extends AppCompatActivity {
         float d = getResources().getDisplayMetrics().density;
 
         for (ApiModels.ExamHistoryItem h : history) {
+            if (h == null) continue;
+
             CardView card = new CardView(this);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -172,7 +190,7 @@ public class AchievementsActivity extends AppCompatActivity {
             card.setLayoutParams(lp);
             card.setRadius(14 * d);
             card.setCardElevation(2 * d);
-            card.setCardBackgroundColor(0xFFFFFFFF);
+            card.setCardBackgroundColor(UiColors.c(0xFFFFFFFF));
 
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -186,7 +204,7 @@ public class AchievementsActivity extends AppCompatActivity {
 
             TextView title = new TextView(this);
             title.setText(h.getExamTitle());
-            title.setTextColor(0xFF0F172A);
+            title.setTextColor(UiColors.c(0xFF0F172A));
             title.setTextSize(15);
 
             String when = h.getSubmittedAt() == null ? ""
@@ -194,7 +212,7 @@ public class AchievementsActivity extends AppCompatActivity {
                     .substring(0, Math.min(16, h.getSubmittedAt().length()));
             TextView sub = new TextView(this);
             sub.setText(when + " · " + (h.getTimeSpent() / 60) + " phút");
-            sub.setTextColor(0xFF64748B);
+            sub.setTextColor(UiColors.c(0xFF64748B));
             sub.setTextSize(12);
 
             left.addView(title);
@@ -202,7 +220,7 @@ public class AchievementsActivity extends AppCompatActivity {
 
             TextView score = new TextView(this);
             score.setText(String.format(Locale.getDefault(), "%.1f/10", h.getScore()));
-            score.setTextColor(h.getScore() >= 5 ? 0xFF16A34A : 0xFFDC2626);
+            score.setTextColor(h.getScore() >= 5 ? UiColors.c(0xFF16A34A) : UiColors.c(0xFFDC2626));
             score.setTextSize(16);
 
             row.addView(left);

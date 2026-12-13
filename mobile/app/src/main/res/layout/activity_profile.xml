@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="@color/els_bg_screen"
     android:fillViewport="true"
     tools:context=".ui.auth.ProfileActivity">
 
@@ -20,7 +20,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="Cá nhân"
-            android:textColor="#0F172A"
+            android:textColor="@color/els_text_primary"
             android:textSize="20sp"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
@@ -57,7 +57,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Nguyễn Văn A"
-            android:textColor="#0F172A"
+            android:textColor="@color/els_text_primary"
             android:textSize="18sp"
             android:fontFamily="sans-serif-medium"
             app:layout_constraintTop_toBottomOf="@id/cardAvatar"
@@ -71,7 +71,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="nguyenvana@gmail.com"
-            android:textColor="#64748B"
+            android:textColor="@color/els_text_secondary"
             android:textSize="13sp"
             app:layout_constraintTop_toBottomOf="@id/tvUserName"
             app:layout_constraintStart_toStartOf="parent"
@@ -86,10 +86,10 @@
             android:text="Chỉnh sửa hồ sơ"
             android:textSize="12sp"
             android:textAllCaps="false"
-            android:textColor="#4F46E5"
+            android:textColor="@color/els_accent_text"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            app:backgroundTint="#E0E7FF"
+            app:backgroundTint="@color/els_accent_soft"
             app:cornerRadius="18dp"
             app:elevation="0dp"
             app:layout_constraintTop_toBottomOf="@id/tvUserEmail"
@@ -105,7 +105,7 @@
             android:layout_marginStart="24dp"
             android:layout_marginTop="28dp"
             android:layout_marginEnd="24dp"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="@color/els_surface"
             app:cardCornerRadius="16dp"
             app:cardElevation="3dp"
             app:layout_constraintEnd_toEndOf="parent"
@@ -126,7 +126,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Chế độ tối"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/els_text_primary"
                     android:textSize="14sp" />
 
                 <com.google.android.material.switchmaterial.SwitchMaterial
@@ -134,8 +134,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="false"
-                    app:thumbTint="#4F46E5"
-                    app:trackTint="#C7D2FE" />
+                    app:thumbTint="@color/els_accent_text"
+                    app:trackTint="@color/els_accent_soft2" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -147,7 +147,7 @@
             android:layout_marginStart="24dp"
             android:layout_marginTop="16dp"
             android:layout_marginEnd="24dp"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="@color/els_surface"
             app:cardCornerRadius="16dp"
             app:cardElevation="3dp"
             app:layout_constraintEnd_toEndOf="parent"
@@ -171,14 +171,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Lịch sử thi"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/els_text_primary"
                     android:textSize="14sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="›"
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/els_text_muted"
                     android:textSize="18sp" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
@@ -192,8 +192,8 @@
             android:textSize="16sp"
             android:textAllCaps="false"
             android:textStyle="bold"
-            android:textColor="#4F46E5"
-            app:backgroundTint="#E0E7FF"
+            android:textColor="@color/els_accent_text"
+            app:backgroundTint="@color/els_accent_soft"
             app:cornerRadius="14dp"
             app:elevation="0dp"
             app:layout_constraintTop_toBottomOf="@id/cardOther"
@@ -212,8 +212,8 @@
             android:textSize="16sp"
             android:textAllCaps="false"
             android:textStyle="bold"
-            android:textColor="#4F46E5"
-            app:backgroundTint="#E0E7FF"
+            android:textColor="@color/els_accent_text"
+            app:backgroundTint="@color/els_accent_soft"
             app:cornerRadius="14dp"
             app:elevation="0dp"
             app:layout_constraintTop_toBottomOf="@id/btnWeakWords"
@@ -232,8 +232,8 @@
             android:textSize="16sp"
             android:textAllCaps="false"
             android:textStyle="bold"
-            android:textColor="#EF4444"
-            app:backgroundTint="#FEE2E2"
+            android:textColor="@color/els_danger"
+            app:backgroundTint="@color/els_danger_bg"
             app:cornerRadius="14dp"
             app:elevation="0dp"
             app:layout_constraintTop_toBottomOf="@id/btnLeaderboard"
@@ -249,7 +249,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Phiên bản 1.0.0"
-            android:textColor="#94A3B8"
+            android:textColor="@color/els_text_muted"
             android:textSize="12sp"
             app:layout_constraintTop_toBottomOf="@id/btnLogout"
             app:layout_constraintStart_toStartOf="parent"

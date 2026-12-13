@@ -87,8 +87,10 @@ public class OnboardingActivity extends AppCompatActivity {
                 .enqueue(new ApiCallback<UserResponse>() {
                     @Override
                     public void onSuccess(UserResponse user) {
-                        // BEGINNER -> backend gán tier ngay -> vào Home
-                        // EXPERIENCED -> tier = null -> NavHelper đưa sang Placement Test
+                        if (user == null) {
+                            onError("Không nhận được thông tin tài khoản. Vui lòng thử lại.");
+                            return;
+                        }
                         new SessionManager(OnboardingActivity.this).saveUser(user);
                         NavHelper.routeAfterAuth(OnboardingActivity.this);
                     }

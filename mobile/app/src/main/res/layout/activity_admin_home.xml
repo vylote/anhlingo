@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="@color/els_bg_screen"
     android:fillViewport="true"
     tools:context=".ui.admin.AdminHomeActivity">
 
@@ -21,7 +21,7 @@
             android:layout_marginTop="16dp"
             android:fontFamily="sans-serif-medium"
             android:text="Quản trị hệ thống"
-            android:textColor="#0F172A"
+            android:textColor="@color/els_text_primary"
             android:textSize="24sp" />
 
         <TextView
@@ -30,14 +30,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="Xin chào, admin"
-            android:textColor="#64748B"
+            android:textColor="@color/els_text_secondary"
             android:textSize="14sp" />
 
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            app:cardBackgroundColor="#4F46E5"
+            app:cardBackgroundColor="@color/els_accent"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp">
 
@@ -59,8 +59,8 @@
             android:layout_marginTop="20dp"
             android:text="👥  Quản lý người dùng"
             android:textAllCaps="false"
-            app:backgroundTint="#FFFFFF"
-            android:textColor="#0F172A"
+            app:backgroundTint="@color/els_surface"
+            android:textColor="@color/els_text_primary"
             app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -70,8 +70,8 @@
             android:layout_marginTop="10dp"
             android:text="🔐  Phân quyền vai trò"
             android:textAllCaps="false"
-            app:backgroundTint="#FFFFFF"
-            android:textColor="#0F172A"
+            app:backgroundTint="@color/els_surface"
+            android:textColor="@color/els_text_primary"
             app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -81,8 +81,8 @@
             android:layout_marginTop="10dp"
             android:text="📝  Quản lý đề thi"
             android:textAllCaps="false"
-            app:backgroundTint="#FFFFFF"
-            android:textColor="#0F172A"
+            app:backgroundTint="@color/els_surface"
+            android:textColor="@color/els_text_primary"
             app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -92,8 +92,8 @@
             android:layout_marginTop="10dp"
             android:text="✨  Sinh đề thi mới"
             android:textAllCaps="false"
-            app:backgroundTint="#FFFFFF"
-            android:textColor="#0F172A"
+            app:backgroundTint="@color/els_surface"
+            android:textColor="@color/els_text_primary"
             app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -103,8 +103,8 @@
             android:layout_marginTop="10dp"
             android:text="⚙️  Cấu hình hệ thống"
             android:textAllCaps="false"
-            app:backgroundTint="#FFFFFF"
-            android:textColor="#0F172A"
+            app:backgroundTint="@color/els_surface"
+            android:textColor="@color/els_text_primary"
             app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -115,6 +115,6 @@
             android:layout_marginTop="28dp"
             android:text="Đăng xuất"
             android:textAllCaps="false"
-            android:textColor="#DC2626" />
+            android:textColor="@color/els_danger_strong" />
     </LinearLayout>
 </ScrollView>

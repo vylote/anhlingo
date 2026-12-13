@@ -4,13 +4,13 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="@color/els_bg_screen"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#FFFFFF"
+        android:background="@color/els_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="8dp"
@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:text="Xếp hạng tuần"
-            android:textColor="#0F172A"
+            android:textColor="@color/els_text_primary"
             android:textSize="18sp" />
     </LinearLayout>
 
@@ -170,7 +170,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:padding="16dp"
-        android:textColor="#64748B"
+        android:textColor="@color/els_text_secondary"
         android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton

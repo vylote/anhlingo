@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="@color/els_bg_screen"
     android:fillViewport="true"
     tools:context=".ui.auth.OnboardingActivity">
 
@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:text="Bước 1/2"
-            android:textColor="#4F46E5"
+            android:textColor="@color/els_accent_text"
             android:textSize="13sp"
             android:fontFamily="sans-serif-medium" />
 
@@ -32,7 +32,7 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="24dp"
             android:text="Bạn đã biết tiếng Anh chưa?"
-            android:textColor="#0F172A"
+            android:textColor="@color/els_text_primary"
             android:textSize="24sp"
             android:fontFamily="sans-serif-medium" />
 
@@ -79,7 +79,7 @@
                 android:layout_height="60dp"
                 android:text="Giao tiếp hàng ngày"
                 android:textAllCaps="false"
-                app:backgroundTint="#4F46E5"
+                app:backgroundTint="@color/els_accent"
                 app:cornerRadius="14dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -89,7 +89,7 @@
                 android:layout_marginTop="10dp"
                 android:text="Công việc &amp; Sự nghiệp"
                 android:textAllCaps="false"
-                app:backgroundTint="#4F46E5"
+                app:backgroundTint="@color/els_accent"
                 app:cornerRadius="14dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -99,7 +99,7 @@
                 android:layout_marginTop="10dp"
                 android:text="Du lịch"
                 android:textAllCaps="false"
-                app:backgroundTint="#4F46E5"
+                app:backgroundTint="@color/els_accent"
                 app:cornerRadius="14dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -109,7 +109,7 @@
                 android:layout_marginTop="10dp"
                 android:text="Sở thích cá nhân"
                 android:textAllCaps="false"
-                app:backgroundTint="#4F46E5"
+                app:backgroundTint="@color/els_accent"
                 app:cornerRadius="14dp" />
 
             <com.google.android.material.button.MaterialButton

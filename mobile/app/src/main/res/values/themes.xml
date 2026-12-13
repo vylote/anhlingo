@@ -1,8 +1,16 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Đổi parent thành .NoActionBar -->
     <style name="Theme.Mobileandroid" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Các màu sắc giữ nguyên -->
-        <item name="colorPrimary">@color/purple_500</item>
-        ...
+        <item name="colorPrimary">@color/els_accent</item>
+        <item name="colorPrimaryVariant">@color/els_accent</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondary">@color/els_accent</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorSurface">@color/els_surface</item>
+        <item name="colorOnSurface">@color/els_text_primary</item>
+        <item name="android:colorBackground">@color/els_bg_screen</item>
+        <item name="android:windowBackground">@color/els_bg_screen</item>
+        <item name="android:textColorPrimary">@color/els_text_primary</item>
+        <item name="android:textColorSecondary">@color/els_text_secondary</item>
+        <item name="android:textColorHint">@color/els_text_muted</item>
     </style>
 </resources>

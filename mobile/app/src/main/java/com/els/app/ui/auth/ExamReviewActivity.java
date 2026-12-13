@@ -1,5 +1,7 @@
 package com.els.app.ui.auth;
 
+
+import com.els.app.util.UiColors;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -159,9 +161,9 @@ public class ExamReviewActivity extends AppCompatActivity {
 
             int fg, soft;
             String label;
-            if (s == OK) { fg = Color.parseColor("#16A34A"); soft = Color.parseColor("#DCFCE7"); label = "Đúng"; }
-            else if (s == WRONG) { fg = Color.parseColor("#DC2626"); soft = Color.parseColor("#FEE2E2"); label = "Sai"; }
-            else { fg = Color.parseColor("#D97706"); soft = Color.parseColor("#FEF3C7"); label = "Bỏ trống"; }
+            if (s == OK) { fg = UiColors.c(0xFF16A34A); soft = UiColors.c(0xFFDCFCE7); label = "Đúng"; }
+            else if (s == WRONG) { fg = UiColors.c(0xFFDC2626); soft = UiColors.c(0xFFFEE2E2); label = "Sai"; }
+            else { fg = UiColors.c(0xFFD97706); soft = UiColors.c(0xFFFEF3C7); label = "Bỏ trống"; }
 
             h.number.setText("Câu " + (index + 1));
             h.status.setText(label);
@@ -174,7 +176,7 @@ public class ExamReviewActivity extends AppCompatActivity {
             h.boxYours.setBackground(bg(soft, 12, d));
 
             h.correct.setText(pretty(it.getCorrectOption()));
-            h.boxCorrect.setBackground(bg(Color.parseColor("#DCFCE7"), 12, d));
+            h.boxCorrect.setBackground(bg(UiColors.c(0xFFDCFCE7), 12, d));
         }
 
         @Override

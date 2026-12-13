@@ -1,5 +1,7 @@
 package com.els.app.ui.admin;
 
+
+import com.els.app.util.UiColors;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
@@ -103,14 +105,14 @@ public class AdminSettingsActivity extends AppCompatActivity {
                 TextView header = new TextView(this);
                 header.setText(groupTitle(lastGroup));
                 header.setTextSize(15);
-                header.setTextColor(0xFF4F46E5);
+                header.setTextColor(UiColors.c(0xFF4F46E5));
                 header.setPadding(0, (int) (18 * d), 0, (int) (4 * d));
                 layoutRows.addView(header);
             }
 
             TextView label = new TextView(this);
             label.setText(s.getLabel());
-            label.setTextColor(0xFF0F172A);
+            label.setTextColor(UiColors.c(0xFF0F172A));
             label.setTextSize(14);
             label.setPadding(0, (int) (10 * d), 0, 0);
             layoutRows.addView(label);
@@ -118,7 +120,7 @@ public class AdminSettingsActivity extends AppCompatActivity {
             if (s.getDescription() != null) {
                 TextView desc = new TextView(this);
                 desc.setText(s.getDescription());
-                desc.setTextColor(0xFF64748B);
+                desc.setTextColor(UiColors.c(0xFF64748B));
                 desc.setTextSize(12);
                 layoutRows.addView(desc);
             }

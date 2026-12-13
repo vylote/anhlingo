@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="@color/els_bg_screen"
     tools:context=".ui.auth.ProgressActivity">
 
     <androidx.core.widget.NestedScrollView
@@ -29,7 +29,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tiến độ học tập"
-                android:textColor="#0F172A"
+                android:textColor="@color/els_text_primary"
                 android:textSize="20sp"
                 android:fontFamily="sans-serif-medium"
                 app:layout_constraintTop_toTopOf="parent"
@@ -144,7 +144,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Hoạt động trong tuần"
-                android:textColor="#0F172A"
+                android:textColor="@color/els_text_primary"
                 android:textSize="15sp"
                 android:fontFamily="sans-serif-medium"
                 app:layout_constraintTop_toBottomOf="@id/cardOverview"
@@ -159,7 +159,7 @@
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="3dp"
-                app:cardBackgroundColor="#FFFFFF"
+                app:cardBackgroundColor="@color/els_surface"
                 app:layout_constraintTop_toBottomOf="@id/tvSectionWeekly"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -189,13 +189,13 @@
                             android:id="@+id/barMon"
                             android:layout_width="14dp"
                             android:layout_height="40dp"
-                            android:background="#C7D2FE"/>
+                            android:background="@color/els_accent_soft2"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="T2"
-                            android:textColor="#94A3B8"
+                            android:textColor="@color/els_text_muted"
                             android:textSize="11sp"
                             android:layout_marginTop="6dp"/>
                     </LinearLayout>
@@ -211,13 +211,13 @@
                             android:id="@+id/barTue"
                             android:layout_width="14dp"
                             android:layout_height="60dp"
-                            android:background="#C7D2FE"/>
+                            android:background="@color/els_accent_soft2"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="T3"
-                            android:textColor="#94A3B8"
+                            android:textColor="@color/els_text_muted"
                             android:textSize="11sp"
                             android:layout_marginTop="6dp"/>
                     </LinearLayout>
@@ -233,13 +233,13 @@
                             android:id="@+id/barWed"
                             android:layout_width="14dp"
                             android:layout_height="30dp"
-                            android:background="#C7D2FE"/>
+                            android:background="@color/els_accent_soft2"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="T4"
-                            android:textColor="#94A3B8"
+                            android:textColor="@color/els_text_muted"
                             android:textSize="11sp"
                             android:layout_marginTop="6dp"/>
                     </LinearLayout>
@@ -255,13 +255,13 @@
                             android:id="@+id/barThu"
                             android:layout_width="14dp"
                             android:layout_height="70dp"
-                            android:background="#4F46E5"/>
+                            android:background="@color/els_accent"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="T5"
-                            android:textColor="#94A3B8"
+                            android:textColor="@color/els_text_muted"
                             android:textSize="11sp"
                             android:layout_marginTop="6dp"/>
                     </LinearLayout>
@@ -277,13 +277,13 @@
                             android:id="@+id/barFri"
                             android:layout_width="14dp"
                             android:layout_height="50dp"
-                            android:background="#C7D2FE"/>
+                            android:background="@color/els_accent_soft2"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="T6"
-                            android:textColor="#94A3B8"
+                            android:textColor="@color/els_text_muted"
                             android:textSize="11sp"
                             android:layout_marginTop="6dp"/>
                     </LinearLayout>
@@ -299,13 +299,13 @@
                             android:id="@+id/barSat"
                             android:layout_width="14dp"
                             android:layout_height="20dp"
-                            android:background="#C7D2FE"/>
+                            android:background="@color/els_accent_soft2"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="T7"
-                            android:textColor="#94A3B8"
+                            android:textColor="@color/els_text_muted"
                             android:textSize="11sp"
                             android:layout_marginTop="6dp"/>
                     </LinearLayout>
@@ -327,7 +327,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="CN"
-                            android:textColor="#94A3B8"
+                            android:textColor="@color/els_text_muted"
                             android:textSize="11sp"
                             android:layout_marginTop="6dp"/>
                     </LinearLayout>
@@ -341,7 +341,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tiến độ theo kỹ năng"
-                android:textColor="#0F172A"
+                android:textColor="@color/els_text_primary"
                 android:textSize="15sp"
                 android:fontFamily="sans-serif-medium"
                 app:layout_constraintTop_toBottomOf="@id/cardWeekly"
@@ -356,7 +356,7 @@
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="3dp"
-                app:cardBackgroundColor="#FFFFFF"
+                app:cardBackgroundColor="@color/els_surface"
                 app:layout_constraintTop_toBottomOf="@id/tvSectionSkills"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -389,7 +389,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Từ vựng"
-                            android:textColor="#0F172A"
+                            android:textColor="@color/els_text_primary"
                             android:textSize="14sp"
                             android:fontFamily="sans-serif-medium"
                             android:layout_marginStart="10dp"/>
@@ -399,7 +399,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="—"
-                            android:textColor="#4F46E5"
+                            android:textColor="@color/els_accent_text"
                             android:textSize="13sp"
                             android:fontFamily="sans-serif-medium"/>
                     </LinearLayout>
@@ -411,8 +411,8 @@
                         android:layout_height="6dp"
                         android:max="100"
                         android:progress="0"
-                        android:progressTint="#4F46E5"
-                        android:progressBackgroundTint="#E2E8F0"
+                        android:progressTint="@color/els_accent"
+                        android:progressBackgroundTint="@color/els_divider"
                         android:layout_marginTop="8dp"/>
 
                     <!-- Ngữ pháp -->
@@ -432,19 +432,19 @@
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
                             android:layout_weight="1"
-                            android:text="Ngữ pháp"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
                             android:fontFamily="sans-serif-medium"
-                            android:layout_marginStart="10dp"/>
+                            android:text="Điểm bài học"
+                            android:textColor="@color/els_text_primary"
+                            android:textSize="14sp" />
 
                         <TextView
                             android:id="@+id/tvGrammarPercent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="—"
-                            android:textColor="#4F46E5"
+                            android:textColor="@color/els_accent_text"
                             android:textSize="13sp"
                             android:fontFamily="sans-serif-medium"/>
                     </LinearLayout>
@@ -456,8 +456,8 @@
                         android:layout_height="6dp"
                         android:max="100"
                         android:progress="0"
-                        android:progressTint="#4F46E5"
-                        android:progressBackgroundTint="#E2E8F0"
+                        android:progressTint="@color/els_accent"
+                        android:progressBackgroundTint="@color/els_divider"
                         android:layout_marginTop="8dp"/>
 
                     <!-- Kiểm tra -->
@@ -477,19 +477,19 @@
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
                             android:layout_weight="1"
-                            android:text="Kiểm tra"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
                             android:fontFamily="sans-serif-medium"
-                            android:layout_marginStart="10dp"/>
+                            android:text="Điểm thi trung bình"
+                            android:textColor="@color/els_text_primary"
+                            android:textSize="14sp" />
 
                         <TextView
                             android:id="@+id/tvQuizPercent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="—"
-                            android:textColor="#4F46E5"
+                            android:textColor="@color/els_accent_text"
                             android:textSize="13sp"
                             android:fontFamily="sans-serif-medium"/>
                     </LinearLayout>
@@ -501,8 +501,8 @@
                         android:layout_height="6dp"
                         android:max="100"
                         android:progress="0"
-                        android:progressTint="#4F46E5"
-                        android:progressBackgroundTint="#E2E8F0"
+                        android:progressTint="@color/els_accent"
+                        android:progressBackgroundTint="@color/els_divider"
                         android:layout_marginTop="8dp"/>
 
                 </LinearLayout>
@@ -516,9 +516,9 @@
         android:id="@+id/bottomNav"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#FFFFFF"
-        app:itemIconTint="#4F46E5"
-        app:itemTextColor="#4F46E5"
+        android:background="@color/els_surface"
+        app:itemIconTint="@color/els_accent_text"
+        app:itemTextColor="@color/els_accent_text"
         app:menu="@menu/menu_bottom_nav"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
