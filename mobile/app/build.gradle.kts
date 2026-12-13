@@ -21,6 +21,9 @@ android {
     val examPolicyJson = rootProject.file("../shared/exam-question-policy.json").readText()
     val answerLimit = Regex("""maxAnswerLength"\s*:\s*(\d+)""").find(rootProject.file("../shared/exam-question-policy.json").readText())!!.groupValues[1]
     val maxDepartures = Regex("""maxDepartures"\s*:\s*(\d+)""").find(rootProject.file("../shared/exam-focus-policy.json").readText())!!.groupValues[1]
+    val codesText = rootProject.file("../shared/application-codes.json").readText()
+    fun appCode(name: String): String =
+        Regex("\"" + name + "\"\\s*:\\s*(\\d+)").find(codesText)!!.groupValues[1]
     defaultConfig {
         buildConfigField("int", "MAX_EXAM_ANSWER_LENGTH", answerLimit)
         buildConfigField("String", "EXAM_QUESTION_POLICY", "\"${examPolicyJson.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "")}\"")
@@ -37,6 +40,10 @@ android {
         versionCode = 1
         versionName = "1.0"
         buildConfigField("int", "MAX_EXAM_DEPARTURES", maxDepartures)
+        buildConfigField("String", "CODE_WORD_NOT_FOUND", "\"${appCode("WORD_NOT_FOUND")}\"")
+        buildConfigField("String", "CODE_DICTIONARY_QUERY_REQUIRED", "\"${appCode("DICTIONARY_QUERY_REQUIRED")}\"")
+        buildConfigField("String", "CODE_DICTIONARY_QUERY_TOO_LONG", "\"${appCode("DICTIONARY_QUERY_TOO_LONG")}\"")
+        buildConfigField("String", "CODE_DICTIONARY_QUERY_TOO_MANY_WORDS", "\"${appCode("DICTIONARY_QUERY_TOO_MANY_WORDS")}\"")
 
     }
 

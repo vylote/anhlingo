@@ -25,6 +25,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.els.app.BuildConfig;
 import com.els.app.R;
 import com.els.app.data.remote.api.LearningApiService;
 import com.els.app.data.remote.dto.ApiModels;
@@ -77,10 +78,8 @@ public class DictionaryActivity extends AppCompatActivity {
     private TextView tvResultWord;
     private TextView tvResultPhonetic;
     private TextView tvResultMeaning;
-    private TextView tvResultExample;
-    private TextView tvResultSynonyms;
 
-    private ImageButton btnBack;
+    private View btnBack;
     private ImageButton btnSpeak;
     private ImageButton btnSave;
     private MaterialButton btnAddToVocab;
@@ -188,8 +187,6 @@ public class DictionaryActivity extends AppCompatActivity {
         tvResultWord = findViewById(R.id.tvResultWord);
         tvResultPhonetic = findViewById(R.id.tvResultPhonetic);
         tvResultMeaning = findViewById(R.id.tvResultMeaning);
-        tvResultExample = findViewById(R.id.tvResultExample);
-        tvResultSynonyms = findViewById(R.id.tvResultSynonyms);
 
         btnSpeak = findViewById(R.id.btnSpeak);
         btnSave = findViewById(R.id.btnSave);
@@ -557,9 +554,11 @@ public class DictionaryActivity extends AppCompatActivity {
                 currentCall = null;
                 currentWord = null;
 
-                if ("7001".equals(code)) {                       // WORD_NOT_FOUND
+                if (BuildConfig.CODE_WORD_NOT_FOUND.equals(code)) {
                     showNotFoundState();
-                } else if ("7002".equals(code) || "7003".equals(code) || "7004".equals(code)) {
+                } else if (BuildConfig.CODE_DICTIONARY_QUERY_REQUIRED.equals(code)
+                        || BuildConfig.CODE_DICTIONARY_QUERY_TOO_LONG.equals(code)
+                        || BuildConfig.CODE_DICTIONARY_QUERY_TOO_MANY_WORDS.equals(code)) {
                     showMessageState("✂️", "Từ khóa chưa hợp lệ", message);
                 } else if (ApiCallback.CODE_NETWORK.equals(code)) {
                     showMessageState("📡", "Không kết nối được máy chủ",
@@ -641,10 +640,6 @@ public class DictionaryActivity extends AppCompatActivity {
         } else {
             tvResultMeaning.setText(meanings);
         }
-
-        // Backend chưa có câu ví dụ / từ đồng nghĩa
-        tvResultExample.setText("");
-        tvResultSynonyms.setText("");
 
         addToRecentSearches(wordText);
 

@@ -57,7 +57,7 @@ public class OnboardingActivity extends AppCompatActivity {
         findViewById(R.id.btnBeginner).setOnClickListener(v -> chooseExperience("BEGINNER"));
         findViewById(R.id.btnExperienced).setOnClickListener(v -> chooseExperience("EXPERIENCED"));
 
-        findViewById(R.id.btnPurposeCommunication).setOnClickListener(v -> submit("COMMUNICATION"));
+        findViewById(R.id.btnPurposeCommunication).setOnClickListener(v -> submit("DAILY_COMMUNICATION"));
         findViewById(R.id.btnPurposeCareer).setOnClickListener(v -> submit("CAREER"));
         findViewById(R.id.btnPurposeTravel).setOnClickListener(v -> submit("TRAVEL"));
         findViewById(R.id.btnPurposeHobby).setOnClickListener(v -> submit("HOBBY"));

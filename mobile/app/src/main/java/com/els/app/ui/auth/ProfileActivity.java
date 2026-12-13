@@ -8,6 +8,7 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -23,18 +24,11 @@ public class ProfileActivity extends AppCompatActivity {
 
     private TextView tvUserName;
     private TextView tvUserEmail;
-    private TextView tvLanguageValue;
 
-    private SwitchMaterial switchNotification;
     private SwitchMaterial switchDarkMode;
-    private SwitchMaterial switchSound;
 
     private View btnEditProfile;
-    private View itemChangePassword;
-    private View itemSecurity;
-    private View itemLanguage;
     private View itemHelp;
-    private View itemAbout;
 
     private MaterialButton btnLogout;
 
@@ -59,19 +53,11 @@ public class ProfileActivity extends AppCompatActivity {
     private void initViews() {
         tvUserName = findViewById(R.id.tvUserName);
         tvUserEmail = findViewById(R.id.tvUserEmail);
-        tvLanguageValue = findViewById(R.id.tvLanguageValue);
 
-        switchNotification = findViewById(R.id.switchNotification);
         switchDarkMode = findViewById(R.id.switchDarkMode);
-        switchSound = findViewById(R.id.switchSound);
 
         btnEditProfile = findViewById(R.id.btnEditProfile);
-
-        itemChangePassword = findViewById(R.id.itemChangePassword);
-        itemSecurity = findViewById(R.id.itemSecurity);
-        itemLanguage = findViewById(R.id.itemLanguage);
         itemHelp = findViewById(R.id.itemHelp);
-        itemAbout = findViewById(R.id.itemAbout);
 
         btnLogout = findViewById(R.id.btnLogout);
     }
@@ -122,15 +108,14 @@ public class ProfileActivity extends AppCompatActivity {
                         + Labels.tier(tier)
         );
 
-        tvLanguageValue.setText("Tiếng Việt");
-
-        switchNotification.setChecked(true);
-        switchDarkMode.setChecked(false);
-        switchSound.setChecked(true);
+        // Công tắc phản ánh chế độ đang áp dụng (đặt trước khi gắn listener)
+        switchDarkMode.setChecked(
+                AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_YES
+        );
     }
 
     // ------------------------------------------------
-    // CÀI ĐẶT VÀ SỰ KIỆN
+    // SỰ KIỆN
     // ------------------------------------------------
 
     private void setupListeners() {
@@ -140,73 +125,32 @@ public class ProfileActivity extends AppCompatActivity {
                 showComingSoon("Chức năng chỉnh sửa hồ sơ")
         );
 
-        // Thông báo.
-        switchNotification.setOnCheckedChangeListener(
-                (buttonView, isChecked) ->
-                        Toast.makeText(
-                                this,
-                                isChecked
-                                        ? "Đã bật thông báo"
-                                        : "Đã tắt thông báo",
-                                Toast.LENGTH_SHORT
-                        ).show()
-        );
-
         // Giao diện tối.
         switchDarkMode.setOnCheckedChangeListener(
-                (buttonView, isChecked) -> {
-                    androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
-                            isChecked
-                                    ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
-                                    : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-                    );
-                }
-        );
-
-        // Âm thanh.
-        switchSound.setOnCheckedChangeListener(
                 (buttonView, isChecked) ->
-                        Toast.makeText(
-                                this,
+                        AppCompatDelegate.setDefaultNightMode(
                                 isChecked
-                                        ? "Đã bật âm thanh"
-                                        : "Đã tắt âm thanh",
-                                Toast.LENGTH_SHORT
-                        ).show()
-        );
-
-        // Đổi mật khẩu: backend chưa có API.
-        itemChangePassword.setOnClickListener(v ->
-                showComingSoon("Chức năng đổi mật khẩu")
-        );
-
-        // Bảo mật.
-        itemSecurity.setOnClickListener(v ->
-                showComingSoon("Chức năng bảo mật")
-        );
-
-        // Ngôn ngữ.
-        itemLanguage.setOnClickListener(v ->
-                showComingSoon("Chức năng thay đổi ngôn ngữ")
+                                        ? AppCompatDelegate.MODE_NIGHT_YES
+                                        : AppCompatDelegate.MODE_NIGHT_NO
+                        )
         );
 
         // Lịch sử làm bài thi.
         itemHelp.setOnClickListener(v ->
-                startActivity(new Intent(
-                        this,
-                        ExamHistoryActivity.class
-                ))
+                startActivity(new Intent(this, ExamHistoryActivity.class))
         );
 
-        // Giới thiệu.
-        itemAbout.setOnClickListener(v ->
-                showComingSoon("Thông tin ứng dụng")
-        );
+        // Từ bạn hay trả lời sai (dữ liệu cá nhân).
         findViewById(R.id.btnWeakWords).setOnClickListener(v ->
-                startActivity(new Intent(this, WeakWordsActivity.class)));
-        // Đăng xuất.
+                startActivity(new Intent(this, WeakWordsActivity.class))
+        );
+
+        // Thành tích và xếp hạng tuần.
         findViewById(R.id.btnLeaderboard).setOnClickListener(v ->
-                startActivity(new Intent(this, LeaderboardActivity.class)));
+                startActivity(new Intent(this, LeaderboardActivity.class))
+        );
+
+        // Đăng xuất.
         btnLogout.setOnClickListener(v -> doLogout());
     }
 

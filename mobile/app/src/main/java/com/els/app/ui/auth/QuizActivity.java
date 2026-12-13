@@ -312,7 +312,14 @@ public class QuizActivity extends AppCompatActivity {
             java.util.TreeSet<String> selected = new java.util.TreeSet<>();
             String existing = answers.get(question.getId());
             if (existing != null) java.util.Collections.addAll(selected, existing.split(","));
-            if (!selected.add(value)) selected.remove(value);
+            if (!selected.add(value)) {
+                selected.remove(value);
+            } else if (question.getSelectionCount() > 0
+                    && selected.size() > question.getSelectionCount()) {
+                Toast.makeText(this, "Chỉ được chọn tối đa " + question.getSelectionCount()
+                        + " đáp án. Bỏ bớt một đáp án trước khi chọn thêm.", Toast.LENGTH_SHORT).show();
+                return;
+            }
             value = String.join(",", selected);
         }
         if (value.isEmpty()) answers.remove(question.getId());
