@@ -1,6 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Compass, Trophy, Layers, BookOpen, User, ChevronRight, LayoutDashboard, Settings } from "lucide-react";
+const accountLinkClass = "rounded-2xl border-2 border-transparent hover:border-study-border hover:bg-study-muted dark:hover:border-gray-700 dark:hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-study-secondary transition-colors";
+
 function NavigationIcon({ item, active }) {
   const Icon = item.icon;
   return <div className={item.iconClass(active)}><Icon aria-hidden="true" className="h-5 w-5 stroke-[2.5]" /></div>;
@@ -55,16 +57,7 @@ export default function LeftSidebar() {
     activeText: "text-[#0f766e] dark:text-[#00cd9c]",
     icon: User,
     iconClass: isActive => `w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-[#00cd9c] text-white shadow-sm shadow-[#00cd9c]/40" : "text-teal-600 dark:text-teal-400 bg-teal-500/15 group-hover:scale-110"}`
-  }, ...(user?.role === "ADMIN" ? [{
-    name: "Quản trị",
-    path: "/admin/dashboard",
-    color: "#9333ea",
-    activeBg: "bg-purple-500/20 dark:bg-purple-500/20",
-    activeBorder: "border-purple-500",
-    activeText: "text-purple-700 dark:text-purple-400",
-    icon: LayoutDashboard,
-    iconClass: isActive => `w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isActive ? "bg-purple-600 text-white shadow-sm shadow-purple-500/40" : "text-purple-600 dark:text-purple-400 bg-purple-500/15 group-hover:scale-110"}`
-  }] : []), {
+  }, {
     name: "Cài đặt chung",
     path: "/settings",
     state: {
@@ -125,7 +118,12 @@ export default function LeftSidebar() {
 
 
       <div className="flex shrink-0 flex-col gap-2 border-t-2 border-study-border pt-3 dark:border-gray-800">
-        <Link to="/profile" title={user?.username || "Hồ sơ"} className="group flex items-center justify-center lg:justify-start gap-3 p-2 rounded-2xl hover:bg-study-muted dark:hover:bg-gray-800/80 transition-all border-2 border-transparent hover:border-study-border dark:hover:border-gray-700">
+        {user?.role === "ADMIN" && <Link to="/admin/dashboard" title="Về trang quản trị" aria-label="Về trang quản trị"
+          className={`flex min-h-10 items-center justify-center gap-2 px-2 text-sm font-semibold lg:justify-start ${accountLinkClass}`}>
+          <LayoutDashboard size={20} aria-hidden="true" />
+          <span className="hidden lg:inline">Về trang quản trị</span>
+        </Link>}
+        <Link to="/profile" title={user?.username || "Hồ sơ"} className={`group flex items-center justify-center gap-3 p-2 lg:justify-start ${accountLinkClass}`}>
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#58cc02] to-[#46a302] text-white flex items-center justify-center text-sm font-black uppercase shadow-xs shrink-0">
             {user?.username?.[0] || "U"}
           </div>

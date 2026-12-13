@@ -1,3 +1,4 @@
+import FilterBar from "../components/FilterBar";
 import { ADMIN_SECTION_CLASS, ADMIN_VALUE_CLASS, ADMIN_TABLE_HEAD_CLASS } from "../constants/admin-ui";
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
@@ -18,6 +19,8 @@ export default function AdminPermissionsPage() {
   const [groups, setGroups] = useState([]);
   const [initialRolePerms, setInitialRolePerms] = useState({});
   const [currentRolePerms, setCurrentRolePerms] = useState({});
+  const [permissionSearch, setPermissionSearch] = useState("");
+  const [permissionState, setPermissionState] = useState("");
   const [selectedRoleId, setSelectedRoleId] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -127,6 +130,11 @@ export default function AdminPermissionsPage() {
     if (!selectedRole) {
       return <p className="text-sm text-gray-600 dark:text-gray-400">Chưa có vai trò để cấu hình.</p>;
     }
+    const query = permissionSearch.trim().toLocaleLowerCase("vi-VN");
+    const visiblePermissions = permissions.filter(permission =>
+      (!query || permission.name.toLocaleLowerCase("vi-VN").includes(query)) &&
+      (!permissionState || activeSet.has(permission.id) === (permissionState === "enabled"))
+    );
     return <>
 
             <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-study-border bg-study-surface p-3 border-study-border admin-field-surface">
@@ -158,9 +166,13 @@ export default function AdminPermissionsPage() {
               </div>
             </div>
 
+            <FilterBar labeled search={{ label: "Tên quyền", placeholder: "Tìm quyền…", value: permissionSearch, onChange: setPermissionSearch }}
+              filters={[{ id: "permission-state", label: "Trạng thái quyền", value: permissionState, onChange: setPermissionState,
+                options: [{ value: "", label: "Tất cả quyền" }, { value: "enabled", label: "Đã cấp" }, { value: "disabled", label: "Chưa cấp" }] }]} />
+            {!visiblePermissions.length && <p className="admin-empty">Không có quyền phù hợp.</p>}
             <div className="grid items-start gap-3 lg:grid-cols-2">
               {groups.map(group => {
-          const groupPermissions = permissions.filter(permission => permission.groupKey === group.key);
+          const groupPermissions = visiblePermissions.filter(permission => permission.groupKey === group.key);
           if (!groupPermissions.length) return null;
           const enabledCount = groupPermissions.filter(({
             id
@@ -175,7 +187,7 @@ export default function AdminPermissionsPage() {
                     </div>
                     <ul className="data-list">
                       {groupPermissions.map(permission => <li key={permission.id}>
-                          <label className={`flex cursor-pointer items-start gap-2.5 px-3 py-2 hover:bg-study-hover/45 dark:hover:bg-gray-800 ${activeSet.has(permission.id) ? "bg-admin-accent-500/5 dark:bg-admin-accent-500/10" : ""}`}>
+                          <label className={`flex cursor-pointer items-start gap-2.5 px-3 py-2 hover:bg-study-hover/45 dark:hover:bg-gray-800 ${activeSet.has(permission.id) ? "bg-study-muted/40" : ""}`}>
                             <input type="checkbox" checked={activeSet.has(permission.id)} onChange={() => handleTogglePermission(permission.id)} disabled={saving} className="mt-0.5 h-4 w-4 shrink-0 accent-admin-accent-700 focus-visible:outline-2 focus-visible:outline-admin-accent-600" />
                             <span className="min-w-0">
                               <span className="block text-sm font-medium">{permission.name}</span>
@@ -190,8 +202,8 @@ export default function AdminPermissionsPage() {
           </>;
   }
   return <AdminLayout>
-      <div className="mx-auto max-w-6xl space-y-4 pb-8">
-        <h1 className="admin-page-title">Phân quyền theo vai trò</h1>
+      <div className="space-y-4 pb-8">
+
         {_resolveValue()}
       </div>
     </AdminLayout>;

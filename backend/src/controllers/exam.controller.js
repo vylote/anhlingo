@@ -316,7 +316,7 @@ class ExamController {
 
   async getManagedExams(req, res, next) {
     try {
-      const { page, limit, search, topicId, examType, sortBy, order } =
+      const { page, limit, search, topicId, examType, sortBy, order, createdDays } =
         req.query;
       const data = await examService.getManagedExams({
         page,
@@ -324,6 +324,7 @@ class ExamController {
         search,
         topicId,
         examType,
+        createdDays,
         sortBy,
         order,
       });

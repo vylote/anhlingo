@@ -43,14 +43,11 @@ export default function AdminDashboardPage() {
   const operational = health.data;
   return <AdminLayout>
     <div className="w-full space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="admin-page-title">Tổng quan</h1>
-      </div>
       <div className="admin-report-toolbar">
       <nav aria-label="Nhóm thống kê" className="admin-tabs">
         {[["learning", "Học tập"], ["operations", "Vận hành"]].map(([value, label]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} className="admin-tab">{label}</button>)}
       </nav>
-        <FilterBar filters={[{ id: "dashboard-period", label: "Khoảng thống kê", value: days, onChange: value => setDays(Number(value)), options: DASHBOARD_PERIODS.map(value => ({ value, label: `${value} ngày qua` })) }]} actions={<button type="button" onClick={() => setRevision(value => value + 1)} disabled={overview.status === "loading" || health.status === "loading"} className="flex h-9 items-center gap-2 rounded-lg border border-study-border bg-study-surface px-3 text-sm hover:bg-study-hover disabled:opacity-50 border-study-border admin-field-surface dark:hover:bg-gray-700"><RotateCw size={15} aria-hidden="true" />Làm mới</button>} />
+        <FilterBar labeled filters={[{ id: "dashboard-period", label: "Khoảng thống kê", value: days, onChange: value => setDays(Number(value)), options: DASHBOARD_PERIODS.map(value => ({ value, label: `${value} ngày qua` })) }]} actions={<button type="button" onClick={() => setRevision(value => value + 1)} disabled={overview.status === "loading" || health.status === "loading"} className="flex h-9 items-center gap-2 rounded-lg border border-study-border bg-study-surface px-3 text-sm hover:bg-study-hover disabled:opacity-50 border-study-border admin-field-surface dark:hover:bg-gray-700"><RotateCw size={15} aria-hidden="true" />Làm mới</button>} />
       </div>
 
       {view === "learning" ? <StateMessage state={overview}>{overview.data && <AdminLearningOverview data={overview.data} days={days} />}</StateMessage> : <StateMessage state={health}>{operational && <AdminOperationsOverview data={operational} days={days} />}</StateMessage>}

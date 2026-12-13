@@ -41,7 +41,11 @@ async function record(entry) {
   }
 }
 
-async function list(page, { search, method, status } = {}) {
+function literalMatch(value) {
+  return new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+}
+
+async function list(page, { username, path, requestId, from, to, method, status } = {}) {
   const pageSize = API_LOG_PAGE_SIZE;
   if (!url) return { status: "disabled", entries: [], totalPages: 0 };
   try {
@@ -53,14 +57,18 @@ async function list(page, { search, method, status } = {}) {
       const first = Number(status[0]) * 100;
       filter.status = { $gte: first, $lt: first + 100 };
     }
-    if (search) {
-      const match = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-      filter.$or = [
-        { username: match }, { path: match }, { route: match },
-        { requestId: match }, { responseId: match },
-        { username: null, userId: { $in: await users.findLogUserIds(search) } },
-      ];
+    const conditions = [];
+    if (username) conditions.push({ $or: [
+      { username: literalMatch(username) },
+      { username: null, userId: { $in: await users.findLogUserIds(username) } },
+    ] });
+    if (path) {
+      const match = literalMatch(path);
+      conditions.push({ $or: [{ path: match }, { route: match }] });
     }
+    if (conditions.length) filter.$and = conditions;
+    if (requestId) filter.requestId = literalMatch(requestId);
+    if (from || to) filter.at = { ...(from && { $gte: from }), ...(to && { $lte: to }) };
     const total = await collection.countDocuments(filter);
     const entries = await collection.find(filter)
       .sort({ at: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize).toArray();

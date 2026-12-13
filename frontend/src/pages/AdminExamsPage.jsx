@@ -26,6 +26,7 @@ export default function AdminExamsPage() {
     limit: 10,
     totalPages: 1
   });
+  const [createdDays, setCreatedDays] = useState("");
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const examsRequest = useRef(null);
@@ -59,6 +60,7 @@ export default function AdminExamsPage() {
       const res = await api.get("/admin/exams", {
         signal: controller.signal,
         params: {
+          createdDays: createdDays || undefined,
           page: targetPage,
           limit: 10,
           sortBy,
@@ -82,7 +84,7 @@ export default function AdminExamsPage() {
     } finally {
       if (!controller.signal.aborted) setLoadingExams(false);
     }
-  }, [appliedSearch, filterTopic, filterType, sortBy, order]);
+  }, [createdDays, appliedSearch, filterTopic, filterType, sortBy, order]);
   useEffect(() => {
     const timer = setTimeout(() => fetchExams(1), 0);
     return () => {
@@ -187,8 +189,8 @@ export default function AdminExamsPage() {
   return <AdminLayout>
       <div className="flex flex-col gap-6 pb-12">
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <h1 className="admin-page-title">Kho đề thi</h1>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
+
 
 
           <Link to="/admin/exams/generate" className="admin-primary-button inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold">
@@ -199,9 +201,9 @@ export default function AdminExamsPage() {
 
 
         <div className={`${ADMIN_SECTION_CLASS} rounded-2xl border border-study-border bg-study-surface admin-card-surface p-3 sm:p-4 flex flex-col gap-4`}>
-          <FilterBar search={{
-          label: "Tên đề thi",
-          placeholder: "Tìm tên đề…",
+          <FilterBar labeled search={{
+          label: "Tên hoặc mã đề",
+          placeholder: "Tìm tên hoặc mã đề…",
           value: search,
           onChange: setSearch
         }} onSubmit={() => {
@@ -233,7 +235,13 @@ export default function AdminExamsPage() {
             value: "PLACEMENT",
             label: EXAM_TYPE_LABELS.PLACEMENT
           }]
-        }]} actions={<button type="button" aria-label="Làm mới danh sách đề" disabled={loadingExams} onClick={() => fetchExams(pagination.page)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-study-border hover:bg-study-hover disabled:opacity-50 border-study-border dark:hover:bg-gray-700">
+        }, {
+        id: "created-days",
+        label: "Ngày tạo đề",
+        value: createdDays,
+        onChange: setCreatedDays,
+        options: [{ value: "", label: "Mọi thời điểm" }, ...["7", "30", "90"].map(value => ({ value, label: `${value} ngày qua` }))]
+      }]} actions={<button type="button" aria-label="Làm mới danh sách đề" disabled={loadingExams} onClick={() => fetchExams(pagination.page)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-study-border hover:bg-study-hover disabled:opacity-50 border-study-border dark:hover:bg-gray-700">
                 <RotateCw aria-hidden="true" size={16} />
               </button>} />
 

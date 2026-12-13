@@ -39,6 +39,7 @@ export default function AdminUsersPage() {
   });
   const [loading, setLoading] = useState(true);
   const usersRequest = useRef(null);
+  const [createdDays, setCreatedDays] = useState("");
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [tierFilter, setTierFilter] = useState("ALL");
@@ -58,6 +59,7 @@ export default function AdminUsersPage() {
     api.get("/admin/users", {
       signal: controller.signal,
       params: {
+          createdDays: createdDays || undefined,
         page: pageToLoad,
         limit: 10,
         sortBy,
@@ -79,7 +81,7 @@ export default function AdminUsersPage() {
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false);
     });
-  }, [search, roleFilter, tierFilter, sortBy, order]);
+  }, [createdDays, search, roleFilter, tierFilter, sortBy, order]);
   useEffect(() => {
     const timer = setTimeout(() => fetchUsers(1), 220);
     return () => {
@@ -197,12 +199,12 @@ export default function AdminUsersPage() {
     });
   }
   return <AdminLayout>
-      <div className="flex flex-col gap-3 text-left">
-        <h1 className="admin-page-title">Người dùng</h1>
+      <div className="flex flex-col gap-4 text-left">
+
         <div className={`${ADMIN_SECTION_CLASS} rounded-2xl border border-study-border bg-study-surface admin-card-surface shadow-sm overflow-hidden`}>
-        <FilterBar search={{
-        label: "Tên đăng nhập hoặc email",
-        placeholder: "Tìm tên hoặc email…",
+        <FilterBar labeled search={{
+        label: "Tên đăng nhập, email hoặc ID",
+        placeholder: "Tìm tên, email hoặc ID…",
         value: search,
         onChange: setSearch
       }} filters={[{
@@ -228,12 +230,18 @@ export default function AdminUsersPage() {
         options: [{
           value: "ALL",
           label: "Tất cả trình độ"
-        }, ...Object.entries(TIER_META).map(([value, {
+        }, { value: "UNASSESSED", label: "Chưa đánh giá" }, ...Object.entries(TIER_META).map(([value, {
           label
         }]) => ({
           value,
           label
         }))]
+      }, {
+        id: "created-days",
+        label: "Ngày đăng ký",
+        value: createdDays,
+        onChange: setCreatedDays,
+        options: [{ value: "", label: "Mọi thời điểm" }, ...["7", "30", "90"].map(value => ({ value, label: `${value} ngày qua` }))]
       }]} actions={<button type="button" aria-label="Làm mới danh sách người dùng" disabled={loading} onClick={() => fetchUsers(pagination.page)} className="grid h-9 w-9 place-items-center rounded-lg border border-study-border hover:bg-study-hover disabled:opacity-50 border-study-border dark:hover:bg-gray-800">
               <RefreshCw aria-hidden="true" size={16} />
             </button>} className="border-b border-study-border p-4" />
