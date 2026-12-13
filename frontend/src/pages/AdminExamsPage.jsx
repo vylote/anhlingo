@@ -133,7 +133,7 @@ export default function AdminExamsPage() {
                       <div className="flex flex-col items-center justify-center gap-2">
                         <FileText className="w-8 h-8 text-gray-400 stroke-[1.5]" />
                         <span>Chưa có đề thi nào phù hợp với bộ lọc.</span>
-                        <Link to="/admin/exams/generate" className="mt-2 text-xs font-black text-admin-accent-600 hover:underline inline-flex items-center gap-1">
+                        <Link to="/admin/exams/generate" className="mt-2 text-xs font-semibold text-admin-accent-600 hover:underline inline-flex items-center gap-1">
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Sinh đề thi mới ngay</span>
                         </Link>
@@ -187,18 +187,18 @@ export default function AdminExamsPage() {
   return <AdminLayout>
       <div className="flex flex-col gap-6 pb-12">
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
-          <h1 className="sr-only">Danh sách đề thi hệ thống</h1>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <h1 className="admin-page-title">Kho đề thi</h1>
 
 
-          <Link to="/admin/exams/generate" className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-b from-admin-accent-600 to-admin-accent-700 hover:from-admin-accent-500 hover:to-admin-accent-600 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-admin-accent-600/30 border-b-4 border-admin-accent-900 active:translate-y-0.5 active:border-b-2 transition-all cursor-pointer shrink-0">
+          <Link to="/admin/exams/generate" className="admin-primary-button inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold">
             <Sparkles className="w-4 h-4" />
-            <span>+ Sinh đề thi mới</span>
+            <span>Tạo đề thi</span>
           </Link>
         </div>
 
 
-        <div className={`${ADMIN_SECTION_CLASS} rounded-2xl border border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] p-3 sm:p-4 flex flex-col gap-4`}>
+        <div className={`${ADMIN_SECTION_CLASS} rounded-2xl border border-study-border bg-study-surface admin-card-surface p-3 sm:p-4 flex flex-col gap-4`}>
           <FilterBar search={{
           label: "Tên đề thi",
           placeholder: "Tìm tên đề…",
@@ -233,15 +233,15 @@ export default function AdminExamsPage() {
             value: "PLACEMENT",
             label: EXAM_TYPE_LABELS.PLACEMENT
           }]
-        }]} actions={<button type="button" aria-label="Làm mới danh sách đề" disabled={loadingExams} onClick={() => fetchExams(pagination.page)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-study-border hover:bg-study-hover disabled:opacity-50 dark:border-gray-700 dark:hover:bg-gray-700">
+        }]} actions={<button type="button" aria-label="Làm mới danh sách đề" disabled={loadingExams} onClick={() => fetchExams(pagination.page)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-study-border hover:bg-study-hover disabled:opacity-50 border-study-border dark:hover:bg-gray-700">
                 <RotateCw aria-hidden="true" size={16} />
               </button>} />
 
 
-          <section aria-label="Danh sách đề thi" tabIndex={0} aria-busy={loadingExams} className="overflow-x-auto rounded-2xl border border-study-border dark:border-gray-800 bg-study-surface dark:bg-gray-900">
+          <section aria-label="Danh sách đề thi" tabIndex={0} aria-busy={loadingExams} className="overflow-x-auto border-y border-study-border">
             <table aria-label="Danh sách đề thi" className="data-table w-full text-left border-collapse text-xs">
               <thead className="text-center">
-                <tr className={`${ADMIN_TABLE_HEAD_CLASS} text-gray-600 dark:text-gray-400 uppercase font-semibold tracking-wider text-[11px]`}>
+                <tr className={`${ADMIN_TABLE_HEAD_CLASS} text-gray-600 dark:text-gray-400 font-semibold text-[11px]`}>
                   <SortableTableHeader label="Mã đề" active={sortBy === "id"} order={order} onSort={next => setSort({
                   sortBy: "id",
                   order: next
@@ -276,15 +276,15 @@ export default function AdminExamsPage() {
 
 
       {selectedExamDetail && <ModalDialog aria-labelledby="exam-detail-title" onClose={() => setSelectedExamDetail(null)} className="max-w-3xl p-0">
-          <div className="max-w-3xl w-full max-h-[85dvh] [overflow-wrap:anywhere] rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-sidebar dark:bg-[#18232c] shadow-2xl flex flex-col overflow-hidden">
+          <div className="max-w-3xl w-full max-h-[85dvh] [overflow-wrap:anywhere] rounded-3xl border border-study-border bg-study-sidebar admin-card-surface shadow-2xl flex flex-col overflow-hidden">
 
-            <div className="p-5 border-b border-study-border dark:border-gray-800 flex items-center justify-between bg-study-surface dark:bg-gray-900">
+            <div className="p-5 border-b border-study-border flex items-center justify-between bg-study-surface admin-field-surface">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-admin-accent-600 text-white flex items-center justify-center">
                   <FileQuestion className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 id="exam-detail-title" className="break-words text-base font-black text-gray-950 dark:text-white">
+                  <h3 id="exam-detail-title" className="break-words text-base font-semibold text-gray-950 dark:text-white">
                     {selectedExamDetail.title}
                   </h3>
                   <p className="text-xs text-gray-500">
@@ -304,8 +304,8 @@ export default function AdminExamsPage() {
             </div>
 
 
-            <div className="p-4 border-t border-study-border dark:border-gray-800 flex justify-end bg-study-surface dark:bg-gray-900">
-              <button type="button" onClick={() => setSelectedExamDetail(null)} className="px-5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 text-xs font-black uppercase text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer">
+            <div className="p-4 border-t border-study-border flex justify-end bg-study-surface admin-field-surface">
+              <button type="button" onClick={() => setSelectedExamDetail(null)} className="px-5 py-2.5 rounded-xl border border-gray-300 border-study-border text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer">
                 Đóng
               </button>
             </div>
@@ -314,10 +314,10 @@ export default function AdminExamsPage() {
 
 
       {examToDelete && <ModalDialog aria-labelledby="exam-delete-title" onClose={() => !deleting && setExamToDelete(null)} className="max-w-md p-0">
-          <div className="max-w-md w-full rounded-3xl border-2 border-study-border dark:border-gray-700 bg-study-sidebar dark:bg-[#18232c] p-6 shadow-2xl">
+          <div className="max-w-md w-full rounded-3xl border border-study-border bg-study-sidebar admin-card-surface p-6 shadow-2xl">
             <div className="flex items-center gap-3 text-rose-600 mb-3">
               <AlertTriangle className="w-6 h-6 shrink-0" />
-              <h3 id="exam-delete-title" className="text-base font-black text-gray-950 dark:text-white">
+              <h3 id="exam-delete-title" className="text-base font-semibold text-gray-950 dark:text-white">
                 Xác nhận xóa đề thi?
               </h3>
             </div>
@@ -331,11 +331,11 @@ export default function AdminExamsPage() {
             </p>
 
             <div className="flex items-center justify-end gap-3">
-              <button type="button" disabled={deleting} onClick={() => setExamToDelete(null)} className="px-4 py-2 rounded-xl border border-study-border dark:border-gray-700 text-xs font-black uppercase text-gray-700 dark:text-gray-300 hover:bg-black/5 transition-colors cursor-pointer">
+              <button type="button" disabled={deleting} onClick={() => setExamToDelete(null)} className="px-4 py-2 rounded-xl border border-study-border text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-black/5 transition-colors cursor-pointer">
                 Hủy bỏ
               </button>
 
-              <button type="button" disabled={deleting} onClick={confirmDeleteExam} className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black uppercase tracking-wider transition-colors cursor-pointer shadow-sm disabled:opacity-50">
+              <button type="button" disabled={deleting} onClick={confirmDeleteExam} className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer shadow-sm disabled:opacity-50">
                 {deleting ? "Đang xóa..." : "Xác nhận xóa"}
               </button>
             </div>

@@ -161,7 +161,7 @@ export default function AdminSettingsPage() {
     if (loading) {
       return <div className="py-20 flex flex-col items-center justify-center gap-3">
                 <div className="w-10 h-10 border-4 border-admin-accent-600 border-t-transparent rounded-full animate-spin" />
-                <p className="text-xs font-black uppercase tracking-wider text-gray-500">
+                <p className="text-xs font-semibold text-gray-500">
                   Đang tải danh sách cấu hình hệ thống...
                 </p>
               </div>;
@@ -179,11 +179,11 @@ export default function AdminSettingsPage() {
           icon: SlidersHorizontal,
         };
         const GroupIcon = meta.icon;
-        return <div key={grpKey} className={`${ADMIN_SECTION_CLASS} p-3 sm:p-4 rounded-2xl bg-study-surface dark:bg-[#18232c] border border-study-border dark:border-gray-700 flex flex-col gap-3`}>
+        return <div key={grpKey} className={`${ADMIN_SECTION_CLASS} p-3 sm:p-4 rounded-2xl bg-study-surface admin-card-surface border border-study-border flex flex-col gap-3`}>
 
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-study-muted dark:border-gray-700/60">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-study-muted border-study-border/60">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-xl bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 flex items-center justify-center font-black shrink-0">
+                          <div className="w-8 h-8 rounded-xl bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 flex items-center justify-center font-semibold shrink-0">
                             <GroupIcon aria-hidden="true" className="w-4 h-4" />
                           </div>
                           <div>
@@ -198,13 +198,13 @@ export default function AdminSettingsPage() {
                       </div>
 
 
-                      {grpKey === "LEARNING" && <div className="p-3 rounded-xl bg-study-sidebar dark:bg-gray-800/60 border border-study-border dark:border-gray-700 flex flex-col gap-2.5">
-                          <div className="flex items-center justify-between text-xs font-black">
+                      {grpKey === "LEARNING" && <div className="p-3 rounded-xl bg-study-sidebar admin-field-surface border border-study-border flex flex-col gap-2.5">
+                          <div className="flex items-center justify-between text-xs font-semibold">
                             <span className="text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
                               <Info className="w-4 h-4 text-admin-accent-600 dark:text-admin-accent-400" />
                               <span>Trọng số thành thạo</span>
                             </span>
-                            <span className={`px-2 py-0.5 rounded-lg text-xs font-black ${masteryWeights.isValid ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400" : "bg-rose-500/20 text-rose-800 dark:text-rose-400"}`}>
+                            <span className={`px-2 py-0.5 rounded-lg text-xs font-semibold ${masteryWeights.isValid ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400" : "bg-rose-500/20 text-rose-800 dark:text-rose-400"}`}>
                               Tổng: {Math.round(masteryWeights.sum * 100)}%{" "}
                               {!masteryWeights.isValid && " — Cần bằng 100%"}
                             </span>
@@ -249,20 +249,20 @@ export default function AdminSettingsPage() {
               function _resolveValue2() {
                 if (item.dataType === "boolean") {
                   return <div className="flex items-center gap-2.5 shrink-0">
-                                    <span className={`text-xs font-black ${currentValue ? "text-emerald-700 dark:text-emerald-400" : "text-gray-600 dark:text-gray-400"}`}>
+                                    <span className={`text-xs font-semibold ${currentValue ? "text-emerald-700 dark:text-emerald-400" : "text-gray-600 dark:text-gray-400"}`}>
                                       {currentValue ? "Đang bật" : "Đang tắt"}
                                     </span>
-                                    <button type="button" role="switch" aria-checked={Boolean(currentValue)} aria-label={item.label} onClick={() => handleChange(item.key, !currentValue)} className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${currentValue ? "bg-emerald-600" : "bg-gray-300 dark:bg-gray-700"}`}>
+                                    <button type="button" role="switch" aria-checked={Boolean(currentValue)} aria-label={item.label} onClick={() => handleChange(item.key, !currentValue)} className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${currentValue ? "bg-emerald-600" : "bg-gray-300 dark:bg-gray-700"}`}>
                                       <span className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-study-surface shadow-md ring-0 transition duration-200 ease-in-out ${currentValue ? "translate-x-6" : "translate-x-0"}`} />
                                     </button>
                                   </div>;
                 }
                 if (item.dataType === "number") {
-                  return <input type="number" inputMode="decimal" aria-label={item.label} step={item.key.includes("weight") || item.key.includes("max") ? "0.05" : "1"} value={currentValue} onChange={e => handleChange(item.key, Number.parseFloat(e.target.value) || 0)} className="w-24 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-admin-accent-800 dark:text-admin-accent-300 font-semibold text-right text-sm focus:outline-hidden focus:border-admin-accent-600 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />;
+                  return <input type="number" inputMode="decimal" aria-label={item.label} step={item.key.includes("weight") || item.key.includes("max") ? "0.05" : "1"} value={currentValue} onChange={e => handleChange(item.key, Number.parseFloat(e.target.value) || 0)} className="w-24 px-3 py-1.5 rounded-xl border border-study-border bg-study-surface admin-field-surface text-admin-accent-800 dark:text-admin-accent-300 font-semibold text-right text-sm focus:outline-hidden focus:border-admin-accent-600 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />;
                 }
-                return <input type="text" aria-label={item.label} value={currentValue} onChange={e => handleChange(item.key, e.target.value)} className="w-48 px-3 py-1.5 rounded-xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-admin-accent-800 dark:text-admin-accent-300 font-medium text-xs focus:outline-hidden focus:border-admin-accent-600 transition-all" />;
+                return <input type="text" aria-label={item.label} value={currentValue} onChange={e => handleChange(item.key, e.target.value)} className="w-48 px-3 py-1.5 rounded-xl border border-study-border bg-study-surface admin-field-surface text-admin-accent-800 dark:text-admin-accent-300 font-medium text-xs focus:outline-hidden focus:border-admin-accent-600 transition-all" />;
               }
-              return <div key={item.key} className={`px-3 py-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ${isModified ? "bg-admin-accent-50/50 dark:bg-admin-accent-950/20 border-admin-accent-400 dark:border-admin-accent-600/70" : "bg-study-surface dark:bg-gray-800/30 border-data-divider"}`}>
+              return <div key={item.key} className={`px-3 py-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ${isModified ? "bg-admin-accent-50/50 dark:bg-admin-accent-950/20 border-admin-accent-400 dark:border-admin-accent-600/70" : "bg-study-surface admin-field-surface border-data-divider"}`}>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-semibold text-gray-950 dark:text-white leading-snug">{item.label}</h3>
@@ -282,158 +282,48 @@ export default function AdminSettingsPage() {
   return <AdminLayout>
       <div className="flex flex-col gap-4 pb-16 w-full max-w-7xl mx-auto">
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
-          <h1 className="sr-only">Cấu hình Hệ thống & Thông số</h1>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <h1 className="admin-page-title">Cấu hình hệ thống</h1>
 
 
           <div className="flex items-center gap-2.5 flex-wrap">
             <button type="button" onClick={() => {
             setLoading(true);
             fetchSettings();
-          }} disabled={loading || saving} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50" title="Tải lại từ máy chủ">
+          }} disabled={loading || saving} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-study-border bg-study-surface admin-field-surface text-gray-700 dark:text-gray-300 font-semibold text-xs hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50" title="Tải lại từ máy chủ">
               <RotateCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">Làm mới</span>
             </button>
 
-            <button type="button" onClick={() => setShowResetModal(true)} disabled={loading || saving} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-rose-300 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 font-black text-xs uppercase tracking-wider hover:bg-rose-100 dark:hover:bg-rose-950/50 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50">
+            <button type="button" onClick={() => setShowResetModal(true)} disabled={loading || saving} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-rose-300 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 font-semibold text-xs hover:bg-rose-100 dark:hover:bg-rose-950/50 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50">
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Khôi phục chuẩn</span>
             </button>
 
             {hasChanges && <div className="flex items-center gap-2 animate-in fade-in">
-                <button type="button" onClick={handleUndo} disabled={saving} className="px-3.5 py-2.5 rounded-2xl border-2 border-gray-300 dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 transition-all cursor-pointer shadow-2xs">
+                <button type="button" onClick={handleUndo} disabled={saving} className="px-3.5 py-2.5 rounded-2xl border border-gray-300 border-study-border bg-study-surface admin-field-surface text-gray-700 dark:text-gray-300 font-semibold text-xs hover:bg-black/5 transition-all cursor-pointer shadow-2xs">
                   Hoàn tác
                 </button>
 
-                <button type="button" onClick={handleSave} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-admin-accent-600 hover:bg-admin-accent-700 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-admin-accent-600/30 transition-all cursor-pointer active:scale-95 disabled:opacity-50">
+                <button type="button" onClick={handleSave} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-admin-accent-600 hover:bg-admin-accent-700 text-white font-semibold text-xs shadow-md shadow-admin-accent-600/30 transition-all cursor-pointer active:scale-95 disabled:opacity-50">
                   <Save className={`w-3.5 h-3.5 ${saving ? "animate-spin" : ""}`} />
-                  <span>Lưu ({changedKeys.length})</span>
+                  <span>Lưu {changedKeys.length} thay đổi</span>
                 </button>
               </div>}
           </div>
         </div>
 
 
-        {hasChanges && <div className="p-4 rounded-3xl bg-amber-500/10 border-2 border-amber-500/30 flex items-center justify-between gap-3 animate-in fade-in">
-            <div className="flex items-center gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
-              <p className="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-300">
-                Bạn đang có <span className="font-black underline">{changedKeys.length}</span> thông số đã chỉnh sửa chưa lưu lên máy chủ.
-              </p>
-            </div>
-            <button type="button" onClick={handleSave} disabled={saving} className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs uppercase tracking-wider shadow-xs transition-all cursor-pointer shrink-0">
-              Lưu ngay
-            </button>
-          </div>}
-
-
-        <div className="flex flex-col lg:flex-row gap-4 items-start">
-
-          <aside className="w-full lg:w-56 xl:w-60 shrink-0 flex flex-col gap-3 lg:sticky lg:top-4">
-            <div className="p-3 rounded-2xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-2">
-              <div className="flex items-center justify-between px-2 pt-1 pb-2 border-b border-study-muted dark:border-gray-700/60">
-                <span className="text-xs font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
-                  <span>Menu cấu hình</span>
-                </span>
-              </div>
-
-
-              <button type="button" onClick={() => setActiveTab("ALL")} className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl font-black text-xs tracking-tight transition-all cursor-pointer border-2 text-left ${activeTab === "ALL" ? "bg-admin-accent-600 text-white border-admin-accent-600 shadow-md shadow-admin-accent-600/30 active:scale-[0.98]" : "bg-[#faf7f0] dark:bg-gray-800/60 border-transparent hover:border-admin-accent-400/50 text-gray-800 dark:text-gray-200"}`}>
-                <div className="flex items-center gap-2.5">
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${activeTab === "ALL" ? "bg-study-surface/20 text-white" : "bg-admin-accent-500/15 text-admin-accent-600 dark:text-admin-accent-400"}`}>
-                    <SlidersHorizontal className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="font-black text-xs uppercase tracking-wider">Tất cả cấu hình</div>
-                    <div className={`text-[10px] font-medium lowercase ${activeTab === "ALL" ? "text-admin-accent-100" : "text-gray-500 dark:text-gray-400"}`}>
-                      hiển thị toàn bộ nhóm
-                    </div>
-                  </div>
-                </div>
-              </button>
-
-
-              {Object.entries(GROUP_META).map(([grpKey, meta]) => {
-              const Icon = meta.icon;
-              const isActive = activeTab === grpKey;
-              return <button key={grpKey} type="button" onClick={() => setActiveTab(grpKey)} className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl font-black text-xs tracking-tight transition-all cursor-pointer border-2 text-left ${isActive ? "bg-admin-accent-600 text-white border-admin-accent-600 shadow-md shadow-admin-accent-600/30 active:scale-[0.98]" : "bg-[#faf7f0] dark:bg-gray-800/60 border-transparent hover:border-admin-accent-400/50 text-gray-800 dark:text-gray-200"}`}>
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isActive ? "bg-study-surface/20 text-white" : "bg-admin-accent-500/15 text-admin-accent-600 dark:text-admin-accent-400"}`}>
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-black text-xs truncate">{meta.title}</div>
-                        <div className={`text-[10px] font-medium truncate ${isActive ? "text-admin-accent-100" : "text-gray-500 dark:text-gray-400"}`}>
-                          {meta.desc}
-                        </div>
-                      </div>
-                    </div>
-                  </button>;
-            })}
-            </div>
-
-
-            <div className="p-3 rounded-2xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs flex flex-col gap-3">
-              <span className="text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-admin-accent-600 dark:text-admin-accent-400" />
-                <span>Trạng thái nhanh</span>
-              </span>
-
-              <div className="flex flex-col gap-2 text-xs font-bold">
-                <div className="flex items-center justify-between p-2 rounded-xl bg-[#faf7f0] dark:bg-gray-800/60">
-                  <span className="text-gray-700 dark:text-gray-300">Bảo trì:</span>
-                  <span className={`font-black px-2 py-0.5 rounded-md text-[11px] ${formValues["system.maintenance_mode"] ? "bg-rose-500/20 text-rose-700 dark:text-rose-400" : "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"}`}>
-                    {formValues["system.maintenance_mode"] ? "Đang bật" : "Bình thường"}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between p-2 rounded-xl bg-[#faf7f0] dark:bg-gray-800/60">
-                  <span className="text-gray-700 dark:text-gray-300">Mở đăng ký:</span>
-                  <span className={`font-black px-2 py-0.5 rounded-md text-[11px] ${formValues["system.allow_registration"] ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400" : "bg-rose-500/20 text-rose-700 dark:text-rose-400"}`}>
-                    {formValues["system.allow_registration"] ? "Đang mở" : "Tạm khóa"}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between p-2 rounded-xl bg-[#faf7f0] dark:bg-gray-800/60">
-                  <span className="text-gray-700 dark:text-gray-300">AI Sinh đề:</span>
-                  <span className={`font-black px-2 py-0.5 rounded-md text-[11px] ${formValues["ai.enable_generation"] ? "bg-admin-accent-500/20 text-admin-accent-700 dark:text-admin-accent-400" : "bg-gray-500/20 text-gray-700 dark:text-gray-400"}`}>
-                    {formValues["ai.enable_generation"] ? "Hoạt động" : "Vô hiệu"}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </aside>
-
-
-          <main className="flex-1 w-full min-w-0 flex flex-col gap-4">
-            {_resolveValue()}
-          </main>
-        </div>
-
-
-        {hasChanges && <div className="fixed bottom-6 right-6 z-40 bg-gray-900/90 dark:bg-admin-accent-950/90 backdrop-blur-md text-white px-5 py-3.5 rounded-3xl shadow-2xl border border-white/10 flex items-center gap-4 animate-in slide-in-from-bottom-5">
-            <div className="flex items-center gap-2 text-xs font-black">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping inline-block" />
-              <span>Có {changedKeys.length} thay đổi chưa lưu</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={handleUndo} disabled={saving} className="px-3 py-1.5 rounded-xl bg-study-surface/10 hover:bg-white/20 text-xs font-black uppercase tracking-wider transition-all cursor-pointer">
-                Hủy bỏ
-              </button>
-              <button type="button" onClick={handleSave} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-admin-accent-600 hover:bg-admin-accent-500 text-white text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer active:scale-95 disabled:opacity-50">
-                <Save className={`w-3.5 h-3.5 ${saving ? "animate-spin" : ""}`} />
-                <span>Lưu ngay</span>
-              </button>
-            </div>
-          </div>}
-
+        <nav aria-label="Nhóm cấu hình" className="admin-choice-strip">
+          <button type="button" aria-pressed={activeTab === "ALL"} onClick={() => setActiveTab("ALL")}>Tất cả</button>
+          {Object.entries(GROUP_META).map(([key, meta]) => <button key={key} type="button" aria-pressed={activeTab === key} onClick={() => setActiveTab(key)}>{meta.title}</button>)}
+        </nav>
+        <div className="space-y-4">{_resolveValue()}</div>
 
         {showResetModal && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-            <div className="w-full max-w-md rounded-3xl bg-study-surface dark:bg-gray-900 border-2 border-study-border dark:border-gray-700 p-6 shadow-2xl flex flex-col gap-4">
+            <div className="w-full max-w-md rounded-3xl bg-study-surface admin-field-surface border border-study-border p-6 shadow-2xl flex flex-col gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center font-black shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center font-semibold shrink-0">
                   <AlertTriangle className="w-6 h-6" />
                 </div>
                 <div>
@@ -446,7 +336,7 @@ export default function AdminSettingsPage() {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#faf7f0] dark:bg-gray-800 text-xs font-medium text-gray-700 dark:text-gray-300 border border-study-muted dark:border-gray-700/60 leading-relaxed">
+              <div className="p-3.5 rounded-2xl bg-[#faf7f0] admin-field-surface text-xs font-medium text-gray-700 dark:text-gray-300 border border-study-muted border-study-border/60 leading-relaxed">
                 • Trọng số học tập sẽ về: Từ vựng (50%), Bài thi (25%), Bài học (25%).<br />
                 • Ngưỡng mở khóa: 60%.<br />
                 • Mốc xếp lớp: Beginner &lt; 5.0, Intermediate &lt; 8.0.<br />
@@ -454,10 +344,10 @@ export default function AdminSettingsPage() {
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setShowResetModal(false)} disabled={resetting} className="px-4 py-2.5 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-study-surface dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-black text-xs uppercase tracking-wider hover:bg-black/5 transition-all cursor-pointer">
+                <button type="button" onClick={() => setShowResetModal(false)} disabled={resetting} className="px-4 py-2.5 rounded-2xl border border-study-border bg-study-surface admin-field-surface text-gray-700 dark:text-gray-300 font-semibold text-xs hover:bg-black/5 transition-all cursor-pointer">
                   Đóng
                 </button>
-                <button type="button" onClick={handleResetDefaults} disabled={resetting} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-rose-600/30 transition-all cursor-pointer active:scale-95 disabled:opacity-50">
+                <button type="button" onClick={handleResetDefaults} disabled={resetting} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs shadow-md shadow-rose-600/30 transition-all cursor-pointer active:scale-95 disabled:opacity-50">
                   <RotateCcw className={`w-4 h-4 ${resetting ? "animate-spin" : ""}`} />
                   <span>{resetting ? "Đang khôi phục..." : "Xác nhận khôi phục"}</span>
                 </button>

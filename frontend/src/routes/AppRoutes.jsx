@@ -1,3 +1,4 @@
+import AdminApiLogsPage from "../pages/AdminApiLogsPage";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import HomePage from "../pages/HomePage";
@@ -169,6 +170,7 @@ export const AppRoutes = () => {
       <Route path="/admin/dashboard" element={<AdminRoute>
             <AdminDashboardPage />
           </AdminRoute>} />
+      <Route path="/admin/api-logs" element={<AdminRoute><AdminApiLogsPage /></AdminRoute>} />
       <Route path="/admin/users" element={<AdminRoute>
             <AdminUsersPage />
           </AdminRoute>} />

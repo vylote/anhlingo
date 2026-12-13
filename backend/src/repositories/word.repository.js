@@ -1,12 +1,12 @@
 const db = require("../config/db");
+const lookupDb = require("../config/dictionary-db");
 const Word = require("../models/word.model");
-const { LOOKUP_TIMEOUT_MS, VIETNAMESE_ACCENTS, VIETNAMESE_ASCII } = require("../constants/dictionary.constants");
+const { VIETNAMESE_ACCENTS, VIETNAMESE_ASCII } = require("../constants/dictionary.constants");
 const FOLDED_MEANING = `translate(lower(ds.meaning_vi), '${VIETNAMESE_ACCENTS}', '${VIETNAMESE_ASCII}')`;
 class WordRepository {
   async fetchSensesByWordIds(wordIds, perWord = 8) {
     if (!wordIds || wordIds.length === 0) return new Map();
-    const { rows } = await db.query({
-      query_timeout: LOOKUP_TIMEOUT_MS,
+    const { rows } = await lookupDb.query({
       text: `
       SELECT ds.word_id, ds.pos, ds.meaning_vi, ds.topic_id, t.title AS topic_title
       FROM dict_senses ds
@@ -39,7 +39,7 @@ class WordRepository {
     WHERE LOWER(word) = LOWER($1)
     LIMIT 1;
   `;
-    const { rows } = await db.query({ text: sql, values: [trimmed], query_timeout: LOOKUP_TIMEOUT_MS });
+    const { rows } = await lookupDb.query({ text: sql, values: [trimmed] });
     if (rows.length === 0) return [];
     const senses = await this.fetchSensesByWordIds(rows.map((r) => r.id));
     return rows.map(
@@ -58,8 +58,7 @@ class WordRepository {
     const escaped = q.replace(/[\\%_]/g, String.raw`\$&`);
     // An unanchored pattern without three consecutive letters or digits cannot narrow the trigram scan.
     const pattern = /[\p{L}\p{N}]{3}/u.test(q) ? `%${escaped}%` : `${escaped}%`;
-    const { rows } = await db.query({
-      query_timeout: LOOKUP_TIMEOUT_MS,
+    const { rows } = await lookupDb.query({
       text: `
       WITH direct_matches AS MATERIALIZED (
         SELECT ds.id, ds.word_id, ds.pos, ds.meaning_vi, ds.topic_id,

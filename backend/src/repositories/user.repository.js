@@ -2,6 +2,15 @@ const DEFAULT_LIST_ORDER = require("../../../shared/list-order.json");
 const db = require("../config/db");
 const User = require("../models/user.model");
 class UserRepository {
+  async findLogUsernames(ids) {
+    if (!ids.length) return [];
+    const { rows } = await db.query("SELECT id, username FROM users WHERE id = ANY($1::int[])", [ids]);
+    return rows;
+  }
+  async findLogUserIds(search) {
+    const { rows } = await db.query("SELECT id FROM users WHERE strpos(lower(username), lower($1)) > 0", [search]);
+    return rows.map(row => row.id);
+  }
   async findByUsername(username) {
     const query = `
       SELECT u.id, u.username, u.email, u.password_hash, u.created_at, u.tier, u.experience_level, u.learning_purpose, r.code AS role

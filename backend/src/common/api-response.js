@@ -39,6 +39,7 @@ class ApiResponse {
 
   static send(res, applicationCode, result = null, parameters = {}) {
     const response = ApiResponse.from(applicationCode, result, parameters);
+    res.locals.applicationCode = response.code;
     return res.status(applicationCode.statusCode).json(response);
   }
 }

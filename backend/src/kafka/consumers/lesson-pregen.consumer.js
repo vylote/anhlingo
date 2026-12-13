@@ -24,8 +24,10 @@ async function runLessonAiPregenConsumer() {
         const payload = JSON.parse(message.value.toString());
         if (payload.activityType !== "LESSON_COMPLETED") return;
         const currentTopicId = Number(payload.referenceId);
-        const nextTopicId = currentTopicId + 1;
-        if (nextTopicId > 36) return;
+        const { path } = await require("../../services/learning-path.service").getLearningPath(payload.userId);
+        const currentIndex = path.findIndex(topic => Number(topic.id) === currentTopicId);
+        const nextTopicId = currentIndex >= 0 ? path[currentIndex + 1]?.id : null;
+        if (!nextTopicId) return;
         const missingWords =
           await wordQuestionRepository.findWordsWithoutQuestions(
             nextTopicId,

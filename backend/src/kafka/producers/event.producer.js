@@ -1,3 +1,6 @@
+const { randomUUID } = require("node:crypto");
+const outbox = require("../../repositories/event-outbox.repository");
+const deliveryPolicy = require("../../constants/event-delivery.constants");
 const { Partitioners } = require("kafkajs");
 const kafka = require("../client");
 const { safeErrorSummary } = require("../../utils/safe-error");
@@ -17,27 +20,26 @@ function getProducer() {
   }
   return connection;
 }
+async function sendEvent(topic, payload) {
+  const producer = await getProducer();
+  await producer.send({ topic, messages: [{ key: String(payload.userId), value: JSON.stringify(payload), headers: { "event-type": payload.eventType, source: "anhlingo-api", timestamp: payload.occurredAt } }] });
+}
 async function publishEvents(topic, events, defaultEventType) {
   if (!events?.length) return true;
-  try {
-    const producer = await getProducer();
-    await producer.send({
-      topic,
-      messages: events.map(payload => ({
-        key: String(payload.userId),
-        value: JSON.stringify(payload),
-        headers: {
-          "event-type": payload.eventType || defaultEventType,
-          source: "anhlingo-api",
-          timestamp: Date.now().toString(),
-        },
-      })),
-    });
-    console.log("[Kafka Producer] Đã gửi sự kiện học tập.");
-    return true;
-  } catch (error) {
-    console.warn("[Kafka Producer] Không thể gửi sự kiện:", safeErrorSummary(error));
-    return false;
-  }
+  const prepared = events.map(payload => ({ ...payload, eventId: payload.eventId || randomUUID(), occurredAt: payload.occurredAt || new Date().toISOString(), eventType: payload.eventType || defaultEventType }));
+  await outbox.enqueue(topic, prepared);
+  await outbox.deliver(sendEvent, prepared.map(event => event.eventId));
+  return true;
 }
-module.exports = { publishEvents };
+function startOutboxRelay() {
+  let pending = null;
+  const flush = () => {
+    if (pending) return;
+    pending = outbox.deliver(sendEvent).catch(error => console.warn("[Outbox]", safeErrorSummary(error))).finally(() => { pending = null; });
+  };
+  const timer = setInterval(flush, deliveryPolicy.INTERVAL_MS);
+  timer.unref();
+  flush();
+  return async () => { clearInterval(timer); if (pending) await pending; if (connection) { const producer = await connection.catch(() => null); await producer?.disconnect(); } };
+}
+module.exports = { publishEvents, startOutboxRelay };

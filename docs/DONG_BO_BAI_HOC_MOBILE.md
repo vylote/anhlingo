@@ -19,9 +19,9 @@ Backend đã có cơ chế dùng chung cho web và Android. Tài liệu này hư
 
 ## Chuẩn bị backend
 
-Database mới dùng [schema.sql](../backend/database/schema.sql) hiện tại. Database cũ cần người vận hành đối chiếu lịch sử và áp dụng migration phiên bài học còn thiếu: [20261211_150000_lesson_sessions.sql](../backend/database/migrations/20261211_150000_lesson_sessions.sql). Không chạy baseline schema lên database đã có bảng.
+Database mới dùng [schema.sql](../dbchangelog/schema.sql) hiện tại. Database cũ cần người vận hành đối chiếu lịch sử và áp dụng migration phiên bài học còn thiếu: [20261211_150000_lesson_sessions.sql](../dbchangelog/migrations/20261211_150000_lesson_sessions.sql). Không chạy baseline schema lên database đã có bảng.
 
-Xác nhận backend commit, database và Redis/Kafka đúng môi trường Android truy cập. Trạng thái database local của người phát triển không thay cho việc xác nhận môi trường tích hợp. Các migration flashcard/EXP được liệt kê trong [checklist mobile](checklist-mobile.md).
+Xác nhận backend commit, database và Redis/Kafka đúng môi trường Android truy cập. Trạng thái database local của người phát triển không thay cho việc xác nhận môi trường tích hợp. Đối chiếu các migration flashcard và EXP trong [thư mục migrations](../dbchangelog/migrations).
 
 ## Nguyên tắc
 

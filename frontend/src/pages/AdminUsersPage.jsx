@@ -147,12 +147,12 @@ export default function AdminUsersPage() {
 
                         <td className="py-2 px-3 sm:px-4">
                           <div className="flex items-center gap-3">
-                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white font-black text-sm shrink-0 shadow-xs ${isAdmin ? "bg-gradient-to-br from-admin-accent-600 to-admin-accent-800" : "bg-gradient-to-br from-[#58cc02] to-[#46a302]"}`}>
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white font-semibold text-sm shrink-0 shadow-xs ${isAdmin ? "bg-gradient-to-br from-admin-accent-600 to-admin-accent-800" : "bg-gradient-to-br from-[#58cc02] to-[#46a302]"}`}>
                               {u.username?.[0]?.toUpperCase() || "U"}
                             </div>
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="font-black text-gray-950 dark:text-white truncate">
+                                <span className="font-semibold text-gray-950 dark:text-white truncate">
                                   {u.username}
                                 </span>
                                 {isSelf && <span className="text-xs font-normal text-gray-600 dark:text-gray-400">
@@ -198,7 +198,8 @@ export default function AdminUsersPage() {
   }
   return <AdminLayout>
       <div className="flex flex-col gap-3 text-left">
-        <h1 className="sr-only">Người dùng</h1>
+        <h1 className="admin-page-title">Người dùng</h1>
+        <div className={`${ADMIN_SECTION_CLASS} rounded-2xl border border-study-border bg-study-surface admin-card-surface shadow-sm overflow-hidden`}>
         <FilterBar search={{
         label: "Tên đăng nhập hoặc email",
         placeholder: "Tìm tên hoặc email…",
@@ -233,16 +234,15 @@ export default function AdminUsersPage() {
           value,
           label
         }))]
-      }]} actions={<button type="button" aria-label="Làm mới danh sách người dùng" disabled={loading} onClick={() => fetchUsers(pagination.page)} className="grid h-9 w-9 place-items-center rounded-lg border border-study-border hover:bg-study-hover disabled:opacity-50 dark:border-gray-700 dark:hover:bg-gray-800">
+      }]} actions={<button type="button" aria-label="Làm mới danh sách người dùng" disabled={loading} onClick={() => fetchUsers(pagination.page)} className="grid h-9 w-9 place-items-center rounded-lg border border-study-border hover:bg-study-hover disabled:opacity-50 border-study-border dark:hover:bg-gray-800">
               <RefreshCw aria-hidden="true" size={16} />
-            </button>} className="rounded-xl border border-study-border bg-study-sidebar p-3 dark:border-gray-700 dark:bg-gray-900" />
+            </button>} className="border-b border-study-border p-4" />
 
 
-        <div className={`${ADMIN_SECTION_CLASS} rounded-2xl border border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] shadow-sm overflow-hidden`}>
           <section aria-label="Danh sách người dùng" tabIndex={0} aria-busy={loading} className="overflow-x-auto">
             <table aria-label="Danh sách người dùng" className="data-table w-full text-left border-collapse">
               <thead className="text-center">
-                <tr className={`${ADMIN_TABLE_HEAD_CLASS} text-[11px] font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400`}>
+                <tr className={`${ADMIN_TABLE_HEAD_CLASS} text-[11px] font-semibold text-gray-600 dark:text-gray-400`}>
                   <SortableTableHeader label="ID" active={sortBy === "id"} order={order} onSort={next => setSort({
                   sortBy: "id",
                   order: next
@@ -267,21 +267,21 @@ export default function AdminUsersPage() {
             </table>
           </section>
 
-          <Pagination page={pagination.page} totalPages={pagination.totalPages} onChange={fetchUsers} disabled={loading} maxButtons={3} summary={`${pagination.total} người dùng`} className="border-t border-study-border px-4 py-2 dark:border-gray-700" />
+          <Pagination page={pagination.page} totalPages={pagination.totalPages} onChange={fetchUsers} disabled={loading} maxButtons={3} summary={`${pagination.total} người dùng`} className="border-t border-study-border px-4 py-2 border-study-border" />
         </div>
 
 
         {selectedUserForRole && <ModalDialog aria-labelledby="role-dialog-title" onClose={handleCloseRoleModal} className="max-w-sm p-0">
-            <div className="relative max-w-sm w-full max-h-[90dvh] overflow-y-auto rounded-2xl border border-study-border dark:border-gray-700 bg-study-surface dark:bg-[#18232c] p-4 shadow-2xl text-left [overflow-wrap:anywhere]">
+            <div className="relative max-w-sm w-full max-h-[90dvh] overflow-y-auto rounded-2xl border border-study-border bg-study-surface admin-card-surface p-4 shadow-2xl text-left [overflow-wrap:anywhere]">
 
-              <button type="button" onClick={handleCloseRoleModal} aria-label="Đóng phân quyền vai trò" className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center text-gray-500 dark:text-gray-300 font-black text-sm cursor-pointer transition-colors">
+              <button type="button" onClick={handleCloseRoleModal} aria-label="Đóng phân quyền vai trò" className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center text-gray-500 dark:text-gray-300 font-semibold text-sm cursor-pointer transition-colors">
                 <X className="w-4 h-4" />
               </button>
 
 
               <div className="flex items-center gap-3 mb-4">
                 <div>
-                  <h3 id="role-dialog-title" className="text-lg font-black text-gray-900 dark:text-white leading-tight">
+                  <h3 id="role-dialog-title" className="text-lg font-semibold text-gray-900 dark:text-white leading-tight">
                     Phân quyền vai trò
                   </h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
@@ -294,7 +294,7 @@ export default function AdminUsersPage() {
               </div>
 
 
-              <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 mb-4 text-xs font-bold text-gray-600 dark:text-gray-300 space-y-1">
+              <div className="p-3.5 rounded-2xl bg-gray-50 admin-field-surface border border-gray-200 border-study-border mb-4 text-xs font-bold text-gray-600 dark:text-gray-300 space-y-1">
                 <div>
                   <span className="text-gray-400">ID tài khoản:</span> {selectedUserForRole.id}
                 </div>
@@ -303,7 +303,7 @@ export default function AdminUsersPage() {
                 </div>
                 <div>
                   <span className="text-gray-400">Vai trò hiện tại:</span>{" "}
-                  <span className="text-admin-accent-600 dark:text-admin-accent-400 font-black">
+                  <span className="text-admin-accent-600 dark:text-admin-accent-400 font-semibold">
                     {selectedUserForRole.role_name} ({selectedUserForRole.role_code})
                   </span>
                 </div>
@@ -319,7 +319,7 @@ export default function AdminUsersPage() {
 
               <fieldset className="mb-4 space-y-1.5" disabled={updatingRole}>
                 <legend className="mb-2 text-xs font-semibold text-gray-600 dark:text-gray-300">Vai trò mới</legend>
-                {roles.map(role => <label key={role.id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-study-border px-3 py-2 text-sm has-checked:border-admin-highlight-600 has-checked:bg-admin-highlight-500/10 dark:border-gray-700">
+                {roles.map(role => <label key={role.id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-study-border px-3 py-2 text-sm has-checked:border-admin-highlight-600 has-checked:bg-admin-highlight-500/10 border-study-border">
                     <input type="radio" name="new-role" checked={String(newRoleId) === String(role.id)} onChange={() => setNewRoleId(String(role.id))} className="accent-admin-highlight-700" />
                     <span className="min-w-0">
                       <span className="block font-semibold">{role.name}</span>
@@ -330,10 +330,10 @@ export default function AdminUsersPage() {
 
 
               <div className="flex gap-2.5">
-                <button type="button" onClick={handleCloseRoleModal} className="flex-1 py-3 rounded-2xl border-2 border-study-border dark:border-gray-700 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 font-black text-xs uppercase tracking-wider transition-all cursor-pointer text-gray-700 dark:text-gray-300 active:scale-95">
+                <button type="button" onClick={handleCloseRoleModal} className="flex-1 py-3 rounded-2xl border border-study-border bg-gray-100 hover:bg-gray-200 admin-field-surface dark:hover:bg-gray-700 font-semibold text-xs transition-all cursor-pointer text-gray-700 dark:text-gray-300 active:scale-95">
                   Hủy
                 </button>
-                <button type="button" disabled={updatingRole || newRoleId === selectedUserForRole.role_id?.toString()} onClick={handleSaveUserRole} className="flex-1 py-3 rounded-2xl bg-admin-accent-600 hover:bg-admin-accent-700 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-admin-accent-600/30 transition-all cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+                <button type="button" disabled={updatingRole || newRoleId === selectedUserForRole.role_id?.toString()} onClick={handleSaveUserRole} className="flex-1 py-3 rounded-2xl bg-admin-accent-600 hover:bg-admin-accent-700 text-white font-semibold text-xs shadow-md shadow-admin-accent-600/30 transition-all cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
                   {updatingRole ? "Đang lưu..." : "Lưu vai trò"}
                 </button>
               </div>

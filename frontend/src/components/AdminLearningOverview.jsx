@@ -1,11 +1,10 @@
-import AdminPanel from "./AdminPanel";
-import StatGrid from "./StatGrid";
+import { Users, BookOpen, ClipboardCheck, Activity, Flame } from "lucide-react";
 import goals from "../../../shared/learning-goals.json";
-import { ADMIN_VALUE_CLASS, ADMIN_TABLE_HEAD_CLASS } from "../constants/admin-ui";
+import { ADMIN_VALUE_CLASS } from "../constants/admin-ui";
 const goalLabels = Object.fromEntries(goals.map(goal => [goal.id, goal.label]));
-import { DASHBOARD_CHART_COLORS as colors, DASHBOARD_TIER_LABELS as tierLabels } from "../constants/dashboard";
+import { DASHBOARD_CHART_COLORS as colors } from "../constants/dashboard";
 function Distribution({ items = [], labels = {}, donut = false }) {
-  const total = items.reduce((sum, item) => sum + item.count, 0);
+  const total = items.reduce((sum, item) => sum + Number(item.count), 0);
   let position = 0;
   const segments = items.map((item, index) => {
     const start = position;
@@ -14,37 +13,140 @@ function Distribution({ items = [], labels = {}, donut = false }) {
   });
   if (!total) return <p className="text-sm text-gray-500 dark:text-gray-400">Chưa có dữ liệu.</p>;
   return <div className={`flex gap-5 ${donut ? "flex-col items-start sm:flex-row sm:items-center" : "flex-col"}`}>
-    {donut && <div aria-hidden="true" className="grid h-32 w-32 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(${segments.join(",")})` }}><div className="grid h-24 w-24 place-content-center rounded-full bg-study-surface text-center dark:bg-[#18232c]"><strong className={ADMIN_VALUE_CLASS}>{total}</strong><span className="text-xs text-gray-500 dark:text-gray-400">học viên</span></div></div>}
+    {donut && <div aria-hidden="true" className="grid h-32 w-32 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(${segments.join(",")})` }}><div className="grid h-24 w-24 place-content-center rounded-full bg-study-surface text-center admin-card-surface"><strong className={ADMIN_VALUE_CLASS}>{total}</strong><span className="text-xs text-gray-500 dark:text-gray-400">học viên</span></div></div>}
     <ul className="w-full min-w-0 flex-1 space-y-2 text-xs">{items.map((item,index) => <li key={item.code}><div className="flex items-center justify-between gap-3"><span className="flex items-center gap-2"><span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: colors[index % colors.length] }} />{labels[item.code] || (item.code === "UNSET" ? "Chưa chọn" : item.code)}</span><span className={ADMIN_VALUE_CLASS}>{item.count} · {(item.count/total*100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%</span></div>{!donut && <div aria-hidden="true" className="mt-1 h-1.5 overflow-hidden rounded-full bg-study-muted dark:bg-gray-700"><div className="h-full rounded-full" style={{ width: `${item.count/total*100}%`, background: colors[index % colors.length] }} /></div>}</li>)}</ul>
   </div>;
 }
-function DataTable({ headings, rows, empty = "Chưa có dữ liệu." }) {
-  if (!rows.length) return <p className="text-xs text-gray-500 dark:text-gray-400">{empty}</p>;
-  return <div className="overflow-x-auto rounded-lg border border-data-divider"><table className="data-table w-full text-left text-xs"><thead className={`${ADMIN_TABLE_HEAD_CLASS} text-center`}><tr>{headings.map(heading => <th key={heading} className="p-2 font-medium">{heading}</th>)}</tr></thead><tbody>{rows.map((cells,index) => <tr key={index}>{cells.map((cell,i) => <td key={i} className={`p-2 ${i === cells.length-1 ? ADMIN_VALUE_CLASS : ""}`}>{cell}</td>)}</tr>)}</tbody></table></div>;
+function TemplateCard({ title, children }) {
+  return <section className="card min-w-0">
+    <h3 className="card-title"><span className="dot" aria-hidden="true" />{title}</h3>
+    {children}
+  </section>;
 }
+
+function Ranking({ entries }) {
+  return <>
+    <ol className="podium">
+      {entries.slice(0, 3).map(({ rank, username, exp }, index) =>
+        <li key={username} className={`pod min-w-0 ${["first", "second", "third"][index]}`}
+          style={{ order: [1, 0, 2][index] }}>
+          <span className="ava bg-lime-700" aria-hidden="true">{username.slice(0, 1).toUpperCase()}</span>
+          <span className="step" aria-label={`Hạng ${rank}`}>{rank}</span>
+          <small className="max-w-full break-all text-center">{username}</small>
+          <strong className="text-xs">{exp} XP</strong>
+        </li>
+      )}
+    </ol>
+    <ol start={4}>
+      {entries.slice(3).map(({ rank, username, exp }) => <li key={username} className="lb-row">
+        <span className="rank">{rank}</span><span className="name break-all">{username}</span><strong>{exp} XP</strong>
+      </li>)}
+    </ol>
+  </>;
+}
+
+function TopicChart({ topics }) {
+  const maximum = Math.max(1, ...topics.map(topic => topic.learners));
+  if (!topics.length) return <p className="admin-empty">Chưa có lượt học trong kỳ.</p>;
+  return <ul className="space-y-3">{topics.map(({ title, learners }) => <li key={title}>
+    <div className="flex items-baseline justify-between gap-3 text-sm">
+      <span>{title}</span><strong className="shrink-0">{learners} học viên</strong>
+    </div>
+    <div aria-hidden="true" className="mt-1.5 h-2 overflow-hidden rounded-full bg-study-muted">
+      <div className="h-full rounded-full bg-lime-600" style={{ width: `${learners / maximum * 100}%` }} />
+    </div>
+  </li>)}</ul>;
+}
+function DailyActivity({ entries }) {
+  if (!entries.length) return <p className="admin-empty">Chưa có dữ liệu trong kỳ.</p>;
+  const series = [
+    { field: "lessons", label: "Bài học hoàn thành", color: "var(--learning-lesson-line)" },
+    { field: "exams", label: "Bài thi đã nộp", color: "var(--learning-exam-line)" },
+  ];
+  const maximum = Math.max(1, ...entries.flatMap(item => series.map(({ field }) => Number(item[field]))));
+  const x = index => 36 + index * 544 / Math.max(1, entries.length - 1);
+  const y = value => 116 - Number(value) / maximum * 100;
+  const formatDay = date => date.slice(5).split("-").reverse().join("/");
+
+  return <>
+    <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-2 text-xs">
+      {series.map(({ field, label, color }) => <li key={field}>
+        <span className="mr-2 inline-block h-0.5 w-4 align-middle" style={{ background: color }} />
+        {label}
+      </li>)}
+    </ul>
+    <svg viewBox="0 0 600 144" className="block h-44 w-full sm:h-56" role="img" aria-label="Xu hướng lượt hoàn thành bài học và nộp bài thi mỗi ngày theo UTC">
+      {[maximum, 0].map(tick => <g key={tick}>
+        <line x1="36" x2="580" y1={y(tick)} y2={y(tick)} stroke="var(--color-study-border)" />
+        <text x="30" y={y(tick) + 4} textAnchor="end" fill="currentColor" fontSize="12">{tick}</text>
+      </g>)}
+      {series.map(({ field, color }) => <g key={field}>
+        <polyline points={entries.map((item, index) => `${x(index)},${y(item[field])}`).join(" ")}
+          fill="none" stroke={color} strokeWidth="2.5" strokeDasharray={field === "exams" ? "5 3" : undefined} />
+        {entries.map((item, index) => <circle key={item.date} cx={x(index)} cy={y(item[field])} r="3" fill={color}>
+          <title>{formatDay(item.date)} · {item[field]}</title>
+        </circle>)}
+      </g>)}
+      {entries.map(({ date }, index) => (entries.length <= 7 || index % 7 === 0 || index === entries.length - 1) &&
+        <text key={date} x={x(index)} y="137" textAnchor="middle" fill="currentColor" fontSize="12">{formatDay(date)}</text>
+      )}
+    </svg>
+    <details className="admin-dashboard-note">
+      <summary>Số lượt theo ngày · UTC</summary>
+      <ul className="mt-2 space-y-1">
+        {entries.map(({ date, lessons, exams }) => <li key={date}>{formatDay(date)} · {lessons} bài học · {exams} bài thi</li>)}
+      </ul>
+    </details>
+  </>;
+}
+
 export default function AdminLearningOverview({ data, days }) {
   const community = data.community || {};
   const totals = data.totals || {};
   const learning = data.learning || {};
-  const vocabulary = learning.vocabulary || {};
-  const sectionTitle = "mb-3 text-sm font-semibold";
-  return <div className="space-y-3">
-    <AdminPanel title="1. Cộng đồng học viên">
-      <StatGrid items={[["Tổng học viên",totals.students],["Đã học hôm nay",community.studiedToday],[`Tài khoản mới · ${days} ngày`,totals.newUsers],[`Học viên hoạt động · ${days} ngày`,data.activity?.activeLearners]]} />
-      <div className="mt-4 grid gap-5 md:grid-cols-2"><div><h3 className={sectionTitle}>Mục tiêu học</h3><Distribution items={community.goals} labels={goalLabels} donut /></div><div><h3 className={sectionTitle}>Trình độ hiện tại</h3><Distribution items={community.tiers} labels={tierLabels} /></div></div>
-      <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">Mục tiêu và trình độ tính toàn bộ học viên. Hoạt động gồm hoàn thành bài học, nộp bài thi hoặc ôn thẻ. Hôm nay theo múi giờ ghi nhận gần nhất của từng người.</p>
-    </AdminPanel>
-    <AdminPanel title="2. Xếp hạng và duy trì học tập">
-      <div className="grid gap-4 md:grid-cols-2"><div><h3 className={sectionTitle}>Điểm kinh nghiệm hiện có</h3><DataTable headings={["Hạng","Học viên","Điểm"]} rows={(community.leaderboard || []).map(item => [item.rank,item.username,item.exp])} empty={community.leaderboard === null ? "Chưa đọc được bảng điểm." : "Chưa có học viên được xếp hạng."} /></div>
-      <div><h3 className={sectionTitle}>Chuỗi học đang duy trì</h3><DataTable headings={["Học viên","Số ngày"]} rows={(community.currentStreaks || []).map(item => [item.username,`${item.days} ngày`])} empty="Chưa có học viên giữ chuỗi." />{community.recordStreaks?.[0] && <p className="mt-3 text-sm">Kỷ lục ghi nhận: <strong>{community.recordStreaks[0].username}</strong> · <strong className={ADMIN_VALUE_CLASS}>{community.recordStreaks[0].days} ngày</strong><span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">Ngày cuối chuỗi: {String(community.recordStreaks[0].end_date).slice(0,10)}</span></p>}</div></div>
-      <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">Bảng điểm và chuỗi học hiện tại không phụ thuộc bộ lọc ngày. Kỷ lục tính từ lịch sử còn lưu trong hệ thống.</p>
-    </AdminPanel>
-    <div className="grid items-start gap-3 xl:grid-cols-2">
-      <AdminPanel title={`3. Chủ đề được quan tâm · ${days} ngày`}><DataTable headings={["Chủ đề","Học viên","Lượt học / thi"]} rows={(community.popularTopics || []).map(item => [item.title,item.learners,item.sessions])} /><p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Xếp theo số học viên khác nhau hoàn thành bài học hoặc nộp bài thi. Không phải lượt yêu thích.</p></AdminPanel>
-      <AdminPanel title={`4. Kết quả học tập · ${days} ngày`}><h3 className={sectionTitle}>Phân bố điểm thi / 10</h3><Distribution items={community.scores} /><h3 className="mb-2 mt-4 text-sm font-semibold">Chủ đề có điểm trung bình thấp</h3><DataTable headings={["Chủ đề","Học viên","Lượt thi","Điểm / 10"]} rows={(learning.topicScores || []).map(item => [item.title,item.learners,item.attempts,item.average])} /><p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Tính mỗi lượt nộp, gồm làm lại. Cần đọc cùng số lượt thi trước khi đánh giá chủ đề khó.</p></AdminPanel>
-      <AdminPanel title="5. Bài học và lộ trình"><StatGrid items={[[`Lượt hoàn thành · ${days} ngày`,learning.lessons?.completed],[`Người hoàn thành · ${days} ngày`,learning.lessons?.learners],["Phiên chưa hoàn thành hiện có",learning.lessons?.activeSessions]]} /><h3 className="mb-2 mt-4 text-sm font-semibold">Chủ đề hoàn thành bài học trong kỳ</h3><DataTable headings={["Chủ đề","Học viên","Lượt hoàn thành"]} rows={(learning.lessonTopics || []).map(item => [item.title,item.learners,item.completed])} /><h3 className="mb-2 mt-4 text-sm font-semibold">Nội dung lộ trình theo mục tiêu</h3><DataTable headings={["Mục tiêu","Chủ đề cấu hình"]} rows={(learning.pathCoverage || []).map(item => [goalLabels[item.goal] || item.goal,item.topics])} /><p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Số chủ đề cấu hình gồm các trình độ; lộ trình cá nhân còn phụ thuộc trình độ và điều kiện mở khóa. Phiên chưa hoàn thành có thể là phiên tạm dừng.</p></AdminPanel>
-      <AdminPanel title="6. Ôn từ vựng"><StatGrid items={[["Thẻ thành thạo hiện có",vocabulary.mastered],["Thẻ đang học",vocabulary.learning],["Học viên có thẻ đến hạn",vocabulary.dueLearners],[`Lần đầu thành thạo · ${days} ngày`,vocabulary.newMastery]]} /><h3 className="mb-2 mt-4 text-sm font-semibold">Chủ đề có nhiều người sở hữu thẻ</h3><DataTable headings={["Chủ đề","Học viên","Thành thạo","Đang học"]} rows={(learning.vocabularyTopics || []).map(item => [item.title,item.learners,item.mastered,item.learning])} /><p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Thẻ tính theo tài khoản–từ, không phải số từ duy nhất trong từ điển. Lần đầu thành thạo tính từ bản ghi thưởng mới, không gồm dữ liệu chuyển đổi cũ. Chưa dùng chỉ số tỷ lệ nhớ vì chưa có lịch sử từng lượt ôn.</p></AdminPanel>
+  const ranking = community.leaderboard;
+  const record = community.recordStreaks?.[0];
+  const cards = [
+    ["Tổng học viên",totals.students,Users],
+    ["Học viên hoạt động",data.activity?.activeLearners,Activity],
+    ["Bài học hoàn thành",learning.lessons?.completed,BookOpen],
+    ["Bài thi đã nộp",data.activity?.exams,ClipboardCheck],
+  ];
+  return <div className="admin-dashboard-grid admin-learning-dashboard">
+    <div className="admin-template-layout">
+      <TemplateCard title="Chủ đề được học nhiều"><TopicChart topics={community.popularTopics || []} /></TemplateCard>
+      <TemplateCard title="Mục tiêu học viên"><Distribution items={community.goals} labels={goalLabels} donut /></TemplateCard>
+      <TemplateCard title="Hoạt động học tập">
+        <dl>{cards.map(([label, value, Icon]) => <div key={label} className="progress-row">
+          <span className="progress-icon bg-lime-100 text-lime-800"><Icon size={20} aria-hidden="true" /></span>
+          <dt className="flex-1">{label}</dt><dd className="font-bold">{value ?? "—"}</dd>
+        </div>)}</dl>
+        <p className="admin-period-label">{days} ngày qua · Tổng học viên tính toàn hệ thống</p>
+      </TemplateCard>
+      <TemplateCard title="Xếp hạng tuần">
+        {ranking?.length ? <Ranking entries={ranking} /> : (
+          <p className="admin-empty">{ranking == null ? "Chưa đọc được bảng xếp hạng." : "Tuần này chưa có học viên được xếp hạng."}</p>
+        )}
+        <p className="admin-dashboard-note">Từ thứ Hai tuần này theo UTC.</p>
+      </TemplateCard>
+      <div className="admin-streak-card">
+        <TemplateCard title="Top 5 chuỗi học hiện tại">
+          {community.currentStreaks?.length ? <ol className="grid gap-2">
+            {community.currentStreaks.map(({ user_id, username, days: streakDays }, index) =>
+              <li key={user_id ?? username} className="flex min-w-0 items-center gap-2 rounded-xl bg-study-muted px-3 py-2 text-sm">
+                <span className="text-xs tabular-nums" aria-label={`Hạng ${index + 1}`}>{index + 1}</span>
+                <Flame size={16} className="shrink-0 text-orange-700 dark:text-orange-300" aria-hidden="true" />
+                <span className="min-w-0 flex-1 break-words">{username}</span>
+                <strong className={`shrink-0 ${ADMIN_VALUE_CLASS}`}>{streakDays} ngày</strong>
+              </li>
+            )}
+          </ol> : <p className="admin-empty">Chưa có học viên duy trì chuỗi.</p>}
+          {record && <p className="admin-dashboard-note">Kỷ lục từng ghi nhận · <strong>{record.days} ngày</strong> · {record.username}</p>}
+        </TemplateCard>
+      </div>
+      <div className="admin-learning-chart">
+        <TemplateCard title="Xu hướng học và luyện đề"><DailyActivity entries={data.daily || []} /></TemplateCard>
+      </div>
     </div>
-    <p className="text-xs text-gray-500 dark:text-gray-400">Các chỉ số trong kỳ tính theo {days} ngày UTC. Mỗi danh sách hiển thị tối đa 5 dòng.</p>
   </div>;
 }
