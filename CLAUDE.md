@@ -15,8 +15,8 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 npm --prefix backend ci
 npm --prefix frontend ci
-docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < docs/backend/database/schema.sql
-docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < docs/backend/database/seed_permissions.sql
+docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < dbchangelog/schema.sql
+docker exec -i my_postgres psql -v ON_ERROR_STOP=1 -U postgres -d els_db < dbchangelog/seeds/seed_permissions.sql
 npm --prefix backend run test:conn             # PostgreSQL and Redis connectivity
 npm --prefix backend run init:settings
 npm --prefix backend run seed:topics            # topics, difficulty, order, and goal priorities
@@ -53,4 +53,4 @@ npm --prefix frontend run dev             # Vite at http://localhost:5173
 
 Keep business logic in services and database queries in repositories.
 
-Documentation is centralized under `docs/`; use `docs/README.md` as the index and `docs/shared/SETUP.md` for setup. Do not create nested docs directories in backend, frontend, or mobile.
+Documentation is centralized under `docs/`; use the root `README.md` as the index and `docs/SETUP.md` for setup. Do not create nested docs directories in backend, frontend, or mobile.

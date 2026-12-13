@@ -119,7 +119,7 @@ export default function AdminPermissionsPage() {
       setSaving(false);
     }
   };
-  const controlClass = "rounded-lg border border-study-border bg-study-surface px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-admin-accent-600 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800";
+  const controlClass = "rounded-lg border border-study-border bg-study-surface px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-admin-accent-600 disabled:opacity-50 border-study-border admin-field-surface";
   function _resolveValue() {
     if (loading) {
       return <output className="text-sm text-gray-600 dark:text-gray-400">Đang tải quyền…</output>;
@@ -128,22 +128,22 @@ export default function AdminPermissionsPage() {
       return <p className="text-sm text-gray-600 dark:text-gray-400">Chưa có vai trò để cấu hình.</p>;
     }
     return <>
-            <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-study-border bg-study-surface p-3 dark:border-gray-700 dark:bg-gray-900">
+
+            <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-study-border bg-study-surface p-3 border-study-border admin-field-surface">
               <div className="flex flex-wrap items-end gap-2">
-                <label className="grid gap-1 text-xs font-semibold text-gray-600 dark:text-gray-300">
-                  <span>Vai trò</span>
-                  <select value={selectedRoleId} disabled={saving} onChange={event => {
-              const role = roles.find(({
-                id
-              }) => String(id) === event.target.value);
-              if (role) setSelectedRoleId(role.id);
-            }} className={controlClass}>
+                <label className="grid gap-1 text-xs font-semibold">
+                  Vai trò
+                  <select className={controlClass} value={selectedRoleId} disabled={saving}
+                    onChange={event => {
+                      const role = roles.find(item => String(item.id) === event.target.value);
+                      if (role) setSelectedRoleId(role.id);
+                    }}>
                     {roles.map(role => {
-                const saved = initialRolePerms[role.id] ?? [];
-                const current = currentRolePerms[role.id] ?? new Set();
-                const changed = current.size !== saved.length || saved.some(id => !current.has(id));
-                return <option key={role.id} value={role.id}>{role.name}{changed ? " (chưa lưu)" : ""}</option>;
-              })}
+                      const saved = initialRolePerms[role.id] ?? [];
+                      const current = currentRolePerms[role.id] ?? new Set();
+                      const changed = current.size !== saved.length || saved.some(id => !current.has(id));
+                      return <option key={role.id} value={role.id}>{role.name}{changed && " · Chưa lưu"}</option>;
+                    })}
                   </select>
                 </label>
                 <button type="button" onClick={handleSelectAll} disabled={saving} className={controlClass}>Chọn tất cả</button>
@@ -165,8 +165,8 @@ export default function AdminPermissionsPage() {
           const enabledCount = groupPermissions.filter(({
             id
           }) => activeSet.has(id)).length;
-          return <section key={group.key} className={`${ADMIN_SECTION_CLASS} rounded-xl border border-study-border bg-study-surface dark:border-gray-700 dark:bg-[#18232c]`}>
-                    <div className={`${ADMIN_TABLE_HEAD_CLASS} flex items-center justify-between gap-2 border-b border-study-border px-3 py-2 dark:border-gray-700`}>
+          return <section key={group.key} className={`${ADMIN_SECTION_CLASS} rounded-xl border border-study-border bg-study-surface border-study-border admin-card-surface`}>
+                    <div className={`${ADMIN_TABLE_HEAD_CLASS} flex items-center justify-between gap-2 border-b border-study-border px-3 py-2 border-study-border`}>
                       <h2 className="flex items-center gap-2 text-sm font-semibold">
                         {GROUP_ICONS[group.key] || <Layers aria-hidden="true" size={16} />}
                         {group.name}
@@ -191,7 +191,7 @@ export default function AdminPermissionsPage() {
   }
   return <AdminLayout>
       <div className="mx-auto max-w-6xl space-y-4 pb-8">
-        <h1 className="sr-only">Phân quyền</h1>
+        <h1 className="admin-page-title">Phân quyền theo vai trò</h1>
         {_resolveValue()}
       </div>
     </AdminLayout>;

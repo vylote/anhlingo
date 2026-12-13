@@ -126,12 +126,12 @@ Chạy lần đầu trên database trống, theo thứ tự bên dưới.
 
 Mở kết nối `els_db` trong client PostgreSQL. Sao chép toàn bộ nội dung từng file vào SQL Editor và chạy lần lượt:
 
-1. `docs/backend/database/schema.sql` — toàn bộ bảng, ràng buộc, chỉ mục và extension hiện tại.
-2. `docs/backend/database/seed_permissions.sql` — vai trò và quyền.
+1. `dbchangelog/schema.sql` — toàn bộ bảng, ràng buộc, chỉ mục và extension hiện tại.
+2. `dbchangelog/seeds/seed_permissions.sql` — vai trò và quyền.
 
-Database mới chỉ cần hai file trên, không chạy các file `migrate_*.sql` cũ. `schema.sql` chỉ dùng khi database chưa có bảng.
+**Database mới:** `schema.sql` đã tạo bảng `event_outbox`. Sau hai file SQL, tiếp tục nạp dữ liệu bằng script Node.js ở dưới.
 
-Từ thay đổi database tiếp theo, migration đặt tại `docs/backend/database/migrations/` theo tên `YYYYMMDD_HHMMSS_mo_ta.sql`, chạy tăng dần theo tên file. Database hiện có chỉ chạy những migration chưa áp dụng.
+**Database đã có:** áp dụng [các migration còn thiếu](#nâng-cấp-database-đã-có) trước khi chạy backend và worker phiên bản mới.
 
 #### Script Node.js
 
@@ -148,7 +148,7 @@ npm run import:dict
 
 - Tự chuẩn bị file từ điển tại `backend/src/data/stardict_en_vi.txt` trước khi chạy `import:dict`; file này không được lưu trong Git.
 - Admin local: `admin` / `admin123`; chạy lại `seed:admin` sẽ đặt lại mật khẩu.
-- Không nạp thêm các file `seed_*.sql` trong `docs/backend/database` khi dùng chuỗi script trên.
+- Không nạp thêm các file `seed_*.sql` trong `dbchangelog` khi dùng chuỗi script trên.
 
 #### Script Python
 
@@ -249,3 +249,15 @@ Dùng chung SQL và script ở mục Web/backend 4; không nạp lại nếu đ�
 - Backend trên emulator: `http://10.0.2.2:5000/api/v1/`.
 - PostgreSQL, Redis và Kafka: dùng địa chỉ ở mục Web/backend 5 trên máy tính.
 - SQLite: Android Studio → App Inspection → Database Inspector → chọn tiến trình ứng dụng.
+
+## Nâng cấp database đã có
+
+SQL được quản lý tại dbchangelog: schema.sql cho DB mới, seeds/ cho dữ liệu khởi tạo, migrations/ cho nâng cấp DB cũ. Không chạy baseline lên DB đã có dữ liệu.
+
+Chỉ áp dụng migration chưa chạy, theo tên YYYYMMDD_HHMMSS_mo_ta.sql tăng dần và ghi nhận tên/ngày áp dụng. Không sửa migration đã áp dụng; tạo file mới và cập nhật baseline khi thay đổi cấu trúc. Hiện chưa có công cụ tự theo dõi migration đã chạy.
+
+Nếu database chưa có bảng `event_outbox`, mở [migration tạo event_outbox](../dbchangelog/migrations/20261213_160000_event_outbox.sql) và chạy trong SQL Editor theo thứ tự migration. Sau khi áp dụng, khởi động lại backend và chạy Kafka worker cùng phiên bản theo mục Web/backend 3. Worker chuyển các sự kiện đang chờ trong `event_outbox` sang Kafka.
+
+### Nhật ký API local
+
+`docker compose up -d api_log_mongo` chạy MongoDB trên `127.0.0.1:27018`. Đặt `API_LOG_MONGO_URL=mongodb://127.0.0.1:27018/anhlingo_logs` trong `backend/.env` và khởi động lại API. Xem các lượt gọi theo thứ tự mới nhất trong mục **Nhật ký API** của menu quản trị. Nhật ký hết hạn sau 30 ngày.

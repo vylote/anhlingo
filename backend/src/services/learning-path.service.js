@@ -48,6 +48,10 @@ class LearningPathService {
     const rawMastery = lessonPercent * lessonWeight + examPercent * examWeight + vocabPercent * vocabWeight;
     return Math.min(100, Math.round((rawMastery + Number.EPSILON) * 100) / 100);
   }
+  async assertTopicUnlocked(userId, topicId) {
+    const path = await this.getLearningPath(userId);
+    if (!path.path.some(topic => Number(topic.id) === Number(topicId) && topic.isUnlocked)) throw new AppException(ApplicationCode.TOPIC_LOCKED);
+  }
   async getLearningPath(userId) {
     const user = await userRepository.findById(userId);
     if (!user) throw new AppException(ApplicationCode.USER_NOT_EXISTED);

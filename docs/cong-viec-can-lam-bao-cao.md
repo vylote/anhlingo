@@ -25,24 +25,24 @@ Chốt ngày 12/12/2026. `[x]` là đã thực hiện; `[ ]` là còn cần làm
 
 ### Sơ đồ đã chuẩn bị
 
-- [x] Chốt dùng một use case tổng quát tại [sodo/usecase.drawio](../../sodo/usecase.drawio); giữ nguyên file chuẩn theo yêu cầu.
-- [x] Tạo và kiểm tra cú pháp 7 biểu đồ hoạt động: [đăng nhập](../../sodo/hoat-dong-dang-nhap.puml), [từ điển](../../sodo/hoat-dong-tu-dien.puml), [flashcard](../../sodo/hoat-dong-flashcard.puml), [lộ trình](../../sodo/hoat-dong-lo-trinh.puml), [streak](../../sodo/hoat-dong-streak.puml), [làm đề](../../sodo/hoat-dong-lam-de.puml), [nộp đề](../../sodo/hoat-dong-nop-de.puml).
-- [x] Tạo và kiểm tra cú pháp 7 biểu đồ tuần tự: [đăng nhập](../../sodo/tuan-tu-dang-nhap.puml), [từ điển](../../sodo/tuan-tu-tu-dien.puml), [flashcard](../../sodo/tuan-tu-flashcard.puml), [bài học](../../sodo/tuan-tu-bai-hoc.puml), [lộ trình](../../sodo/tuan-tu-lo-trinh.puml), [streak](../../sodo/tuan-tu-streak.puml), [luyện đề/nộp bài](../../sodo/tuan-tu-luyen-de.puml).
-- [x] Tạo [phân cấp chức năng](../../sodo/phan-cap-chuc-nang.puml) theo chức năng web/backend hiện có.
+- [x] Chốt dùng một use case tổng quát tại [sodo/usecase.drawio](sodo/usecase.drawio); giữ nguyên file chuẩn theo yêu cầu.
+- [x] Tạo và kiểm tra cú pháp 7 biểu đồ hoạt động: [đăng nhập](sodo/hoat-dong-dang-nhap.puml), [từ điển](sodo/hoat-dong-tu-dien.puml), [flashcard](sodo/hoat-dong-flashcard.puml), [lộ trình](sodo/hoat-dong-lo-trinh.puml), [streak](sodo/hoat-dong-streak.puml), [làm đề](sodo/hoat-dong-lam-de.puml), [nộp đề](sodo/hoat-dong-nop-de.puml).
+- [x] Tạo và kiểm tra cú pháp 7 biểu đồ tuần tự: [đăng nhập](sodo/tuan-tu-dang-nhap.puml), [từ điển](sodo/tuan-tu-tu-dien.puml), [flashcard](sodo/tuan-tu-flashcard.puml), [bài học](sodo/tuan-tu-bai-hoc.puml), [lộ trình](sodo/tuan-tu-lo-trinh.puml), [streak](sodo/tuan-tu-streak.puml), [luyện đề/nộp bài](sodo/tuan-tu-luyen-de.puml).
+- [x] Tạo [phân cấp chức năng](sodo/phan-cap-chuc-nang.puml) theo chức năng web/backend hiện có.
 
 ### Nội dung thuyết minh đã viết
 
-- [x] [3.3.1 — Biểu đồ use case](3.3.1-bieu-do-use-case.md).
-- [x] [3.3.2 — Biểu đồ hoạt động](3.3.2-bieu-do-hoat-dong.md).
-- [x] [3.3.3 — Biểu đồ tuần tự](3.3.3-bieu-do-tuan-tu.md).
-- [x] [3.3.4 — ERD](3.3.4-erd.md), mô tả đủ 21 bảng theo schema.
+- [x] [3.3.1 — Biểu đồ use case](docs/reports/3.3.1-bieu-do-use-case.md).
+- [x] [3.3.2 — Biểu đồ hoạt động](docs/reports/3.3.2-bieu-do-hoat-dong.md).
+- [x] [3.3.3 — Biểu đồ tuần tự](docs/reports/3.3.3-bieu-do-tuan-tu.md).
+- [x] [3.3.4 — ERD](docs/reports/3.3.4-erd.md), mô tả đủ 22 bảng theo schema.
 
 ### Việc còn lại trong báo cáo
 
 - [ ] Cập nhật bảng FR theo US hiện tại; thêm liên kết US → FR → use case → ca kiểm thử.
 - [ ] Phân biệt chỉ tiêu phi chức năng đặt ra với kết quả đã đo; số liệu tải và tốc độ phải có bằng chứng.
 - [ ] Duyệt nội dung và bố cục sơ đồ ở công cụ đang dùng, nhất là nhánh lỗi, đường nối, kích thước chữ.
-- [ ] Xuất hình ERD từ database đã cập nhật, đối chiếu [schema.sql](../backend/database/schema.sql): 21 bảng, PK/FK, khóa ghép, liên kết tùy chọn và các ràng buộc duy nhất.
+- [ ] Xuất hình ERD từ database đã cập nhật, đối chiếu [schema.sql](dbchangelog/schema.sql): 22 bảng, PK/FK, khóa ghép, liên kết tùy chọn và các ràng buộc duy nhất.
 - [ ] Đưa thuyết minh và hình vào Word theo thứ tự 3.3.1 Use case, 3.3.2 Hoạt động, 3.3.3 Tuần tự, 3.3.4 ERD; bỏ phần sơ đồ lớp cũ.
 - [ ] Bố trí phân cấp chức năng ở mục phù hợp, bổ sung diễn giải và dẫn chiếu US/FR.
 
@@ -50,7 +50,7 @@ Chốt ngày 12/12/2026. `[x]` là đã thực hiện; `[ ]` là còn cần làm
 
 - [ ] Cập nhật sơ đồ kiến trúc/component và deployment theo hạ tầng thực tế: Web, API, PostgreSQL, Redis, Kafka, worker và dịch vụ ngoài.
 - [ ] Nêu rõ xử lý request và xử lý nền; phân biệt phiên đăng nhập Redis với phiên bài học PostgreSQL.
-- [ ] Sửa đường dẫn SQL, tên bảng, cổng, container, dependency và thứ tự setup theo [hướng dẫn hiện tại](../shared/SETUP.md).
+- [ ] Sửa đường dẫn SQL, tên bảng, cổng, container, dependency và thứ tự setup theo [hướng dẫn hiện tại](docs/SETUP.md).
 - [ ] Phân biệt database mới dùng baseline schema và database đã có dùng migration.
 - [ ] Đồng bộ diễn giải với các luồng mới: mục tiêu/trình độ, trọng số thành thạo theo cấu hình, bài học ba bước, lịch ôn và các dạng câu hỏi.
 - [ ] Tách xử lý embedding/phân loại khi chuẩn bị dữ liệu khỏi luồng tra từ chạy thực tế; số lượng và độ chính xác cần nguồn kiểm chứng.
@@ -65,6 +65,14 @@ Chốt ngày 12/12/2026. `[x]` là đã thực hiện; `[ ]` là còn cần làm
 - [ ] Bổ sung bằng chứng kiểm thử: phiên bài học/đồng bộ, chống nộp trùng, rời màn hình, lịch ôn, EXP và phân quyền; ghi môi trường, commit, bước làm và kết quả.
 - [ ] Bổ sung tài liệu tham khảo thực sự sử dụng và sửa URL sai.
 
+### Số liệu có thể lấy từ Tổng quan → Vận hành
+
+- [x] Hiển thị trạng thái PostgreSQL, Redis, Kafka và worker. Ba dịch vụ đầu có thêm thời gian phản hồi của lần kiểm tra.
+- [x] Ghi từng lượt gọi ở mục Nhật ký API, gồm thời điểm, tuyến, người gọi, trạng thái và thời gian phản hồi. Endpoint health trả thêm thời gian chạy, RSS, số phản hồi, tỷ lệ 5xx và p95 của tiến trình API.
+- [x] Hiển thị tồn đọng Kafka theo nhóm, lượt xử lý lỗi, sự kiện outbox chờ gửi/thử lại, tuổi sự kiện cũ nhất và XP chờ gửi. Số lượt AI thành công/thất bại và thời gian trung bình tính theo kỳ UTC đã chọn.
+- [ ] Khi đưa vào chương 4–5, chụp số liệu thực tế và ghi thời điểm, môi trường, phiên bản, số mẫu. Dùng kết quả để mô tả lần quan sát vận hành.
+- [ ] Nếu chưa đo tải, uptime dài hạn hoặc độ chính xác AI, ghi những nội dung đó là giới hạn đánh giá. Để trống các kết quả chưa có bằng chứng, gồm cả khôi phục đồng bộ trên hai thiết bị.
+
 ## 6. Kiểm tra bản Word cuối
 
 - [ ] Thống nhất thuật ngữ, quy tắc, mã US/FR và tên bảng giữa các chương.
@@ -74,8 +82,7 @@ Chốt ngày 12/12/2026. `[x]` là đã thực hiện; `[ ]` là còn cần làm
 
 ## Tài liệu làm việc
 
-- [Báo cáo Word](BaoCaoPJ1.docx).
-- [Danh mục tài liệu và sơ đồ hiện hành](../README.md).
-- [Checklist mobile](../mobile/checklist-mobile.md).
+- [Báo cáo Word](docs/reports/BaoCaoPJ1.docx).
+- [Danh mục tài liệu và sơ đồ hiện hành](README.md).
 
 Ưu tiên: sửa US/FR → duyệt và chèn phần 3.3 → cập nhật chương 4 → bổ sung kiểm thử và kết luận → kiểm tra hình thức.

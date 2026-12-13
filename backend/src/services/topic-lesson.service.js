@@ -14,7 +14,6 @@ const wordQuestionRepository = require("../repositories/word-question.repository
 const lessonRepository = require("../repositories/lesson.repository");
 const streakService = require("./streak.service");
 const systemSettingService = require("./system-setting.service");
-const activityProducer = require("../kafka/producers/activity.producer");
 const vocabProducer = require("../kafka/producers/vocab.producer");
 const AppException = require("../exceptions/app.exception");
 const {
@@ -67,6 +66,7 @@ class TopicLessonService {
     });
   }
   async getLesson(topicId, userId = null) {
+    await require("./learning-path.service").assertTopicUnlocked(userId, topicId);
     const existing = await lessonRepository.getActiveSession(userId, topicId);
     if (existing) return this.sessionResponse(await this.prepareUnansweredSession(existing));
     const wordsPerLesson = await systemSettingService.get("learning.words_per_lesson", 10);
@@ -291,26 +291,19 @@ class TopicLessonService {
     const totalPronounced = pronunciationResults.length;
     const correctPronounced = pronunciationResults.filter(r => r.isCorrect).length;
     const pronunciationScore = totalPronounced > 0 ? correctPronounced / totalPronounced * 100 : 0;
+    const effectiveTimezoneOffsetMinutes = Number.isInteger(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 0;
+    const combinedScore = (quizScore + pronunciationScore) / 2;
+    const outboxEvents = [{ topic: require("../kafka/topics").LEARNING_ACTIVITY_COMPLETED, payload: { userId, activityType: "LESSON_COMPLETED", referenceId: Number(topicId), sessionId, score: Math.round((combinedScore + Number.EPSILON) * 100) / 100, timezoneOffsetMinutes: effectiveTimezoneOffsetMinutes, eventType: "LEARNING_ACTIVITY_COMPLETED" } }];
     const attempt = await lessonRepository.finishSession({
       sessionId,
       userId,
       topicId,
       quizScore: Math.round(quizScore * 100) / 100,
-      pronunciationScore: Math.round(pronunciationScore * 100) / 100
+      pronunciationScore: Math.round(pronunciationScore * 100) / 100,
+      outboxEvents
     });
     if (attempt.replayed) return attempt;
-    const effectiveTimezoneOffsetMinutes = Number.isInteger(timezoneOffsetMinutes) ? timezoneOffsetMinutes : 0;
     await this._recordStreakSafely(userId, effectiveTimezoneOffsetMinutes);
-    const combinedScore = (quizScore + pronunciationScore) / 2;
-    activityProducer.publishActivityCompleted({
-      userId,
-      activityType: "LESSON_COMPLETED",
-      referenceId: Number(topicId),
-      score: Math.round((combinedScore + Number.EPSILON) * 100) / 100,
-      timezoneOffsetMinutes: effectiveTimezoneOffsetMinutes
-    }).catch(err => {
-      console.warn("[Kafka Activity Publish Error]", safeErrorSummary(err));
-    });
     this._publishFailedVocabulary({ userId, topicId, questionsWithAnswer, quizAnswers, pronunciationResults });
     return {
       quizScore: Math.round((quizScore + Number.EPSILON) * 100) / 100,

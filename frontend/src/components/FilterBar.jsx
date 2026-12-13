@@ -1,6 +1,6 @@
 import SearchIcon from "./SearchIcon";
 
-const controlClass = "h-9 rounded-lg border border-study-border bg-study-surface px-3 text-sm text-gray-900 focus-visible:outline-2 focus-visible:outline-study-secondary dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus-visible:outline-violet-400";
+const controlClass = "filter-control h-9 rounded-lg border border-study-border bg-study-surface px-3 text-sm text-gray-900 focus-visible:outline-2 focus-visible:outline-study-secondary dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus-visible:outline-violet-400";
 
 export default function FilterBar({
   search,
@@ -14,7 +14,7 @@ export default function FilterBar({
     <form
       role="search"
       aria-label="Tìm kiếm và lọc"
-      className={`flex flex-wrap items-center gap-2 ${className}`}
+      className={`filter-bar flex flex-wrap items-center gap-2 ${className}`}
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit?.();
@@ -25,6 +25,7 @@ export default function FilterBar({
           <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
           <input
             type="search"
+            maxLength={search.maxLength}
             aria-label={search.label}
             placeholder={search.placeholder}
             value={search.value}

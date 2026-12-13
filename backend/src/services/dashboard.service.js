@@ -40,7 +40,9 @@ class DashboardService {
       })().finally(() => { if (client.isOpen) client.destroy(); }),
       measure(async () => { try { await bounded(broker.connect()); await bounded(broker.describeCluster()); lag = await bounded(monitoringRepository.readLag(broker)); } finally { broker.disconnect().catch(() => {}); } }),
     ]);
-    return { generatedAt: new Date().toISOString(), timezone: "UTC", days, uptimeSeconds: Math.floor(process.uptime()), memoryRssBytes: process.memoryUsage().rss, api: require("../middlewares/metrics.middleware").getApiMetrics(), services: { postgres, redis, kafka: kafkaHealth, worker }, ai, consumers, consumerLag: lag };
+    let delivery = null;
+    try { delivery = await repository.getDeliveryHealth(); } catch {}
+    return { delivery, outboxWarningSeconds: policy.OUTBOX_WARNING_SECONDS, generatedAt: new Date().toISOString(), timezone: "UTC", days, uptimeSeconds: Math.floor(process.uptime()), memoryRssBytes: process.memoryUsage().rss, api: require("../middlewares/metrics.middleware").getApiMetrics(), services: { postgres, redis, kafka: kafkaHealth, worker }, ai, consumers, consumerLag: lag };
   }
 }
 module.exports = new DashboardService();

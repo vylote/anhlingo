@@ -14,7 +14,7 @@
     "import:dict": "node src/scripts/import-dictionary.js",
     "gen:exams": "node src/scripts/gen_exam.js --topics=1-36 --count=10 --duration=15",
     "seed:all": "node src/scripts/seed-all.js",
-    "seed:policy": "node src/scripts/run-sql-seed.js src/scripts/seed_learning_path_policy.sql",
+    "seed:policy": "node src/scripts/run-sql-seed.js",
     "kafka:worker": "node src/kafka/worker.js"
   },
   "keywords": [],
@@ -31,6 +31,7 @@
     "google-translate-api-x": "^10.7.3",
     "jsonwebtoken": "^9.0.3",
     "kafkajs": "^2.2.4",
+    "mongodb": "6.22.0",
     "ms": "^2.1.3",
     "openai": "^7.15.0",
     "pg": "^8.23.0",

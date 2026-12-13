@@ -359,6 +359,7 @@ const ApplicationGroups = Object.freeze({
       "Không tìm thấy thẻ ghi nhớ hoặc bạn không có quyền truy cập.",
       HttpStatus.NOT_FOUND,
     ],
+    TOPIC_LOCKED: ["Chủ đề chưa được mở khóa trong lộ trình của bạn.", HttpStatus.FORBIDDEN],
     FLASHCARD_NOT_DUE: [
       "Thẻ này chưa đến lịch ôn tập tiếp theo.",
       HttpStatus.CONFLICT,

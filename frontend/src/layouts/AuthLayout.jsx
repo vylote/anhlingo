@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { X, ArrowLeft, Sun, Moon } from "lucide-react";
+import "../styles/admin.css";
 import SiteFooter from "../components/SiteFooter";
 import { useTheme } from "../context/ThemeContext";
 export default function AuthLayout({
@@ -28,7 +29,7 @@ export default function AuthLayout({
     }
     return null;
   }
-  return <div className="auth-layout min-h-dvh w-full bg-study-background dark:bg-[#16171d] text-gray-900 dark:text-gray-100 flex flex-col justify-between transition-colors duration-200 select-none">
+  return <div className={`${mode === "admin" ? "admin-theme " : ""}auth-layout min-h-dvh w-full bg-study-background dark:bg-[#16171d] text-gray-900 dark:text-gray-100 flex flex-col justify-between transition-colors duration-200 select-none`}>
 
       <header className="w-full border-b-2 border-study-border dark:border-gray-800 bg-study-sidebar/80 dark:bg-[#16171d]/80 backdrop-blur-md sticky top-0 z-40 transition-colors">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 min-h-14 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -83,7 +84,7 @@ export default function AuthLayout({
 
 
       <main className="flex-1 w-full flex items-center justify-center px-4 py-4 sm:py-6">
-        <div className="bg-study-surface dark:bg-[#18232c] w-full max-w-[440px] rounded-auth-card border-2 border-study-border dark:border-[#2b3840] shadow-xl p-6 sm:p-8 transition-colors duration-200">
+        <div className="auth-card bg-study-surface dark:bg-[#18232c] w-full max-w-[440px] rounded-auth-card border-2 border-study-border dark:border-[#2b3840] shadow-xl p-6 sm:p-8 transition-colors duration-200">
           {children}
         </div>
       </main>

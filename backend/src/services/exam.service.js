@@ -16,7 +16,6 @@ const { classifyTier } = require("../utils/tier-classifier");
 const { isEnglishExamQuestion, hasMixedQuestionTypes, selectGeneratedQuestions } = require("../utils/exam-question-validation");
 const { isValidAnswer, answerText } = require("../utils/exam-answer");
 const examProducer = require("../kafka/producers/exam.producer");
-const activityProducer = require("../kafka/producers/activity.producer");
 const { CACHE_PREFIX, RECOVERY_PREFIX, RECOVERY_TTL_SECONDS } = require("../constants/exam-feedback.constants");
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const DEFAULT_NETWORK_BUFFER_SECONDS = 15;
@@ -258,6 +257,25 @@ class ExamService {
     )
       ? timezoneOffsetMinutes
       : 0;
+    const wrongQuestions = review
+      .map((r, index) => {
+        return {
+          question_type: r.question_type,
+          question_number: index + 1,
+          question_id: r.question_id,
+          question_text: r.question_text,
+          selected_option: r.selected_option,
+          selected_text: answerText(r, r.selected_option),
+          correct_option: r.correct_option,
+          correct_text: answerText(r, r.correct_option),
+          is_correct: r.is_correct,
+        };
+      })
+      .filter((r) => !r.is_correct);
+    const outboxEvents = [
+      { topic: require("../kafka/topics").EXAM_SUBMITTED, payload: { userId, examId: Number(examId), sessionId: Number(sessionId), score, correctCount, totalQuestions, wrongQuestions, eventType: "EXAM_SUBMITTED" } },
+      { topic: require("../kafka/topics").LEARNING_ACTIVITY_COMPLETED, payload: { userId, activityType: "EXAM_SUBMITTED", referenceId: Number(examId), sessionId: Number(sessionId), score, timezoneOffsetMinutes: effectiveTimezoneOffsetMinutes, eventType: "LEARNING_ACTIVITY_COMPLETED" } },
+    ];
     const submission = await examRepository.saveSubmission({
       userId,
       examId,
@@ -265,6 +283,7 @@ class ExamService {
       answers,
       score,
       maxAllowedSeconds,
+      outboxEvents,
     });
     if (submission.status === "NOT_FOUND") {
       throw new AppException(ApplicationCode.EXAM_SESSION_NOT_FOUND);
@@ -297,47 +316,6 @@ class ExamService {
       });
       await userRepository.updateTier(userId, assignedTier);
     }
-    const wrongQuestions = review
-      .map((r, index) => {
-        return {
-          question_type: r.question_type,
-          question_number: index + 1,
-          question_id: r.question_id,
-          question_text: r.question_text,
-          selected_option: r.selected_option,
-          selected_text: answerText(r, r.selected_option),
-          correct_option: r.correct_option,
-          correct_text: answerText(r, r.correct_option),
-          is_correct: r.is_correct,
-        };
-      })
-      .filter((r) => !r.is_correct);
-    examProducer
-      .publishExamSubmitted({
-        userId,
-        examId: Number(examId),
-        sessionId: Number(sessionId),
-        score,
-        correctCount,
-        totalQuestions,
-        timeSpentSeconds: finalTimeSpentSeconds,
-        wrongQuestions,
-        submittedAt: new Date().toISOString(),
-      })
-      .catch((err) => {
-        console.warn("[Kafka Publish Error]", safeErrorSummary(err));
-      });
-    activityProducer
-      .publishActivityCompleted({
-        userId,
-        activityType: "EXAM_SUBMITTED",
-        referenceId: Number(examId),
-        score,
-        timezoneOffsetMinutes: effectiveTimezoneOffsetMinutes,
-      })
-      .catch((err) => {
-        console.warn("[Kafka Activity Publish Error]", safeErrorSummary(err));
-      });
     const result = new ExamResultDetail({
       session_id: Number(sessionId),
       score,

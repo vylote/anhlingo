@@ -22,8 +22,11 @@ module.exports = async function authenticate(req, res, next) {
     if (!storedToken || storedToken !== token) {
       return next(new AppException(ApplicationCode.AUTH_SESSION_EXPIRED));
     }
-    req.user = decoded;
-    if (decoded.role !== "ADMIN") {
+    const user = await require("../repositories/user.repository").findById(decoded.id);
+    if (!user) return next(new AppException(ApplicationCode.USER_NOT_EXISTED));
+    req.user = { ...decoded, role: user.role };
+
+    if (req.user.role !== "ADMIN") {
       const systemSettingService = require("../services/system-setting.service");
       const maintenanceMode = await systemSettingService.get(
         "system.maintenance_mode",

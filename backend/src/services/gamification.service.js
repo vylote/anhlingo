@@ -1,10 +1,11 @@
+const { weeklyRankingKey } = require("../utils/weekly-ranking");
 const masteryRewards = require("./mastery-reward.service");
 const redisClient = require("../config/redis");
 const userRepository = require("../repositories/user.repository");
 const { safeErrorSummary } = require("../utils/safe-error");
 class GamificationService {
   async getWeeklyLeaderboard(limit = 10) {
-    const leaderboardKey = "leaderboard:weekly";
+    const leaderboardKey = weeklyRankingKey();
     let rawEntries = [];
     try {
       rawEntries = await redisClient.zRangeWithScores(
@@ -54,7 +55,7 @@ class GamificationService {
   }
   async getUserStats(userId) {
     await masteryRewards.sync(userId);
-    const leaderboardKey = "leaderboard:weekly";
+    const leaderboardKey = weeklyRankingKey();
     const userExpKey = `user:exp:${userId}`;
     let totalExp = 0;
     let weeklyExp = 0;

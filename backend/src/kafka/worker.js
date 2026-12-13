@@ -31,6 +31,7 @@ const db = require("../config/db");
 const redisClient = require("../config/redis");
 const { startWorkerHeartbeat } = require("../services/monitoring.service");
 const stopHeartbeat = startWorkerHeartbeat(consumerModules);
+let stopRelay = async () => {};
 let shuttingDown = false;
 console.log("=======================================================");
 console.log("KHOI DONG KAFKA BACKGROUND WORKER (ANHLINGO EVENT RUNNER)");
@@ -40,6 +41,7 @@ async function shutdown(signal) {
   shuttingDown = true;
   console.log(`\nNhan ${signal}, dang dung Kafka Worker...`);
   await stopHeartbeat();
+  await stopRelay();
   const cleanup = [
     ...consumerModules.map(({ consumer }) => consumer.disconnect()),
     db.pool.end(),
@@ -55,6 +57,7 @@ async function shutdown(signal) {
 async function runWorker() {
   try {
     await ensureTopicsExist();
+    stopRelay = require("./producers/event.producer").startOutboxRelay();
     console.log("Connecting consumers to Kafka brokers...");
     await Promise.all([
       startExamGradingConsumer(),

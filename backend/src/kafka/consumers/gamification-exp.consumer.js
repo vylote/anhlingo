@@ -1,7 +1,8 @@
 const kafka = require("../client");
 const topics = require("../topics");
 const { safeErrorSummary } = require("../../utils/safe-error");
-const redisClient = require("../../config/redis");
+const repository = require("../../repositories/gamification.repository");
+const policy = require("../../constants/gamification.constants");
 const { createMonitoredConsumer, markMessageFailure } = require("../monitored-consumer");
 const consumer = createMonitoredConsumer(kafka, {
   groupId: "gamification-exp-group",
@@ -10,18 +11,18 @@ const consumer = createMonitoredConsumer(kafka, {
 function calculateExpGained(activityType, score = 0) {
   switch (activityType) {
     case "LESSON_COMPLETED": {
-      const baseExp = 50;
-      const bonusExp = score >= 80 ? 20 : 0;
+      const baseExp = policy.LESSON_EXP;
+      const bonusExp = score >= policy.LESSON_BONUS_SCORE ? policy.LESSON_BONUS_EXP : 0;
       return baseExp + bonusExp;
     }
     case "EXAM_SUBMITTED": {
-      return Math.max(20, Math.round(Number(score) * 10));
+      return Math.max(policy.MIN_EXAM_EXP, Math.round(Number(score) * 10));
     }
     case "FLASHCARD_REVIEWED": {
       return 0;
     }
     default:
-      return 25;
+      return 0;
   }
 }
 async function startGamificationExpConsumer() {
@@ -44,11 +45,10 @@ async function startGamificationExpConsumer() {
         );
         const expGained = calculateExpGained(activityType, score);
         if (expGained === 0) return;
-        const userExpKey = `user:exp:${userId}`;
-        const newTotalExp = await redisClient.incrBy(userExpKey, expGained);
-        const leaderboardKey = "leaderboard:weekly";
-        await redisClient.zIncrBy(leaderboardKey, expGained, String(userId));
-        const level = Math.floor(newTotalExp / 100) + 1;
+        const eventId = payload.eventId || `${topic}:${partition}:${message.offset}`;
+        const at = payload.occurredAt || (message.timestamp ? new Date(Number(message.timestamp)) : new Date());
+        const newTotalExp = await repository.applyActivity({ userId, amount: expGained, eventId, at });
+        const level = Math.floor(newTotalExp / policy.EXP_PER_LEVEL) + 1;
         console.log(
           `[Kafka Consumer: Gamification Xong] User ID: ${userId} được cộng +${expGained} EXP | Tổng EXP: ${newTotalExp} (Cấp độ: ${level}) | Đã đồng bộ Bảng xếp hạng tuần`,
         );

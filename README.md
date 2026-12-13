@@ -2,9 +2,9 @@
 
 Hệ thống học tiếng Anh trên web và Android, dùng chung backend.
 
-- [Hướng dẫn cài đặt, nạp dữ liệu và chạy dự án](docs/shared/SETUP.md)
-- [Chạy backend, Kafka worker và frontend](docs/shared/SETUP.md#3-chạy-docker-và-dự-án)
-- [Mục lục tài liệu](docs/README.md)
-- [Chức năng chính](docs/shared/CHUC_NANG_CHINH.md)
+- [Cài đặt, nạp dữ liệu và chạy dự án](docs/SETUP.md).
+- [Checklist hoàn thiện báo cáo](cong-viec-can-lam-bao-cao.md).
+- [Báo cáo chính trên máy](docs/reports/BaoCaoPJ1.docx).
+- [Mã biểu đồ](sodo/) và [thuyết minh biểu đồ](docs/reports/).
 
-Toàn bộ tài liệu dự án được quản lý trong thư mục `docs/` ở root. `CLAUDE.md` là hướng dẫn công cụ, không phải kho tài liệu riêng.
+SQL, seed và migration nằm tại dbchangelog. Tài liệu nằm tại docs; không tạo thêm bản tổng kết việc đã xong. Biểu đồ và báo cáo được giữ riêng, không xóa khi dọn checklist.

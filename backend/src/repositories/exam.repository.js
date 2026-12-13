@@ -479,7 +479,8 @@ class ExamRepository {
     sessionId,
     answers,
     score,
-    maxAllowedSeconds
+    maxAllowedSeconds,
+    outboxEvents = []
   }) {
     return withTransaction(async client => {
       const {
@@ -522,6 +523,7 @@ class ExamRepository {
         score,
         timeSpent: session.elapsed_seconds
       }, client);
+      await require("./event-outbox.repository").enqueueWithin(client, outboxEvents.map(event => ({ ...event, payload: { ...event.payload, timeSpentSeconds: session.elapsed_seconds, submittedAt } })));
       return {
         status: "SAVED",
         resultId,

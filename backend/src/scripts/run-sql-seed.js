@@ -5,7 +5,7 @@ const fs = require("node:fs/promises");
 const db = require("../config/db");
 
 const SEEDS = new Map([
-  ["seed_learning_path_policy.sql", path.join(__dirname, "seed_learning_path_policy.sql")],
+  ["seed_learning_path_policy.sql", path.resolve(__dirname, "../../../dbchangelog/seeds/seed_learning_path_policy.sql")],
 ]);
 async function runSqlSeed() {
   try {

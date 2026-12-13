@@ -1,9 +1,18 @@
+const { weeklyRankingKey } = require("../utils/weekly-ranking");
 require("../config/env");
 const { Pool } = require("pg");
 const { PROBE_TIMEOUT_MS } = require("../constants/monitoring.constants");
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 2, connectionTimeoutMillis: PROBE_TIMEOUT_MS, query_timeout: PROBE_TIMEOUT_MS * 3, statement_timeout: PROBE_TIMEOUT_MS * 3 });
 pool.on("error", () => { console.warn("[Dashboard] Kết nối PostgreSQL nhàn rỗi gặp lỗi."); });
 class DashboardRepository {
+  async getDeliveryHealth() {
+    const { rows } = await pool.query(`SELECT
+      (SELECT count(*)::int FROM event_outbox WHERE sent_at IS NULL) AS "pendingEvents",
+      (SELECT count(*)::int FROM event_outbox WHERE sent_at IS NULL AND attempts>0) AS "retryEvents",
+      (SELECT extract(epoch FROM now()-min(created_at))::float FROM event_outbox WHERE sent_at IS NULL) AS "oldestEventSeconds",
+      (SELECT count(*)::int FROM flashcard_mastery_rewards WHERE applied=FALSE) AS "pendingRewards"`);
+    return rows[0];
+  }
   async getOverview(days) {
     const { rows } = await pool.query(`
       WITH bounds AS (SELECT date_trunc('day', now() AT TIME ZONE 'UTC') - ($1::int - 1) * interval '1 day' AS start_day),
@@ -80,7 +89,7 @@ class DashboardRepository {
     const redis = require('../config/redis');
     if (!redis.isReady) return null;
     try {
-      const entries = await redis.zRangeWithScores('leaderboard:weekly', 0, -1, { REV: true });
+      const entries = await redis.zRangeWithScores(weeklyRankingKey(), 0, -1, { REV: true });
       const ids = entries.map(item => Number(item.value)).filter(Number.isSafeInteger);
       if (!ids.length) return [];
       const { rows } = await pool.query("SELECT u.id,u.username FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=ANY($1::int[]) AND r.code='STUDENT'", [ids]);
