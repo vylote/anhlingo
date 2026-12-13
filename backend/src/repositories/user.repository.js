@@ -85,6 +85,7 @@ class UserRepository {
   }
   async findUsers({
     search = "",
+    createdDays,
     role = "ALL",
     tier = "ALL",
     page = 1,
@@ -108,19 +109,26 @@ class UserRepository {
     let paramIndex = 1;
     if (search?.trim()) {
       conditions.push(
-        `(u.username ILIKE $${paramIndex} OR u.email ILIKE $${paramIndex})`,
+        `(u.username ILIKE $${paramIndex} OR u.email ILIKE $${paramIndex} OR u.id::text = $${paramIndex + 1})`,
       );
-      params.push(`%${search.trim()}%`);
-      paramIndex++;
+      params.push(`%${search.trim()}%`, search.trim());
+      paramIndex += 2;
     }
     if (role && role !== "ALL") {
       conditions.push(`r.code = $${paramIndex}`);
       params.push(role);
       paramIndex++;
     }
-    if (tier && tier !== "ALL") {
+    if (tier === "UNASSESSED") {
+      conditions.push("u.tier IS NULL");
+    } else if (tier && tier !== "ALL") {
       conditions.push(`u.tier = $${paramIndex}`);
       params.push(tier);
+      paramIndex++;
+    }
+    if (createdDays === "7" || createdDays === "30" || createdDays === "90") {
+      conditions.push(`u.created_at >= CURRENT_TIMESTAMP - ($${paramIndex}::int * interval '1 day')`);
+      params.push(Number(createdDays));
       paramIndex++;
     }
     const whereClause =

@@ -327,6 +327,7 @@ class ExamRepository {
     page = 1,
     limit = 10,
     search = "",
+    createdDays,
     topicId = "ALL",
     examType = "ALL",
     sortBy = DEFAULT_LIST_ORDER.sortBy,
@@ -348,9 +349,9 @@ class ExamRepository {
     const params = [];
     let paramIndex = 1;
     if (search?.trim()) {
-      conditions.push(`(e.title ILIKE $${paramIndex} OR t.title ILIKE $${paramIndex})`);
-      params.push(`%${search.trim()}%`);
-      paramIndex++;
+      conditions.push(`(e.title ILIKE $${paramIndex} OR t.title ILIKE $${paramIndex} OR e.id::text = $${paramIndex + 1})`);
+      params.push(`%${search.trim()}%`, search.trim());
+      paramIndex += 2;
     }
     if (topicId && topicId !== "ALL") {
       conditions.push(`e.topic_id = $${paramIndex}`);
@@ -360,6 +361,11 @@ class ExamRepository {
     if (examType && examType !== "ALL") {
       conditions.push(`e.exam_type = $${paramIndex}`);
       params.push(examType);
+      paramIndex++;
+    }
+    if (createdDays === "7" || createdDays === "30" || createdDays === "90") {
+      conditions.push(`e.created_at >= CURRENT_TIMESTAMP - ($${paramIndex}::int * interval '1 day')`);
+      params.push(Number(createdDays));
       paramIndex++;
     }
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";

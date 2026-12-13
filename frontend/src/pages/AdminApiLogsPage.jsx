@@ -1,10 +1,14 @@
-import FilterBar from "../components/FilterBar";
+import { Eye } from "lucide-react";
+import ModalDialog from "../components/ModalDialog";
 import { useEffect, useState } from "react";
 import api from "../api/api";
 import Pagination from "../components/Pagination";
 import AdminLayout from "../layouts/AdminLayout";
 
-const columns = ["Request ID", "Thời điểm gọi", "Người gọi", "API", "HTTP", "Mã ứng dụng", "Thời gian (ms)"];
+const columns = ["API", "Người gọi", "HTTP", "Mã ứng dụng", "Thời gian (ms)", "Thời điểm gọi", "Request ID", "Thao tác"];
+const emptyFilters = { path: "", username: "", requestId: "", method: "", status: "", from: "", to: "" };
+const inputClass = "h-10 min-w-0 w-full border border-study-border px-3 text-sm";
+
 
 function LogDetails({ entry }) {
   const request = [
@@ -38,13 +42,15 @@ function LogDetails({ entry }) {
 }
 
 export default function AdminApiLogsPage() {
-  const [search, setSearch] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
-  const [method, setMethod] = useState("");
-  const [status, setStatus] = useState("");
+  const [draft, setDraft] = useState(emptyFilters);
+  const [filters, setFilters] = useState(emptyFilters);
+  const change = event => {
+    const { name, value } = event.target;
+    setDraft(previous => ({ ...previous, [name]: value }));
+  };
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedEntry, setSelectedEntry] = useState(null);
   const [snapshot, setSnapshot] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -53,7 +59,7 @@ export default function AdminApiLogsPage() {
     const controller = new AbortController();
     setLoading(true);
     setError("");
-    api.get("/admin/api-logs", { params: { page, search: appliedSearch, method, status }, signal: controller.signal })
+    api.get("/admin/api-logs", { params: { page, ...filters }, signal: controller.signal })
       .then(({ data }) => {
         if (!controller.signal.aborted) setSnapshot(data.result);
       })
@@ -64,66 +70,103 @@ export default function AdminApiLogsPage() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [page, revision, appliedSearch, method, status]);
+  }, [page, revision, filters]);
 
   const message = error || (loading ? "Đang tải nhật ký…" :
     snapshot?.status === "disabled" ? "Chưa bật ghi nhật ký MongoDB." :
     snapshot?.status === "unavailable" ? "Chưa kết nối được MongoDB." :
     !snapshot?.entries.length ? "Không có lượt gọi trên trang này." : "");
 
-  const selectedEntry = !message && (snapshot.entries.find(entry => entry._id === selectedId) || snapshot.entries[0]);
 
   return <AdminLayout>
-    <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
-      <h1 className="admin-page-title">Nhật ký API</h1>
-      <button type="button" className="admin-primary-button rounded-lg px-4 py-2" disabled={loading}
-        onClick={() => { setPage(1); setRevision(value => value + 1); }}>Làm mới</button>
-    </div>
     <section className="grid gap-3" aria-label="Lượt gọi API" aria-busy={loading}>
-      <FilterBar
-        className="api-log-filters"
-        search={{ label: "Username, API hoặc mã truy vết", placeholder: "Tìm username, API hoặc mã truy vết", value: search, onChange: setSearch, maxLength: 120 }}
-        onSubmit={() => { setPage(1); setAppliedSearch(search.trim()); }}
-        filters={[
-          {
-            id: "method", label: "Phương thức HTTP", value: method,
-            onChange: value => { setPage(1); setMethod(value); },
-            options: [{ value: "", label: "Mọi phương thức" }, ...["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"].map(value => ({ value, label: value }))],
-          },
-          {
-            id: "status", label: "Trạng thái HTTP", value: status,
-            onChange: value => { setPage(1); setStatus(value); },
-            options: [{ value: "", label: "Mọi trạng thái" }, ...["1xx", "2xx", "3xx", "4xx", "5xx"].map(value => ({ value, label: value })), { value: "aborted", label: "Bị ngắt" }],
-          },
-        ]}
-      />
-      {selectedEntry && <LogDetails entry={selectedEntry} />}
+      <form className="filter-bar grid gap-3 grid-cols-1 lg:grid-cols-3" role="search" aria-label="Lọc nhật ký API"
+        onSubmit={event => {
+          event.preventDefault();
+          setPage(1);
+          setFilters({
+            ...draft,
+            from: draft.from ? new Date(`${draft.from}T00:00:00.000`).toISOString() : "",
+            to: draft.to ? new Date(`${draft.to}T23:59:59.999`).toISOString() : "",
+          });
+        }}>
+        {[["path", "Đường dẫn API", "/api/v1/…"], ["username", "Username", "Tên người gọi"], ["requestId", "Request ID", "UUID hoặc tiền tố"]].map(([name, label, placeholder]) =>
+          <label key={name} className="grid gap-1 text-xs font-medium">{label}
+            <input className={inputClass} type="search" name={name} value={draft[name]} onChange={change} maxLength={120} placeholder={placeholder} />
+          </label>)}
+        <fieldset className="min-w-0">
+          <legend className="mb-1 text-xs font-medium">Khoảng ngày</legend>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+            <input className={inputClass} aria-label="Từ ngày"
+              type="date" name="from" value={draft.from} onChange={change} max={draft.to || undefined} />
+            <span aria-hidden="true" className="text-xs text-gray-600 dark:text-gray-400">đến</span>
+            <input className={inputClass} aria-label="Đến ngày"
+              type="date" name="to" value={draft.to} onChange={change} min={draft.from || undefined} />
+          </div>
+        </fieldset>
+          <label className="grid gap-1 text-xs font-medium">Phương thức
+            <select className={inputClass} name="method" value={draft.method} onChange={change}>
+              <option value="">Tất cả</option>
+              {["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"].map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-1 text-xs font-medium">Trạng thái HTTP
+            <select className={inputClass} name="status" value={draft.status} onChange={change}>
+              <option value="">Tất cả</option>
+              {["1xx", "2xx", "3xx", "4xx", "5xx"].map(value => <option key={value}>{value}</option>)}
+              <option value="aborted">Bị ngắt</option>
+            </select>
+          </label>
+        <div className="flex flex-wrap gap-2 lg:col-span-3">
+          <button type="submit" className="admin-primary-button rounded-lg px-4 text-sm">Áp dụng</button>
+          <button type="button" className="rounded-lg border border-study-border px-3 text-sm"
+            onClick={() => { setDraft(emptyFilters); setFilters(emptyFilters); setPage(1); }}>Xóa bộ lọc</button>
+          <button type="button" className="rounded-lg border border-study-border px-3 text-sm" disabled={loading}
+            onClick={() => { setPage(1); setRevision(value => value + 1); }}>Làm mới</button>
+        </div>
+      </form>
       <div className="admin-panel">
-      <Pagination page={page} totalPages={snapshot?.totalPages} onChange={setPage} disabled={loading}
-        summary={snapshot?.total == null ? undefined : `${snapshot.total} lượt gọi`}
-        className="border-b border-study-border px-3 py-1" />
+      {message ? (
+        <div className="grid min-h-40 place-items-center px-4 py-8 text-center text-sm text-gray-600 dark:text-gray-400" role={error ? "alert" : "status"}>
+          {message}
+        </div>
+      ) : <>
       <div className="overflow-x-auto">
         <table className="data-table api-log-table w-full text-left">
           <thead><tr>{columns.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
-          <tbody>{message ? <tr><td colSpan={columns.length} role="status">{message}</td></tr> :
-            snapshot.entries.map(entry => <tr key={entry._id} className={entry._id === selectedEntry?._id ? "bg-study-muted" : ""}>
-              <td><button type="button" onClick={() => setSelectedId(entry._id)}
-                aria-label={`Xem chi tiết lượt gọi ${entry.requestId || entry._id}`}
-                aria-pressed={entry._id === selectedEntry?._id}
-                className="whitespace-nowrap font-mono text-admin-accent-800 hover:underline dark:text-admin-accent-300">
-                {entry.requestId?.slice(0, 8) || "Xem chi tiết"}
-              </button></td>
-              <td>{new Date(entry.at).toLocaleString("vi-VN")}</td>
-              <td>{entry.username || (entry.userId == null ? "Chưa xác thực" : "Tài khoản không còn tên")}</td>
+          <tbody>{snapshot.entries.map(entry => <tr key={entry._id}>
               <td className="break-all"><strong>{entry.method}</strong> {entry.path || entry.route || "—"}</td>
+              <td>{entry.username || (entry.userId == null ? "Chưa xác thực" : "Tài khoản không còn tên")}</td>
               <td>{entry.status ?? "Bị ngắt"}</td>
               <td>{entry.code ?? "—"}</td>
               <td className="tabular-nums">{entry.durationMs}</td>
+              <td>{new Date(entry.at).toLocaleString("vi-VN")}</td>
+              <td className="whitespace-nowrap font-mono" title={entry.requestId}>{entry.requestId?.slice(0, 8) || "—"}</td>
+              <td>
+                <button type="button" onClick={() => setSelectedEntry(entry)}
+                  aria-haspopup="dialog" aria-label="Xem chi tiết lượt gọi" title="Xem chi tiết"
+                  className="inline-flex size-8 items-center justify-center rounded-md text-admin-accent-800 hover:bg-study-muted dark:text-admin-accent-300">
+                  <Eye size={16} aria-hidden="true" />
+                </button>
+              </td>
             </tr>)}</tbody>
         </table>
       </div>
+      <Pagination page={page} totalPages={snapshot?.totalPages} onChange={setPage} disabled={loading}
+        summary={snapshot?.total == null ? undefined : `${snapshot.total} lượt gọi`}
+        className="border-t border-study-border px-3 py-1" />
+      </>}
+
 
       </div>
     </section>
+    {selectedEntry && <ModalDialog aria-labelledby="api-log-detail-title" onClose={() => setSelectedEntry(null)} className="max-w-4xl p-4 sm:p-6">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 id="api-log-detail-title" className="text-base font-semibold">Chi tiết lượt gọi API</h2>
+        <button type="button" autoFocus onClick={() => setSelectedEntry(null)}
+          className="rounded-lg border border-study-border px-3 py-2 text-sm hover:bg-study-muted">Đóng</button>
+      </div>
+      <LogDetails entry={selectedEntry} />
+    </ModalDialog>}
   </AdminLayout>;
 }

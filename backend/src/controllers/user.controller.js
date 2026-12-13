@@ -5,11 +5,12 @@ const { parseBoundedInteger } = require("../utils/request-validation");
 class UserController {
   async getUsers(req, res, next) {
     try {
-      const { search, role, tier, page, limit, sortBy, order } = req.query;
+      const { search, role, tier, page, limit, sortBy, order, createdDays } = req.query;
       const data = await userService.getUsers({
         search,
         role,
         tier,
+        createdDays,
         sortBy,
         order,
         page: parseBoundedInteger(page, {

@@ -21,13 +21,19 @@ class DashboardController {
         throw new AppException(ApplicationCode.INVALID_DATA);
       }
       res.set("Cache-Control", "no-store");
-      const { search = "", method = "", status = "" } = req.query;
-      if (typeof search !== "string" || search.length > 120 ||
+      const { username = "", path = "", requestId = "", method = "", status = "", from = "", to = "" } = req.query;
+      if ([username, path, requestId].some(value => typeof value !== "string" || value.length > 120) ||
         typeof method !== "string" || !/^(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)?$/.test(method) ||
-        typeof status !== "string" || !/^([1-5]xx|aborted)?$/.test(status)) {
+        typeof status !== "string" || !/^([1-5]xx|aborted)?$/.test(status) ||
+        [from, to].some(value => typeof value !== "string" || (value && (value.length !== 24 || !Number.isFinite(Date.parse(value)))))) {
         throw new AppException(ApplicationCode.INVALID_DATA);
       }
-      return ApiResponse.send(res, ApplicationCode.SUCCESS, await apiLog.list(page, { search: search.trim(), method, status }));
+      const start = from ? new Date(from) : null;
+      const end = to ? new Date(to) : null;
+      if (start && end && start > end) throw new AppException(ApplicationCode.INVALID_DATA);
+      return ApiResponse.send(res, ApplicationCode.SUCCESS, await apiLog.list(page, {
+        username: username.trim(), path: path.trim(), requestId: requestId.trim(), method, status, from: start, to: end,
+      }));
     } catch (error) { next(error); }
   }
   async health(req, res, next) {

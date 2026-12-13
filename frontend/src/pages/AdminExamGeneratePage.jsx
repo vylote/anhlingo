@@ -76,10 +76,10 @@ export default function AdminExamGeneratePage() {
     }
   };
   return <AdminLayout>
-      <div className="flex flex-col gap-6 pb-12 max-w-5xl mx-auto">
+      <div className="flex flex-col gap-6 pb-12">
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <h1 className="admin-page-title">Tạo đề thi</h1>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
+
 
 
           <Link to="/admin/exams" className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-study-border hover:border-admin-accent-600 bg-study-surface admin-field-surface text-gray-800 dark:text-gray-200 font-medium text-sm transition-all cursor-pointer shadow-2xs shrink-0">

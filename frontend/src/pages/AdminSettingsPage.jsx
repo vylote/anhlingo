@@ -1,3 +1,4 @@
+import FilterBar from "../components/FilterBar";
 import { ADMIN_SECTION_CLASS } from "../constants/admin-ui";
 import { SETTING_GROUP_ORDER, getSettingSections } from "../constants/settings-layout";
 import { useState, useEffect, useMemo } from "react";
@@ -39,6 +40,7 @@ export default function AdminSettingsPage() {
   const [originalSettings, setOriginalSettings] = useState({});
   const [formValues, setFormValues] = useState({});
   const [settingsList, setSettingsList] = useState([]);
+  const [settingsSearch, setSettingsSearch] = useState("");
   const [activeTab, setActiveTab] = useState("ALL");
   const [showResetModal, setShowResetModal] = useState(false);
   const fetchSettings = () => api.get("/admin/settings").then(res => {
@@ -127,9 +129,12 @@ export default function AdminSettingsPage() {
     }
   };
   const filteredSettings = useMemo(() => {
-    if (activeTab === "ALL") return settingsList;
-    return settingsList.filter(s => s.groupName === activeTab);
-  }, [settingsList, activeTab]);
+    const query = settingsSearch.trim().toLocaleLowerCase("vi-VN");
+    return settingsList.filter(item =>
+      (activeTab === "ALL" || item.groupName === activeTab) &&
+      (!query || item.label.toLocaleLowerCase("vi-VN").includes(query))
+    );
+  }, [settingsList, activeTab, settingsSearch]);
   const groupedList = useMemo(() => {
     const groups = {};
     filteredSettings.forEach(item => {
@@ -280,10 +285,10 @@ export default function AdminSettingsPage() {
               </div>;
   }
   return <AdminLayout>
-      <div className="flex flex-col gap-4 pb-16 w-full max-w-7xl mx-auto">
+      <div className="flex flex-col gap-4 pb-16 w-full">
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <h1 className="admin-page-title">Cấu hình hệ thống</h1>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
+
 
 
           <div className="flex items-center gap-2.5 flex-wrap">
@@ -314,6 +319,7 @@ export default function AdminSettingsPage() {
         </div>
 
 
+        <FilterBar labeled search={{ label: "Tên cấu hình", placeholder: "Tìm cấu hình…", value: settingsSearch, onChange: setSettingsSearch }} />
         <nav aria-label="Nhóm cấu hình" className="admin-choice-strip">
           <button type="button" aria-pressed={activeTab === "ALL"} onClick={() => setActiveTab("ALL")}>Tất cả</button>
           {Object.entries(GROUP_META).map(([key, meta]) => <button key={key} type="button" aria-pressed={activeTab === key} onClick={() => setActiveTab(key)}>{meta.title}</button>)}
