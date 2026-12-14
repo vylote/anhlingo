@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:id="@+id/column"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <!-- Bong bóng "BẮT ĐẦU" (chỉ hiện ở chủ đề hiện tại) -->
+        <LinearLayout
+            android:id="@+id/layoutTooltip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvTooltip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_path_bubble"
+                android:letterSpacing="0.08"
+                android:paddingStart="18dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="8dp"
+                android:text="BẮT ĐẦU"
+                android:textColor="@color/path_bubble_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="-4dp"
+                android:text="▼"
+                android:textColor="@color/path_bubble_bg"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Nút tròn 70dp + 4dp bóng -->
+        <FrameLayout
+            android:layout_width="70dp"
+            android:layout_height="74dp">
+
+            <ImageView
+                android:id="@+id/tvNodeIcon"
+                android:layout_width="70dp"
+                android:layout_height="74dp"
+                android:importantForAccessibility="no"
+                android:paddingStart="19dp"
+                android:paddingTop="17dp"
+                android:paddingEnd="19dp"
+                android:paddingBottom="21dp"
+                android:src="@drawable/ic_star" />
+
+            <ImageView
+                android:id="@+id/tvCheck"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="-2dp"
+                android:layout_marginBottom="2dp"
+                android:background="@drawable/bg_path_check"
+                android:importantForAccessibility="no"
+                android:padding="5dp"
+                android:src="@drawable/ic_check"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvTopicTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_path_label"
+            android:paddingStart="12dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="5dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxWidth="150dp"
+            android:maxLines="2"
+            android:textColor="@color/els_text_primary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvTopicMeta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:maxWidth="150dp"
+            android:textColor="@color/els_text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+</FrameLayout>

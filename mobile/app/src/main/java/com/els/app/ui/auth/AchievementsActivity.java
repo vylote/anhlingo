@@ -1,15 +1,17 @@
 package com.els.app.ui.auth;
 
+import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.cardview.widget.CardView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -80,10 +82,10 @@ public class AchievementsActivity extends AppCompatActivity {
             public void onSuccess(ApiModels.StreakStatus s) {
                 if (gone()) return;
                 if (s == null) {
-                    tvStatStreak.setText("🔥 --");
+                    tvStatStreak.setText("--");
                     return;
                 }
-                tvStatStreak.setText("🔥 " + s.getCurrentStreak() + " ngày");
+                tvStatStreak.setText(s.getCurrentStreak() + " ngày");
                 tvStatStreakSub.setText(s.isCompletedToday()
                         ? "Đã hoàn thành hôm nay" : "Học hôm nay để giữ chuỗi");
             }
@@ -91,7 +93,7 @@ public class AchievementsActivity extends AppCompatActivity {
             @Override
             public void onError(String message) {
                 if (gone()) return;
-                tvStatStreak.setText("🔥 --");
+                tvStatStreak.setText("--");
             }
         });
 
@@ -146,7 +148,7 @@ public class AchievementsActivity extends AppCompatActivity {
         });
     }
 
-    /** Mỗi ngày một cột: 🔥 nếu có học, ○ nếu không; nhãn là thứ trong tuần. */
+    /** Mỗi ngày một cột: icon lửa nếu có học, vòng tròn nếu không; nhãn là thứ trong tuần. */
     private void renderWeek(List<ApiModels.StreakDay> days) {
         layoutWeek.removeAllViews();
         for (ApiModels.StreakDay d : days) {
@@ -159,10 +161,11 @@ public class AchievementsActivity extends AppCompatActivity {
             col.setLayoutParams(new LinearLayout.LayoutParams(0,
                     LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-            TextView icon = new TextView(this);
-            icon.setText(d.isCompleted() ? "🔥" : "○");
-            icon.setTextSize(22);
-            icon.setTextColor(d.isCompleted() ? UiColors.c(0xFFEA580C) : UiColors.c(0xFFCBD5E1));
+            ImageView icon = new ImageView(this);
+            icon.setImageResource(d.isCompleted() ? R.drawable.ic_flame : R.drawable.ic_day_empty);
+            icon.setContentDescription(d.isCompleted() ? "Đã học" : "Chưa học");
+            int size = Math.round(28 * getResources().getDisplayMetrics().density);
+            icon.setLayoutParams(new LinearLayout.LayoutParams(size, size));
 
             TextView label = new TextView(this);
             label.setText(DAY_LABELS[dow]);
@@ -178,55 +181,38 @@ public class AchievementsActivity extends AppCompatActivity {
     private void renderHistory(List<ApiModels.ExamHistoryItem> history) {
         layoutHistory.removeAllViews();
         tvHistoryEmpty.setVisibility(history.isEmpty() ? View.VISIBLE : View.GONE);
-        float d = getResources().getDisplayMetrics().density;
 
         for (ApiModels.ExamHistoryItem h : history) {
             if (h == null) continue;
 
-            CardView card = new CardView(this);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = (int) (10 * d);
-            card.setLayoutParams(lp);
-            card.setRadius(14 * d);
-            card.setCardElevation(2 * d);
-            card.setCardBackgroundColor(UiColors.c(0xFFFFFFFF));
+            View item = getLayoutInflater()
+                    .inflate(R.layout.item_exam_history, layoutHistory, false);
+            TextView title = item.findViewById(R.id.tvHistoryTitle);
+            TextView meta = item.findViewById(R.id.tvHistoryMeta);
+            TextView score = item.findViewById(R.id.tvHistoryScore);
 
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding((int) (16 * d), (int) (14 * d), (int) (16 * d), (int) (14 * d));
-
-            LinearLayout left = new LinearLayout(this);
-            left.setOrientation(LinearLayout.VERTICAL);
-            left.setLayoutParams(new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-            TextView title = new TextView(this);
-            title.setText(h.getExamTitle());
-            title.setTextColor(UiColors.c(0xFF0F172A));
-            title.setTextSize(15);
+            title.setText(h.getExamTitle() == null ? "Bài thi" : h.getExamTitle());
 
             String when = h.getSubmittedAt() == null ? ""
                     : h.getSubmittedAt().replace('T', ' ')
                     .substring(0, Math.min(16, h.getSubmittedAt().length()));
-            TextView sub = new TextView(this);
-            sub.setText(when + " · " + (h.getTimeSpent() / 60) + " phút");
-            sub.setTextColor(UiColors.c(0xFF64748B));
-            sub.setTextSize(12);
+            meta.setText(when + " · " + (h.getTimeSpent() / 60) + " phút");
 
-            left.addView(title);
-            left.addView(sub);
+            boolean passed = h.getScore() >= 5;
+            score.setText(String.format(Locale.getDefault(), "%.1f", h.getScore()));
+            score.setTextColor(getColor(passed ? R.color.els_ok_text : R.color.els_danger_text));
+            GradientDrawable badge = new GradientDrawable();
+            badge.setColor(getColor(passed ? R.color.els_ok_bg : R.color.els_danger_bg));
+            badge.setCornerRadius(12 * getResources().getDisplayMetrics().density);
+            score.setBackground(badge);
 
-            TextView score = new TextView(this);
-            score.setText(String.format(Locale.getDefault(), "%.1f/10", h.getScore()));
-            score.setTextColor(h.getScore() >= 5 ? UiColors.c(0xFF16A34A) : UiColors.c(0xFFDC2626));
-            score.setTextSize(16);
-
-            row.addView(left);
-            row.addView(score);
-            card.addView(row);
-            layoutHistory.addView(card);
+            item.setOnClickListener(v -> {
+                Intent i = new Intent(this, ExamHistoryDetailActivity.class);
+                i.putExtra(ExamHistoryDetailActivity.EXTRA_RESULT_ID, h.getId());
+                i.putExtra(ExamHistoryDetailActivity.EXTRA_SHOW_WRONG, true);
+                startActivity(i);
+            });
+            layoutHistory.addView(item);
         }
     }
 }

@@ -104,6 +104,12 @@ public class ProfileActivity extends AppCompatActivity {
                 username != null ? username : "Học viên"
         );
 
+        // Avatar: chữ cái đầu của tên và họ.
+        String[] parts = tvUserName.getText().toString().trim().split("\\s+");
+        String initials = parts[0].isEmpty() ? "" : parts[0].substring(0, 1);
+        if (parts.length > 1) initials += parts[parts.length - 1].substring(0, 1);
+        ((TextView) findViewById(R.id.tvAvatar)).setText(initials.toUpperCase());
+
         tvUserEmail.setText(
                 (email != null ? email : "")
                         + "\nTrình độ: "
@@ -119,6 +125,8 @@ public class ProfileActivity extends AppCompatActivity {
     // ------------------------------------------------
 
     private void setupListeners() {
+
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
         // Chỉnh sửa hồ sơ: backend chưa có API.
         btnEditProfile.setOnClickListener(v ->

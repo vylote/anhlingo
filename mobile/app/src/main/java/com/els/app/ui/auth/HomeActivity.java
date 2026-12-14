@@ -23,19 +23,26 @@ import com.els.app.util.Labels;
 import com.els.app.util.SessionManager;
 import com.els.app.util.TimeUtil;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
-import java.util.List;
+import java.util.Locale;
 
 public class HomeActivity extends AppCompatActivity {
 
     private TextView tvUserName;
-    private TextView tvProgressPercent;
-    private TextView tvProgressSub;
-    private ProgressBar progressBarLearning;
+    private TextView tvAvatar;
+    private TextView tvLevel;
+    private TextView tvLevelHint;
+    private TextView tvRank;
+    private TextView tvWeeklyExp;
+    private TextView tvTotalExp;
+    private ProgressBar progressLevel;
+    private CardView cardLevel;
     private BottomNavigationView bottomNav;
 
     private TextView tvStreakCount;
     private TextView tvStreakSub;
+    private View tvStreakBadge;
 
     private CardView cardVocabulary;
     private CardView cardGrammar;
@@ -84,14 +91,20 @@ public class HomeActivity extends AppCompatActivity {
     private void initViews() {
         tvUserName = findViewById(R.id.tvUserName);
 
-        tvProgressPercent = findViewById(R.id.tvProgressPercent);
-        tvProgressSub = findViewById(R.id.tvProgressSub);
-        progressBarLearning = findViewById(R.id.progressBarLearning);
+        tvAvatar = findViewById(R.id.tvAvatar);
+        tvLevel = findViewById(R.id.tvLevel);
+        tvLevelHint = findViewById(R.id.tvLevelHint);
+        tvRank = findViewById(R.id.tvRank);
+        tvWeeklyExp = findViewById(R.id.tvWeeklyExp);
+        tvTotalExp = findViewById(R.id.tvTotalExp);
+        progressLevel = findViewById(R.id.progressLevel);
+        cardLevel = findViewById(R.id.cardLevel);
 
         bottomNav = findViewById(R.id.bottomNav);
 
         tvStreakCount = findViewById(R.id.tvStreakCount);
         tvStreakSub = findViewById(R.id.tvStreakSub);
+        tvStreakBadge = findViewById(R.id.tvStreakBadge);
 
         cardVocabulary = findViewById(R.id.cardVocabulary);
         cardGrammar = findViewById(R.id.cardGrammar);
@@ -107,58 +120,34 @@ public class HomeActivity extends AppCompatActivity {
                         : "Học viên"
         );
 
-        tvProgressPercent.setText("--");
-        tvProgressSub.setText("Đang tải tiến độ học tập...");
-        progressBarLearning.setProgress(0);
+        tvAvatar.setText(initials(tvUserName.getText().toString()));
+
+        tvLevel.setText("Cấp --");
+        tvLevelHint.setText("Đang tải cấp và xếp hạng...");
+        tvRank.setText("--");
+        tvWeeklyExp.setText("--");
+        tvTotalExp.setText("--");
+        progressLevel.setProgress(0);
+        tvStreakBadge.setVisibility(View.GONE);
 
         tvStreakCount.setText("--");
         tvStreakSub.setText("Đang tải dữ liệu...");
 
         int tz = TimeUtil.offsetMinutes();
 
-        learningApi.getLearningPath().enqueue(
-                new ApiCallback<ApiModels.LearningPath>() {
-                    @Override
-                    public void onSuccess(ApiModels.LearningPath lp) {
-                        List<ApiModels.PathTopic> path =
-                                lp != null ? lp.getPath() : null;
-
-                        int total = path == null ? 0 : path.size();
-                        int sumMastery = 0;
-
-                        for (ApiModels.PathTopic topic : path != null
-                                ? path
-                                : java.util.Collections.<ApiModels.PathTopic>emptyList()) {
-                            sumMastery += topic.masteryInt();
-                        }
-
-                        int overall = total == 0
-                                ? 0
-                                : sumMastery / total;
-
-                        tvProgressPercent.setText(overall + "%");
-                        tvProgressSub.setText(
-                                total == 0
-                                        ? "Chưa có dữ liệu tiến độ"
-                                        : "Tiến độ lộ trình học tập"
-                        );
-                        progressBarLearning.setProgress(overall);
-                    }
-
-                    @Override
-                    public void onError(String message) {
-                        tvProgressPercent.setText("--");
-                        tvProgressSub.setText("Không thể tải tiến độ");
-                        progressBarLearning.setProgress(0);
-                    }
-                }
-        );
+        loadStats();
 
         learningApi.getStreakStatus(tz).enqueue(
                 new ApiCallback<ApiModels.StreakStatus>() {
                     @Override
                     public void onSuccess(ApiModels.StreakStatus streak) {
                         if (streak != null) {
+                            tvStreakBadge.setVisibility(
+                                    streak.getCurrentStreak() > 0
+                                            ? View.VISIBLE
+                                            : View.GONE
+                            );
+
                             tvStreakCount.setText(
                                     streak.getCurrentStreak() + " ngày"
                             );
@@ -183,16 +172,66 @@ public class HomeActivity extends AppCompatActivity {
         );
     }
 
+    private void loadStats() {
+        learningApi.getMyStats().enqueue(
+                new ApiCallback<ApiModels.MyStats>() {
+                    @Override
+                    public void onSuccess(ApiModels.MyStats s) {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (s == null) {
+                            tvLevelHint.setText("Không có dữ liệu xếp hạng");
+                            return;
+                        }
+
+                        tvLevel.setText("Cấp " + s.getLevel());
+                        tvRank.setText(s.rankText());
+                        tvWeeklyExp.setText(String.valueOf(s.getWeeklyExp()));
+                        tvTotalExp.setText(String.valueOf(s.getTotalExp()));
+
+                        int span = s.getExpInCurrentLevel()
+                                + s.getExpNeededForNextLevel();
+                        progressLevel.setMax(Math.max(span, 1));
+                        progressLevel.setProgress(s.getExpInCurrentLevel());
+                        tvLevelHint.setText(String.format(
+                                Locale.getDefault(),
+                                "Còn %d EXP để lên cấp %d",
+                                s.getExpNeededForNextLevel(),
+                                s.getLevel() + 1
+                        ));
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (isFinishing() || isDestroyed()) return;
+                        tvLevelHint.setText("Không thể tải cấp và xếp hạng");
+                    }
+                }
+        );
+    }
+
+    private static String initials(String name) {
+        String[] parts = name.trim().split("\\s+");
+        String result = parts[0].substring(0, parts[0].offsetByCodePoints(0, 1));
+        if (parts.length > 1) {
+            String last = parts[parts.length - 1];
+            result += last.substring(0, last.offsetByCodePoints(0, 1));
+        }
+        return result.toUpperCase(Locale.getDefault());
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        bottomNav.getMenu().findItem(R.id.nav_home).setChecked(true);
         bindData();
     }
 
     private void setupClickListeners() {
-        cardVocabulary.setOnClickListener(v ->
-                navigateTo(VocabularyActivity.class)
+        cardLevel.setOnClickListener(v ->
+                navigateTo(LeaderboardActivity.class)
         );
+
+        cardVocabulary.setOnClickListener(v -> showVocabularyModes());
 
         cardGrammar.setOnClickListener(v ->
                 navigateTo(AchievementsActivity.class)
@@ -207,6 +246,25 @@ public class HomeActivity extends AppCompatActivity {
             i.putExtra(TopicPickerActivity.EXTRA_MODE, TopicPickerActivity.MODE_EXAM);
             startActivity(i);
         });
+    }
+
+    private void showVocabularyModes() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        dialog.setContentView(R.layout.dialog_vocab_mode);
+
+        dialog.findViewById(R.id.optionRandom).setOnClickListener(v -> {
+            dialog.dismiss();
+            startActivity(new Intent(this, VocabularyActivity.class));
+        });
+
+        dialog.findViewById(R.id.optionTopic).setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent i = new Intent(this, TopicPickerActivity.class);
+            i.putExtra(TopicPickerActivity.EXTRA_MODE, TopicPickerActivity.MODE_REVIEW);
+            startActivity(i);
+        });
+
+        dialog.show();
     }
 
     private void setupBottomNav() {

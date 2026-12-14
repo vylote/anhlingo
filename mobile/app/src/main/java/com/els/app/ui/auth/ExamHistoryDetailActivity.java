@@ -40,6 +40,9 @@ public class ExamHistoryDetailActivity extends AppCompatActivity {
 
     public static final String EXTRA_RESULT_ID = "result_id";
 
+    /** true: mở sẵn bộ lọc các câu sai hoặc bỏ trống. */
+    public static final String EXTRA_SHOW_WRONG = "show_wrong";
+
     private static final int ALL = 0, WRONG = 1, RIGHT = 2;
 
     private LearningApiService api;
@@ -170,10 +173,13 @@ public class ExamHistoryDetailActivity extends AppCompatActivity {
 
         all.clear();
         all.addAll(review);
-        chipFilter.check(R.id.chipAll);
+        // Không có câu sai thì hiện tất cả để màn hình không bị trống.
+        boolean showWrong = getIntent().getBooleanExtra(EXTRA_SHOW_WRONG, false)
+                && right < review.size();
+        chipFilter.check(showWrong ? R.id.chipWrong : R.id.chipAll);
         chipFilter.setVisibility(View.VISIBLE);
         rv.setVisibility(View.VISIBLE);
-        applyFilter(ALL);
+        applyFilter(showWrong ? WRONG : ALL);
     }
 
     private void applyFilter(int mode) {
