@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duolingo Dashboard Clone</title>
+<style>
+  :root{
+    --green:#58cc02;
+    --green-dark:#46a302;
+    --green-light:#8ee000;
+    --yellow:#ffc800;
+    --yellow-light:#ffe652;
+    --blue:#1cb0f6;
+    --blue-dark:#1899d6;
+    --gray-100:#f4f4f5;
+    --gray-200:#e5e7eb;
+    --gray-300:#d9d9d9;
+    --gray-400:#afafaf;
+    --gray-500:#777;
+    --gray-700:#3c3c3c;
+    --silver:#a3a3a3;
+    --bronze:#cd7f32;
+    --gold:#ffd700;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  body{background:var(--gray-100);color:var(--gray-700);}
+
+  /* ============ LAYOUT ============ */
+  .app{display:flex;min-height:100vh;}
+  .sidebar{
+    width:220px;background:#fff;border-right:2px solid var(--gray-200);
+    display:flex;flex-direction:column;padding:16px 10px;
+    position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0;
+  }
+  .main{flex:1;display:flex;flex-direction:column;}
+  .topbar{
+    background:var(--green);color:#fff;padding:14px 28px;
+    display:flex;align-items:center;gap:24px;
+    position:sticky;top:0;z-index:10;
+  }
+  .content{display:grid;grid-template-columns:1fr 300px;gap:20px;padding:24px;max-width:1400px;width:100%;margin:0 auto;}
+  .left-col{display:flex;flex-direction:column;gap:20px;min-width:0;}
+
+  /* ============ SIDEBAR ============ */
+  .logo{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;color:var(--green);padding:6px 10px 16px;}
+  .logo .owl{font-size:24px;}
+  .logo span{letter-spacing:-0.5px;}
+  .nav-item{
+    display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;
+    color:var(--gray-500);font-weight:700;font-size:15px;cursor:pointer;
+  }
+  .nav-item:hover{background:var(--gray-100);}
+  .nav-item.active{background:#dcf5c0;color:var(--green-dark);border-left:4px solid var(--green);}
+  .nav-item .ico{font-size:17px;width:22px;text-align:center;}
+  .nav-badge{margin-left:auto;background:var(--blue);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;}
+
+  /* ============ TOPBAR ============ */
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;}
+  .duo{width:34px;height:34px;background:#fff;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.15);}
+  .duo::after{content:"🦉";font-size:20px;}
+  .welcome{flex:1;}
+  .welcome h2{font-size:20px;font-weight:800;}
+  .welcome p{font-size:13px;opacity:.9;}
+  .course-select{
+    display:flex;align-items:center;gap:8px;background:#fff;color:var(--gray-700);
+    font-weight:700;font-size:14px;border-radius:12px;padding:9px 16px;cursor:pointer;
+    border:2px solid transparent;box-shadow:0 2px 0 rgba(0,0,0,.1);
+  }
+  .course-select:hover{filter:brightness(.97);}
+  .flag{width:20px;height:14px;border-radius:3px;overflow:hidden;display:inline-flex;}
+  .flag span{flex:1;}
+  .profile-chip{display:flex;align-items:center;gap:10px;}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;border:3px solid #fff;
+    background:linear-gradient(135deg,#ffb142,#ff7f50);display:grid;place-items:center;
+    font-weight:800;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15);
+  }
+  .xp-pill{background:#fff;color:var(--gray-700);border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.1);}
+
+  /* ============ CARDS ============ */
+  .card{background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:20px;}
+  .card-title{font-size:16px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .card-title .dot{width:8px;height:8px;border-radius:50%;background:var(--green);}
+
+  .stats-row{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;}
+
+  /* progress bars */
+  .progress-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .progress-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex-shrink:0;}
+  .progress-body{flex:1;}
+  .progress-label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:5px;}
+  .progress-label small{color:var(--gray-400);font-weight:600;}
+  .bar{height:12px;background:var(--gray-200);border-radius:999px;overflow:hidden;}
+  .bar>div{height:100%;border-radius:999px;}
+  .c-green>div{background:var(--green);}
+  .c-yellow>div{background:var(--yellow);}
+  .c-purple>div{background:#a560e8;}
+  .c-blue>div{background:var(--blue);}
+  .legend{display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--gray-500);font-weight:600;}
+  .legend b{color:var(--gray-700);font-size:18px;display:block;}
+  .legend-item{display:flex;align-items:center;gap:8px;}
+  .legend-item::before{content:"";width:10px;height:10px;border-radius:3px;}
+  .legend-item.g::before{background:var(--green);}
+  .legend-item.y::before{background:var(--yellow);}
+  .legend-item.p::before{background:#a560e8;}
+
+  /* daily goal ring */
+  .goal-card{display:flex;align-items:center;gap:16px;}
+  .ring{position:relative;width:96px;height:96px;flex-shrink:0;}
+  .ring svg{transform:rotate(-90deg);}
+  .ring .num{
+    position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    font-weight:800;font-size:20px;color:var(--gray-700);
+  }
+  .ring .num small{font-size:10px;color:var(--gray-400);font-weight:700;}
+  .goal-text h4{font-size:15px;font-weight:800;}
+  .goal-text p{font-size:12px;color:var(--gray-500);margin:4px 0 10px;}
+  .btn{
+    display:inline-block;border:none;cursor:pointer;font-weight:800;font-size:13px;
+    border-radius:12px;padding:9px 18px;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:filter .15s;
+  }
+  .btn:hover{filter:brightness(1.05);}
+  .btn-green{background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-dark);}
+  .btn-yellow{background:var(--yellow);color:#fff;box-shadow:0 3px 0 #e0a800;}
+
+  /* ============ LEAGUE ============ */
+  .league-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .league-title{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;}
+  .league-title .medal{font-size:20px;}
+  .league-head span{font-size:12px;color:var(--gray-400);font-weight:700;}
+  .podium{display:flex;justify-content:center;gap:10px;align-items:flex-end;margin:6px 0 16px;}
+  .pod{display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .pod .ava{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15);}
+  .pod .step{width:64px;border-radius:8px 8px 0 0;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(180deg,var(--gray-300),var(--gray-400));}
+  .pod.first .step{height:56px;background:linear-gradient(180deg,var(--gold),#e0a800);width:76px;}
+  .pod.second .step{height:42px;background:linear-gradient(180deg,var(--silver),#8f8f8f);}
+  .pod.third .step{height:32px;background:linear-gradient(180deg,var(--bronze),#a05a1e);}
+  .pod small{font-size:11px;font-weight:700;color:var(--gray-500);}
+  .lb-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:600;color:var(--gray-500);}
+  .lb-row.me{background:#dcf5c0;color:var(--green-dark);}
+  .lb-row .rank{width:22px;font-weight:800;}
+  .lb-row .mini{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;}
+  .lb-row .name{flex:1;}
+  .lb-row .xp{font-weight:800;color:var(--gray-700);}
+  .lb-row.me .xp{color:var(--green-dark);}
+
+  /* ============ WORDS CHART ============ */
+  .words-chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px;}
+  .wcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .wcol .bar-v{width:100%;max-width:34px;background:linear-gradient(180deg,var(--yellow-light),var(--yellow));border-radius:6px 6px 3px 3px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);}
+  .wcol .bar-v.empty{background:var(--gray-200);box-shadow:none;min-height:8px;}
+  .wcol span{font-size:11px;font-weight:700;color:var(--gray-400);}
+
+  /* ============ RIGHT COLUMN ============ */
+  .right-col{display:flex;flex-direction:column;gap:20px;}
+  .next-ach .big-ico{
+    width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--green-light),var(--green));
+    display:grid;place-items:center;font-size:30px;margin:0 auto 10px;box-shadow:0 3px 0 var(--green-dark);
+  }
+  .next-ach{text-align:center;}
+  .next-ach h4{font-size:15px;font-weight:800;}
+  .next-ach p{font-size:12px;color:var(--gray-500);margin:4px 0 12px;}
+  .next-ach .bar{margin-bottom:6px;}
+  .next-ach .bar>div{background:var(--yellow);}
+  .next-ach small{font-size:11px;color:var(--gray-400);font-weight:700;}
+  .friends-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--gray-100);}
+  .friends-row:last-child{border:none;}
+  .friends-row .mini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px;}
+  .friends-row .fname{font-size:13px;font-weight:700;color:var(--gray-700);}
+  .friends-row .fxp{margin-left:auto;font-size:12px;font-weight:800;color:var(--gray-400);}
+
+  .footer-hint{text-align:center;color:var(--gray-400);font-size:12px;font-weight:600;padding:8px 0 24px;}
+  @media(max-width:1100px){.content{grid-template-columns:1fr;}}
+  @media(max-width:720px){
+    .sidebar{width:70px;}
+    .nav-item span,.logo span,.nav-badge{display:none;}
+    .stats-row{grid-template-columns:1fr;}
+    .welcome{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo"><span class="owl">🦉</span><span>duolingo</span></div>
+    <div class="nav-item active"><span class="ico">🏠</span><span>Home</span></div>
+    <div class="nav-item"><span class="ico">👥</span><span>Friends</span></div>
+    <div class="nav-item"><span class="ico">📖</span><span>Dictionary</span></div>
+    <div class="nav-item"><span class="ico">📰</span><span>Updates</span><span class="nav-badge">3</span></div>
+    <div class="nav-item"><span class="ico">🎙️</span><span>Podcasts</span></div>
+    <div class="nav-item"><span class="ico">🛒</span><span>Shop</span></div>
+    <div class="nav-item"><span class="ico">🏆</span><span>Quests</span></div>
+    <div class="nav-item"><span class="ico">✏️</span><span>Study Groups</span></div>
+    <div class="nav-item"><span class="ico">💬</span><span>Forum</span></div>
+    <div class="nav-item"><span class="ico">📅</span><span>Events</span></div>
+  </aside>
+
+  <div class="main">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand"><div class="duo"></div></div>
+      <div class="welcome">
+        <h2>Welcome back Brandon!</h2>
+        <p>You have completed 85% of your daily goal</p>
+      </div>
+      <div class="course-select">
+        <span class="flag"><span style="background:#c60b1e"></span><span style="background:#ffc400"></span><span style="background:#c60b1e"></span></span>
+        Español ▾
+      </div>
+      <div class="profile-chip">
+        <div class="xp-pill">⚡ 2,611 XP</div>
+        <div class="avatar">B</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- LEFT -->
+      <div class="left-col">
+
+        <div class="stats-row">
+          <!-- COURSE PROGRESS -->
+          <div class="card">
+            <div class="card-title"><span class="dot"></span>Course Progress</div>
+            <div class="progress-row">
+              <div class="progress-icon" style="background:#fff3d6;">🇪🇸</div>
+              <div class="progress-body">
+                <div class="progress-label"><span>Checkpoint Progress</span><small>87%</small></div>
+                <div class="bar c-yellow"><div style="width:87%"></div></div>
+              </div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-icon" style="background:#dcf5c0;">⭐</div>
+              <div class="progress-body">
+                <div class="progress-label"><span>Level Progress</span><small>65%</small></div>
+                <div class="bar c-green"><div style="width:65%"></div></div>
+              </div>
+            </div>
+            <div class="progress-row" style="margin-bottom:6px;">
+              <div class="progress-icon" style="background:#ead9fb;">📚</div>
+              <div class="progress-body">
+                <div class="progress-label"><span>Lesson Progress</span><small>72%</small></div>
+                <div class="bar c-purple"><div style="width:72%"></div></div>
+              </div>
+            </div>
+            <div class="legend">
+              <div class="legend-item g"><div><b>87%</b>Course</div></div>
+              <div class="legend-item y"><div><b>65%</b>Level</div></div>
+              <div class="legend-item p"><div><b>72%</b>Lessons</div></div>
+            </div>
+          </div>
+
+          <!-- DAILY GOAL -->
+          <div class="card">
+            <div class="card-title"><span class="dot"></span>Daily Goal</div>
+            <div class="goal-card">
+              <div class="ring">
+                <svg width="96" height="96" viewBox="0 0 96 96">
+                  <circle cx="48" cy="48" r="40" fill="none" stroke="#f0f0f0" stroke-width="10"/>
+                  <circle cx="48" cy="48" r="40" fill="none" stroke="#ffc800" stroke-width="10"
+                          stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="37.7"/>
+                </svg>
+                <div class="num">85%<small>17/20 XP</small></div>
+              </div>
+              <div class="goal-text">
+                <h4>Almost there!</h4>
+                <p>3 XP left to reach your daily goal.</p>
+                <button class="btn btn-green">Continue →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <!-- LEAGUE -->
+          <div class="card">
+            <div class="league-head">
+              <div class="league-title"><span class="medal">🥈</span>Silver League</div>
+              <span>Top 10 advance</span>
+            </div>
+            <div class="podium">
+              <div class="pod second">
+                <div class="ava" style="background:#a560e8">J</div>
+                <div class="step">2</div><small>Jacob</small>
+              </div>
+              <div class="pod first">
+                <div class="ava" style="background:#ff9600">S</div>
+                <div class="step">1</div><small>Sara</small>
+              </div>
+              <div class="pod third">
+                <div class="ava" style="background:#1cb0f6">M</div>
+                <div class="step">3</div><small>Mia</small>
+              </div>
+            </div>
+            <div class="lb-row"><span class="rank">4</span><div class="mini" style="background:#ff4b4b">C</div><span class="name">Chen Wei</span><span class="xp">280 XP</span></div>
+            <div class="lb-row"><span class="rank">5</span><div class="mini" style="background:#2e7dff">Z</div><span class="name">Zara Lopez</span><span class="xp">265 XP</span></div>
+            <div class="lb-row"><span class="rank">6</span><div class="mini" style="background:#a560e8">M</div><span class="name">Max Petrović</span><span class="xp">240 XP</span></div>
+            <div class="lb-row"><span class="rank">7</span><div class="mini" style="background:#ff9600">E</div><span class="name">Emma Stone</span><span class="xp">225 XP</span></div>
+            <div class="lb-row me"><span class="rank">8</span><div class="mini" style="background:#58cc02">B</div><span class="name">Brandon West (You)</span><span class="xp">211 XP</span></div>
+            <div class="lb-row"><span class="rank">9</span><div class="mini" style="background:#1cb0f6">N</div><span class="name">Nina Kowalski</span><span class="xp">190 XP</span></div>
+            <div class="lb-row"><span class="rank">10</span><div class="mini" style="background:#ff4b4b">D</div><span class="name">David Smith</span><span class="xp">175 XP</span></div>
+          </div>
+
+          <!-- NEXT ACHIEVEMENT -->
+          <div class="card next-ach">
+            <div class="card-title" style="justify-content:center;"><span class="dot"></span>Next Achievement</div>
+            <div class="big-ico">🏆</div>
+            <h4>Sharpshooter</h4>
+            <p>Reach a 30 day streak</p>
+            <div class="bar"><div style="width:85%"></div></div>
+            <small>17 / 20 days</small>
+            <div style="margin-top:14px;"><button class="btn btn-yellow">Keep Going 🔥</button></div>
+          </div>
+        </div>
+
+        <!-- WORDS LEARNED -->
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>Words Learned <small style="margin-left:auto;color:var(--gray-400);font-weight:600;">this month · 128 words</small></div>
+          <div class="words-chart">
+            <div class="wcol"><div class="bar-v" style="height:18px"></div><span>Mon</span></div>
+            <div class="wcol"><div class="bar-v" style="height:46px"></div><span>Tue</span></div>
+            <div class="wcol"><div class="bar-v" style="height:75px"></div><span>Wed</span></div>
+            <div class="wcol"><div class="bar-v" style="height:52px"></div><span>Thu</span></div>
+            <div class="wcol"><div class="bar-v" style="height:100px"></div><span>Fri</span></div>
+            <div class="wcol"><div class="bar-v" style="height:60px"></div><span>Sat</span></div>
+            <div class="wcol"><div class="bar-v" style="height:34px"></div><span>Sun</span></div>
+            <div class="wcol"><div class="bar-v empty" style="height:22px"></div><span>Mon</span></div>
+            <div class="wcol"><div class="bar-v" style="height:82px"></div><span>Tue</span></div>
+            <div class="wcol"><div class="bar-v" style="height:70px"></div><span>Wed</span></div>
+            <div class="wcol"><div class="bar-v" style="height:95px"></div><span>Thu</span></div>
+            <div class="wcol"><div class="bar-v" style="height:88px"></div><span>Fri</span></div>
+            <div class="wcol"><div class="bar-v" style="height:104px"></div><span>Sat</span></div>
+            <div class="wcol"><div class="bar-v" style="height:120px"></div><span>Sun</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="right-col">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span>Friends <small style="margin-left:auto;color:var(--gray-400);font-weight:600;">online</small></div>
+          <div class="friends-row"><div class="mini" style="background:#2e7dff">A</div><div><div class="fname">Anna Kubi</div></div><span class="fxp">145 XP 🔥</span></div>
+          <div class="friends-row"><div class="mini" style="background:#ff9600">C</div><div><div class="fname">Casey Carter</div></div><span class="fxp">132 XP</span></div>
+          <div class="friends-row"><div class="mini" style="background:#a560e8">D</div><div><div class="fname">Diana Dias</div></div><span class="fxp">128 XP</span></div>
+          <div class="friends-row"><div class="mini" style="background:#ff4b4b">M</div><div><div class="fname">Mike Franco</div></div><span class="fxp">115 XP</span></div>
+          <div class="friends-row"><div class="mini" style="background:#1cb0f6">P</div><div><div class="fname">Peter Easton</div></div><span class="fxp">98 XP</span></div>
+          <div class="friends-row"><div class="mini" style="background:#58cc02">S</div><div><div class="fname">Sara Bergen</div></div><span class="fxp">87 XP</span></div>
+        </div>
+        <div class="card" style="text-align:center;background:linear-gradient(135deg,#dcf5c0,#fff);">
+          <div style="font-size:34px;">🦉</div>
+          <h4 style="font-weight:800;margin:6px 0 4px;">Practice Hub</h4>
+          <p style="font-size:12px;color:var(--gray-500);margin-bottom:12px;">Review your mistakes to level up faster.</p>
+          <button class="btn btn-green">Practice Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-hint">HTML + CSS clone · không cần thư viện ngoài</div>
+  </div>
+</div>
+</body>
+</html>

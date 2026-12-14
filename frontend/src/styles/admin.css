@@ -62,6 +62,7 @@
 .admin-account-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-admin-accent-50); color: var(--color-admin-accent-600); font-weight: 700; }
 .admin-icon-button { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--color-study-border); background: var(--admin-card); color: var(--admin-muted); cursor: pointer; }
 .admin-content { flex: 1; width: 100%; min-width: 0; max-width: 1536px; margin: 0 auto; padding: 36px 24px 24px; }
+.admin-content.admin-content-wide { max-width: none; }
 .admin-footer { padding: 12px 30px; color: var(--admin-muted); font-size: 11px; }
 .admin-panel { background: var(--admin-card); border: 1px solid var(--color-study-border); border-radius: 16px; box-shadow: var(--admin-shadow); min-width: 0; overflow: hidden; }
 .admin-theme .data-table { background: var(--admin-card); }
@@ -351,3 +352,5 @@
 }
 .admin-theme .filter-bar-labeled button { min-height: 40px; }
 .admin-report-toolbar .filter-bar-labeled .filter-field { flex: 0 1 auto; }
+
+.admin-theme .settings-search { padding: 0; border: 0; background: transparent; }

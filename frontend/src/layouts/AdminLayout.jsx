@@ -24,7 +24,7 @@ const subscribeViewport = callback => {
   media.addEventListener("change", callback);
   return () => media.removeEventListener("change", callback);
 };
-export default function AdminLayout({ children }) {
+export default function AdminLayout({ children, fullWidth = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
@@ -80,7 +80,7 @@ export default function AdminLayout({ children }) {
     </aside>
     <div className="admin-workspace">
       <header className="admin-topbar"><div className="admin-header-start"><button ref={menuButton} type="button" onClick={toggleNavigation} className="admin-icon-button admin-menu-toggle" aria-label={tabletOpen && !wide ? "Đóng điều hướng" : "Thu gọn hoặc mở điều hướng"} aria-controls="admin-navigation" aria-expanded={wide ? !collapsed : tabletOpen}>{tabletOpen && !wide ? <X size={20} /> : collapsed || !wide ? <Menu size={20} /> : <PanelLeftClose size={20} />}</button><div><p>Quản trị hệ thống</p><h1 className="admin-route-title">{current?.name || "Anhlingo"}</h1></div></div><div className="admin-account"><button type="button" onClick={toggleTheme} className="admin-icon-button" aria-label={isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button><div className="admin-account-avatar" aria-hidden="true">{user?.username?.[0]?.toUpperCase() || "A"}</div><div><strong>{user?.username || "Quản trị viên"}</strong><p>Quản trị viên</p></div></div></header>
-      <main id="admin-main" tabIndex={-1} className="admin-content">{children}</main>
+      <main id="admin-main" tabIndex={-1} className={fullWidth ? "admin-content admin-content-wide" : "admin-content"}>{children}</main>
       <footer className="admin-footer">© {new Date().getFullYear()} Anhlingo</footer>
     </div>
   </div>;

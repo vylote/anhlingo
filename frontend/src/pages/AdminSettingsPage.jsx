@@ -296,13 +296,22 @@ export default function AdminSettingsPage() {
       })}
               </div>;
   }
-  return <AdminLayout>
-      <div className="flex flex-col gap-4 pb-16 w-full">
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
-
-
-
+  return <AdminLayout fullWidth>
+      <div className="grid items-start gap-4 pb-16 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <nav aria-label="Nhóm cấu hình" className="admin-panel flex gap-1 overflow-x-auto p-2 lg:sticky lg:top-24 lg:flex-col lg:overflow-visible">
+          {[["ALL", { title: "Tất cả", icon: SlidersHorizontal }], ...Object.entries(GROUP_META)].map(([key, { title, icon: Icon }]) =>
+            <button key={key} type="button" aria-pressed={activeTab === key} onClick={() => setActiveTab(key)}
+              className={`flex shrink-0 items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-sm ${activeTab === key
+                ? "border-admin-accent-500/30 bg-admin-accent-500/10 font-semibold text-admin-accent-800 dark:text-admin-accent-300"
+                : "border-transparent text-gray-700 hover:bg-study-hover dark:text-gray-300"}`}>
+              <Icon size={16} aria-hidden="true" />
+              {title}
+            </button>
+          )}
+        </nav>
+        <div className="min-w-0 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterBar className="settings-search min-w-0 flex-1 basis-64" search={{ label: "Tên cấu hình", placeholder: "Tìm cấu hình…", value: settingsSearch, onChange: setSettingsSearch }} />
           <div className="flex items-center gap-2.5 flex-wrap">
             <button type="button" onClick={() => {
             setLoading(true);
@@ -330,11 +339,6 @@ export default function AdminSettingsPage() {
         </div>
 
 
-        <FilterBar labeled search={{ label: "Tên cấu hình", placeholder: "Tìm cấu hình…", value: settingsSearch, onChange: setSettingsSearch }} />
-        <nav aria-label="Nhóm cấu hình" className="admin-choice-strip">
-          <button type="button" aria-pressed={activeTab === "ALL"} onClick={() => setActiveTab("ALL")}>Tất cả</button>
-          {Object.entries(GROUP_META).map(([key, meta]) => <button key={key} type="button" aria-pressed={activeTab === key} onClick={() => setActiveTab(key)}>{meta.title}</button>)}
-        </nav>
         {(activeTab === "ALL" || activeTab === "XP") && <button type="button" onClick={() => setShowXpRules(true)}
           className="inline-flex w-fit items-center gap-2 rounded-lg border border-study-border px-3 py-2 text-sm hover:bg-study-hover">
           <Info size={16} aria-hidden="true" /> Quy tắc tính điểm
@@ -350,6 +354,7 @@ export default function AdminSettingsPage() {
           <button type="button" className="mt-4 rounded-lg border border-study-border px-3 py-2" onClick={() => setShowXpRules(false)}>Đóng</button>
         </ModalDialog>}
         <div className="space-y-4">{_resolveValue()}</div>
+        </div>
 
         {showResetModal && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
             <div className="w-full max-w-md rounded-3xl bg-study-surface admin-field-surface border border-study-border p-6 shadow-2xl flex flex-col gap-4">
