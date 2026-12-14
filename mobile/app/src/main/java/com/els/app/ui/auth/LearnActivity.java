@@ -1,10 +1,13 @@
 package com.els.app.ui.auth;
 
+import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateDecelerateInterpolator;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -13,6 +16,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -26,6 +30,7 @@ import com.els.app.network.ApiCallback;
 import com.els.app.network.RetrofitClient;
 import com.els.app.util.Labels;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
@@ -36,6 +41,7 @@ import java.util.Locale;
  * Lộ trình học: GET /learning-path.
  * Thứ tự, trạng thái mở khóa và ngưỡng đều do backend quyết định (không tự áp 60/70/80%).
  * needsGoal = true -> chọn mục tiêu qua PUT /learning-path/goal rồi tải lại (không đặt lại tier).
+ * Giao diện: đường học zigzag giống web (nút tròn xanh/xám, bong bóng BẮT ĐẦU ở chủ đề hiện tại).
  */
 public class LearnActivity extends AppCompatActivity {
 
@@ -58,6 +64,7 @@ public class LearnActivity extends AppCompatActivity {
     private int loadToken = 0;               // bỏ qua response cũ
     private Double unlockThreshold = null;    // lấy từ API
     private AlertDialog goalDialog;           // tránh mở chồng dialog mỗi lần onResume
+    private boolean didInitialScroll = false; // chỉ cuộn tới chủ đề hiện tại ở lần tải đầu
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,6 +109,7 @@ public class LearnActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        bottomNav.getMenu().findItem(R.id.nav_learn).setChecked(true);
         loadPath(); // tải lại mỗi lần quay về để cập nhật Mastery sau khi học xong
     }
 
@@ -152,6 +160,7 @@ public class LearnActivity extends AppCompatActivity {
                     tvEmpty.setVisibility(View.VISIBLE);
                 } else {
                     tvEmpty.setVisibility(View.GONE);
+                    scrollToCurrentOnce();
                 }
             }
 
@@ -166,6 +175,25 @@ public class LearnActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    /** Lần tải đầu: cuộn tới chủ đề hiện tại (giống nút "về chủ đề hiện tại" của web). */
+    private void scrollToCurrentOnce() {
+        if (didInitialScroll) return;
+        didInitialScroll = true;
+        int cur = -1;
+        for (int i = 0; i < topics.size(); i++) {
+            if (topics.get(i).isCurrent()) {
+                cur = i;
+                break;
+            }
+        }
+        if (cur > 0) {
+            final int target = cur;
+            final int offset = (int) (120 * getResources().getDisplayMetrics().density);
+            rvPath.post(() -> ((LinearLayoutManager) rvPath.getLayoutManager())
+                    .scrollToPositionWithOffset(target, offset));
+        }
     }
 
     // ---------- Chọn mục tiêu học ----------
@@ -208,25 +236,33 @@ public class LearnActivity extends AppCompatActivity {
             return;
         }
 
-        String[] options = {"Học bài (Quiz + Phát âm)", "Ôn flashcard", "Làm đề thi chủ đề"};
-        new AlertDialog.Builder(this)
-                .setTitle(topic.getTitle())
-                .setItems(options, (dialog, which) -> {
-                    Intent intent;
-                    if (which == 0) {
-                        intent = new Intent(this, TopicLessonActivity.class);
-                        intent.putExtra(TopicLessonActivity.EXTRA_TOPIC_ID, topic.getId());
-                        intent.putExtra(TopicLessonActivity.EXTRA_TOPIC_TITLE, topic.getTitle());
-                    } else if (which == 1) {
-                        intent = new Intent(this, VocabularyActivity.class);
-                        intent.putExtra(VocabularyActivity.EXTRA_TOPIC_ID, topic.getId());
-                    } else {
-                        intent = new Intent(this, ExamListActivity.class);
-                        intent.putExtra(ExamListActivity.EXTRA_TOPIC_ID, topic.getId());
-                    }
-                    startActivity(intent);
-                })
-                .show();
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        dialog.setContentView(R.layout.dialog_topic_mode);
+        ((TextView) dialog.findViewById(R.id.tvSheetTitle)).setText(topic.getTitle());
+
+        dialog.findViewById(R.id.optionLesson).setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent i = new Intent(this, TopicLessonActivity.class);
+            i.putExtra(TopicLessonActivity.EXTRA_TOPIC_ID, topic.getId());
+            i.putExtra(TopicLessonActivity.EXTRA_TOPIC_TITLE, topic.getTitle());
+            startActivity(i);
+        });
+
+        dialog.findViewById(R.id.optionFlashcard).setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent i = new Intent(this, VocabularyActivity.class);
+            i.putExtra(VocabularyActivity.EXTRA_TOPIC_ID, topic.getId());
+            startActivity(i);
+        });
+
+        dialog.findViewById(R.id.optionExam).setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent i = new Intent(this, ExamListActivity.class);
+            i.putExtra(ExamListActivity.EXTRA_TOPIC_ID, topic.getId());
+            startActivity(i);
+        });
+
+        dialog.show();
     }
 
     private void setupBottomNav() {
@@ -255,13 +291,16 @@ public class LearnActivity extends AppCompatActivity {
     }
 
     // =====================================================================
-    // Adapter
+    // Adapter: đường học zigzag
     // =====================================================================
     private static class PathAdapter extends RecyclerView.Adapter<PathAdapter.VH> {
 
         interface Listener {
             void onClick(ApiModels.PathTopic topic);
         }
+
+        /** Biên độ lệch ngang tối đa (dp), giống HTML: 44.88 và 70. */
+        private static final float AMPLITUDE_DP = 70f;
 
         private final List<ApiModels.PathTopic> data;
         private final Listener listener;
@@ -275,29 +314,66 @@ public class LearnActivity extends AppCompatActivity {
         @Override
         public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             View v = LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.item_topic_path, parent, false);
+                    .inflate(R.layout.item_path_node, parent, false);
             return new VH(v);
         }
 
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             ApiModels.PathTopic t = data.get(position);
-            h.tvTitle.setText((position + 1) + ". " + t.getTitle());
-            h.tvMeta.setText(Labels.difficulty(t.getDifficulty())
-                    + " · Thành thạo " + t.masteryInt() + "%"
-                    + " · " + t.getMasteredWords() + "/" + t.getTotalWords() + " từ");
-            h.progress.setProgress(t.masteryInt());
+            float density = h.itemView.getResources().getDisplayMetrics().density;
 
-            // Chủ đề đang mở khóa (đạt ngưỡng mở bài) khác với thành thạo 100%
-            String status;
-            if (!t.isUnlocked()) status = "🔒";
-            else if (t.masteryInt() >= 100) status = "✅";
-            else if (t.isCurrent()) status = "▶";
-            else status = "›";
-            h.tvStatus.setText(status);
+            // Lệch ngang theo đường sin: -45, -70, -45, 0, 45, 70, 45, 0, ...
+            float offsetDp = (float) (-AMPLITUDE_DP * Math.sin((position + 1) * Math.PI / 4));
+            h.column.setTranslationX(offsetDp * density);
 
-            h.itemView.setAlpha(t.isUnlocked() ? 1f : 0.5f);
-            h.itemView.setOnClickListener(v -> listener.onClick(t));
+            boolean locked = !t.isUnlocked();
+            boolean done = !locked && t.masteryInt() >= 100;
+            boolean current = !locked && t.isCurrent();
+
+            // Màu và biểu tượng theo trạng thái (do backend quyết định, app không tự áp ngưỡng)
+            if (locked) {
+                h.tvNodeIcon.setBackgroundResource(R.drawable.bg_path_node_locked);
+                h.tvNodeIcon.setImageResource(R.drawable.ic_lock);
+            } else if (current) {
+                h.tvNodeIcon.setBackgroundResource(R.drawable.bg_path_node_current);
+                h.tvNodeIcon.setImageResource(R.drawable.ic_play);
+            } else {
+                h.tvNodeIcon.setBackgroundResource(R.drawable.bg_path_node_done);
+                h.tvNodeIcon.setImageResource(R.drawable.ic_star);
+            }
+            h.tvCheck.setVisibility(done ? View.VISIBLE : View.GONE);
+
+            // Bong bóng "BẮT ĐẦU" nhún nhẹ ở chủ đề hiện tại
+            h.stopBob();
+            if (current) {
+                h.layoutTooltip.setVisibility(View.VISIBLE);
+                h.startBob(density);
+            } else {
+                h.layoutTooltip.setVisibility(View.GONE);
+            }
+
+            h.tvTitle.setText(t.getTitle());
+            h.tvTitle.setTextColor(ContextCompat.getColor(h.itemView.getContext(),
+                    locked ? R.color.els_text_muted : R.color.els_text_primary));
+
+            if (locked) {
+                h.tvMeta.setText("Chưa mở khóa");
+            } else {
+                h.tvMeta.setText("Thành thạo " + t.masteryInt() + "% · "
+                        + t.getMasteredWords() + "/" + t.getTotalWords() + " từ");
+            }
+
+            String status = locked ? "chưa mở khóa" : done ? "đã thành thạo"
+                                                      : current ? "đang học" : "đã mở";
+            h.column.setContentDescription(t.getTitle() + ", " + status);
+            h.column.setOnClickListener(v -> listener.onClick(t));
+        }
+
+        @Override
+        public void onViewRecycled(@NonNull VH h) {
+            h.stopBob();
+            super.onViewRecycled(h);
         }
 
         @Override
@@ -306,17 +382,39 @@ public class LearnActivity extends AppCompatActivity {
         }
 
         static class VH extends RecyclerView.ViewHolder {
+            final View column;
+            final View layoutTooltip;
+            final ImageView tvNodeIcon;
+            final View tvCheck;
             final TextView tvTitle;
             final TextView tvMeta;
-            final TextView tvStatus;
-            final ProgressBar progress;
+            private ObjectAnimator bob;
 
             VH(@NonNull View itemView) {
                 super(itemView);
+                column = itemView.findViewById(R.id.column);
+                layoutTooltip = itemView.findViewById(R.id.layoutTooltip);
+                tvNodeIcon = itemView.findViewById(R.id.tvNodeIcon);
+                tvCheck = itemView.findViewById(R.id.tvCheck);
                 tvTitle = itemView.findViewById(R.id.tvTopicTitle);
                 tvMeta = itemView.findViewById(R.id.tvTopicMeta);
-                tvStatus = itemView.findViewById(R.id.tvTopicStatus);
-                progress = itemView.findViewById(R.id.progressTopic);
+            }
+
+            void startBob(float density) {
+                bob = ObjectAnimator.ofFloat(layoutTooltip, View.TRANSLATION_Y, 0f, -6f * density);
+                bob.setDuration(800);
+                bob.setRepeatMode(ObjectAnimator.REVERSE);
+                bob.setRepeatCount(ObjectAnimator.INFINITE);
+                bob.setInterpolator(new AccelerateDecelerateInterpolator());
+                bob.start();
+            }
+
+            void stopBob() {
+                if (bob != null) {
+                    bob.cancel();
+                    bob = null;
+                }
+                layoutTooltip.setTranslationY(0f);
             }
         }
     }

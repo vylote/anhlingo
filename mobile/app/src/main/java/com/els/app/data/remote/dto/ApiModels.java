@@ -160,6 +160,18 @@ public class ApiModels {
         @SerializedName("part_of_speech") private String partOfSpeech;
         @SerializedName("meaning_vi") private String meaningVi;
         @SerializedName("isExternal") private boolean external;
+        private double rank;
+        /** Các nghĩa khớp theo từ khóa (backend chỉ trả khi có). */
+        private java.util.List<DictSense> senses;
+    }
+
+    /** Một nghĩa của từ: loại từ, nghĩa tiếng Việt, chủ đề (nếu có). */
+    @Data
+    public static class DictSense {
+        private String pos;
+        @SerializedName("meaning_vi") private String meaningVi;
+        @SerializedName("topic_id") private Long topicId;
+        @SerializedName("topic_title") private String topicTitle;
     }
 
     @Data

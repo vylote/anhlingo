@@ -72,7 +72,7 @@ public class TopicPickerActivity extends AppCompatActivity {
         if (mode == null) mode = MODE_EXAM;
 
         ((TextView) findViewById(R.id.tvTitle)).setText(
-                MODE_REVIEW.equals(mode) ? "Chọn bộ từ để ôn tập" : "Chọn chủ đề đề thi");
+                MODE_REVIEW.equals(mode) ? "Chọn chủ đề để luyện từ" : "Chọn chủ đề đề thi");
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         progressLoading = findViewById(R.id.progressLoading);
         tvEmpty = findViewById(R.id.tvEmpty);
@@ -140,11 +140,6 @@ public class TopicPickerActivity extends AppCompatActivity {
         String q = fold(edtSearch.getText().toString().trim());
         List<RowAdapter.Row> rows = new ArrayList<>();
 
-        if (MODE_REVIEW.equals(mode) && q.isEmpty()) {
-            // Giống nút "Ngẫu nhiên" của web: bộ từ ôn tập hằng ngày
-            rows.add(new RowAdapter.Row("🎲 Ôn tập hằng ngày (ngẫu nhiên)",
-                    "Hệ thống chọn bộ từ phù hợp cho hôm nay", "", null));
-        }
         for (ApiModels.TopicDto t : allTopics) {
             if (q.isEmpty() || fold(t.getTitle()).contains(q) || fold(t.getDescription()).contains(q)) {
                 rows.add(new RowAdapter.Row(t.getTitle(), t.getDescription(), "›", t));

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="path_done">#58CC02</color>
+    <color name="path_done_shadow">#46A302</color>
+    <color name="path_current">#1CB0F6</color>
+    <color name="path_current_shadow">#1899D6</color>
+    <color name="path_locked">#3F4E54</color>
+    <color name="path_locked_shadow">#2F3A3F</color>
+    <color name="path_bubble_bg">#FFFFFF</color>
+    <color name="path_bubble_stroke">#E5E5E5</color>
+    <color name="path_bubble_text">#4B4B4B</color>
+</resources>

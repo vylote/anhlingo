@@ -1,7 +1,6 @@
 package com.els.app.ui.auth;
 
 
-import com.els.app.util.UiColors;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -181,12 +180,12 @@ public class ProgressActivity extends AppCompatActivity {
 
                         // Số chủ đề đạt từ 60%
                         tvStatLessons.setText(
-                                (lp.getUnlockThreshold() == null ? "—" : passed + "/" + total) + "\nChủ đề đạt"
+                                (lp.getUnlockThreshold() == null ? "—" : passed + "/" + total)
                         );
 
                         // Hiển thị trình độ hiện tại
                         tvStatTime.setText(
-                                Labels.difficulty(lp.getTier()) + "\nTrình độ"
+                                Labels.difficulty(lp.getTier())
                         );
 
                         // Tiến độ từ vựng
@@ -233,7 +232,7 @@ public class ProgressActivity extends AppCompatActivity {
                         }
 
                         tvStatStreak.setText(
-                                streak.getCurrentStreak() + "\nNgày streak"
+                                String.valueOf(streak.getCurrentStreak())
                         );
                     }
 
@@ -274,7 +273,7 @@ public class ProgressActivity extends AppCompatActivity {
                             if (bar != null) {
                                 bar.getLayoutParams().height =
                                         (int) (16 * density);
-                                bar.setBackgroundColor(UiColors.c(0xFFC7D2FE));
+                                bar.setBackgroundResource(R.drawable.bg_bar_off);
                                 bar.requestLayout();
                             }
                         }
@@ -306,10 +305,10 @@ public class ProgressActivity extends AppCompatActivity {
                                     (completed ? 80 : 16) * density
                             );
 
-                            bar.setBackgroundColor(
+                            bar.setBackgroundResource(
                                     completed
-                                            ? UiColors.c(0xFF4F46E5)
-                                            : UiColors.c(0xFFC7D2FE)
+                                            ? R.drawable.bg_bar_on
+                                            : R.drawable.bg_bar_off
                             );
 
                             bar.requestLayout();
@@ -370,6 +369,7 @@ public class ProgressActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        bottomNav.getMenu().findItem(R.id.nav_progress).setChecked(true);
         bindData();
     }
 
