@@ -188,7 +188,7 @@ export default function AdminSettingsPage() {
                 Không tìm thấy thông số nào trong nhóm này.
               </div>;
     }
-    return <div className="flex flex-col gap-4">
+    return <div className={`flex min-h-0 flex-col gap-4 ${activeTab === "ALL" ? "" : "h-full"}`}>
                 {Object.entries(groupedList).map(([grpKey, items]) => {
         const meta = GROUP_META[grpKey] || {
           title: grpKey,
@@ -196,9 +196,9 @@ export default function AdminSettingsPage() {
           icon: SlidersHorizontal,
         };
         const GroupIcon = meta.icon;
-        return <div key={grpKey} className={`${ADMIN_SECTION_CLASS} p-3 sm:p-4 rounded-2xl bg-study-surface admin-card-surface border border-study-border flex flex-col gap-3`}>
+        return <div key={grpKey} className={`${ADMIN_SECTION_CLASS} p-3 sm:p-4 rounded-2xl bg-study-surface admin-card-surface border border-study-border flex min-h-0 flex-col gap-3 ${activeTab === "ALL" ? "" : "max-h-full"}`}>
 
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-study-muted border-study-border/60">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between shrink-0 gap-2 pb-2 border-b border-study-muted border-study-border/60">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-xl bg-admin-accent-500/15 text-admin-accent-700 dark:text-admin-accent-400 flex items-center justify-center font-semibold shrink-0">
                             <GroupIcon aria-hidden="true" className="w-4 h-4" />
@@ -215,6 +215,8 @@ export default function AdminSettingsPage() {
                       </div>
 
 
+                      <div className={`flex flex-col gap-3 ${activeTab !== "ALL" ? "admin-settings-scroll" : ""}`}
+                        role="region" aria-label={`Thông số ${meta.title}`} tabIndex={activeTab !== "ALL" ? 0 : undefined}>
                       {grpKey === "LEARNING" && <div className="p-3 rounded-xl bg-study-sidebar admin-field-surface border border-study-border flex flex-col gap-2.5">
                           <div className="flex items-center justify-between text-xs font-semibold">
                             <span className="text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
@@ -292,13 +294,14 @@ export default function AdminSettingsPage() {
             })}
                         </section>)}
                       </div>
+                      </div>
                     </div>;
       })}
               </div>;
   }
-  return <AdminLayout fullWidth>
-      <div className="grid items-start gap-4 pb-16 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <nav aria-label="Nhóm cấu hình" className="admin-panel flex gap-1 overflow-x-auto p-2 lg:sticky lg:top-24 lg:flex-col lg:overflow-visible">
+  return <AdminLayout fullWidth contained>
+      <div className="admin-settings-layout grid min-h-0 gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <nav aria-label="Nhóm cấu hình" className="admin-panel flex gap-1 overflow-x-auto p-2 lg:max-h-full lg:self-start lg:flex-col lg:overflow-y-auto">
           {[["ALL", { title: "Tất cả", icon: SlidersHorizontal }], ...Object.entries(GROUP_META)].map(([key, { title, icon: Icon }]) =>
             <button key={key} type="button" aria-pressed={activeTab === key} onClick={() => setActiveTab(key)}
               className={`flex shrink-0 items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-sm ${activeTab === key
@@ -309,8 +312,8 @@ export default function AdminSettingsPage() {
             </button>
           )}
         </nav>
-        <div className="min-w-0 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-h-0 min-w-0 flex-col gap-4">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <FilterBar className="settings-search min-w-0 flex-1 basis-64" search={{ label: "Tên cấu hình", placeholder: "Tìm cấu hình…", value: settingsSearch, onChange: setSettingsSearch }} />
           <div className="flex items-center gap-2.5 flex-wrap">
             <button type="button" onClick={() => {
@@ -353,7 +356,11 @@ export default function AdminSettingsPage() {
           </ul>
           <button type="button" className="mt-4 rounded-lg border border-study-border px-3 py-2" onClick={() => setShowXpRules(false)}>Đóng</button>
         </ModalDialog>}
-        <div className="space-y-4">{_resolveValue()}</div>
+        <div className={activeTab === "ALL" ? "admin-settings-scroll" : "min-h-0 flex-1"}
+          role={activeTab === "ALL" ? "region" : undefined} aria-label={activeTab === "ALL" ? "Tất cả cấu hình" : undefined}
+          tabIndex={activeTab === "ALL" ? 0 : undefined} key={activeTab}>
+          {_resolveValue()}
+        </div>
         </div>
 
         {showResetModal && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">

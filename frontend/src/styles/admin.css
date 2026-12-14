@@ -354,3 +354,14 @@
 .admin-report-toolbar .filter-bar-labeled .filter-field { flex: 0 1 auto; }
 
 .admin-theme .settings-search { padding: 0; border: 0; background: transparent; }
+
+.admin-settings-scroll { overflow-y: auto; scrollbar-gutter: stable; padding-inline-end: 6px; }
+.admin-settings-scroll:focus-visible { outline: 2px solid var(--color-admin-accent-500); outline-offset: -2px; }
+.admin-workspace-contained { overflow: hidden; scrollbar-gutter: auto; }
+.admin-workspace-contained > :is(.admin-topbar, .admin-footer) { flex-shrink: 0; }
+.admin-workspace-contained > .admin-content { display: flex; min-height: 0; }
+.admin-settings-layout { width: 100%; grid-template-rows: auto minmax(0, 1fr); }
+.admin-settings-scroll { min-height: 0; overscroll-behavior-y: contain; }
+@media (min-width: 1024px) {
+  .admin-settings-layout { grid-template-rows: minmax(0, 1fr); }
+}
