@@ -15,7 +15,8 @@
     "gen:exams": "node src/scripts/gen_exam.js --topics=1-36 --count=10 --duration=15",
     "seed:all": "node src/scripts/seed-all.js",
     "seed:policy": "node src/scripts/run-sql-seed.js",
-    "kafka:worker": "node src/kafka/worker.js"
+    "kafka:worker": "node src/kafka/worker.js",
+    "postinstall": "node src/scripts/patch-kafkajs.cjs"
   },
   "keywords": [],
   "author": "",

@@ -74,8 +74,7 @@ export default function AdminLayout({ children }) {
     <button type="button" className="admin-navigation-backdrop" onClick={() => { setTabletOpen(false); menuButton.current?.focus(); }} aria-label="Đóng điều hướng quản trị" tabIndex={tabletOpen ? 0 : -1} />
     <aside ref={sidebar} id="admin-navigation" className="admin-sidebar" role={tabletOpen && !wide ? "dialog" : undefined} aria-modal={tabletOpen && !wide ? true : undefined} aria-label="Điều hướng quản trị">
       <button type="button" className="admin-sidebar-close admin-icon-button" aria-label="Đóng điều hướng" onClick={() => { setTabletOpen(false); menuButton.current?.focus(); }}><X size={20} /></button>
-      <Link to="/admin/dashboard" className="admin-brand" aria-label="Tổng quan quản trị"><strong>Anhlingo<span>.</span></strong><span>Không gian quản trị</span></Link>
-      <p className="admin-menu-label">Quản lý</p>
+      <Link to="/admin/dashboard" className="admin-brand" aria-label="Tổng quan quản trị"><img src="/assets/icons/mascot.svg" alt="" width={40} height={40} /></Link>
       <nav aria-label="Điều hướng quản trị" className="admin-navigation">{navigation.map(({name,path,icon: Icon}) => <Link key={path} to={path} title={name} aria-label={name} onClick={() => setTabletOpen(false)} aria-current={location.pathname === path ? "page" : undefined} className="admin-nav-link"><Icon size={19} strokeWidth={1.8} aria-hidden="true" /><span>{name}</span></Link>)}</nav>
       <div className="admin-sidebar-bottom"><Link to="/learn" title="Giao diện học viên" aria-label="Giao diện học viên" className="admin-nav-link"><ExternalLink size={18} aria-hidden="true" /><span>Giao diện học viên</span></Link><button type="button" onClick={handleLogout} title="Đăng xuất" aria-label="Đăng xuất" className="admin-nav-link"><LogOut size={18} aria-hidden="true" /><span>Đăng xuất</span></button></div>
     </aside>
