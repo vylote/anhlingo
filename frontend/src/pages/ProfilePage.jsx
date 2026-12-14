@@ -1,11 +1,12 @@
+import ModalDialog from "../components/ModalDialog";
 import { useTheme } from "../context/ThemeContext";
 import ExperiencePanel from "../components/ExperiencePanel";
 import WeeklyLeaderboard from "../components/WeeklyLeaderboard";
 import WeakWords from "../components/WeakWords";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { Award, Clock, ChevronRight, CheckCircle2, Settings, Moon, Sun } from "lucide-react";
+import { Award, Clock, ChevronDown, ChevronRight, Check, CheckCircle2, Settings, Moon, Sun, Pencil } from "lucide-react";
 import api from "../api/api";
 import { fetchStreakStatus, fetchStreakWeek } from "../store/slice/streakSlice";
 import { getLocalDateString } from "../utils/timezone";
@@ -29,6 +30,87 @@ function formatWeekdayLabel(dateStr) {
   const date = new Date(dateStr + "T00:00:00");
   return WEEKDAY_LABELS_VI[date.getDay()];
 }
+const profileBannerUrl = import.meta.env.VITE_PROFILE_BANNER_URL;
+
+const defaultBannerCrop = { x: 50, y: 50, zoom: 100 };
+const bannerControls = [
+  { key: "x", label: "Vị trí ngang", min: 0, max: 100 },
+  { key: "y", label: "Vị trí dọc", min: 0, max: 100 },
+  { key: "zoom", label: "Thu phóng (%)", min: 100, max: 300 },
+];
+
+const clampCrop = (value, min, max) => Math.min(max, Math.max(min, value));
+
+function BannerCropPreview({ url, crop, onChange, aspect }) {
+  const frame = useRef(null);
+  const image = useRef(null);
+  const drag = useRef(null);
+  function begin(event, mode) {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    const bounds = frame.current.getBoundingClientRect();
+    drag.current = { mode, crop, x: event.clientX, y: event.clientY, bounds };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function move(event) {
+    if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    const { mode, crop: start, x, y, bounds } = drag.current;
+    const dx = event.clientX - x;
+    const dy = event.clientY - y;
+    if (mode === "zoom") {
+      onChange({ ...start, zoom: clampCrop(start.zoom + (dx + dy) * 200 / bounds.width, 100, 300) });
+      return;
+    }
+    const { naturalWidth, naturalHeight } = image.current;
+    if (!naturalWidth || !naturalHeight) return;
+    const scale = Math.max(bounds.width / naturalWidth, bounds.height / naturalHeight) * start.zoom / 100;
+    const excessX = naturalWidth * scale - bounds.width;
+    const excessY = naturalHeight * scale - bounds.height;
+    onChange({
+      ...start,
+      x: excessX > 0 ? clampCrop(start.x - 100 * dx / excessX, 0, 100) : start.x,
+      y: excessY > 0 ? clampCrop(start.y - 100 * dy / excessY, 0, 100) : start.y,
+    });
+  }
+
+  return <div ref={frame} style={{ aspectRatio: aspect }} className="relative overflow-hidden rounded-xl bg-study-muted">
+    <img ref={image} src={url} alt="" draggable={false} className="pointer-events-none size-full object-cover"
+      style={{ objectPosition: `${crop.x}% ${crop.y}%`, transformOrigin: `${crop.x}% ${crop.y}%`, transform: `scale(${crop.zoom / 100})` }} />
+    <button type="button" aria-label="Di chuyển ảnh bằng phím mũi tên"
+      className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:-outline-offset-4"
+      onPointerDown={event => begin(event, "pan")} onPointerMove={move} onLostPointerCapture={() => { drag.current = null; }}
+      onKeyDown={event => {
+        const offsets = { ArrowLeft: [4, 0], ArrowRight: [-4, 0], ArrowUp: [0, 4], ArrowDown: [0, -4] };
+        const offset = offsets[event.key];
+        if (!offset) return;
+        event.preventDefault();
+        onChange({ ...crop, x: clampCrop(crop.x + offset[0], 0, 100), y: clampCrop(crop.y + offset[1], 0, 100) });
+      }} />
+    <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 border-2 border-white/70" aria-hidden="true">
+      {Array.from({ length: 9 }, (_, index) => <span key={index} className="border border-white/30" />)}
+    </div>
+    <button type="button" aria-label="Thu phóng bằng phím cộng hoặc trừ" title="Kéo góc để thu phóng"
+      className="absolute bottom-1 right-1 size-7 touch-none cursor-nwse-resize rounded border-2 border-gray-900 bg-white"
+      onPointerDown={event => begin(event, "zoom")} onPointerMove={move} onLostPointerCapture={() => { drag.current = null; }}
+      onKeyDown={event => {
+        if (event.key !== "+" && event.key !== "=" && event.key !== "-") return;
+        event.preventDefault();
+        onChange({ ...crop, zoom: clampCrop(crop.zoom + (event.key === "-" ? -10 : 10), 100, 300) });
+      }} />
+  </div>;
+}
+
+function readBannerCrop(key) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (bannerControls.every(({ key, min, max }) => Number.isFinite(saved?.[key]) && saved[key] >= min && saved[key] <= max)) {
+      return saved;
+    }
+  } catch {}
+  return defaultBannerCrop;
+}
+
 export default function ProfilePage() {
   const userId = useSelector(state => state.auth.user?.id);
   return <ProfileContent key={userId} />;
@@ -153,19 +235,55 @@ function ProfileContent() {
       })}
             </div>;
   }
+  const bannerStorageKey = `profile-banner-crop:${user?.id}:${profileBannerUrl}`;
+  const [bannerCrop, setBannerCrop] = useState(() => readBannerCrop(bannerStorageKey));
+  const [bannerDraft, setBannerDraft] = useState(null);
+  const [bannerError, setBannerError] = useState("");
+  const [bannerAspect, setBannerAspect] = useState(4);
+  const crop = bannerCrop;
+  const bannerPosition = `${crop.x}% ${crop.y}%`;
+
+  function saveBannerCrop() {
+    try {
+      localStorage.setItem(bannerStorageKey, JSON.stringify(bannerDraft));
+      setBannerCrop(bannerDraft);
+      setBannerDraft(null);
+    } catch {
+      setBannerError("Không thể lưu vị trí banner trên trình duyệt.");
+    }
+  }
+
   return <MainLayout>
       <div className="w-full max-w-[840px] mx-auto py-2 sm:py-4 text-left">
 
-        <div className="p-4 pt-16 sm:p-6 sm:pt-16 xl:p-8 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-sm mb-6 relative overflow-hidden transition-colors">
-          <button type="button" onClick={toggleTheme} aria-label={isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"} title={isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"} className="absolute right-16 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-indigo-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-amber-400 dark:hover:bg-gray-700 xl:hidden">
+        <div className="p-4 pt-16 sm:p-6 sm:pt-16 xl:p-8 xl:min-h-52 xl:flex xl:items-center rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-sm mb-6 relative overflow-hidden transition-colors">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-lime-500/15 to-transparent">
+            {profileBannerUrl && <>
+              <img src={profileBannerUrl} alt="" className="size-full object-cover"
+                style={{ objectPosition: bannerPosition, transformOrigin: bannerPosition, transform: `scale(${crop.zoom / 100})` }} />
+              <div className="absolute inset-0 bg-white/50 dark:bg-gray-950/45" />
+            </>}
+          </div>
+          {profileBannerUrl && <button type="button" aria-label="Chỉnh banner" title="Chỉnh banner"
+            aria-haspopup="dialog"
+            onClick={event => {
+              const { width, height } = event.currentTarget.parentElement.getBoundingClientRect();
+              setBannerAspect(width / height);
+              setBannerError("");
+              setBannerDraft(bannerCrop);
+            }}
+            className="absolute right-28 top-4 z-10 grid size-10 place-items-center rounded-xl border border-study-border bg-study-surface hover:bg-study-muted dark:bg-gray-800 dark:hover:bg-gray-700 xl:right-16">
+            <Pencil size={18} aria-hidden="true" />
+          </button>}
+          <button type="button" onClick={toggleTheme} aria-label={isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"} title={isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"} className="absolute right-16 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-indigo-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-amber-400 dark:hover:bg-gray-700 xl:hidden">
             {isDark ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}
           </button>
           <Link to="/settings" state={{
           returnTo: "/profile"
-        }} aria-label="Cài đặt chung" title="Cài đặt chung" className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+        }} aria-label="Cài đặt chung" title="Cài đặt chung" className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
             <Settings aria-hidden="true" size={20} />
           </Link>
-          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-4 sm:gap-6 xl:block">
+          <div className="relative grid w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-4 sm:gap-6 xl:block">
           <div className="flex min-w-0 flex-col items-center gap-4 text-center xl:flex-row xl:text-left">
 
             <div className="relative shrink-0">
@@ -192,6 +310,18 @@ function ProfileContent() {
           </div>
         </div>
 
+
+        {bannerDraft && <ModalDialog aria-labelledby="profile-banner-title" onClose={() => setBannerDraft(null)} className="max-w-3xl p-4 sm:p-6">
+          <h2 id="profile-banner-title" className="text-lg font-semibold">Căn banner</h2>
+          <p className="mb-3 mt-1 text-sm text-gray-600 dark:text-gray-300">Kéo ảnh để căn vị trí. Kéo ô ở góc dưới phải để thu phóng.</p>
+          <BannerCropPreview url={profileBannerUrl} crop={bannerDraft} onChange={setBannerDraft} aspect={bannerAspect} />
+          <div className="mt-4 flex flex-wrap gap-2 text-sm">
+            <button type="button" onClick={saveBannerCrop} className="rounded-lg bg-lime-700 px-3 py-2 font-semibold text-white">Lưu</button>
+            <button type="button" onClick={() => setBannerDraft(defaultBannerCrop)} className="rounded-lg border border-study-border px-3 py-2">Đặt lại</button>
+            <button type="button" onClick={() => setBannerDraft(null)} className="rounded-lg border border-study-border px-3 py-2">Hủy</button>
+          </div>
+          {bannerError && <p role="alert" className="mt-2 text-sm text-rose-600 dark:text-rose-400">{bannerError}</p>}
+        </ModalDialog>}
 
         <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
@@ -272,8 +402,8 @@ function ProfileContent() {
         </div>
 
 
-        {week && week.length > 0 && <div className="p-5 sm:p-6 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs mb-6 text-left transition-colors">
-            <div className="flex items-center justify-between mb-4">
+        {week && week.length > 0 && <div className="p-3 sm:p-4 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs mb-6 text-left transition-colors">
+            <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-sm font-black text-gray-900 dark:text-white flex items-center gap-2">
                   <img src="/assets/icons/streak-fire.svg" alt="Streak" className="w-4 h-4 object-contain inline-block" />
@@ -285,38 +415,25 @@ function ProfileContent() {
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-2 sm:gap-3">
+            <ol className="grid w-full grid-cols-7 gap-1.5">
               {week.map(day => {
-            const isDone = day.completed === true;
-            const isToday = day.date === getLocalDateString();
-            function _resolveValue2() {
-              if (isDone) {
-                return "bg-[#58cc02]/10 border-[#58cc02]/40 text-[#58cc02]";
-              }
-              if (isToday) {
-                return "bg-orange-500/10 border-orange-400/50";
-              }
-              return "bg-gray-100/80 dark:bg-gray-800/80 border-gray-200 dark:border-gray-700";
-            }
-            function _resolveValue3() {
-              if (isDone) {
-                return <img src="/assets/icons/streak-fire.svg" alt="Done" className="w-5 h-5 object-contain" />;
-              }
-              if (isToday) {
-                return <span className="w-3 h-3 rounded-full bg-orange-400 animate-pulse" />;
-              }
-              return <span className="w-2.5 h-2.5 rounded-full bg-gray-300 dark:bg-gray-600" />;
-            }
-            return <div key={day.date} className={`flex flex-col items-center justify-center py-3 px-2 rounded-2xl border-2 transition-all ${_resolveValue2()}`}>
-                    <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 mb-1.5">
-                      {formatWeekdayLabel(day.date)}
-                    </span>
-                    <div className="w-7 h-7 flex items-center justify-center">
-                      {_resolveValue3()}
-                    </div>
-                  </div>;
-          })}
-            </div>
+                const isDone = day.completed === true;
+                const isToday = day.date === getLocalDateString();
+                const tone = isDone
+                  ? "border-orange-400 bg-orange-500 text-gray-950"
+                  : isToday
+                    ? "border-orange-500 bg-orange-500/10"
+                    : "border-study-border bg-study-muted/30";
+                return <li key={day.date} aria-current={isToday ? "date" : undefined}
+                  className="flex flex-col items-center gap-1.5">
+                  <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">{formatWeekdayLabel(day.date)}</span>
+                  <span className={`grid size-7 place-items-center rounded-full border ${tone}`}>
+                    {isDone && <Check size={15} strokeWidth={2.5} aria-hidden="true" />}
+                    <span className="sr-only">{isDone ? "Đã học" : "Chưa học"}</span>
+                  </span>
+                </li>;
+              })}
+            </ol>
           </div>}
 
 
@@ -326,19 +443,24 @@ function ProfileContent() {
 
         <WeakWords />
 
-        <div className="p-5 sm:p-6 rounded-3xl bg-study-surface dark:bg-[#18232c] border-2 border-study-border dark:border-gray-700 shadow-2xs mb-6 text-left transition-colors">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-black text-gray-900 dark:text-white flex items-center gap-2">
-              <img src="/assets/icons/trophy.svg" alt="Trophy" className="w-4 h-4 object-contain inline-block" />
-              <span>Lịch sử làm đề</span>
-            </h3>
+        <details className="mb-6 rounded-3xl border-2 border-study-border bg-study-surface px-5 text-left dark:border-gray-700 dark:bg-[#18232c] sm:px-6">
+          <summary className="group flex list-none items-center justify-between gap-2 py-4 text-sm font-black">
+            <span className="flex items-center gap-2">
+              <img src="/assets/icons/trophy.svg" alt="" className="size-4 object-contain" />
+              Lịch sử làm đề
+            </span>
+            <ChevronDown size={16} aria-hidden="true" className="group-open:rotate-180" />
+          </summary>
+          <div className="pb-4">
+            <div className="mb-2 flex justify-end empty:hidden">
             {examHistory.length > 5 && <button type="button" aria-expanded={showAllExams} onClick={() => setShowAllExams(open => !open)} className="text-xs font-semibold text-teal-800 hover:underline dark:text-teal-300">
                 {showAllExams ? "Thu gọn" : "Xem tất cả"}
               </button>}
           </div>
 
-          {_resolveValue4()}
-        </div>
+            {_resolveValue4()}
+          </div>
+        </details>
 
       </div>
     </MainLayout>;

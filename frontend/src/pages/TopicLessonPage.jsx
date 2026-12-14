@@ -1,3 +1,4 @@
+import { RefreshCw } from "lucide-react";
 import LessonPreparation from "../components/LessonPreparation";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -331,7 +332,7 @@ export default function TopicLessonPage() {
 
         {syncStatus && <div className="mb-4 text-sm text-gray-600 dark:text-gray-300">
           <output>{syncStatus}</output>
-          {conflictRef.current ? <button type="button" className="mt-2 underline" onClick={() => window.location.reload()}>Tải lại tiến độ</button> : syncStatus.startsWith("Chưa lưu") && <button type="button" className="mt-2 underline" onClick={() => syncProgress({
+          {conflictRef.current ? <button type="button" className="mt-2 underline" onClick={() => window.location.reload()} aria-label="Tải lại tiến độ" title="Tải lại tiến độ"><RefreshCw size={16} aria-hidden="true" /></button> : syncStatus.startsWith("Chưa lưu") && <button type="button" className="mt-2 underline" onClick={() => syncProgress({
           phase,
           quizIndex,
           quizAnswers,

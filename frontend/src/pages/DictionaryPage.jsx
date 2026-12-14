@@ -113,7 +113,7 @@ export default function DictionaryPage() {
 
 
         {!query && <div className="mb-8">
-            <p className="text-xs font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5">
+            <p className="text-xs font-black tracking-wider text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5">
               <Sparkles aria-hidden="true" className="h-4 w-4 text-amber-600 dark:text-amber-400" /> Từ vựng gợi ý hôm nay
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">

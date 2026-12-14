@@ -286,3 +286,11 @@ html, body {
     scroll-behavior: auto !important;
   }
 }
+
+:where(button:not(:disabled), a[href], summary, select:not(:disabled), input:is([type="checkbox"], [type="radio"], [type="button"], [type="submit"]):not(:disabled), [role="button"]:not([aria-disabled="true"])) {
+  cursor: pointer;
+}
+
+:where(button:disabled, select:disabled, input:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+}

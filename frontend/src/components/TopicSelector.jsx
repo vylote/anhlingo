@@ -48,10 +48,6 @@ export default function TopicSelector({
 
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <p className="text-xs text-gray-600 dark:text-gray-400">
-          {filteredTopics.length} chủ đề có sẵn
-        </p>
-
         <FilterBar search={{
         label: "Chủ đề ôn tập",
         placeholder: "Tìm kiếm chủ đề…",

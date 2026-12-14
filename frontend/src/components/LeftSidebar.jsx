@@ -1,6 +1,7 @@
+import LogoutButton from "./LogoutButton";
 import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { Compass, Trophy, Layers, BookOpen, User, ChevronRight, LayoutDashboard, Settings } from "lucide-react";
+import { Compass, Trophy, Layers, BookOpen, User, LayoutDashboard, Settings } from "lucide-react";
 const accountLinkClass = "rounded-2xl border-2 border-transparent hover:border-study-border hover:bg-study-muted dark:hover:border-gray-700 dark:hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-study-secondary transition-colors";
 
 function NavigationIcon({ item, active }) {
@@ -123,7 +124,8 @@ export default function LeftSidebar() {
           <LayoutDashboard size={20} aria-hidden="true" />
           <span className="hidden lg:inline">Về trang quản trị</span>
         </Link>}
-        <Link to="/profile" title={user?.username || "Hồ sơ"} className={`group flex items-center justify-center gap-3 p-2 lg:justify-start ${accountLinkClass}`}>
+        <div className="flex flex-col items-center gap-1 lg:flex-row">
+        <Link to="/profile" title={user?.username || "Hồ sơ"} className={`group flex items-center justify-center min-w-0 gap-3 p-2 lg:flex-1 lg:justify-start ${accountLinkClass}`}>
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#58cc02] to-[#46a302] text-white flex items-center justify-center text-sm font-black uppercase shadow-xs shrink-0">
             {user?.username?.[0] || "U"}
           </div>
@@ -134,8 +136,9 @@ export default function LeftSidebar() {
             </div>
           </div>
 
-          <ChevronRight className="hidden lg:block w-4 h-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
         </Link>
+        <LogoutButton />
+        </div>
       </div>
     </aside>;
 }

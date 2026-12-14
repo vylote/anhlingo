@@ -1,3 +1,4 @@
+import { RefreshCw } from "lucide-react";
 import { Eye } from "lucide-react";
 import ModalDialog from "../components/ModalDialog";
 import { useEffect, useState } from "react";
@@ -121,8 +122,8 @@ export default function AdminApiLogsPage() {
           <button type="submit" className="admin-primary-button rounded-lg px-4 text-sm">Áp dụng</button>
           <button type="button" className="rounded-lg border border-study-border px-3 text-sm"
             onClick={() => { setDraft(emptyFilters); setFilters(emptyFilters); setPage(1); }}>Xóa bộ lọc</button>
-          <button type="button" className="rounded-lg border border-study-border px-3 text-sm" disabled={loading}
-            onClick={() => { setPage(1); setRevision(value => value + 1); }}>Làm mới</button>
+          <button type="button" className="rounded-lg border border-study-border px-3 text-sm" disabled={loading} aria-label="Làm mới" title="Làm mới"
+            onClick={() => { setPage(1); setRevision(value => value + 1); }}><RefreshCw size={16} aria-hidden="true" /></button>
         </div>
       </form>
       <div className="admin-panel">

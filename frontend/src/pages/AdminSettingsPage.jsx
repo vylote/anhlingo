@@ -295,9 +295,8 @@ export default function AdminSettingsPage() {
             <button type="button" onClick={() => {
             setLoading(true);
             fetchSettings();
-          }} disabled={loading || saving} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-study-border bg-study-surface admin-field-surface text-gray-700 dark:text-gray-300 font-semibold text-xs hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50" title="Tải lại từ máy chủ">
+          }} disabled={loading || saving} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-study-border bg-study-surface admin-field-surface text-gray-700 dark:text-gray-300 font-semibold text-xs hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50" title="Làm mới" aria-label="Làm mới">
               <RotateCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-              <span className="hidden sm:inline">Làm mới</span>
             </button>
 
             <button type="button" onClick={() => setShowResetModal(true)} disabled={loading || saving} className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-rose-300 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 font-semibold text-xs hover:bg-rose-100 dark:hover:bg-rose-950/50 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50">

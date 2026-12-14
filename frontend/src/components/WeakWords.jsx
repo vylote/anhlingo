@@ -1,3 +1,4 @@
+import { ChevronDown, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import api from "../api/api";
@@ -57,12 +58,17 @@ function PersonalWeakWords({
       </li>)}
     </ol>;
   }
-  return <section aria-labelledby="weak-words-heading" aria-busy={!current} className="mb-6 rounded-3xl border-2 border-study-border bg-study-surface p-5 text-left dark:border-gray-700 dark:bg-gray-800 sm:p-6">
-    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-      <h2 id="weak-words-heading" className="font-semibold">Từ bạn hay trả lời sai</h2>
-      <button type="button" disabled={!current} onClick={() => setRevision(value => value + 1)} className="rounded-lg border border-data-divider px-3 py-2 text-xs font-semibold disabled:opacity-50">Làm mới thống kê từ hay sai</button>
+  return <details aria-labelledby="weak-words-heading" className="mb-6 rounded-3xl border-2 border-study-border bg-study-surface px-5 text-left dark:border-gray-700 dark:bg-gray-800 sm:px-6">
+    <summary className="group flex list-none items-center justify-between gap-2 py-4 font-semibold">
+      <span id="weak-words-heading">Từ bạn hay trả lời sai</span>
+      <ChevronDown size={16} aria-hidden="true" className="group-open:rotate-180" />
+    </summary>
+    <div aria-busy={!current} className="pb-4">
+      <div className="mb-2 flex justify-end">
+      <button type="button" disabled={!current} onClick={() => setRevision(value => value + 1)} className="rounded-lg border border-data-divider px-3 py-2 text-xs font-semibold disabled:opacity-50" aria-label="Làm mới thống kê từ hay sai" title="Làm mới thống kê từ hay sai"><RefreshCw size={16} aria-hidden="true" /></button>
     </div>
     <p className="mb-3 text-xs text-gray-600 dark:text-gray-300">Số lần sai đã được hệ thống ghi nhận, không chỉ riêng hôm nay. Dữ liệu có thể cập nhật chậm sau khi ôn tập.</p>
     {_resolveValue()}
-  </section>;
+    </div>
+  </details>;
 }
