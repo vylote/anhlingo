@@ -1,8 +1,9 @@
 const { resolveXpSettings } = require("../constants/xp-settings");
 const settings = require("./system-setting.service");
-const { weeklyRankingKey } = require("../utils/weekly-ranking");
+const { weeklyRankingKey, rankWeeklyEntries } = require("../utils/weekly-ranking");
 const masteryRewards = require("./mastery-reward.service");
 const redisClient = require("../config/redis");
+const db = require("../config/db");
 const userRepository = require("../repositories/user.repository");
 const { safeErrorSummary } = require("../utils/safe-error");
 class GamificationService {
@@ -11,14 +12,8 @@ class GamificationService {
     const leaderboardKey = weeklyRankingKey();
     let rawEntries = [];
     try {
-      rawEntries = await redisClient.zRangeWithScores(
-        leaderboardKey,
-        0,
-        limit - 1,
-        {
-          REV: true,
-        },
-      );
+      const entries = await redisClient.zRangeWithScores(leaderboardKey, 0, -1, { REV: true });
+      rawEntries = (await rankWeeklyEntries(entries, leaderboardKey, db)).slice(0, limit);
     } catch (err) {
       console.warn(
         "[Gamification] Lỗi lấy BXH từ Redis:",
@@ -46,7 +41,7 @@ class GamificationService {
         console.warn("[Gamification] Không thể đọc tên người học:", safeErrorSummary(error));
       }
       leaderboard.push({
-        rank: i + 1,
+        rank: entry.rank,
         userId,
         username,
         tier,
@@ -69,11 +64,11 @@ class GamificationService {
       totalExp = expStr ? Number.parseInt(expStr, 10) : 0;
       const score = await redisClient.zScore(leaderboardKey, String(userId));
       weeklyExp = score !== null ? Math.round(score) : 0;
-      const revRank = await redisClient.zRevRank(
-        leaderboardKey,
-        String(userId),
-      );
-      rank = revRank !== null ? revRank + 1 : null;
+      if (score !== null) {
+        const entries = await redisClient.zRangeWithScores(leaderboardKey, 0, -1, { REV: true });
+        const ranked = await rankWeeklyEntries(entries, leaderboardKey, db);
+        rank = ranked.find(entry => entry.value === String(userId))?.rank ?? null;
+      }
     } catch (err) {
       console.warn(
         "[Gamification] Lỗi đọc stats từ Redis:",

@@ -1,4 +1,6 @@
-import { Users, BookOpen, ClipboardCheck, Activity, Flame } from "lucide-react";
+import { useState } from "react";
+import ModalDialog from "./ModalDialog";
+import { Users, BookOpen, ClipboardCheck, Activity, Flame, CircleHelp, Trophy, X } from "lucide-react";
 import goals from "../../../shared/learning-goals.json";
 import { ADMIN_VALUE_CLASS } from "../constants/admin-ui";
 const goalLabels = Object.fromEntries(goals.map(goal => [goal.id, goal.label]));
@@ -25,23 +27,70 @@ function TemplateCard({ title, children }) {
 }
 
 function Ranking({ entries }) {
+  const [showDetails, setShowDetails] = useState(false);
+  const [showRules, setShowRules] = useState(false);
+  const medals = [
+    "bg-[#ffc800] text-[#2e2100] shadow-sm ring-1 ring-amber-300 dark:ring-amber-200",
+    "bg-[#c9d1dd] text-[#172337] shadow-sm ring-1 ring-slate-300 dark:ring-slate-100",
+    "bg-[#e38c47] text-[#351700] shadow-sm ring-1 ring-orange-300 dark:ring-orange-200",
+  ];
+  const closeDetails = () => {
+    setShowDetails(false);
+    setShowRules(false);
+  };
   return <>
-    <ol className="podium">
-      {entries.slice(0, 3).map(({ rank, username, exp }, index) =>
-        <li key={username} className={`pod min-w-0 ${["first", "second", "third"][index]}`}
-          style={{ order: [1, 0, 2][index] }}>
-          <span className="ava bg-lime-700" aria-hidden="true">{username.slice(0, 1).toUpperCase()}</span>
-          <span className="step" aria-label={`Hạng ${rank}`}>{rank}</span>
-          <small className="max-w-full break-all text-center">{username}</small>
-          <strong className="text-xs">{exp} XP</strong>
-        </li>
-      )}
+    <ol className="podium flex-wrap">
+      {[1, 2, 3].map(rank => {
+        const learners = entries.filter(entry => entry.rank === rank);
+        if (!learners.length) return null;
+        return <li key={rank} className={`pod min-w-0 ${["first", "second", "third"][rank - 1]}`}
+          style={{ order: [1, 0, 2][rank - 1] }}>
+          <ul className="flex max-w-full flex-wrap justify-center gap-2">
+            {learners.map(({ username, exp, userId }) => <li key={userId} className="flex w-16 flex-col items-center gap-1 text-center">
+              <span className="ava bg-lime-700" aria-hidden="true">{username.slice(0, 1).toUpperCase()}</span>
+              <small className="max-w-full break-all">{username}</small>
+              <strong className="text-xs">{exp} XP</strong>
+            </li>)}
+          </ul>
+          <span className="step min-w-full" aria-label={`${learners.length > 1 ? "Đồng hạng" : "Hạng"} ${rank}`}>{rank}</span>
+        </li>;
+      })}
     </ol>
-    <ol start={4}>
-      {entries.slice(3).map(({ rank, username, exp }) => <li key={username} className="lb-row">
-        <span className="rank">{rank}</span><span className="name break-all">{username}</span><strong>{exp} XP</strong>
-      </li>)}
-    </ol>
+    <button type="button" className="cursor-pointer text-sm font-semibold hover:underline" onClick={() => setShowDetails(true)}>
+      Xem chi tiết
+    </button>
+    {showDetails && <ModalDialog aria-labelledby="weekly-ranking-title" className="admin-card-surface max-w-lg p-5" onClose={closeDetails}>
+      <header className="mb-4 flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lime-100 text-lime-800 dark:bg-lime-400/15 dark:text-lime-300">
+          <Trophy size={19} aria-hidden="true" />
+        </span>
+        <h3 id="weekly-ranking-title" className="min-w-0 flex-1 font-bold">Xếp hạng tuần</h3>
+        <button type="button" aria-label="Tiêu chí xếp hạng" title="Tiêu chí xếp hạng" aria-expanded={showRules}
+          aria-controls="weekly-ranking-rules" className="grid size-9 cursor-pointer place-items-center rounded-lg border border-study-border text-lime-800 hover:bg-lime-100 dark:text-lime-300 dark:hover:bg-lime-400/15"
+          onClick={() => setShowRules(value => !value)}>
+          <CircleHelp size={18} aria-hidden="true" />
+        </button>
+        <button type="button" autoFocus aria-label="Đóng" className="grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-study-muted" onClick={closeDetails}>
+          <X size={18} aria-hidden="true" />
+        </button>
+      </header>
+      <section id="weekly-ranking-rules" hidden={!showRules} className="mb-4 rounded-xl border border-study-border bg-study-muted p-3 text-sm">
+        <h4 className="mb-2 font-semibold">Tiêu chí xếp hạng</h4>
+        <ol className="list-decimal space-y-1.5 pl-5">
+          <li>Ưu tiên XP tích lũy từ thứ Hai theo UTC.</li>
+          <li>Bằng XP thì xét số ngày học ghi nhận trong tuần, gồm cả ngày đạt mục tiêu ôn flashcard.</li>
+          <li>Bằng cả XP và số ngày học thì đồng hạng.</li>
+        </ol>
+      </section>
+      <ol className="space-y-2">
+        {entries.map(({ rank, username, exp, userId }) => <li key={userId}
+          className={`flex items-center gap-3 rounded-xl border border-study-border px-3 py-2 text-sm ${rank <= 3 ? "bg-study-muted" : ""}`}>
+          <span className={`grid size-9 shrink-0 place-items-center rounded-lg text-base font-extrabold tabular-nums ${medals[rank - 1] || ""}`} aria-label={`Hạng ${rank}`}>{rank}</span>
+          <span className={`min-w-0 flex-1 break-words ${rank <= 3 ? "font-semibold" : ""}`}>{username}</span>
+          <strong className={`shrink-0 tabular-nums ${rank <= 3 ? "text-lime-800 dark:text-lime-300" : ""}`}>{exp} XP</strong>
+        </li>)}
+      </ol>
+    </ModalDialog>}
   </>;
 }
 
@@ -127,7 +176,6 @@ export default function AdminLearningOverview({ data, days }) {
         {ranking?.length ? <Ranking entries={ranking} /> : (
           <p className="admin-empty">{ranking == null ? "Chưa đọc được bảng xếp hạng." : "Tuần này chưa có học viên được xếp hạng."}</p>
         )}
-        <p className="admin-dashboard-note">Từ thứ Hai tuần này theo UTC.</p>
       </TemplateCard>
       <div className="admin-streak-card">
         <TemplateCard title="Top 5 chuỗi học hiện tại">

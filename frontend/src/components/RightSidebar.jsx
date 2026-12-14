@@ -8,7 +8,7 @@ import { fetchStreakStatus, fetchStreakWeek } from "../store/slice/streakSlice";
 import { useTheme } from "../context/ThemeContext";
 const numberFormat = new Intl.NumberFormat("vi-VN");
 const formatNumber = value => typeof value === "number" && Number.isFinite(value) ? numberFormat.format(value) : "—";
-const panelClass = "mb-5 rounded-3xl border-2 border-study-border bg-study-surface p-4 text-left dark:border-gray-700 dark:bg-[#18232c]";
+const panelClass = "mb-3 shrink-0 rounded-3xl border-2 border-study-border bg-study-surface p-3 text-left dark:border-gray-700 dark:bg-[#18232c]";
 const weekdays = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 const weekdayLabel = value => weekdays[new Date(`${value}T12:00:00`).getDay()] || "—";
 export default function RightSidebar() {
@@ -96,8 +96,8 @@ function LearningSidebar({
     }
     return <output className="text-sm">Đang tải chuỗi ngày học…</output>;
   }
-  return <aside aria-label="Tiến độ học tập và bảng xếp hạng" className="hidden h-dvh w-[280px] shrink-0 flex-col overflow-y-auto border-l-2 border-study-border bg-study-sidebar p-4 text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100 xl:flex 2xl:w-[300px]">
-    <div className="mb-4 flex items-center justify-between gap-2">
+  return <aside aria-label="Tiến độ học tập và bảng xếp hạng" className="hidden h-dvh w-[280px] shrink-0 flex-col overflow-clip border-l-2 border-study-border bg-study-sidebar p-4 text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100 xl:flex 2xl:w-[300px]">
+    <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
       <h2 className="text-sm font-semibold">Tiến độ của bạn</h2>
       <div className="flex gap-2">
         <button type="button" aria-label="Làm mới tiến độ và bảng xếp hạng" disabled={loading} onClick={() => setRevision(value => value + 1)} className="rounded-lg border border-data-divider p-2 disabled:opacity-50">
@@ -110,10 +110,10 @@ function LearningSidebar({
     </div>
 
     <section aria-labelledby="sidebar-streak" className={panelClass}>
-      <h3 id="sidebar-streak" className="mb-4 text-sm font-semibold text-gray-700 dark:text-gray-200">Chuỗi ngày học</h3>
+      <h3 id="sidebar-streak" className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-200">Chuỗi ngày học</h3>
       {_resolveValue()}
-      <div className="mt-5 border-t border-data-divider pt-3">
-        <p className="mb-3 text-xs font-medium text-gray-600 dark:text-gray-400">7 ngày gần đây</p>
+      <div className="mt-3 border-t border-data-divider pt-2">
+        <p className="mb-2 text-xs font-medium text-gray-600 dark:text-gray-400">7 ngày gần đây</p>
         {weekStatus === "ready" && week.length > 0 && <ul aria-label="Lịch học 7 ngày" className="grid grid-cols-7 gap-1">
           {week.map(day => <li key={day.date} title={`${day.date}: ${day.completed ? "Đã học" : "Chưa học"}`} aria-label={`${day.date}: ${day.completed ? "Đã học" : "Chưa học"}`} className="flex flex-col items-center gap-2">
             <span className="text-[10px] font-semibold text-gray-500 dark:text-gray-400">{weekdayLabel(day.date)}</span>
@@ -126,9 +126,9 @@ function LearningSidebar({
       </div>
     </section>
 
-    <ExperiencePanel refreshKey={revision} />
+    <ExperiencePanel refreshKey={revision} compact />
 
-    <WeeklyLeaderboard refreshKey={revision} />
-    <SiteFooter className="mt-auto pt-4" />
+    <WeeklyLeaderboard refreshKey={revision} scrollable />
+    <SiteFooter className="mt-3 [@media(max-height:799px)]:hidden" />
   </aside>;
 }

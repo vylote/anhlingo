@@ -6,14 +6,16 @@ const LEADERBOARD_LIMIT = 10;
 const numberFormat = new Intl.NumberFormat("vi-VN");
 const formatNumber = value => typeof value === "number" && Number.isFinite(value) ? numberFormat.format(value) : "—";
 export default function WeeklyLeaderboard({
-  refreshKey = 0
+  refreshKey = 0,
+  scrollable = false
 }) {
   const user = useSelector(state => state.auth.user);
-  return user ? <Leaderboard key={user.id} user={user} refreshKey={refreshKey} /> : null;
+  return user ? <Leaderboard key={user.id} user={user} refreshKey={refreshKey} scrollable={scrollable} /> : null;
 }
 function Leaderboard({
   user,
-  refreshKey
+  refreshKey,
+  scrollable
 }) {
   const leaderboardId = useId();
   const [revision, setRevision] = useState(0);
@@ -77,9 +79,13 @@ function Leaderboard({
       })}
       </ol>;
   }
-  return <section aria-labelledby={leaderboardId} aria-busy={leaders.status === "loading"} className="mb-5 rounded-3xl border-2 border-study-border bg-study-surface p-4 text-left dark:border-gray-700 dark:bg-[#18232c]">
-      <div className="mb-4 flex items-center justify-between gap-2"><h3 id={leaderboardId} className="flex items-center gap-2 text-sm font-semibold"><Trophy aria-hidden="true" className="h-4 w-4 text-amber-600 dark:text-amber-400" />Xếp hạng tuần</h3><span className="text-xs text-gray-500 dark:text-gray-400">Điểm</span></div>
-      {_resolveValue()}
+  return <section aria-labelledby={leaderboardId} aria-busy={leaders.status === "loading"} className={`rounded-3xl border-2 border-study-border bg-study-surface text-left dark:border-gray-700 dark:bg-[#18232c] ${scrollable ? "flex min-h-0 flex-1 flex-col p-3" : "mb-5 p-4"}`}>
+      <div className={`flex shrink-0 items-center justify-between gap-2 ${scrollable ? "mb-2" : "mb-4"}`}><h3 id={leaderboardId} className="flex items-center gap-2 text-sm font-semibold"><Trophy aria-hidden="true" className="h-4 w-4 text-amber-600 dark:text-amber-400" />Xếp hạng tuần</h3><span className="text-xs text-gray-500 dark:text-gray-400">Điểm</span></div>
+      {scrollable && leaders.status === "ready" && leaders.data.length ? (
+        <div role="region" aria-labelledby={leaderboardId} tabIndex={0} className="min-h-0 overflow-y-auto overscroll-contain pe-1">
+          {_resolveValue()}
+        </div>
+      ) : _resolveValue()}
 
       {leaders.status === "error" && <button type="button" onClick={() => setRevision(value => value + 1)} className="mt-3 rounded-lg border border-data-divider px-3 py-2 text-sm">Thử lại</button>}
     </section>;

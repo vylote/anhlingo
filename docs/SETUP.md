@@ -37,12 +37,14 @@ npm --prefix backend run kafka:worker
 npm --prefix frontend run dev
 ```
 
-Để dừng, nhấn `Ctrl+C` ở các terminal ứng dụng rồi chạy:
+Để dừng tạm và giữ nguyên container, nhấn `Ctrl+C` ở các terminal ứng dụng rồi chạy:
 
 ```shell
 docker compose -f docker-compose.kafka.yml stop
 docker compose stop
 ```
+
+`docker compose down` gỡ container. PostgreSQL, Redis và MongoDB dùng volume riêng để giữ dữ liệu khi tạo lại container. Tránh thêm `-v` nếu muốn giữ dữ liệu. Volume Redis chỉ lưu dữ liệu sau khi được gắn vào container.
 
 ### 4. Nạp dữ liệu
 
@@ -107,6 +109,26 @@ Mở `mobile/` trong Android Studio với SDK 36.1 và Gradle JDK đi kèm. Dùn
 1. Chạy backend, Docker và worker theo phần Web và backend. Dùng chung dữ liệu PostgreSQL đã nạp.
 2. Cấu hình `BASE_URL` trong `mobile/app/build.gradle.kts`. Emulator dùng `http://10.0.2.2:5000/api/v1/`. Điện thoại thật dùng IP LAN của máy chạy backend, cùng mạng với điện thoại.
 3. Gradle Sync, chọn cấu hình `app` và thiết bị rồi bấm **Run**.
+
+### Mở máy ảo từ terminal
+
+Dùng một AVD đã tạo và chạy các lệnh sau với đường dẫn SDK trên máy. Lấy tên AVD từ kết quả `-list-avds` để thay cho `Pixel_7` nếu cần.
+
+Linux
+
+```bash
+"$HOME/Android/Sdk/emulator/emulator" -list-avds
+"$HOME/Android/Sdk/emulator/emulator" -avd Pixel_7
+```
+
+Windows PowerShell
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -list-avds
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Pixel_7
+```
+
+Các lệnh trên chỉ mở máy ảo. Để cài bản debug của Anhlingo, đợi máy ảo khởi động rồi chạy `sh ./gradlew installDebug` trên Linux hoặc `.\gradlew.bat installDebug` trên Windows từ thư mục `mobile/`. Sau đó mở Anhlingo trên máy ảo.
 
 Để build APK trong `mobile/`, chạy `./gradlew.bat assembleDebug` trên Windows hoặc `sh ./gradlew assembleDebug` trên Linux/macOS. APK nằm ở `mobile/app/build/outputs/apk/debug/app-debug.apk`.
 

@@ -352,7 +352,7 @@ export default function AdminSettingsPage() {
             <li><strong>Bài học.</strong> Khi hoàn thành học từ, trắc nghiệm và phát âm, nhận {xp["xp.lesson_base"]} XP. Điểm chung là trung bình của trắc nghiệm và phát âm. Học từ không có điểm riêng. Từ {xp["xp.lesson_threshold"]}% trở lên nhận thêm {xp["xp.lesson_bonus"]} XP.</li>
             <li><strong>Bài thi.</strong> Lấy điểm trên thang 10 nhân {xp["xp.exam_multiplier"]} rồi làm tròn. Mỗi lượt nộp được ít nhất {xp["xp.exam_minimum"]} XP.</li>
             <li><strong>Flashcard.</strong> Nhớ được {flashcardPolicy.masteryRepetitions} lượt ôn hợp lệ liên tiếp để đạt thành thạo. Lần đầu thành thạo mỗi từ được {xp["xp.flashcard_mastery"]} XP.</li>
-            <li><strong>Cấp độ và hạng tuần.</strong> Cứ {xp["xp.per_level"]} XP tổng thì tăng một cấp. Xếp hạng tuần dùng XP trong tuần tính từ thứ Hai theo UTC.</li>
+            <li><strong>Cấp độ và hạng tuần.</strong> Cứ {xp["xp.per_level"]} XP tổng thì tăng một cấp. Xếp hạng tuần dùng XP tính từ thứ Hai theo UTC. Bằng XP thì xét số ngày học được ghi nhận trong tuần.</li>
           </ul>
           <button type="button" className="mt-4 rounded-lg border border-study-border px-3 py-2" onClick={() => setShowXpRules(false)}>Đóng</button>
         </ModalDialog>}

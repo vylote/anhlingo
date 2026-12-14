@@ -1,4 +1,4 @@
-const { weeklyRankingKey } = require("../utils/weekly-ranking");
+const { weeklyRankingKey, rankWeeklyEntries } = require("../utils/weekly-ranking");
 require("../config/env");
 const { Pool } = require("pg");
 const { PROBE_TIMEOUT_MS } = require("../constants/monitoring.constants");
@@ -89,12 +89,20 @@ class DashboardRepository {
     const redis = require('../config/redis');
     if (!redis.isReady) return null;
     try {
-      const entries = await redis.zRangeWithScores(weeklyRankingKey(), 0, -1, { REV: true });
+      const weekKey = weeklyRankingKey();
+      const entries = await redis.zRangeWithScores(weekKey, 0, -1, { REV: true });
       const ids = entries.map(item => Number(item.value)).filter(Number.isSafeInteger);
       if (!ids.length) return [];
       const { rows } = await pool.query("SELECT u.id,u.username FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=ANY($1::int[]) AND r.code='STUDENT'", [ids]);
       const names = new Map(rows.map(user => [user.id,user.username]));
-      return entries.filter(item => names.has(Number(item.value))).slice(0,5).map((item,index) => ({ rank:index+1,userId:Number(item.value),username:names.get(Number(item.value)),exp:Math.round(item.score) }));
+      const students = entries.filter(item => names.has(Number(item.value)));
+      const ranked = await rankWeeklyEntries(students, weekKey, pool);
+      return ranked.slice(0, 5).map(item => ({
+        rank: item.rank,
+        userId: Number(item.value),
+        username: names.get(Number(item.value)),
+        exp: Math.round(item.score),
+      }));
     } catch { return null; }
   }
   async getLearningDetails(days) {
