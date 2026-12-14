@@ -7,7 +7,7 @@ export default function TopicLearningPath({ topic, current }) {
   const mastery = Math.min(100, Math.max(0, Number(topic.masteryPercent) || 0));
   const steps = [
     { id: "lesson", label: "Bài học", Icon: BookOpen, href: `/learn/topics/${topic.id}`, detail: `Điểm bài học: ${topic.bestLessonScore ?? 0}%` },
-    { id: "vocabulary", label: "Ôn từ vựng", Icon: Layers, href: withReturnTo(`/review?topicId=${topic.id}&topicTitle=${encodeURIComponent(topic.title)}`, "/learn"), detail: `${topic.masteredWords}/${topic.totalWords} từ ghi nhớ` },
+    { id: "vocabulary", label: "Ôn từ vựng", Icon: Layers, href: withReturnTo(`/learn/review?topicId=${topic.id}&topicTitle=${encodeURIComponent(topic.title)}`, "/learn"), detail: `${topic.masteredWords}/${topic.totalWords} từ ghi nhớ` },
     { id: "exam", label: "Luyện đề", Icon: ClipboardList, href: withReturnTo(`/exams/topics/${topic.id}`, "/learn"), detail: `Điểm cao nhất: ${topic.bestExamScore ?? 0}/10` },
   ];
   return <section id={`topic-node-${topic.id}`} className="scroll-mt-8 py-3" aria-label={topic.title}>

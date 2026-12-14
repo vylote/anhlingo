@@ -152,6 +152,9 @@ export const AppRoutes = () => {
       <Route path="/dictionary" element={<ProtectedRoute>
             <DictionaryPage />
           </ProtectedRoute>} />
+      <Route path="/learn/review" element={<ProtectedRoute>
+            <ReviewPage key="learning-path-review" />
+          </ProtectedRoute>} />
       <Route path="/review" element={<ProtectedRoute>
             <ReviewPage />
           </ProtectedRoute>} />
