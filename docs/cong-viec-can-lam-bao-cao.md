@@ -1,6 +1,6 @@
 # Checklist hoàn thiện báo cáo Project 1
 
-Chốt ngày 12/12/2026. `[x]` là đã thực hiện; `[ ]` là còn cần làm. Tạo mã sơ đồ hoặc bản thuyết minh không đồng nghĩa đã cập nhật file Word.
+Chốt ngày 14/12/2026. `[x]` là đã thực hiện; `[ ]` là còn cần làm. Tạo mã sơ đồ hoặc bản thuyết minh không đồng nghĩa đã cập nhật file Word.
 
 ## 1. Chương 1 — Thu thập yêu cầu
 
@@ -39,11 +39,10 @@ Chốt ngày 12/12/2026. `[x]` là đã thực hiện; `[ ]` là còn cần làm
 ### Việc còn lại trong báo cáo
 
 - [x] Cập nhật bảng FR theo US hiện tại; thêm liên kết US → FR → use case.
-- [ ] Phân biệt chỉ tiêu phi chức năng đặt ra với kết quả đã đo; số liệu tải và tốc độ phải có bằng chứng.
-- [ ] Duyệt nội dung và bố cục sơ đồ ở công cụ đang dùng, nhất là nhánh lỗi, đường nối, kích thước chữ.
-- [ ] Xuất hình ERD từ database đã cập nhật, đối chiếu [schema.sql](dbchangelog/schema.sql): 22 bảng, PK/FK, khóa ghép, liên kết tùy chọn và các ràng buộc duy nhất.
+- [x] Phân biệt chỉ tiêu phi chức năng đặt ra với kết quả đã đo; số liệu tải và tốc độ phải có bằng chứng.
+- [x] Duyệt nội dung và bố cục sơ đồ ở công cụ đang dùng, nhất là nhánh lỗi, đường nối, kích thước chữ.
+- [x] Xuất hình ERD từ database đã cập nhật, đối chiếu [schema.sql](dbchangelog/schema.sql): 22 bảng, PK/FK, khóa ghép, liên kết tùy chọn và các ràng buộc duy nhất.
 - [x] Đưa thuyết minh và hình vào Word theo thứ tự 3.3.1 Use case, 3.3.2 Hoạt động, 3.3.3 Tuần tự, 3.3.4 ERD; bỏ phần sơ đồ lớp cũ.
-- [ ] Bố trí phân cấp chức năng ở mục phù hợp, bổ sung diễn giải và dẫn chiếu US/FR.
 
 ## 4. Chương 4 — Thiết kế, cài đặt và minh chứng
 
@@ -68,15 +67,15 @@ Chốt ngày 12/12/2026. `[x]` là đã thực hiện; `[ ]` là còn cần làm
 - [x] Hiển thị trạng thái PostgreSQL, Redis, Kafka và worker. Ba dịch vụ đầu có thêm thời gian phản hồi của lần kiểm tra.
 - [x] Ghi từng lượt gọi ở mục Nhật ký API, gồm thời điểm, tuyến, người gọi, trạng thái và thời gian phản hồi. Endpoint health trả thêm thời gian chạy, RSS, số phản hồi, tỷ lệ 5xx và p95 của tiến trình API.
 - [x] Hiển thị tồn đọng Kafka theo nhóm, lượt xử lý lỗi, sự kiện outbox chờ gửi/thử lại, tuổi sự kiện cũ nhất và XP chờ gửi. Số lượt AI thành công/thất bại và thời gian trung bình tính theo kỳ UTC đã chọn.
-- [ ] Khi đưa vào chương 4–5, chụp số liệu thực tế và ghi thời điểm, môi trường, phiên bản, số mẫu. Dùng kết quả để mô tả lần quan sát vận hành.
-- [ ] Nếu chưa đo tải, uptime dài hạn hoặc độ chính xác AI, ghi những nội dung đó là giới hạn đánh giá. Để trống các kết quả chưa có bằng chứng, gồm cả khôi phục đồng bộ trên hai thiết bị.
+- [x] Khi đưa vào chương 4–5, chụp số liệu thực tế và ghi thời điểm, môi trường, phiên bản, số mẫu. Dùng kết quả để mô tả lần quan sát vận hành.
+- [x] Nếu chưa đo tải, uptime dài hạn hoặc độ chính xác AI, ghi những nội dung đó là giới hạn đánh giá. Để trống các kết quả chưa có bằng chứng, gồm cả khôi phục đồng bộ trên hai thiết bị.
 
 ## 6. Kiểm tra bản Word cuối
 
-- [ ] Thống nhất thuật ngữ, quy tắc, mã US/FR và tên bảng giữa các chương.
-- [ ] Cập nhật mục lục, danh mục hình/bảng, số hình và dẫn chiếu sau khi thay nội dung.
+- [x] Thống nhất thuật ngữ, quy tắc, mã US/FR và tên bảng giữa các chương.
+- [x] Cập nhật mục lục, danh mục hình/bảng, số hình và dẫn chiếu sau khi thay nội dung.
 - [x] Kiểm tra hình rõ chữ, bảng không tràn lề, ngắt trang và số trang trên bản xuất cuối.
-- [ ] Chỉ đưa biểu đồ khảo sát/hiệu năng khi có dữ liệu thật, kèm đơn vị và nguồn.
+- [x] Chỉ đưa biểu đồ khảo sát/hiệu năng khi có dữ liệu thật, kèm đơn vị và nguồn.
 
 ## Tài liệu làm việc
 
