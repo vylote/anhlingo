@@ -1,4 +1,4 @@
-export const SETTING_GROUP_ORDER = ["LEARNING", "PLACEMENT", "EXAM", "SYSTEM", "AI"];
+export const SETTING_GROUP_ORDER = ["LEARNING", "XP", "PLACEMENT", "EXAM", "SYSTEM", "AI"];
 
 export const LEARNING_SETTING_SECTIONS = [
   { title: "Trọng số thành thạo", keys: ["learning.vocab_weight", "learning.exam_weight", "learning.lesson_weight"] },

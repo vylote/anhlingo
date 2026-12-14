@@ -1,6 +1,14 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { Check, Info, Mic, Volume2, X } from "lucide-react";
 import { playAudio } from "../utils/audio";
+const recognitionErrors = {
+  "not-allowed": "Trình duyệt từ chối nhận giọng nói. Kiểm tra quyền micro của trang trên thanh địa chỉ rồi thử lại.",
+  "service-not-allowed": "Trình duyệt không cho dùng dịch vụ nhận diện giọng nói. Thử lại hoặc mở bài học bằng trình duyệt hỗ trợ dịch vụ này.",
+  "audio-capture": "Không thể thu âm. Kiểm tra micro đang kết nối và được chọn trong trình duyệt.",
+  network: "Dịch vụ nhận diện giọng nói gặp lỗi kết nối. Thử lại sau khi kiểm tra mạng.",
+  "no-speech": "Chưa nghe thấy giọng nói. Bấm micro rồi đọc lại từ.",
+};
+
 function normalizeText(text) {
   return text.trim().toLowerCase().replace(/[^\w\s]/g, "");
 }
@@ -13,6 +21,12 @@ export default function PronunciationPractice({
   const [transcript, setTranscript] = useState("");
   const [result, setResult] = useState(null);
   const [errorType, setErrorType] = useState(null);
+  const recognitionRef = useRef(null);
+  useEffect(() => () => {
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    recognition?.abort();
+  }, [targetWord]);
   const isSupported = typeof window !== "undefined" && ("webkitSpeechRecognition" in window || "SpeechRecognition" in window);
   const playTargetAudio = useCallback(() => {
     playAudio(targetWord);
@@ -23,6 +37,7 @@ export default function PronunciationPractice({
     if (onResult) onResult(true);
   }, [onResult]);
   const startListening = useCallback(() => {
+    if (recognitionRef.current) return;
     if (!isSupported) {
       setErrorType("browser_unsupported");
       return;
@@ -33,13 +48,13 @@ export default function PronunciationPractice({
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
-    recognition.onstart = () => {
-      setIsListening(true);
-      setResult(null);
-      setErrorType(null);
-      setTranscript("");
-    };
+    recognitionRef.current = recognition;
+    setIsListening(true);
+    setResult(null);
+    setErrorType(null);
+    setTranscript("");
     recognition.onresult = event => {
+      if (recognitionRef.current !== recognition) return;
       const heard = event.results[0][0].transcript;
       setTranscript(heard);
       const isMatch = normalizeText(heard) === normalizeText(targetWord);
@@ -47,19 +62,21 @@ export default function PronunciationPractice({
       if (onResult) onResult(isMatch);
     };
     recognition.onerror = event => {
-      console.error("Lỗi nhận diện giọng nói:", event.error);
-      setIsListening(false);
-      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        setErrorType("permission_denied");
-      }
+      if (recognitionRef.current !== recognition) return;
+      setErrorType(event.error);
     };
-    recognition.onend = () => setIsListening(false);
+    recognition.onend = () => {
+      if (recognitionRef.current !== recognition) return;
+      recognitionRef.current = null;
+      setIsListening(false);
+    };
     try {
       recognition.start();
     } catch (err) {
       console.error("Không thể khởi động SpeechRecognition:", err);
       setIsListening(false);
-      setErrorType("browser_unsupported");
+      recognitionRef.current = null;
+      setErrorType("start_failed");
     }
   }, [isSupported, targetWord, onResult]);
   return <div className="max-w-[480px] mx-auto p-6 sm:p-8 rounded-3xl bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-center shadow-sm">
@@ -104,9 +121,9 @@ export default function PronunciationPractice({
           </p>
         </div>}
 
-      {errorType === "permission_denied" && <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-500 dark:text-rose-400 mb-4 leading-relaxed text-left">
-          <strong>Micro bị chặn:</strong> Vui lòng bấm vào biểu tượng ổ khóa/micro trên thanh địa chỉ của trình duyệt để cấp quyền truy cập micro cho trang web.
-        </div>}
+      {errorType && <div role="alert" className="mb-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-left text-xs leading-relaxed text-rose-700 dark:text-rose-400">
+        {recognitionErrors[errorType] || "Không thể nhận diện giọng nói lần này. Bấm micro để thử lại."}
+      </div>}
 
       {transcript && <div className="p-3 rounded-2xl bg-gray-100/80 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700 mb-3 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
           Hệ thống nghe được: <strong className="text-gray-900 dark:text-white">"{transcript}"</strong>

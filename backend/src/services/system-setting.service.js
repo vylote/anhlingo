@@ -1,3 +1,4 @@
+const { XP_DEFAULTS, isValidXpSetting } = require("../constants/xp-settings");
 const AppException = require("../exceptions/app.exception");
 const { ApplicationCode } = require("../common/application-code");
 const systemSettingRepository = require("../repositories/system-setting.repository");
@@ -103,6 +104,7 @@ class SystemSettingService {
     const updates = Object.entries(settingsMap).map(([key, value]) => {
       if (
         !key.trim() ||
+        (Object.hasOwn(XP_DEFAULTS, key) && !isValidXpSetting(key, value)) ||
         !["string", "number", "boolean"].includes(typeof value) ||
         (typeof value === "number" && !Number.isFinite(value))
       ) {

@@ -40,13 +40,21 @@ export default function ExamQuestionInput({
     <legend className="mb-2 text-xs text-gray-600 dark:text-gray-300">{getInstruction()}</legend>
     <div className="grid gap-2 sm:grid-cols-2">
       {options.map(option => {
-        return <label key={option} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border p-3 text-left text-sm ${selected.includes(option) ? "border-emerald-500 bg-emerald-500/15" : "border-data-divider"}`}>
-        <input type={multiple ? "checkbox" : "radio"} name={inputGroup} value={option} checked={selected.includes(option)} onChange={() => {
-            const next = multiple ? (selected.includes(option) ? selected.filter(item => item !== option) : [...selected, option]).sort((a, b) => a.localeCompare(b)).join(",") : option;
-            onChange(next);
-          }} className="h-4 w-4 shrink-0 accent-emerald-600" />
-        <span>{getOptionLabel(option)}</span>
-      </label>;
+        const checked = selected.includes(option);
+        const limitReached = multiple && requiredCount > 0 && selected.length >= requiredCount;
+        const locked = disabled || (!checked && limitReached);
+
+        return <label key={option} className={`flex min-h-11 items-center gap-2 rounded-xl border p-3 text-left text-sm ${checked ? "border-emerald-500 bg-emerald-500/15" : "border-data-divider"} ${locked ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
+          <input type={multiple ? "checkbox" : "radio"} name={inputGroup} value={option} checked={checked} disabled={locked}
+            onChange={() => {
+              if (locked) return;
+              const next = multiple
+                ? (checked ? selected.filter(item => item !== option) : [...selected, option]).sort().join(",")
+                : option;
+              onChange(next);
+            }} className="h-4 w-4 shrink-0 accent-emerald-600" />
+          <span>{getOptionLabel(option)}</span>
+        </label>;
       })}
     </div>
   </fieldset>;

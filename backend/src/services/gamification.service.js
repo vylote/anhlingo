@@ -1,3 +1,5 @@
+const { resolveXpSettings } = require("../constants/xp-settings");
+const settings = require("./system-setting.service");
 const { weeklyRankingKey } = require("../utils/weekly-ranking");
 const masteryRewards = require("./mastery-reward.service");
 const redisClient = require("../config/redis");
@@ -5,6 +7,7 @@ const userRepository = require("../repositories/user.repository");
 const { safeErrorSummary } = require("../utils/safe-error");
 class GamificationService {
   async getWeeklyLeaderboard(limit = 10) {
+    const xpPerLevel = resolveXpSettings(await settings.getSettingsMap())["xp.per_level"];
     const leaderboardKey = weeklyRankingKey();
     let rawEntries = [];
     try {
@@ -30,7 +33,7 @@ class GamificationService {
       const entry = rawEntries[i];
       const userId = Number.parseInt(entry.value, 10);
       const exp = Math.round(entry.score);
-      const level = Math.floor(exp / 100) + 1;
+      const level = Math.floor(exp / xpPerLevel) + 1;
       let username = `Học viên #${userId}`;
       let tier = "BEGINNER";
       try {
@@ -54,6 +57,7 @@ class GamificationService {
     return leaderboard;
   }
   async getUserStats(userId) {
+    const xpPerLevel = resolveXpSettings(await settings.getSettingsMap())["xp.per_level"];
     await masteryRewards.sync(userId);
     const leaderboardKey = weeklyRankingKey();
     const userExpKey = `user:exp:${userId}`;
@@ -76,9 +80,9 @@ class GamificationService {
         safeErrorSummary(err),
       );
     }
-    const level = Math.floor(totalExp / 100) + 1;
-    const expInCurrentLevel = totalExp % 100;
-    const expNeededForNextLevel = 100 - expInCurrentLevel;
+    const level = Math.floor(totalExp / xpPerLevel) + 1;
+    const expInCurrentLevel = totalExp % xpPerLevel;
+    const expNeededForNextLevel = xpPerLevel - expInCurrentLevel;
     return {
       userId,
       totalExp,

@@ -11,7 +11,7 @@ import ExamAiFeedback from "../components/ExamAiFeedback";
 import { getBackendTimezoneOffset } from "../utils/timezone";
 import { getReturnTo } from "../utils/navigation";
 import { useSelector } from "react-redux";
-import { EXAM_PAGE_SIZE as PAGE_SIZE, getAttempt, saveAttempt, selectAttemptAnswer, clearAttempt, startAttempt, recoverAttemptResult, submitAttempt } from "../utils/examAttempt";
+import { EXAM_PAGE_SIZE as PAGE_SIZE, getAttempt, selectAttemptAnswer, clearAttempt, startAttempt, recoverAttemptResult, submitAttempt } from "../utils/examAttempt";
 export default function ExamTakingPage() {
   const {
     id
@@ -316,17 +316,6 @@ function ExamAttemptPage({
   useLayoutEffect(() => {
     handleSubmitRef.current = handleSubmit;
   }, [handleSubmit]);
-  useEffect(() => {
-    const guard = event => {
-      if (!resultRef.current && attempt.session) {
-        saveAttempt(attemptKey);
-        event.preventDefault();
-        event.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", guard);
-    return () => window.removeEventListener("beforeunload", guard);
-  }, [attempt, attemptKey]);
   if (loadError && !sessionInfo) {
     return <ExamLayout title="Lỗi" onExit={() => navigate(-1)}>
         <p role="alert" className="text-sm text-red-500 dark:text-red-400 py-10 text-center">

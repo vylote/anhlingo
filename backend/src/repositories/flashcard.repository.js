@@ -1,4 +1,3 @@
-const { masteredExp } = require("../../../shared/flashcard-policy.json");
 const {
   mapSeries
 } = require("../utils/async-series");
@@ -62,7 +61,7 @@ class FlashcardRepository {
     } = await db.query(sql, [userId, topicId]);
     return this._mapRows(rows);
   }
-  async reviewCard(id, userId, quality) {
+  async reviewCard(id, userId, quality, masteredExp) {
     return withTransaction(async client => {
       const {
         rows
@@ -93,7 +92,7 @@ class FlashcardRepository {
         RETURNING id, user_id, word_id, topic_id, status, last_reviewed,
                   repetition, interval_days, ease_factor, next_review_at;
       `, [status, schedule.repetition, schedule.interval, schedule.efactor, schedule.intervalHours, id, userId]);
-      if (status === "MASTERED") {
+      if (status === "MASTERED" && masteredExp > 0) {
         await client.query("INSERT INTO flashcard_mastery_rewards(user_id,word_id,exp) VALUES($1,$2,$3) ON CONFLICT(user_id,word_id) DO NOTHING", [userId, card.word_id, masteredExp]);
       }
       return updated.rows[0] ? new Flashcard(updated.rows[0]) : null;

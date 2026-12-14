@@ -1,3 +1,4 @@
+const { resolveXpSettings } = require("../constants/xp-settings");
 const masteryRewards = require("./mastery-reward.service");
 const policy = require("../../../shared/flashcard-policy.json");
 const flashcardRepository = require("../repositories/flashcard.repository");
@@ -60,10 +61,12 @@ class FlashcardService {
     }
     const remembered = newStatus === true || newStatus === "MASTERED";
     const quality = remembered ? policy.rememberedQuality : policy.forgottenQuality;
+    const xp = resolveXpSettings(await systemSettingService.getSettingsMap());
     const updated = await flashcardRepository.reviewCard(
       flashcardId,
       userId,
       quality,
+      xp["xp.flashcard_mastery"],
     );
     if (updated?.notDue) {
       throw new AppException(ApplicationCode.FLASHCARD_NOT_DUE);

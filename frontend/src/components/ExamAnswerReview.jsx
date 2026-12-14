@@ -1,6 +1,9 @@
 import { useState } from "react";
 const OPTIONS = ["A", "B", "C", "D"];
 const FILTERS = [["all", "Tất cả"], ["correct", "Đúng"], ["incorrect", "Sai"], ["unanswered", "Bỏ trống"]];
+const CORRECT_STYLE = "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200";
+const INCORRECT_STYLE = "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200";
+const NEUTRAL_STYLE = "border-data-divider";
 function getStatus(item) {
   if (!item.selected_option) return "unanswered";
   return item.is_correct ? "correct" : "incorrect";
@@ -40,23 +43,20 @@ export default function ExamAnswerReview({
             Câu {item.number} · {FILTERS.find(([value]) => value === item.status)[1]}
           </p>
           <h3 className="mb-3 text-sm font-semibold sm:text-base">{item.question_text}</h3>
-          {item.question_type === "FILL_BLANK" ? <div className="space-y-1 text-sm">
-            <p>Đáp án đúng: {item.correct_option}</p>
-            <p>Đáp án của bạn: {item.selected_option || "Bỏ trống"}</p>
-          </div> : <ul className="grid gap-2 sm:grid-cols-2">
+          {item.question_type === "FILL_BLANK" ? <ul className="grid gap-2 sm:grid-cols-2">
+            <li className={`rounded-lg border px-3 py-2 text-sm ${CORRECT_STYLE}`}>
+              <span className="block text-xs font-semibold">Đáp án đúng</span>
+              <span className="wrap-break-word">{item.correct_option}</span>
+            </li>
+            <li className={`rounded-lg border px-3 py-2 text-sm ${item.status === "correct" ? CORRECT_STYLE : item.status === "incorrect" ? INCORRECT_STYLE : NEUTRAL_STYLE}`}>
+              <span className="block text-xs font-semibold">Đáp án của bạn · {FILTERS.find(([value]) => value === item.status)[1]}</span>
+              {item.selected_option && <span className="wrap-break-word">{item.selected_option}</span>}
+            </li>
+          </ul> : <ul className="grid gap-2 sm:grid-cols-2">
             {(item.question_type === "TRUE_FALSE" ? OPTIONS.slice(0, 2) : OPTIONS).map(option => {
             const correct = item.correct_option.split(",").includes(option);
             const selected = (item.selected_option || "").split(",").includes(option);
-            function _resolveValue() {
-              if (correct) {
-                return "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200";
-              }
-              if (selected) {
-                return "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200";
-              }
-              return "border-data-divider";
-            }
-            const style = _resolveValue();
+            const style = correct ? CORRECT_STYLE : selected ? INCORRECT_STYLE : NEUTRAL_STYLE;
             function _resolveValue2() {
               if (correct && selected) {
                 return "Bạn chọn, đúng";

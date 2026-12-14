@@ -1,12 +1,22 @@
+import ModalDialog from "../components/ModalDialog";
+import defaultSettings from "../../../shared/default-settings.json";
+import flashcardPolicy from "../../../shared/flashcard-policy.json";
 import FilterBar from "../components/FilterBar";
 import { ADMIN_SECTION_CLASS } from "../constants/admin-ui";
 import { SETTING_GROUP_ORDER, getSettingSections } from "../constants/settings-layout";
 import { useState, useEffect, useMemo } from "react";
 import toast from "react-hot-toast";
-import { SlidersHorizontal, RotateCw, RotateCcw, Save, AlertTriangle, GraduationCap, Sparkles, Shield, Clock, BookOpen, Info } from "lucide-react";
+import { SlidersHorizontal, RotateCw, RotateCcw, Save, AlertTriangle, GraduationCap, Sparkles, Shield, Clock, BookOpen, Info, Award } from "lucide-react";
 import api from "../api/api";
 import AdminLayout from "../layouts/AdminLayout";
+const xpDefaults = Object.fromEntries(defaultSettings.filter(item => item.group_name === "XP").map(item => [item.key, Number(item.value)]));
+
 const GROUP_META = {
+  XP: {
+    title: "Điểm kinh nghiệm (XP)",
+    desc: "Phần thưởng cho bài học, bài thi và từ vựng thành thạo.",
+    icon: Award,
+  },
   LEARNING: {
     title: "Học tập và lộ trình",
     desc: "Số từ mỗi bài, mục tiêu ôn tập và trọng số thành thạo.",
@@ -34,6 +44,7 @@ const GROUP_META = {
   }
 };
 export default function AdminSettingsPage() {
+  const [showXpRules, setShowXpRules] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -149,6 +160,7 @@ export default function AdminSettingsPage() {
       return (first < 0 ? SETTING_GROUP_ORDER.length : first) - (second < 0 ? SETTING_GROUP_ORDER.length : second);
     }));
   }, [filteredSettings]);
+  const xp = { ...xpDefaults, ...Object.fromEntries(settingsList.filter(item => item.groupName === "XP").map(item => [item.key, item.value])) };
   const masteryWeights = useMemo(() => {
     const v = Number.parseFloat(formValues["learning.vocab_weight"]) || 0;
     const e = Number.parseFloat(formValues["learning.exam_weight"]) || 0;
@@ -323,6 +335,20 @@ export default function AdminSettingsPage() {
           <button type="button" aria-pressed={activeTab === "ALL"} onClick={() => setActiveTab("ALL")}>Tất cả</button>
           {Object.entries(GROUP_META).map(([key, meta]) => <button key={key} type="button" aria-pressed={activeTab === key} onClick={() => setActiveTab(key)}>{meta.title}</button>)}
         </nav>
+        {(activeTab === "ALL" || activeTab === "XP") && <button type="button" onClick={() => setShowXpRules(true)}
+          className="inline-flex w-fit items-center gap-2 rounded-lg border border-study-border px-3 py-2 text-sm hover:bg-study-hover">
+          <Info size={16} aria-hidden="true" /> Quy tắc tính điểm
+        </button>}
+        {showXpRules && <ModalDialog aria-labelledby="xp-rules-title" className="max-w-lg p-5" onClose={() => setShowXpRules(false)}>
+          <h2 id="xp-rules-title" className="mb-3 text-lg font-semibold">Quy tắc tính điểm đang áp dụng</h2>
+          <ul className="space-y-3 text-sm">
+            <li><strong>Bài học.</strong> Khi hoàn thành học từ, trắc nghiệm và phát âm, nhận {xp["xp.lesson_base"]} XP. Điểm chung là trung bình của trắc nghiệm và phát âm. Học từ không có điểm riêng. Từ {xp["xp.lesson_threshold"]}% trở lên nhận thêm {xp["xp.lesson_bonus"]} XP.</li>
+            <li><strong>Bài thi.</strong> Lấy điểm trên thang 10 nhân {xp["xp.exam_multiplier"]} rồi làm tròn. Mỗi lượt nộp được ít nhất {xp["xp.exam_minimum"]} XP.</li>
+            <li><strong>Flashcard.</strong> Nhớ được {flashcardPolicy.masteryRepetitions} lượt ôn hợp lệ liên tiếp để đạt thành thạo. Lần đầu thành thạo mỗi từ được {xp["xp.flashcard_mastery"]} XP.</li>
+            <li><strong>Cấp độ và hạng tuần.</strong> Cứ {xp["xp.per_level"]} XP tổng thì tăng một cấp. Xếp hạng tuần dùng XP trong tuần tính từ thứ Hai theo UTC.</li>
+          </ul>
+          <button type="button" className="mt-4 rounded-lg border border-study-border px-3 py-2" onClick={() => setShowXpRules(false)}>Đóng</button>
+        </ModalDialog>}
         <div className="space-y-4">{_resolveValue()}</div>
 
         {showResetModal && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">

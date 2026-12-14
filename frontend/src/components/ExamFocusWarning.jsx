@@ -22,20 +22,33 @@ export function ExamFocusProvider({ sessionId, onLimitReached, children }) {
   useEffect(() => {
     if (!sessionId) return;
     let away = false;
+    let unloading = false;
     let resumeTimer = null;
+    let departureTimer = null;
+    const cancelDeparture = () => {
+      clearTimeout(departureTimer);
+      departureTimer = null;
+    };
     const cancelResume = () => {
       clearTimeout(resumeTimer);
       resumeTimer = null;
     };
     const leave = () => {
       cancelResume();
-      if (away) return;
-      away = true;
-      setState(previous => ({ key: storageKey, count: (previous.key === storageKey ? previous.count : readCount(storageKey)) + 1 }));
+      if (unloading || away || departureTimer !== null) return;
+      departureTimer = setTimeout(() => {
+        departureTimer = null;
+        if (document.visibilityState === "visible" && document.hasFocus()) return;
+        away = true;
+        setState(previous => ({ key: storageKey, count: (previous.key === storageKey ? previous.count : readCount(storageKey)) + 1 }));
+      }, FOCUS_SETTLE_MS);
     };
     const resume = () => {
       cancelResume();
-      if (!away || document.visibilityState !== "visible" || !document.hasFocus()) return;
+      if (document.visibilityState !== "visible" || !document.hasFocus()) return;
+      unloading = false;
+      cancelDeparture();
+      if (!away) return;
       resumeTimer = setTimeout(() => {
         resumeTimer = null;
         if (!away || document.visibilityState !== "visible" || !document.hasFocus()) return;
@@ -46,11 +59,22 @@ export function ExamFocusProvider({ sessionId, onLimitReached, children }) {
       if (document.visibilityState === "hidden") leave();
       else resume();
     };
+    const unload = () => {
+      unloading = true;
+      cancelDeparture();
+    };
+    window.addEventListener("beforeunload", unload);
+    window.addEventListener("pagehide", unload);
+    window.addEventListener("pageshow", resume);
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener("blur", leave);
     window.addEventListener("focus", resume);
     return () => {
+      cancelDeparture();
       cancelResume();
+      window.removeEventListener("beforeunload", unload);
+      window.removeEventListener("pagehide", unload);
+      window.removeEventListener("pageshow", resume);
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("blur", leave);
       window.removeEventListener("focus", resume);

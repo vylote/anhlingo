@@ -102,5 +102,61 @@
     "group_name": "AI",
     "label": "Kích hoạt AI sinh đề thi",
     "description": "Cho phép gọi API AI (Groq/XAI) để tự động sinh câu hỏi trắc nghiệm."
+  },
+  {
+    "key": "xp.lesson_base",
+    "value": "50",
+    "data_type": "number",
+    "group_name": "XP",
+    "label": "XP hoàn thành bài học",
+    "description": "Cộng khi phiên học được lưu hoàn tất."
+  },
+  {
+    "key": "xp.lesson_bonus",
+    "value": "20",
+    "data_type": "number",
+    "group_name": "XP",
+    "label": "XP thưởng bài học",
+    "description": "Cộng thêm khi điểm chung đạt ngưỡng thưởng."
+  },
+  {
+    "key": "xp.lesson_threshold",
+    "value": "80",
+    "data_type": "number",
+    "group_name": "XP",
+    "label": "Ngưỡng thưởng bài học (%)",
+    "description": "Điểm chung tối thiểu để nhận XP thưởng."
+  },
+  {
+    "key": "xp.exam_multiplier",
+    "value": "10",
+    "data_type": "number",
+    "group_name": "XP",
+    "label": "XP cho mỗi điểm thi",
+    "description": "Nhân với điểm thi trên thang 10 rồi làm tròn."
+  },
+  {
+    "key": "xp.exam_minimum",
+    "value": "20",
+    "data_type": "number",
+    "group_name": "XP",
+    "label": "XP tối thiểu khi nộp đề",
+    "description": "Đặt 0 để bỏ mức sàn."
+  },
+  {
+    "key": "xp.flashcard_mastery",
+    "value": "15",
+    "data_type": "number",
+    "group_name": "XP",
+    "label": "XP thành thạo một từ",
+    "description": "Thưởng lần đầu đạt thành thạo trên mỗi tài khoản."
+  },
+  {
+    "key": "xp.per_level",
+    "value": "100",
+    "data_type": "number",
+    "group_name": "XP",
+    "label": "XP cho mỗi cấp",
+    "description": "Thay đổi giá trị này sẽ tính lại cấp từ tổng XP hiện có."
   }
 ]
